@@ -1057,7 +1057,10 @@
       "stopFailed": "Toplantı asistanı durdurulamadı.",
       "transcriptFailed": "Toplantı transkripti alınamadı.",
       "botStateFailed": "Botun durumu okunamadı.",
-      "reportFailed": "Toplantı raporu oluşturulamadı."
+      "reportFailed": "Toplantı raporu oluşturulamadı.",
+      "meetingForbidden": "Bu toplantının asistanını yalnızca toplantının katılımcıları kullanabilir.",
+      "meetingNotFound": "Bu bağlantıya ait bir görüşme bulunamadı. Asistan yalnızca takvimdeki görüşmeler için kullanılabilir.",
+      "recordingSlotsFull": "Şu anda tüm kayıt yerleri dolu. Bir toplantı bitince tekrar dene."
     },
     "coordinatorEvent": {
       "pickProgram": "Bir program seçin.",
@@ -1075,6 +1078,22 @@
     "programLaunch": {
       "phaseNameRequired": "{n}. fazın adını gir.",
       "phaseDateMissing": "“{name}” fazının tarihlerini gir."
+    },
+    "emailTooLong": "E-posta metni veya listeden çıkarılanlar çok uzun. Metni kısalt veya daha dar bir alıcı grubu seç.",
+    "uploadStalled": "Yükleme ilerlemiyor; bağlantın yavaş ya da kesilmiş olabilir. Tekrar dene.",
+    "uploadNoAnswer": "Dosya gönderildi ama sunucu yanıt vermedi. Tekrar denemeden önce dosyalarına bak; yüklenmiş olabilir.",
+    "uploadCanceled": "Yükleme iptal edildi.",
+    "alreadyProgramCoordinator": "Bu kişi zaten bu programın koordinatörü.",
+    "onlyApprovedCoordinator": "Yalnızca onaylı bir koordinatör programa atanabilir.",
+    "attendanceQrNotValid": "Bu QR şu an geçerli değil.",
+    "session": {
+      "registrationIncomplete": "Bu hesabın kaydı tamamlanmamış.",
+      "signInIncomplete": "Giriş tamamlanamadı.",
+      "applicationRejected": "Başvurunuz onaylanmadı.",
+      "accountAwaitingApproval": "Hesabınız koordinatör onayı bekliyor.",
+      "workspaceNotReady": "Bu hesap için çalışma alanı hazır değil.",
+      "workspaceNotAvailable": "Bu hesap o çalışma alanını açamıyor.",
+      "sessionUnavailable": "Oturum servisine ulaşılamıyor."
     }
   },
   "metadata": {
@@ -4654,7 +4673,8 @@
       "empty": "Bu aralıkta onaylanmış görüşme yok.",
       "loading": "Rapor yükleniyor…",
       "downloadXlsx": "Excel (.xlsx) indir",
-      "downloadCsv": "CSV indir"
+      "downloadCsv": "CSV indir",
+      "exportFailed": "Rapor dosyası hazırlanamadı."
     },
     "attendance": {
       "title": "Haftalık katılım",
@@ -4664,6 +4684,7 @@
       "wholeProgram": "Tüm program",
       "downloadXlsx": "Excel indir",
       "downloadCsv": "CSV indir",
+      "exportFailed": "Katılım dosyası hazırlanamadı.",
       "rangeInvalid": "Geçerli bir tarih aralığı seçin.",
       "noWeeks": "Bu aralıkta başlamış bir program haftası yok.",
       "noParticipants": "Bu programda henüz katılımcı yok.",
@@ -6442,7 +6463,10 @@
     "programMembershipSaveFailed": "Program değişikliği kaydedilemedi.",
     "iskurAssessmentLoadFailed": "Değerlendirme açıklamaları yüklenemedi.",
     "iskurAssessmentInvalid": "Değerlendirme açıklaması geçersiz.",
-    "iskurAssessmentSaveFailed": "Değerlendirme açıklaması kaydedilemedi."
+    "iskurAssessmentSaveFailed": "Değerlendirme açıklaması kaydedilemedi.",
+    "healthCheckFailed": "Sağlık kontrolü beklenmedik biçimde başarısız oldu.",
+    "invalidRequestBody": "İstek gövdesi okunamadı.",
+    "unsubscribeFailed": "İşlem tamamlanamadı."
   },
   "startupStart": {
     "title": "Startup'ım",

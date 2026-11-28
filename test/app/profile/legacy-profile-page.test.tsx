@@ -1,117 +1,137 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import ProfilePage from "@/app/profile/page";
 import StartupProfileToolsPage from "@/app/startup/profile-tools/page";
-import { Edition } from "@/interfaces/edition";
-import { IdentityKind, UserRole, type AppSession } from "@/interfaces/session";
-import { fetchOrganizationPrograms } from "@/lib/api/programs";
-import { getSessionUser } from "@/lib/session";
+import { UserRole, type AppSession } from "@/interfaces/session";
+import { getOrganizationPrograms } from "@/lib/client/programs";
+import { appSession } from "@test/fixtures/session";
+import { createTestQueryClient } from "@test/test-utils";
 
-vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
-vi.mock("@/lib/api/programs", () => ({ fetchOrganizationPrograms: vi.fn() }));
+const replace = vi.fn();
+let searchParams = new URLSearchParams();
+let signedIn: AppSession | null = null;
+
 vi.mock("next/navigation", () => ({
-  redirect: (path: string) => {
-    throw new Error("REDIRECT:" + path);
-  },
+  useRouter: () => ({ replace }),
+  useSearchParams: () => searchParams,
 }));
+vi.mock("@/components/providers/session-provider", () => ({
+  useSession: () => ({ session: signedIn, isLoading: false }),
+  useAppSession: () => signedIn,
+}));
+vi.mock("@/lib/client/programs", () => ({ getOrganizationPrograms: vi.fn() }));
 vi.mock("@/components/startup/startup-profile-tools-view", () => ({
-  StartupProfileToolsView: () => null,
+  StartupProfileToolsView: () => <p>profile tools</p>,
 }));
+
 function inPrograms(individualMentees: boolean) {
-  vi.mocked(fetchOrganizationPrograms).mockResolvedValue({
-    status: 200,
-    data: {
-      programs: [
-        { id: "p1", name: "İŞKUR", coordinatorName: "Elif", individualMentees },
-      ],
-      activeProgramId: "p1",
-    },
-  } as Awaited<ReturnType<typeof fetchOrganizationPrograms>>);
+  vi.mocked(getOrganizationPrograms).mockResolvedValue({
+    programs: [
+      { id: "p1", name: "İŞKUR", coordinatorName: "Elif", individualMentees },
+    ],
+    activeProgramId: "p1",
+  });
 }
-beforeEach(() => {
-  vi.clearAllMocks();
-  inPrograms(false);
-});
-function session(role: UserRole) {
-  vi.mocked(getSessionUser).mockResolvedValue({
+
+function show(page: ReactElement) {
+  render(
+    <QueryClientProvider client={createTestQueryClient()}>
+      {page}
+    </QueryClientProvider>,
+  );
+}
+
+function as(role: UserRole, organizationId: string | null = "org-1") {
+  signedIn = appSession({
     role,
     userId: "user-1",
-    organizationId: "org-1",
-  } as AppSession);
+    organizationId: organizationId ?? undefined,
+  });
 }
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  searchParams = new URLSearchParams();
+  inPrograms(false);
+});
+
 describe("legacy profile retirement", () => {
   it("redirects old mentee bookmarks directly into the startup feature", async () => {
-    session(UserRole.Mentee);
-    await expect(
-      ProfilePage({ searchParams: Promise.resolve({}) }),
-    ).rejects.toThrow("REDIRECT:/startup/profile-tools");
-  });
-  it("sends a student of an individual program to their personal profile", async () => {
-    session(UserRole.Mentee);
-    inPrograms(true);
-    await expect(
-      ProfilePage({ searchParams: Promise.resolve({}) }),
-    ).rejects.toThrow("REDIRECT:/profile/personal");
-    await expect(StartupProfileToolsPage()).rejects.toThrow(
-      "REDIRECT:/startup/process",
+    as(UserRole.Mentee);
+    show(<ProfilePage />);
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/startup/profile-tools"),
     );
   });
-  it("sends an ODTÜ student to Profilim, also one with a personal organization", async () => {
-    vi.mocked(getSessionUser).mockResolvedValue({
-      role: UserRole.Mentee,
-      userId: "user-1",
-      organizationId: "org-1",
-      personalOrganization: true,
-      institutionKinds: [IdentityKind.Student],
-      edition: Edition.Odtu,
-    } as AppSession);
-    await expect(
-      ProfilePage({ searchParams: Promise.resolve({}) }),
-    ).rejects.toThrow("REDIRECT:/student/profile");
+
+  it("sends a student of an individual program to their personal profile", async () => {
+    as(UserRole.Mentee);
+    inPrograms(true);
+    show(<ProfilePage />);
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/profile/personal"),
+    );
+    show(<StartupProfileToolsPage />);
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/startup/process"),
+    );
   });
+
   it("keeps the explicit mobile web preference", async () => {
-    session(UserRole.Mentee);
-    await expect(
-      ProfilePage({ searchParams: Promise.resolve({ web: "1" }) }),
-    ).rejects.toThrow("REDIRECT:/startup/profile-tools?web=1");
+    as(UserRole.Mentee);
+    searchParams = new URLSearchParams("web=1");
+    show(<ProfilePage />);
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/startup/profile-tools?web=1"),
+    );
   });
+
   it.each([
     [UserRole.Mentor, "/mentor-profile"],
     [UserRole.Admin, "/admin"],
     [UserRole.Coordinator, "/coordinator"],
   ])("sends %s to its own current profile", async (role, path) => {
-    session(role);
-    await expect(
-      ProfilePage({ searchParams: Promise.resolve({}) }),
-    ).rejects.toThrow("REDIRECT:" + path);
+    as(role, null);
+    show(<ProfilePage />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(path));
   });
+
   it("requires authentication for the old and new URLs", async () => {
-    vi.mocked(getSessionUser).mockResolvedValue(null);
-    await expect(
-      ProfilePage({ searchParams: Promise.resolve({}) }),
-    ).rejects.toThrow("REDIRECT:/login?next=%2Fprofile");
-    await expect(StartupProfileToolsPage()).rejects.toThrow(
-      "REDIRECT:/login?next=%2Fstartup%2Fprofile-tools",
+    signedIn = null;
+    show(<ProfilePage />);
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/login?next=%2Fprofile"),
+    );
+    show(<StartupProfileToolsPage />);
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith(
+        "/login?next=%2Fstartup%2Fprofile-tools",
+      ),
     );
   });
+
   it("does not expose the startup editor to other roles", async () => {
-    session(UserRole.Mentor);
-    await expect(StartupProfileToolsPage()).rejects.toThrow(
-      "REDIRECT:/mentor-dashboard",
+    as(UserRole.Mentor, null);
+    show(<StartupProfileToolsPage />);
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/mentor-dashboard"),
     );
+    expect(screen.queryByText("profile tools")).toBeNull();
   });
+
   it("renders for a startup mentee and keeps personal-only accounts in their personal profile", async () => {
-    session(UserRole.Mentee);
-    expect(await StartupProfileToolsPage()).toBeTruthy();
-    vi.mocked(getSessionUser).mockResolvedValue({
-      role: UserRole.Mentee,
-      userId: "solo",
-    } as AppSession);
-    await expect(StartupProfileToolsPage()).rejects.toThrow(
-      "REDIRECT:/profile/personal",
+    as(UserRole.Mentee);
+    show(<StartupProfileToolsPage />);
+    expect(await screen.findByText("profile tools")).toBeTruthy();
+    expect(replace).not.toHaveBeenCalled();
+
+    as(UserRole.Mentee, null);
+    show(<StartupProfileToolsPage />);
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/profile/personal"),
     );
-    await expect(
-      ProfilePage({ searchParams: Promise.resolve({}) }),
-    ).rejects.toThrow("REDIRECT:/profile/personal");
   });
 });

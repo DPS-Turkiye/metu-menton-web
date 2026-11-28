@@ -71,13 +71,3 @@ export type BackendUser = {
   /** The features of the person's semester, [] when in none; read as untrusted, see `featureList`. */
   programFeatures?: unknown;
 };
-
-export type SessionData = {
-  user?: AppSession;
-  /** When the session was saved (epoch ms); see currentSessionUser. */
-  issuedAt?: number;
-  /** When the backend last confirmed the account (epoch ms); see getSessionUser. */
-  checkedAt?: number;
-  /** Signed in with "remember me", so a re-save keeps the cookie's lifetime. */
-  persist?: boolean;
-};

@@ -1055,7 +1055,10 @@
       "stopFailed": "Couldn't stop the meeting assistant.",
       "transcriptFailed": "Couldn't get the meeting transcript.",
       "botStateFailed": "Could not read the bot's status.",
-      "reportFailed": "Couldn't create the meeting report."
+      "reportFailed": "Couldn't create the meeting report.",
+      "meetingForbidden": "Only this meeting's participants can use its assistant.",
+      "meetingNotFound": "There is no meeting for this link. The assistant works only for meetings in the calendar.",
+      "recordingSlotsFull": "All recording slots are busy right now. Try again when a meeting ends."
     },
     "coordinatorEvent": {
       "pickProgram": "Choose a program.",
@@ -1073,6 +1076,22 @@
     "programLaunch": {
       "phaseNameRequired": "Enter a name for phase {n}.",
       "phaseDateMissing": "Enter the dates of “{name}”."
+    },
+    "emailTooLong": "The text or the list of people taken off is too long. Shorten the text or choose a narrower group.",
+    "uploadStalled": "The upload stopped moving; your connection may be slow or down. Try again.",
+    "uploadNoAnswer": "The file was sent but the server did not answer. Check your files before trying again; it may already be there.",
+    "uploadCanceled": "Upload canceled.",
+    "alreadyProgramCoordinator": "This person is already a coordinator of this program.",
+    "onlyApprovedCoordinator": "Only an approved coordinator can be assigned to a program.",
+    "attendanceQrNotValid": "This QR code is not valid right now.",
+    "session": {
+      "registrationIncomplete": "This account has not finished signing up.",
+      "signInIncomplete": "Could not finish signing in.",
+      "applicationRejected": "Your application was not approved.",
+      "accountAwaitingApproval": "Your account is waiting for a coordinator's approval.",
+      "workspaceNotReady": "The workspace for this account is not ready.",
+      "workspaceNotAvailable": "This account cannot open that workspace.",
+      "sessionUnavailable": "The session service is unavailable."
     }
   },
   "metadata": {
@@ -4652,7 +4671,8 @@
       "empty": "No confirmed meetings in this range.",
       "loading": "Loading the report…",
       "downloadXlsx": "Download Excel (.xlsx)",
-      "downloadCsv": "Download CSV"
+      "downloadCsv": "Download CSV",
+      "exportFailed": "Could not prepare the report file."
     },
     "attendance": {
       "title": "Weekly attendance",
@@ -4662,6 +4682,7 @@
       "wholeProgram": "Whole program",
       "downloadXlsx": "Download Excel",
       "downloadCsv": "Download CSV",
+      "exportFailed": "Could not prepare the attendance file.",
       "rangeInvalid": "Choose a valid date range.",
       "noWeeks": "No program week has begun in this range.",
       "noParticipants": "This program has no participants yet.",
@@ -6440,7 +6461,10 @@
     "programMembershipSaveFailed": "The program change could not be saved.",
     "iskurAssessmentLoadFailed": "Assessment statements could not be loaded.",
     "iskurAssessmentInvalid": "The assessment statement is not valid.",
-    "iskurAssessmentSaveFailed": "The assessment statement could not be saved."
+    "iskurAssessmentSaveFailed": "The assessment statement could not be saved.",
+    "healthCheckFailed": "The health check failed unexpectedly.",
+    "invalidRequestBody": "The request body could not be read.",
+    "unsubscribeFailed": "That did not work."
   },
   "startupStart": {
     "title": "My startup",

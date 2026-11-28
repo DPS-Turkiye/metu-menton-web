@@ -19,15 +19,16 @@ npm run dev
 
 ## Configuration
 
+The browser calls the backend directly. Firebase signs the person in, and the ID token is traded once for the
+API's own HttpOnly session cookie, which every later call carries. This app holds no session and no backend
+credential. See [calling the backend](docs/backend-calls.md).
+
 Environment variables (see `.env.example`):
 
 | Variable                                   | Description                              | Default                  |
 | ------------------------------------------ | ---------------------------------------- | ------------------------ |
 | `APP_URL`                                  | Public URL of this web app               | `http://localhost:3000`  |
 | `BACKEND_URL`                              | Teknokent backend base URL               | `http://localhost:8080`  |
-| `BACKEND_USERNAME`                         | Server-side backend Basic Auth username  | `teknokent`              |
-| `BACKEND_PASSWORD`                         | Server-side backend Basic Auth password  | `change-me`              |
-| `SESSION_PASSWORD`                         | Encryption key for iron-session cookies  | (min 32 characters)      |
 | `NEXT_PUBLIC_REALTIME_URL`                 | Browser WebSocket URL for live notes     | `ws://localhost:8080/ws` |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID`             | Optional Google Calendar OAuth client ID | empty                    |
 | `NEXT_PUBLIC_FIREBASE_API_KEY`             | Firebase web API key                     | empty                    |
@@ -69,10 +70,10 @@ Testing Library.
 
 Project layout (details in [architecture](docs/architecture.md)):
 
-- `src/app/` — App Router pages, and the API route handlers in `src/app/api/`
+- `src/app/` — App Router pages; `src/app/api/` holds only the health check and the unsubscribe link in mail
 - `src/components/` — UI components, grouped by feature
 - `src/hooks/` — screen state and data fetching
-- `src/lib/` — domain logic and shared helpers; `client/` (browser → `/api`), `api/` and `server/` (server → backend)
+- `src/lib/` — domain logic and shared helpers; `client/` (browser → backend through `backendHttp`)
 - `src/interfaces/`, `src/types/` — domain/API types and UI-only types
 - `src/messages/` — UI text (Turkish source, English)
 - `test/` — Vitest tests, mirroring `src/`
@@ -110,8 +111,11 @@ The code-facing route and folder names are English. Visible labels and page
 content remain Turkish. The former `/giris` and `/calisma-alani` URLs redirect
 to their English replacements for backward compatibility.
 
-Backend credentials are used only by server-side API routes and are never exposed
-as `NEXT_PUBLIC_*` variables.
+This app holds no backend credential and no session key: the browser calls the
+backend itself, on the API's own HttpOnly session cookie (see
+[docs/backend-calls.md](docs/backend-calls.md)). Locally, open the app on
+`http://localhost:3000`, the same host as the backend: on `127.0.0.1` the page and
+the API are two sites and the session cookie is not sent.
 
 ## End-to-end MVP test
 

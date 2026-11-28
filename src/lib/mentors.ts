@@ -1,10 +1,4 @@
-import { getTranslations } from "next-intl/server";
-import "server-only";
-
 import type { MentorProfile } from "@/interfaces/mentor";
-import { HttpMethod } from "@/lib/http-method";
-import { backendRequest } from "@/lib/server/backend-client";
-import { getSessionIds } from "@/lib/session";
 
 export class MentorFetchError extends Error {
   constructor(
@@ -65,49 +59,4 @@ export function isMentorProfile(value: unknown): value is MentorProfile {
     Array.isArray(mentor.recommendationEvidence) &&
     mentor.recommendationEvidence.every(isMentorEvidence)
   );
-}
-
-export async function fetchMentors(): Promise<MentorProfile[]> {
-  try {
-    const { userId } = await getSessionIds();
-    const response = await backendRequest({
-      method: HttpMethod.Get,
-      params: { actorId: userId },
-      url: "/api/mentors",
-    });
-
-    if (response.status !== 200) {
-      throw new MentorFetchError(`Mentor API returned HTTP ${response.status}`);
-    }
-
-    if (
-      !Array.isArray(response.data) ||
-      !response.data.every(isMentorProfile)
-    ) {
-      throw new MentorFetchError("Mentor API response has an invalid shape");
-    }
-
-    return response.data;
-  } catch (error) {
-    if (error instanceof MentorFetchError) {
-      throw error;
-    }
-
-    throw new MentorFetchError("Mentor API request failed", error);
-  }
-}
-
-export async function loadMentors(): Promise<{
-  mentors: MentorProfile[];
-  error?: string;
-}> {
-  try {
-    return { mentors: await fetchMentors() };
-  } catch (error) {
-    const message =
-      error instanceof MentorFetchError
-        ? error.message
-        : (await getTranslations("loadErrors"))("mentorsUnexpected");
-    return { mentors: [], error: message };
-  }
 }

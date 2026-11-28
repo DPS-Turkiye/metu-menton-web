@@ -1,29 +1,20 @@
-import { redirect } from "next/navigation";
+"use client";
 
-import { UserRole } from "@/interfaces/session";
-import { Workspace } from "@/interfaces/workspace";
-import { webHref } from "@/lib/mobile";
-import { loginPathFor } from "@/lib/public-paths";
-import { workspaceForSession } from "@/lib/role-workspace";
-import { isIndividualMentee } from "@/lib/server/individual-program";
-import { getSessionUser } from "@/lib/session";
-import { activeWorkspaceOf } from "@/lib/workspaces";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
-export default async function ProfilePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ web?: string }>;
-}) {
-  const session = await getSessionUser();
-  if (!session) redirect(loginPathFor("/profile"));
-  // A student of an individual program has no startup profile, so their profile is the personal one.
-  const destination =
-    activeWorkspaceOf(session) !== Workspace.OdtuStudent &&
-    session.role === UserRole.Mentee &&
-    session.organizationId &&
-    !(await isIndividualMentee(session))
-      ? "/startup/profile-tools"
-      : workspaceForSession(session).profileHref;
-  const query = await searchParams;
-  redirect(query.web === "1" ? webHref(destination) : destination);
+import { useProfileRedirect } from "@/hooks/use-individual-program";
+import { PREFER_WEB_PARAM } from "@/lib/mobile";
+
+function ProfileRedirect() {
+  useProfileRedirect(useSearchParams().get(PREFER_WEB_PARAM) === "1");
+  return null;
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense>
+      <ProfileRedirect />
+    </Suspense>
+  );
 }
