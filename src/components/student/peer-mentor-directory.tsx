@@ -25,6 +25,7 @@ import {
 import { peerMentorHref } from "@/lib/peer-profile-links";
 import { initials } from "@/lib/utils";
 import { PeerRequestAvailability } from "@/types/iskur-student";
+import { TourAnchor } from "@/types/product-tour";
 
 /** Mentorluk al › Keşfet (Figma 4.1): search and filters, the recommended mentors, then everyone. */
 export function PeerMentorDirectory({
@@ -55,7 +56,10 @@ export function PeerMentorDirectory({
 
   return (
     <div className="flex flex-col gap-7">
-      <div className="flex flex-wrap items-center gap-3">
+      <div
+        data-tour={TourAnchor.PeerMentorDirectory}
+        className="flex flex-wrap items-center gap-3"
+      >
         <label className="relative block min-w-64 flex-1 sm:max-w-[360px]">
           <span className="sr-only">{t("search")}</span>
           <Search

@@ -1,5 +1,5 @@
 import { isEnumValue } from "@/lib/enum";
-import { TOURS } from "@/lib/product-tour";
+import { laterTours, TOURS } from "@/lib/product-tour";
 import {
   TourOutcome,
   TourPhase,
@@ -10,11 +10,28 @@ import {
 // Per browser, per user and role: no backend flag yet. "v1" lets a reworked tour be shown again.
 const OUTCOME_PREFIX = "menton.productTour.v1";
 const RUN_PREFIX = "menton.productTour.v1.run";
+const LEGACY_PREFIX = "menton.productTour.v1.legacy";
+const LEGACY_SETTLED = "settled";
+
+/** The tours from before the 28 Nov rework, and the ones written then for what students can do today. */
+const LEGACY_TOURS: readonly TourRole[] = [
+  TourRole.Student,
+  TourRole.PeerMentor,
+];
+const REWORKED_TOURS: readonly TourRole[] = [
+  TourRole.IskurNewcomer,
+  TourRole.IskurIntern,
+  TourRole.PeerMentee,
+];
 
 type StorageKind = "localStorage" | "sessionStorage";
 
 function outcomeKey(userId: string, role: TourRole) {
   return `${OUTCOME_PREFIX}:${userId}:${role}`;
+}
+
+function legacyKey(userId: string) {
+  return `${LEGACY_PREFIX}:${userId}`;
 }
 
 function runKey(userId: string) {
@@ -56,6 +73,36 @@ export function writeTourOutcome(
   outcome: TourOutcome,
 ) {
   write("localStorage", outcomeKey(userId, role), outcome);
+}
+
+/**
+ * Whether the tour should stay closed: the user finished or skipped it, or a tour that comes after it (an intern who
+ * has seen the team tour is not shown the placement one).
+ */
+export function tourSeen(userId: string, role: TourRole) {
+  return [role, ...laterTours(role)].some(
+    (tour) => readTourOutcome(userId, tour) !== null,
+  );
+}
+
+/**
+ * Once per user in this browser, the first time their tour is decided after the 28 Nov rework (Arya's call): someone
+ * who went through an old tour to the end has the tour for where they are now counted as finished; someone who
+ * skipped it ("Şimdilik Atla") gets the new one once. The tours for their later steps open as usual.
+ */
+export function settleLegacyTour(userId: string, role: TourRole | null) {
+  if (read("localStorage", legacyKey(userId)) !== null) return;
+  write("localStorage", legacyKey(userId), LEGACY_SETTLED);
+  const finishedOld = LEGACY_TOURS.some(
+    (tour) => readTourOutcome(userId, tour) === TourOutcome.Completed,
+  );
+  // The old İŞKUR tour saved under the request tour's key, which comes after the intern's tours: kept, it would keep
+  // them closed for good. Interns met it without a request to answer, so the request tour may open once when one comes.
+  write("localStorage", outcomeKey(userId, TourRole.PeerMentor), null);
+  if (role === null || !REWORKED_TOURS.includes(role)) return;
+  if (finishedOld && readTourOutcome(userId, role) === null) {
+    writeTourOutcome(userId, role, TourOutcome.Completed);
+  }
 }
 
 /** The tour this user has open in this tab, so a page change or a reload continues it. */

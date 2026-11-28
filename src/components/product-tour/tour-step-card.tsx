@@ -19,6 +19,9 @@ import {
   type TourStepKey,
 } from "@/types/product-tour";
 
+/** Open layers that take Escape for themselves: a page dialog, or a popup marked `data-escape-layer`. */
+const ESCAPE_LAYERS = '[aria-modal="true"], [data-escape-layer]';
+
 const ARROW_SIZE = 14;
 
 function arrowStyle(
@@ -93,11 +96,12 @@ export function TourStepCard({
   const position = placeCard(box, height, viewport);
   const arrow = arrowStyle(position.placement, position.arrowOffset);
 
-  // Escape skips the tour wherever focus is (it usually stays on the page), except while a page dialog is open:
-  // there Escape closes that dialog, and the tour carries on.
+  // Escape skips the tour wherever focus is (it usually stays on the page), except while a page dialog or a popup that
+  // closes on Escape is open (the header's Mesajlar panel, which a step points at): Escape closes that, and the tour
+  // carries on.
   const skipOnEscape = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== "Escape") return;
-    if (document.querySelector('[aria-modal="true"]') !== null) return;
+    if (document.querySelector(ESCAPE_LAYERS) !== null) return;
     onSkip();
   });
   useEffect(() => {

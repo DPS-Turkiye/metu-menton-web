@@ -21,7 +21,7 @@
     "ODTU_STUDENT": {
       "welcome": {
         "title": "İlk randevunu birlikte alalım",
-        "body": "menton'u en hızlı bir randevu talebi göndererek öğrenirsin. Adım adım tıklanacak yerleri göstereceğiz; 1 dakika sürer.",
+        "body": "hocam’ı en hızlı bir randevu talebi göndererek öğrenirsin. Adım adım tıklanacak yerleri göstereceğiz; 1 dakika sürer.",
         "outline": {
           "first": "Office Hours'a git",
           "second": "Bir akademisyen ve saat seç",
@@ -64,6 +64,54 @@
         "body": "Yeni talepler Ana Sayfa'da ve Randevularım takviminde görünür. Müsaitliğini güncel tutman yeterli.",
         "replayHint": "Bu ipuçlarını Profilim'den tekrar açabilirsin.",
         "exit": "Randevularım'a Dön"
+      }
+    },
+    "ISKUR_NEWCOMER": {
+      "welcome": {
+        "title": "hocam’a hoş geldin",
+        "body": "İŞKUR stajın yerleştirme formuyla başlar. Nereden devam edeceğini gösterelim; 1 dakika sürer.",
+        "outline": {
+          "first": "Yerleştirme formunu gönder",
+          "second": "Ekibin belli olunca Ana Sayfa’da gör",
+          "third": "İstersen bir akran mentordan destek al"
+        }
+      },
+      "end": {
+        "body": "Ekibin belli olunca Ana Sayfa’da seni kısa bir tur daha karşılayacak.",
+        "replayHint": "Turu Profilim'den tekrar izleyebilirsin.",
+        "exit": "Ana Sayfa'ya Dön"
+      }
+    },
+    "ISKUR_INTERN": {
+      "welcome": {
+        "title": "Ekibinle çalışmaya başlayalım",
+        "body": "Ekibin belli oldu. Her gün kullanacağın yerleri gösterelim; 1 dakika sürer.",
+        "outline": {
+          "first": "Ekibini ve kime soracağını gör",
+          "second": "Yapılacaklar’ı ve Bu Haftam’ı takip et",
+          "third": "Çalışma kaydını yaz ve gönder"
+        }
+      },
+      "end": {
+        "body": "Liderin görev atadığında Yapılacaklar’da görürsün. Akran mentörü olmak istersen Mentorluk Ver’deki adımları izle.",
+        "replayHint": "Turu Profilim'den tekrar izleyebilirsin.",
+        "exit": "Ana Sayfa'ya Dön"
+      }
+    },
+    "PEER_MENTEE": {
+      "welcome": {
+        "title": "Akran mentorunu bulalım",
+        "body": "Derslerin, stajın ya da kariyerin için bir akran mentordan destek alabilirsin. Nerede olduğunu gösterelim; 1 dakika sürer.",
+        "outline": {
+          "first": "Akran Mentörlüğü’ne git",
+          "second": "Keşfet’te bir mentor bul",
+          "third": "Görüşmelerini Randevularım’da takip et"
+        }
+      },
+      "end": {
+        "body": "Bir mentora talep gönderdiğinde yanıtını Akran Mentörlüğü’nde görürsün.",
+        "replayHint": "Turu Profilim'den tekrar izleyebilirsin.",
+        "exit": "Ana Sayfa'ya Dön"
       }
     }
   },
@@ -132,6 +180,61 @@
       "title": "Talebi yanıtla",
       "body": "Kabul Et, Reddet ya da Alternatif Saat Öner. Önerdiğin saat, öğrenci kabul edince onaylanır.",
       "hint": "Kabul Et'e tıkla"
+    },
+    "placement": {
+      "title": "Yerleştirme durumun",
+      "body": "Formunu gönderdiğinde koordinatörün seni bir ekibe yerleştirir; ekibin belli olunca burada görünür.",
+      "hint": "İleri'ye tıkla"
+    },
+    "peerMentoringOptional": {
+      "title": "Akran Mentörlüğü",
+      "body": "Mentorluk almak istersen Keşfet’te akran mentorları bulup talep gönderebilirsin. İsteğe bağlı.",
+      "hint": "İleri'ye tıkla"
+    },
+    "profile": {
+      "title": "Profilim",
+      "body": "Bilgilerin ve ilgi alanların burada; bu turu da buradan tekrar izleyebilirsin.",
+      "hint": "Turu Bitir'e tıkla"
+    },
+    "team": {
+      "title": "Ekibim",
+      "body": "Ekibin ve liderin burada. Kime ne soracağını «Kime sorarım?» bölümünde bulursun.",
+      "hint": "İleri'ye tıkla"
+    },
+    "todo": {
+      "title": "Yapılacaklar",
+      "body": "Eksik gün, düzeltme isteği ya da gönderilecek kayıt varsa burada sıralanır.",
+      "hint": "İleri'ye tıkla"
+    },
+    "thisWeek": {
+      "title": "Bu Haftam",
+      "body": "Ekip çalışması ve akran mentörlüğü saatlerin. Akran mentörlüğü isteğe bağlı.",
+      "hint": "İleri'ye tıkla"
+    },
+    "workLog": {
+      "title": "Çalışma kaydı",
+      "body": "Her gün ne yaptığını yaz; hafta sonunda haftalık özetini gönder.",
+      "hint": "Çalışma kaydını aç'a tıkla"
+    },
+    "messages": {
+      "title": "Mesajlar",
+      "body": "Ekip kanalların ve duyurular burada.",
+      "hint": "Turu Bitir'e tıkla"
+    },
+    "findMentors": {
+      "title": "Akran Mentörlüğü’ne git",
+      "body": "Akran mentorlar ve onlara gönderdiğin talepler burada.",
+      "hint": "Akran Mentörlüğü'ne tıkla"
+    },
+    "discover": {
+      "title": "Keşfet’te bir mentor bul",
+      "body": "Konuna göre ara, profile bak, talep gönder.",
+      "hint": "İleri'ye tıkla"
+    },
+    "appointments": {
+      "title": "Randevularım",
+      "body": "Mentorunla görüşmelerin Randevularım’da.",
+      "hint": "Turu Bitir'e tıkla"
     }
   }
 }

@@ -1,29 +1,8 @@
 import { Edition } from "@/interfaces/edition";
-import { StudyLevel, type InstitutionRecord } from "@/interfaces/institution";
 import { IdentityKind, UserRole, type AppSession } from "@/interfaces/session";
 import { writeTourRun } from "@/lib/product-tour-storage";
 import { useProductTourStore } from "@/stores/product-tour-store";
 import { TourPhase, type TourRole } from "@/types/product-tour";
-
-/** An ODTÜ student's institution record; `iskurParticipant` decides which tour they get. */
-export function institutionRecord(
-  overrides: Partial<InstitutionRecord> = {},
-): InstitutionRecord {
-  return {
-    kinds: [IdentityKind.Student],
-    fullName: "Ayşe Yılmaz",
-    email: "ayse.yilmaz@odtu-dev.invalid",
-    faculty: "Mühendislik Fakültesi",
-    departmentName: "Bilgisayar Mühendisliği",
-    classYear: 3,
-    programLevel: StudyLevel.Bachelor,
-    academicTitle: null,
-    iskurParticipant: false,
-    advisor: null,
-    syncedAt: "2026-11-08T09:00:00Z",
-    ...overrides,
-  };
-}
 
 /** An ODTÜ account on the ODTÜ deployment: since #336 the workspace exists only in that edition. */
 export function odtuSession(overrides: Partial<AppSession> = {}): AppSession {
