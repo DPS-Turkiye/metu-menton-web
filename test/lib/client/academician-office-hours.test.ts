@@ -16,8 +16,8 @@ import {
   saveOfficeHoursProfileSettings,
 } from "@/lib/client/academician-office-hours";
 import { ClientApiError } from "@/lib/client/api";
+import { backendHttp } from "@/lib/client/backend-http";
 import { OFFICE_HOURS_AFFECTED_BOOKINGS_CHANGED } from "@/lib/const";
-import { httpClient } from "@/lib/http-client";
 import { AvailabilitySaveResult } from "@/types/academician-office-hours";
 import {
   academicianAppointment,
@@ -30,15 +30,9 @@ import {
   officeHoursProfile,
 } from "@test/fixtures/office-hours-me";
 
-vi.mock("@/lib/http-client", () => ({
-  httpClient: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    patch: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
+vi.mock("@/lib/client/backend-http", async () =>
+  (await import("@test/mocks/backend-http")).backendHttpMock(),
+);
 
 const BASE = "/api/office-hours/me";
 const NOTHING_AFFECTED = { meetings: [], requests: [] };
@@ -64,7 +58,7 @@ afterEach(() => {
 
 describe("academician Office Hours client", () => {
   it("lists only the inbox's open requests", async () => {
-    vi.mocked(httpClient.get).mockResolvedValue(
+    vi.mocked(backendHttp.get).mockResolvedValue(
       createMentorResponse([
         inboxRequest({ id: "waiting" }),
         inboxRequest({ id: "done", status: OfficeHoursRequestStatus.Accepted }),
@@ -73,18 +67,18 @@ describe("academician Office Hours client", () => {
 
     const requests = await getAcademicianRequests();
 
-    expect(httpClient.get).toHaveBeenCalledWith(`${BASE}/inbox`);
+    expect(backendHttp.get).toHaveBeenCalledWith(`${BASE}/inbox`);
     expect(requests.map((request) => request.id)).toEqual(["waiting"]);
   });
 
   it("says nothing is waiting when the inbox is empty", async () => {
-    vi.mocked(httpClient.get).mockResolvedValue(createMentorResponse([]));
+    vi.mocked(backendHttp.get).mockResolvedValue(createMentorResponse([]));
 
     expect(await getAcademicianRequests()).toEqual([]);
   });
 
   it("sends the answer in the backend's words and reports the request settled once accepted", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue(
+    vi.mocked(backendHttp.post).mockResolvedValue(
       createMentorResponse(
         inboxRequest({
           status: OfficeHoursRequestStatus.Accepted,
@@ -98,7 +92,7 @@ describe("academician Office Hours client", () => {
       time: TIME,
     });
 
-    expect(httpClient.post).toHaveBeenCalledWith(
+    expect(backendHttp.post).toHaveBeenCalledWith(
       `${BASE}/requests/request-1/decision`,
       { action: OfficeHoursRequestAction.Accept, time: TIME.startsAt },
     );
@@ -106,7 +100,7 @@ describe("academician Office Hours client", () => {
   });
 
   it("hands back a request that is still open after other times were offered", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue(
+    vi.mocked(backendHttp.post).mockResolvedValue(
       createMentorResponse(
         inboxRequest({
           status: OfficeHoursRequestStatus.CounterProposed,
@@ -125,7 +119,7 @@ describe("academician Office Hours client", () => {
   });
 
   it("passes on the backend's refusal when the request moved on before the answer arrived", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue(
+    vi.mocked(backendHttp.post).mockResolvedValue(
       createMentorResponse(
         { message: "This request can no longer be answered" },
         400,
@@ -141,20 +135,20 @@ describe("academician Office Hours client", () => {
   });
 
   it("lists booked meetings as appointments the academician may cancel", async () => {
-    vi.mocked(httpClient.get).mockResolvedValue(
+    vi.mocked(backendHttp.get).mockResolvedValue(
       createMentorResponse([academicianMeeting()]),
     );
 
     const [appointment] = await getAcademicianAppointments();
 
-    expect(httpClient.get).toHaveBeenCalledWith(`${BASE}/meetings`);
+    expect(backendHttp.get).toHaveBeenCalledWith(`${BASE}/meetings`);
     expect(appointment?.allowedActions).toEqual([
       OfficeHoursAppointmentAction.Cancel,
     ]);
   });
 
   it("cancels a meeting through its request, with the reason", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue(
+    vi.mocked(backendHttp.post).mockResolvedValue(
       createMentorResponse(null, 204),
     );
 
@@ -163,14 +157,14 @@ describe("academician Office Hours client", () => {
       "Fakülte kurulu",
     );
 
-    expect(httpClient.post).toHaveBeenCalledWith(
+    expect(backendHttp.post).toHaveBeenCalledWith(
       `${BASE}/requests/request%2F1/cancel`,
       { reason: "Fakülte kurulu" },
     );
   });
 
   it("passes on the backend's refusal of a meeting that has started", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue(
+    vi.mocked(backendHttp.post).mockResolvedValue(
       createMentorResponse({ message: "started" }, 409),
     );
 
@@ -185,24 +179,31 @@ describe("academician Office Hours client", () => {
     const settings = academicianAvailability({
       oneOffs: [{ id: "one-off-1", ...TIME, place: "B-204" }],
     });
-    vi.mocked(httpClient.get).mockResolvedValue(createMentorResponse(settings));
-    vi.mocked(httpClient.put).mockResolvedValue(createMentorResponse(settings));
+    vi.mocked(backendHttp.get).mockResolvedValue(
+      createMentorResponse(settings),
+    );
+    vi.mocked(backendHttp.put).mockResolvedValue(
+      createMentorResponse(settings),
+    );
 
     expect((await getAcademicianAvailability()).oneOffs).toEqual(
       settings.oneOffs,
     );
-    vi.mocked(httpClient.post).mockResolvedValue(
+    vi.mocked(backendHttp.post).mockResolvedValue(
       createMentorResponse(NOTHING_AFFECTED),
     );
     const payload = { ...settings, oneOffs: [{ ...TIME, place: "B-204" }] };
     const outcome = await saveAcademicianAvailability(payload, null);
 
-    expect(httpClient.post).toHaveBeenCalledWith(
+    // The backend calls the editor's menteeCapacity studentCapacity.
+    const { menteeCapacity, ...sent } = payload;
+    const backendPayload = { ...sent, studentCapacity: menteeCapacity };
+    expect(backendHttp.post).toHaveBeenCalledWith(
       `${BASE}/availability/preview`,
-      payload,
+      backendPayload,
     );
-    expect(httpClient.put).toHaveBeenCalledWith(`${BASE}/availability`, {
-      ...payload,
+    expect(backendHttp.put).toHaveBeenCalledWith(`${BASE}/availability`, {
+      ...backendPayload,
       confirmedAffected: [],
     });
     expect(outcome).toEqual({
@@ -215,14 +216,16 @@ describe("academician Office Hours client", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-17T16:00:00+03:00"));
     const settings = academicianAvailability();
-    vi.mocked(httpClient.put).mockResolvedValue(createMentorResponse(settings));
+    vi.mocked(backendHttp.put).mockResolvedValue(
+      createMentorResponse(settings),
+    );
     const ahead = {
       startsAt: "2026-11-18T14:00:00+03:00",
       endsAt: "2026-11-18T15:00:00+03:00",
       place: null,
     };
 
-    vi.mocked(httpClient.post).mockResolvedValue(
+    vi.mocked(backendHttp.post).mockResolvedValue(
       createMentorResponse(NOTHING_AFFECTED),
     );
 
@@ -232,12 +235,14 @@ describe("academician Office Hours client", () => {
     );
 
     // The preview sees the same hours as the save.
-    expect(httpClient.post).toHaveBeenCalledWith(
+    const { menteeCapacity, ...sent } = settings;
+    const backendSettings = { ...sent, studentCapacity: menteeCapacity };
+    expect(backendHttp.post).toHaveBeenCalledWith(
       `${BASE}/availability/preview`,
-      { ...settings, oneOffs: [ahead] },
+      { ...backendSettings, oneOffs: [ahead] },
     );
-    expect(httpClient.put).toHaveBeenCalledWith(`${BASE}/availability`, {
-      ...settings,
+    expect(backendHttp.put).toHaveBeenCalledWith(`${BASE}/availability`, {
+      ...backendSettings,
       oneOffs: [ahead],
       confirmedAffected: [],
     });
@@ -245,7 +250,7 @@ describe("academician Office Hours client", () => {
 
   it("stops a change that touches a meeting for review, saving nothing", async () => {
     const impact = { meetings: [affectedMeeting], requests: [] };
-    vi.mocked(httpClient.post).mockResolvedValue(createMentorResponse(impact));
+    vi.mocked(backendHttp.post).mockResolvedValue(createMentorResponse(impact));
 
     const outcome = await saveAcademicianAvailability(
       academicianAvailability(),
@@ -257,20 +262,22 @@ describe("academician Office Hours client", () => {
       impact,
       changed: false,
     });
-    expect(httpClient.put).not.toHaveBeenCalled();
+    expect(backendHttp.put).not.toHaveBeenCalled();
   });
 
   it("saves what the academician confirmed without asking again", async () => {
     const settings = academicianAvailability();
-    vi.mocked(httpClient.put).mockResolvedValue(createMentorResponse(settings));
+    vi.mocked(backendHttp.put).mockResolvedValue(
+      createMentorResponse(settings),
+    );
     const confirmed = [
       { requestId: "request-1", status: OfficeHoursRequestStatus.Accepted },
     ];
 
     const outcome = await saveAcademicianAvailability(settings, confirmed);
 
-    expect(httpClient.post).not.toHaveBeenCalled();
-    expect(httpClient.put).toHaveBeenCalledWith(
+    expect(backendHttp.post).not.toHaveBeenCalled();
+    expect(backendHttp.put).toHaveBeenCalledWith(
       `${BASE}/availability`,
       expect.objectContaining({ confirmedAffected: confirmed }),
     );
@@ -279,7 +286,7 @@ describe("academician Office Hours client", () => {
 
   it("brings back the fresh list when it changed after the review", async () => {
     const fresh = { meetings: [affectedMeeting], requests: [] };
-    vi.mocked(httpClient.put).mockResolvedValue(
+    vi.mocked(backendHttp.put).mockResolvedValue(
       createMentorResponse(
         {
           message: "Siz düzenlerken değişti.",
@@ -288,7 +295,7 @@ describe("academician Office Hours client", () => {
         409,
       ),
     );
-    vi.mocked(httpClient.post).mockResolvedValue(createMentorResponse(fresh));
+    vi.mocked(backendHttp.post).mockResolvedValue(createMentorResponse(fresh));
 
     const outcome = await saveAcademicianAvailability(
       academicianAvailability(),
@@ -304,7 +311,7 @@ describe("academician Office Hours client", () => {
 
   it("saves once more when the list that changed is empty again", async () => {
     const settings = academicianAvailability();
-    vi.mocked(httpClient.put)
+    vi.mocked(backendHttp.put)
       .mockResolvedValueOnce(
         createMentorResponse(
           { message: "changed", code: OFFICE_HOURS_AFFECTED_BOOKINGS_CHANGED },
@@ -312,7 +319,7 @@ describe("academician Office Hours client", () => {
         ),
       )
       .mockResolvedValueOnce(createMentorResponse(settings));
-    vi.mocked(httpClient.post).mockResolvedValue(
+    vi.mocked(backendHttp.post).mockResolvedValue(
       createMentorResponse(NOTHING_AFFECTED),
     );
 
@@ -321,21 +328,21 @@ describe("academician Office Hours client", () => {
     ]);
 
     expect(outcome.result).toBe(AvailabilitySaveResult.Saved);
-    expect(httpClient.put).toHaveBeenLastCalledWith(
+    expect(backendHttp.put).toHaveBeenLastCalledWith(
       `${BASE}/availability`,
       expect.objectContaining({ confirmedAffected: [] }),
     );
   });
 
   it("passes any other refusal of a save on", async () => {
-    vi.mocked(httpClient.put).mockResolvedValue(
+    vi.mocked(backendHttp.put).mockResolvedValue(
       createMentorResponse({ message: "Kaydedilemedi." }, 400),
     );
 
     await expect(
       saveAcademicianAvailability(academicianAvailability(), []),
     ).rejects.toBeInstanceOf(ClientApiError);
-    expect(httpClient.post).not.toHaveBeenCalled();
+    expect(backendHttp.post).not.toHaveBeenCalled();
   });
 
   it("reads the whole profile as the backend sends it", async () => {
@@ -348,7 +355,7 @@ describe("academician Office Hours client", () => {
         responseDays: 2,
       },
     });
-    vi.mocked(httpClient.get).mockResolvedValue(createMentorResponse(profile));
+    vi.mocked(backendHttp.get).mockResolvedValue(createMentorResponse(profile));
 
     expect(await getOfficeHoursProfileSettings()).toEqual(profile);
   });
@@ -359,12 +366,12 @@ describe("academician Office Hours client", () => {
       defaultPlace: "B-101",
       emails: { newRequest: false, cancellation: true },
     });
-    vi.mocked(httpClient.put).mockResolvedValue(createMentorResponse(profile));
+    vi.mocked(backendHttp.put).mockResolvedValue(createMentorResponse(profile));
 
     const saved = await saveOfficeHoursProfileSettings(profile);
 
-    expect(httpClient.get).not.toHaveBeenCalled();
-    expect(httpClient.put).toHaveBeenCalledWith(`${BASE}/profile`, profile);
+    expect(backendHttp.get).not.toHaveBeenCalled();
+    expect(backendHttp.put).toHaveBeenCalledWith(`${BASE}/profile`, profile);
     expect(saved).toEqual(profile);
   });
 });

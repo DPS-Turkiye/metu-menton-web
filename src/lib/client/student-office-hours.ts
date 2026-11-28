@@ -187,7 +187,7 @@ export async function requestOfficeHours(
     await sendOfficeHoursRequest({
       academicianId: input.academicianId,
       startsAt: input.slot.startsAt,
-      title: input.title,
+      title: input.title.trim(),
       description: input.description || null,
     }),
   );

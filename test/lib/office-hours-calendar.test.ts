@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { APP_URL } from "@/lib/const";
 import { Locale } from "@/lib/i18n";
 import {
   calendarFeedUrl,
@@ -12,8 +11,8 @@ const TOKEN = "Ab3_-".repeat(8) + "xyz";
 
 describe("office hours calendar links", () => {
   it("builds a link on this site's own address that ends in .ics and carries the language", () => {
-    expect(calendarFeedUrl(TOKEN, Locale.En)).toBe(
-      `${APP_URL}/api/office-hours/calendar/${TOKEN}.ics?lang=en`,
+    expect(calendarFeedUrl(TOKEN, Locale.En, "https://menton.example")).toBe(
+      `https://menton.example/api/office-hours/calendar/${TOKEN}.ics?lang=en`,
     );
   });
 

@@ -1,4 +1,4 @@
-import { describe, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { OfficeHoursRequestAction } from "@/interfaces/academician-office-hours";
 import { Weekday } from "@/interfaces/mentor";
@@ -45,6 +45,8 @@ const hours = {
   defaultMeetingDurationMinutes: 30,
   meetingBufferMinutes: 0,
 };
+const { menteeCapacity, ...rest } = hours;
+const backendHours = { ...rest, studentCapacity: menteeCapacity };
 const profile = officeHoursProfile({ onlineLink: null });
 const ask = {
   academicianId: "academician-1",
@@ -61,10 +63,11 @@ const calls: ClientCall[] = [
     args: [`${ME}/availability`],
   },
   {
-    title: "saveMyOfficeHoursAvailability saves them in the editor's shape",
+    title:
+      "saveMyOfficeHoursAvailability saves them with the capacity under the backend's name",
     call: () => saveMyOfficeHoursAvailability(hours),
     method: "put",
-    args: [`${ME}/availability`, hours],
+    args: [`${ME}/availability`, backendHours],
   },
   {
     title: "getMyOfficeHoursProfile reads the profile",
@@ -154,4 +157,14 @@ const calls: ClientCall[] = [
 
 describe("office hours (Menton account) client", () => {
   itSendsEachClientCall(calls, backendHttp);
+});
+
+describe("office hours availability in the editor's shape", () => {
+  it("reads the backend's studentCapacity as the editor's menteeCapacity", async () => {
+    vi.mocked(backendHttp.get).mockResolvedValue({
+      status: 200,
+      data: backendHours,
+    });
+    await expect(getMyOfficeHoursAvailability()).resolves.toEqual(hours);
+  });
 });

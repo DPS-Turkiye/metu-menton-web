@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { fetchCalendarFeed } from "@/lib/api/lti";
+import { fetchCalendarFeed } from "@/lib/api/office-hours-calendar";
 import {
   feedLocale,
   feedToken,

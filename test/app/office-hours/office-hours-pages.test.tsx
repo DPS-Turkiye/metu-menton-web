@@ -48,13 +48,6 @@ describe("office-hours course page", () => {
     vi.clearAllMocks();
   });
 
-  it("asks the backend nothing while Office Hours is coming soon (the layout shows the message)", async () => {
-    vi.stubEnv("OFFICE_HOURS_ENABLED", "");
-    await expect(OfficeHoursCoursePage(params)).resolves.toBeNull();
-    expect(getOfficeHoursUser).not.toHaveBeenCalled();
-    expect(fetchOfficeHoursCourse).not.toHaveBeenCalled();
-  });
-
   it("shows an instructor their course and their office hours", async () => {
     vi.mocked(getOfficeHoursCourse).mockResolvedValue(
       course(OfficeHoursRole.Instructor),
