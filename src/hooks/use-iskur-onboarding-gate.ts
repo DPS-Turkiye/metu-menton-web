@@ -38,5 +38,8 @@ export function useIskurOnboardingGate() {
     if (target) router.replace(target);
   }, [router, target]);
 
-  return { holding: !deferred && (query.isPending || target !== null) };
+  // Only the first answer is waited for. A form that could not be read has no data, so a later refetch (another
+  // screen reads the same form) puts it back to "pending"; holding the page then would unmount that screen, end the
+  // fetch and mount it again, over and over.
+  return { holding: !deferred && (!query.isFetched || target !== null) };
 }

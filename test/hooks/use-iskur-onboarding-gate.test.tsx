@@ -1,6 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { iskurOnboardingQueryKey } from "@/hooks/use-iskur-onboarding";
 import { useIskurOnboardingGate } from "@/hooks/use-iskur-onboarding-gate";
 import { ClientApiError } from "@/lib/client/api";
 import { getIskurOnboarding } from "@/lib/client/iskur-onboarding";
@@ -68,6 +69,34 @@ describe("useIskurOnboardingGate", () => {
     vi.mocked(getIskurOnboarding).mockRejectedValueOnce(new Error("down"));
     const down = renderGate();
     await waitFor(() => expect(down.result.current.holding).toBe(false));
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("does not hold the page again when a form it could not read is fetched again", async () => {
+    vi.mocked(getIskurOnboarding).mockRejectedValue(
+      new ClientApiError("Not found", 404),
+    );
+    const { queryClient, wrapper } = queryWrapper();
+    const { result } = renderHook(() => useIskurOnboardingGate(), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.holding).toBe(false));
+
+    // Another screen on the page (the mentor hours editor) reads the same form and refetches it.
+    let finishRefetch: (error: Error) => void = () => undefined;
+    vi.mocked(getIskurOnboarding).mockReturnValueOnce(
+      new Promise((_, reject) => {
+        finishRefetch = reject;
+      }),
+    );
+    const refetch = queryClient.refetchQueries({
+      queryKey: iskurOnboardingQueryKey,
+    });
+    await waitFor(() => expect(getIskurOnboarding).toHaveBeenCalledTimes(2));
+    expect(result.current.holding).toBe(false);
+    finishRefetch(new ClientApiError("Not found", 404));
+    await refetch;
+    expect(result.current.holding).toBe(false);
     expect(replace).not.toHaveBeenCalled();
   });
 
