@@ -16,6 +16,7 @@ import {
   getPeerMentors,
   getReceivedPeerRequests,
   savePeerMentorDraft,
+  savePeerMentorIntake,
   savePeerMentorProfile,
 } from "@/lib/client/peer-mentoring";
 import {
@@ -190,6 +191,16 @@ const calls: ClientCall[] = [
     args: ["/api/peer-mentoring/profile"],
   },
   {
+    title: "savePeerMentorIntake puts the capacity and the new-requests switch",
+    call: () =>
+      savePeerMentorIntake({ menteeCapacity: 3, acceptingRequests: true }),
+    method: "put",
+    args: [
+      "/api/peer-mentoring/profile/intake",
+      { menteeCapacity: 3, acceptingRequests: true },
+    ],
+  },
+  {
     title: "savePeerMentorProfile puts the whole profile",
     call: () => savePeerMentorProfile(profile),
     method: "put",
@@ -217,11 +228,11 @@ describe("peer mentoring client", () => {
   });
 
   it("getPeerMentee answers null for someone who is not a mentee, and fails on a server error", async () => {
-    vi.mocked(httpClient.get).mockResolvedValueOnce(
+    vi.mocked(backendHttp.get).mockResolvedValueOnce(
       createMentorResponse({ message: "yok" }, 404),
     );
     await expect(getPeerMentee("someone")).resolves.toBeNull();
-    vi.mocked(httpClient.get).mockResolvedValueOnce(
+    vi.mocked(backendHttp.get).mockResolvedValueOnce(
       createMentorResponse({ message: "hata" }, 500),
     );
     await expect(getPeerMentee("someone")).rejects.toThrow("hata");
