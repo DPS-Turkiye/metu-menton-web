@@ -5,6 +5,7 @@ import { backendHttp } from "@/lib/client/backend-http";
 import {
   completeInstitutionLogin,
   fetchDevPersonas,
+  fetchInstitutionProviders,
   startInstitutionLogin,
 } from "@/lib/client/institution-login";
 
@@ -82,6 +83,19 @@ describe("institution login, straight to the backend", () => {
     await expect(
       completeInstitutionLogin(InstitutionProvider.Odtu, "s1", {}),
     ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("reads the institutions this deployment signs in through", async () => {
+    vi.mocked(backendHttp.get).mockResolvedValue({
+      status: 200,
+      data: { providers: ["odtu"] },
+    });
+    await expect(fetchInstitutionProviders()).resolves.toEqual({
+      providers: ["odtu"],
+    });
+    expect(backendHttp.get).toHaveBeenCalledWith(
+      "/api/auth/institution/providers",
+    );
   });
 
   it("reads the dev personas from the backend", async () => {
