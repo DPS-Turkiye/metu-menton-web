@@ -24,6 +24,7 @@ import {
   ISKUR_ASSESSMENT_HEADING_ID,
   ISKUR_ASSESSMENT_NOTE_MAX,
   mentoringOutcome,
+  statementNameId,
 } from "@/lib/iskur-assessment-statement";
 import { formatHours } from "@/lib/iskur-onboarding";
 import { defaultMentoringMinutes } from "@/lib/iskur-workspace";
@@ -113,7 +114,10 @@ function Waiting({
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="type-label text-text-primary">
+          <p
+            id={statementNameId(statement.id)}
+            className="type-label text-text-primary"
+          >
             {statement.fullName}
             {statement.peerMentor ? ` · ${t("coordinator.badgeNow")}` : ""}
           </p>
@@ -176,8 +180,11 @@ function DecisionForm({
   const fallback = days === null ? null : defaultMentoringMinutes(days);
   return (
     <div className="flex flex-col gap-2">
-      <fieldset className="flex flex-col gap-1">
-        <legend className="type-label text-text-primary">
+      <fieldset
+        aria-labelledby={`${statementNameId(statement.id)} ${id}-legend`}
+        className="flex flex-col gap-1"
+      >
+        <legend id={`${id}-legend`} className="type-label text-text-primary">
           {t("mentoringLabel")}
         </legend>
         {CHOICES.map((choice, index) => (
@@ -269,6 +276,7 @@ function DecisionForm({
         <Button
           variant={ButtonVariant.Tertiary}
           size={ButtonSize.Small}
+          disabled={state.busy}
           onClick={state.cancel}
         >
           {t("cancel")}

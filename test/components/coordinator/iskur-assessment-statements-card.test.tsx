@@ -8,6 +8,7 @@ import {
   IskurAssessmentReason,
   IskurAssessmentStatus,
   IskurMentoringDecision,
+  type IskurAssessmentStatements,
 } from "@/interfaces/iskur-assessment-statement";
 import { TrainingState } from "@/interfaces/training";
 import {
@@ -267,6 +268,46 @@ describe("IskurAssessmentStatementsCard", () => {
         }),
       ).toHaveFocus(),
     );
+  });
+
+  it("names the form's choices after the intern and keeps Vazgeç off while the decision saves", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getIskurAssessmentStatements).mockResolvedValue({
+      programId: PROGRAM,
+      pendingCount: 1,
+      statements: [waiting],
+    });
+    let finish: (value: IskurAssessmentStatements) => void = () => undefined;
+    vi.mocked(decideIskurAssessmentStatement).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    renderWithQueryClient(
+      <IskurAssessmentStatementsCard programId={PROGRAM} />,
+    );
+
+    await user.click(
+      await screen.findByRole("button", { name: "Ece Kaya için karar ver" }),
+    );
+    // A screen reader entering the choices hears whose decision this is.
+    expect(
+      screen.getByRole("group", { name: "Ece Kaya Haftalık mentörlük süresi" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText("0 sa: tüm süre ekip çalışmasına"));
+    await user.click(
+      screen.getByRole("button", { name: "Kararı kaydet ve bildir" }),
+    );
+    const cancel = screen.getByRole("button", { name: "Vazgeç" });
+    await waitFor(() => expect(cancel).toBeDisabled());
+
+    act(() => {
+      finish({ programId: PROGRAM, pendingCount: 0, statements: [] });
+    });
+    expect(
+      await screen.findByText("Karar bekleyen açıklama yok."),
+    ).toBeInTheDocument();
   });
 
   it("checks typed hours and reopens the test only while Prism waits for a decision", async () => {
