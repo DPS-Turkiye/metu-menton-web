@@ -7,6 +7,7 @@ import { IskurTaskStatus } from "@/interfaces/iskur-tasks";
 import { ClientApiError } from "@/lib/client/api";
 import {
   deleteIskurTask,
+  downloadIskurTaskOutput,
   getIskurTask,
   removeIskurTaskOutput,
   updateIskurTask,
@@ -39,8 +40,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/lib/client/iskur-tasks", () => ({
   deleteIskurTask: vi.fn(),
   getIskurTask: vi.fn(),
-  iskurTaskOutputHref: (taskId: string, outputId: string) =>
-    `/files/${taskId}/${outputId}`,
+  downloadIskurTaskOutput: vi.fn(async () => undefined),
   removeIskurTaskOutput: vi.fn(),
   updateIskurTask: vi.fn(),
   uploadIskurTaskOutput: vi.fn(),
@@ -226,11 +226,16 @@ describe("IskurTaskDetailView", () => {
       expect(uploadIskurTaskOutput).toHaveBeenCalledWith(TASK_ID, file),
     );
 
-    const link = await screen.findByRole("link", {
-      name: "afis-oneri.pdf",
-    });
-    expect(link).toHaveAttribute("href", `/files/${TASK_ID}/${OUTPUT_ID}`);
-    expect(link).toHaveAttribute("download");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "afis-oneri.pdf" }),
+    );
+    await waitFor(() =>
+      expect(downloadIskurTaskOutput).toHaveBeenCalledWith(
+        TASK_ID,
+        OUTPUT_ID,
+        "afis-oneri.pdf",
+      ),
+    );
     expect(screen.getByText(/^2 MB · /)).toBeInTheDocument();
 
     await user.click(
@@ -265,7 +270,7 @@ describe("IskurTaskDetailView", () => {
       await screen.findByText(/Bu göreve en fazla 5 dosya eklenebilir/),
     ).toBeInTheDocument();
     expect(
-      screen.getAllByRole("link", { name: /^rapor-\d\.pdf$/ }),
+      screen.getAllByRole("button", { name: /^rapor-\d\.pdf$/ }),
     ).toHaveLength(5);
     expect(screen.getByRole("button", { name: "Dosya ekle" })).toBeDisabled();
     expect(fileInput()).toBeDisabled();
@@ -286,10 +291,10 @@ describe("IskurTaskDetailView", () => {
     renderWithQueryClient(<IskurTaskDetailView taskId={TASK_ID} />);
 
     expect(
-      await screen.findByRole("link", {
+      await screen.findByRole("button", {
         name: "afis-oneri.pdf",
       }),
-    ).toHaveAttribute("href", `/files/${TASK_ID}/${OUTPUT_ID}`);
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Dosya ekle" }),
     ).not.toBeInTheDocument();
