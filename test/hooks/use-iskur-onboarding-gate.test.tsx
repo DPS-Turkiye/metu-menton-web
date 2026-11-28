@@ -50,6 +50,18 @@ describe("useIskurOnboardingGate", () => {
     expect(result.current.holding).toBe(true);
   });
 
+  it("asks again when the first read fails for a passing reason, and holds the page meanwhile", async () => {
+    vi.mocked(getIskurOnboarding)
+      .mockRejectedValueOnce(new ClientApiError("Too many requests", 429))
+      .mockResolvedValueOnce(onboarding(emptyForm()));
+    const { result } = renderGate();
+    await waitFor(() => expect(getIskurOnboarding).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith(ISKUR_ONBOARDING_HREF),
+    );
+    expect(result.current.holding).toBe(true);
+  });
+
   it("lets an intern who sent the form through", async () => {
     vi.mocked(getIskurOnboarding).mockResolvedValue(
       onboarding(completeForm({ submittedAt: "2026-11-19T10:00:00Z" })),
@@ -65,10 +77,15 @@ describe("useIskurOnboardingGate", () => {
     );
     const notIntern = renderGate();
     await waitFor(() => expect(notIntern.result.current.holding).toBe(false));
+    // A 404 is an answer, not a failure: it is not asked again.
+    expect(getIskurOnboarding).toHaveBeenCalledTimes(1);
 
-    vi.mocked(getIskurOnboarding).mockRejectedValueOnce(new Error("down"));
+    vi.mocked(getIskurOnboarding).mockRejectedValue(new Error("down"));
     const down = renderGate();
-    await waitFor(() => expect(down.result.current.holding).toBe(false));
+    await waitFor(() => expect(down.result.current.holding).toBe(false), {
+      timeout: 3_000,
+    });
+    expect(getIskurOnboarding).toHaveBeenCalledTimes(4);
     expect(replace).not.toHaveBeenCalled();
   });
 
