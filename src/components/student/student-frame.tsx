@@ -63,6 +63,7 @@ export function StudentFrame({ children }: { children: ReactNode }) {
       roleLabel={t("student")}
       headerExtras={<IskurMessagesMenu />}
       notificationHref={studentNotificationHref}
+      tourHeld={onboardingGate.holding}
     >
       {onboardingGate.holding ? null : children}
     </RoleFrame>

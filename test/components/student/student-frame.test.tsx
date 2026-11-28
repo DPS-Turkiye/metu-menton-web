@@ -66,9 +66,9 @@ vi.mock("@/components/iskur/iskur-messages-menu", () => ({
 vi.mock("@/lib/client/program-features", () => ({
   getMyProgramFeatures: vi.fn(),
 }));
-// The tour has its own tests (test/components/product-tour); here it would only open over the menus.
+// The tour has its own tests (test/components/product-tour); here only whether the frame mounts it.
 vi.mock("@/components/product-tour/product-tour", () => ({
-  ProductTour: () => null,
+  ProductTour: () => <p>Karşılama turu</p>,
 }));
 
 function desktopNav(name: string) {
@@ -178,10 +178,18 @@ describe("StudentFrame", () => {
     ).toBeInTheDocument();
   });
 
+  it("opens the welcome tour once the İŞKUR onboarding gate lets the student in", () => {
+    renderWithQueryClient(<StudentFrame>Ana Sayfa içeriği</StudentFrame>);
+    expect(screen.getByText("Ana Sayfa içeriği")).toBeInTheDocument();
+    expect(screen.getByText("Karşılama turu")).toBeInTheDocument();
+  });
+
   it("holds the page, but not the menu, while the İŞKUR onboarding gate decides", () => {
     onboardingHolding = true;
     renderWithQueryClient(<StudentFrame>Ana Sayfa içeriği</StudentFrame>);
     expect(screen.queryByText("Ana Sayfa içeriği")).toBeNull();
+    // A new intern is about to be sent to the form: the welcome tour must not open over the page first.
+    expect(screen.queryByText("Karşılama turu")).toBeNull();
     expect(
       within(desktopNav("Öğrenci menüsü")).getByRole("link", {
         name: "Ana Sayfa",
