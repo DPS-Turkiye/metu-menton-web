@@ -26,6 +26,10 @@ describe("useIskurTeamReveal", () => {
     expect(result.current.provisional).toBe(true);
     expect(result.current.leads).toBe(false);
     expect(result.current.groups).toHaveLength(2);
+    expect(result.current.intro).toEqual({
+      key: "introMember",
+      leader: "Zeynep Kaya",
+    });
   });
 
   it("knows a leader with a final placement", async () => {
@@ -45,6 +49,7 @@ describe("useIskurTeamReveal", () => {
     await waitFor(() => expect(result.current.placement).not.toBeNull());
     expect(result.current.provisional).toBe(false);
     expect(result.current.leads).toBe(true);
+    expect(result.current.intro).toEqual({ key: "introFinal" });
   });
 
   it("shows nothing to someone who is not an intern", async () => {
@@ -56,5 +61,6 @@ describe("useIskurTeamReveal", () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.reveal).toBeNull();
     expect(result.current.groups).toEqual([]);
+    expect(result.current.intro).toBeNull();
   });
 });

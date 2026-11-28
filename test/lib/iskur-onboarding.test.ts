@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { IskurSkillLevel } from "@/interfaces/iskur-onboarding";
-import { IskurTeamRole } from "@/interfaces/iskur-workspace";
+import {
+  IskurPlacementStatus,
+  IskurTeamRole,
+} from "@/interfaces/iskur-workspace";
 import { Weekday } from "@/interfaces/mentor";
 import {
   askedSkillGroups,
@@ -21,6 +24,7 @@ import {
   rangeMinutes,
   remainingIskurDays,
   revealGroups,
+  revealIntro,
   scheduledDays,
   scheduleMatches,
   scheduleMinutes,
@@ -467,6 +471,33 @@ describe("İŞKUR documents and the team", () => {
       leader: null,
       members: [orphan],
     });
+  });
+
+  it("opens Ekibim with the sentence that fits the placement", () => {
+    const leader = { userId: "l1", fullName: "Zeynep Kaya" };
+    const trial = {
+      status: IskurPlacementStatus.Provisional,
+      myRole: IskurTeamRole.Member,
+      myLeader: leader,
+    };
+    expect(revealIntro(trial)).toEqual({
+      key: "introMember",
+      leader: "Zeynep Kaya",
+    });
+    expect(revealIntro({ ...trial, myLeader: null })).toEqual({
+      key: "introNoLeader",
+    });
+    expect(revealIntro({ ...trial, myRole: IskurTeamRole.Leader })).toEqual({
+      key: "introLeader",
+    });
+    // A final placement says so, whoever leads.
+    expect(
+      revealIntro({
+        status: IskurPlacementStatus.Final,
+        myRole: IskurTeamRole.Leader,
+        myLeader: null,
+      }),
+    ).toEqual({ key: "introFinal" });
   });
 
   it("scores each chosen unit by the intern's own skill levels for the placement dialog", () => {

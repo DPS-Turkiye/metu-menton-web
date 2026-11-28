@@ -8,14 +8,14 @@ import {
 } from "@/interfaces/iskur-workspace";
 import { ClientApiError } from "@/lib/client/api";
 import { getIskurTeamReveal } from "@/lib/client/iskur-onboarding";
-import { revealGroups } from "@/lib/iskur-onboarding";
+import { revealGroups, revealIntro } from "@/lib/iskur-onboarding";
 
 export const iskurTeamRevealQueryKey = ["iskur-team-reveal"] as const;
 
 const NOT_FOUND = 404;
 
 /**
- * "Ekibin belli oldu" on the student's Ana Sayfa (Figma 05). Someone who is not an İŞKUR intern gets nothing: the
+ * The intern's team on the student's Ana Sayfa ("Ekibim", Figma 6.1, with 5.7's details). Someone who is not an İŞKUR intern gets nothing: the
  * backend answers 404 and the home shows its usual content.
  */
 export function useIskurTeamReveal() {
@@ -41,5 +41,6 @@ export function useIskurTeamReveal() {
     provisional: placement?.status === IskurPlacementStatus.Provisional,
     leads: placement?.myRole === IskurTeamRole.Leader,
     groups: placement ? revealGroups(placement.team.people) : [],
+    intro: placement ? revealIntro(placement) : null,
   };
 }

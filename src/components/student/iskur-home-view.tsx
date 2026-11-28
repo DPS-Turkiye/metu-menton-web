@@ -9,6 +9,11 @@ import {
   IskurChannelsCard,
   IskurChannelsOpenedAlert,
 } from "@/components/iskur/iskur-channels-card";
+import {
+  IskurAskCard,
+  IskurTeamCard,
+  IskurTeamStatus,
+} from "@/components/iskur/team-reveal";
 import { ProfilePictureLink } from "@/components/people/profile-picture-link";
 import { StudentHomeView } from "@/components/student/home-view";
 import { SectionHeader } from "@/components/student/ia/ui";
@@ -27,25 +32,29 @@ import { formatDateTime, initials } from "@/lib/utils";
 import { IskurHomeMode } from "@/types/iskur-student";
 
 /**
- * Ana Sayfa for İŞKUR students, peer mentors and students who may become one: the shared student home with "Mentorluk verdiğim" in the main
- * column and "Mentor profilin" (or a step towards it) in the side column. Everyone else gets the shared home.
+ * Ana Sayfa for İŞKUR students, peer mentors and students who may become one (Figma 6.1): the week's to-dos, the
+ * hours and "Kime sorarım?" in the main column; "Ekibim" and the mentor card beside them. A form not sent or a
+ * placement still to come shows above both columns. Everyone else gets the shared home.
  */
 export function IskurHomeView() {
   const home = useIskurHome();
-  if (home.mode === IskurHomeMode.None) return <StudentHomeView />;
   return (
     <StudentHomeView
-      top={<IskurThisWeekCard />}
+      top={<IskurTeamStatus />}
       main={
         <>
+          {home.pending ? <div aria-hidden /> : null}
           <IskurChannelsOpenedAlert />
+          {home.showsWeek ? <IskurThisWeekCard /> : null}
           {home.mode === IskurHomeMode.Mentor ? <Giving home={home} /> : null}
+          <IskurAskCard />
         </>
       }
       aside={
         <>
-          <IskurChannelsCard />
-          <MentorSide home={home} />
+          <IskurTeamCard />
+          {home.showsChannelCard ? <IskurChannelsCard /> : null}
+          {home.mode === IskurHomeMode.None ? null : <MentorSide home={home} />}
         </>
       }
     />

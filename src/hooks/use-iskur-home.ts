@@ -63,15 +63,23 @@ export function useIskurHome() {
   const decision = usePeerRequestDecision();
   const loaded = received.query.data !== undefined;
   // Shares the team reveal's query: an İŞKUR intern works before the badge, so the training card says it is optional.
-  const iskurIntern = useIskurTeamReveal().reveal !== null;
+  const { reveal, placement, isLoading: revealLoading } = useIskurTeamReveal();
+  const iskurIntern = reveal !== null;
+  // Nothing until the profile answers (or if it fails), so a published mentor never sees the "create your profile" card.
+  const mode =
+    gate.isLoading || profile.isLoading || profile.error
+      ? IskurHomeMode.None
+      : iskurHomeMode(gate.state, hasProfile);
   return {
-    // Nothing until the profile answers (or if it fails), so a published mentor never sees the "create your profile" card.
-    mode:
-      gate.isLoading || profile.isLoading || profile.error
-        ? IskurHomeMode.None
-        : iskurHomeMode(gate.state, hasProfile),
+    mode,
     profile: profile.data ?? null,
     iskurIntern,
+    /** The side column's channel card, until a placement shows them in "Ekibim"; not before the reveal answers. */
+    showsChannelCard: !revealLoading && placement === null,
+    /** The İŞKUR main blocks may still come: hold the main column so the layout does not jump when they do. */
+    pending: revealLoading,
+    /** "Yapılacaklar" and "Bu Haftam": an intern's week does not wait for the optional badge. */
+    showsWeek: mode !== IskurHomeMode.None || iskurIntern,
     /** The first waiting requests; the rest are counted behind "Mentorluk Ver". */
     waiting: received.waiting.slice(0, HOME_WAITING_SHOWN),
     moreWaiting: Math.max(0, received.waiting.length - HOME_WAITING_SHOWN),

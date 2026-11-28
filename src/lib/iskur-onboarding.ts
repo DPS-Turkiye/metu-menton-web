@@ -6,11 +6,15 @@ import {
   type IskurOnboardingForm,
   type IskurOnboardingInput,
   type IskurOnboardingUnit,
+  type IskurRevealPlacement,
   type IskurScheduleRange,
   type IskurSkill,
   type IskurTeamMember,
 } from "@/interfaces/iskur-onboarding";
-import { IskurTeamRole } from "@/interfaces/iskur-workspace";
+import {
+  IskurPlacementStatus,
+  IskurTeamRole,
+} from "@/interfaces/iskur-workspace";
 import { WEEKDAY_ORDER, type Weekday } from "@/interfaces/mentor";
 import { ISKUR_MINUTES_PER_DAY } from "@/lib/iskur-workspace";
 import { withoutKeys } from "@/lib/keyed-list";
@@ -331,6 +335,27 @@ export function stepComplete(
         (eligibility.eligible && leadershipAnswered(form))
       );
   }
+}
+
+/** The sentence under the team's name on Ana Sayfa's "Ekibim" (`iskurOnboarding.reveal.*`), with the leader it names. */
+export type IskurRevealIntro =
+  | { key: "introMember"; leader: string }
+  | { key: "introFinal" | "introLeader" | "introNoLeader" };
+
+/**
+ * A final placement says so; during the trial a leader is told they lead, a member hears who their leader is, and
+ * someone without a leader yet is told it comes after the trial.
+ */
+export function revealIntro(
+  placement: Pick<IskurRevealPlacement, "status" | "myRole" | "myLeader">,
+): IskurRevealIntro {
+  if (placement.status === IskurPlacementStatus.Final) {
+    return { key: "introFinal" };
+  }
+  if (placement.myRole === IskurTeamRole.Leader) return { key: "introLeader" };
+  return placement.myLeader
+    ? { key: "introMember", leader: placement.myLeader.fullName }
+    : { key: "introNoLeader" };
 }
 
 /** A leader with their sub-group, as "Ekibin" lists them (Figma 05); `leader` is null for members without one. */
