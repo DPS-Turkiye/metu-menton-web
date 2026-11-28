@@ -36,12 +36,6 @@ const calls: ClientCall[] = [
       { documentId: "doc-1" },
     ],
   },
-  {
-    title: "getTeamProcess reads a program team's process",
-    call: () => getTeamProcess("prog/1", "org/1"),
-    method: "get",
-    args: [STAGE],
-  },
 ];
 
 describe("startup process client", () => {

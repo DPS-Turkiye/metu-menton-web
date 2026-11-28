@@ -10,7 +10,7 @@ import {
 import { backendHttp, withToken } from "@/lib/client/backend-http";
 import { getPublicBackendUrl } from "@/lib/const";
 import { currentIdToken } from "@/lib/firebase/auth";
-import { httpClient, UPLOAD_TIMEOUT_MS } from "@/lib/http-client";
+import { UPLOAD_TIMEOUT_MS } from "@/lib/http-client";
 
 export type StoredDocument = {
   id: string;
@@ -72,7 +72,7 @@ export async function postUpload<T>(
   }
 
   const post = (url: string) =>
-    httpClient.post<T>(url, data, {
+    backendHttp.post<T>(url, data, {
       headers: { Authorization: `Bearer ${token}` },
       timeout: UPLOAD_TIMEOUT_MS,
     });

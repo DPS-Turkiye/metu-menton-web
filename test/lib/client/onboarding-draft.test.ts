@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { OnboardingDraftKind } from "@/interfaces/onboarding-draft";
+import type { OnboardingDraftKind } from "@/interfaces/onboarding-draft";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
   clearOnboardingDraft,
@@ -19,8 +19,9 @@ vi.mock("@/lib/client/backend-http", async () =>
 
 // Onboarding runs before any session exists: every call carries the Firebase token it is given.
 const TOKEN = { headers: { Authorization: "Bearer id-token" } };
+const MENTOR_ONBOARDING: OnboardingDraftKind = "mentor-onboarding";
 const draft = {
-  kind: OnboardingDraftKind.MentorOnboarding,
+  kind: MENTOR_ONBOARDING,
   step: "3",
   payload: { expertise: ["Finans"] },
 };

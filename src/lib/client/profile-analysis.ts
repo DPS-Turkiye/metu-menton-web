@@ -12,7 +12,7 @@ import {
   getPublicBackendUrl,
   STARTUP_IMPORT_CONSENT_TEXT_VERSION,
 } from "@/lib/const";
-import { httpClient, UPLOAD_TIMEOUT_MS } from "@/lib/http-client";
+import { UPLOAD_TIMEOUT_MS } from "@/lib/http-client";
 
 async function uploadConfig() {
   return { headers: await bearerHeader(), timeout: UPLOAD_TIMEOUT_MS };
@@ -51,7 +51,7 @@ export async function uploadProfileAnalysis(input: {
   });
   if (input.appUserId) query.set("appUserId", input.appUserId);
   return requireSuccess(
-    await httpClient.post<ProfileAnalysis>(
+    await backendHttp.post<ProfileAnalysis>(
       `${getPublicBackendUrl()}/api/profile-analyses?${query}`,
       data,
       await uploadConfig(),
@@ -154,7 +154,7 @@ export async function parseStoredCv(
     consentTextVersion: CV_CONSENT_TEXT_VERSION,
   });
   return requireSuccess(
-    await httpClient.post<ParsedCvProfile>(
+    await backendHttp.post<ParsedCvProfile>(
       `${getPublicBackendUrl()}/api/profile-analyses/preview/documents/${encodeURIComponent(documentId)}?${query}`,
       undefined,
       await uploadConfig(),
@@ -175,7 +175,7 @@ export async function parseCv(
     consentTextVersion: CV_CONSENT_TEXT_VERSION,
   });
   return requireSuccess(
-    await httpClient.post<ParsedCvProfile>(
+    await backendHttp.post<ParsedCvProfile>(
       `${getPublicBackendUrl()}/api/profile-analyses/preview?${query}`,
       data,
       await uploadConfig(),
