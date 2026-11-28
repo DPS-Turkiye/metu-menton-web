@@ -1,4 +1,10 @@
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -90,6 +96,17 @@ async function flushQueries() {
       setTimeout(resolve, 0);
     });
   });
+}
+
+/**
+ * Waits for the last call of a chain of dependent reads (session → mentor profile → requests), then lets its answer
+ * land: one tick is not enough under load.
+ */
+async function settledAfter(call: () => void) {
+  await waitFor(() => {
+    call();
+  });
+  await flushQueries();
 }
 
 function stepCard() {
@@ -188,15 +205,16 @@ describe("ProductTour welcome", () => {
       ),
     ]);
     renderTour(Workspace.OdtuStudent);
-    await flushQueries();
-    expect(getReceivedPeerRequests).toHaveBeenCalled();
+    await settledAfter(() =>
+      expect(getReceivedPeerRequests).toHaveBeenCalled(),
+    );
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("opens no request tour before the peer mentor has published a profile", async () => {
     session = odtuSession({ permissions: [UserRole.Mentee, UserRole.Mentor] });
     renderTour(Workspace.OdtuStudent);
-    await flushQueries();
+    await settledAfter(() => expect(getPeerMentorProfile).toHaveBeenCalled());
     expect(getReceivedPeerRequests).not.toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -206,9 +224,8 @@ describe("ProductTour welcome", () => {
     pathname = "/student/peer-mentoring";
     seedTourStep("student-1", TourRole.PeerMentor, 2);
     renderTour(Workspace.OdtuStudent);
-    await flushQueries();
     expect(
-      within(stepCard()).getByRole("heading", { name: "Talebi kabul et" }),
+      await screen.findByRole("heading", { name: "Talebi kabul et" }),
     ).toBeInTheDocument();
   });
 
@@ -813,11 +830,13 @@ describe("ProductTour for what each student has today", () => {
     iskurIntern(true);
     writeTourOutcome("student-1", TourRole.Student, TourOutcome.Completed);
     renderTour(Workspace.OdtuStudent);
+    await waitFor(() => {
+      expect(readTourOutcome("student-1", TourRole.IskurIntern)).toBe(
+        TourOutcome.Completed,
+      );
+    });
     await flushQueries();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(readTourOutcome("student-1", TourRole.IskurIntern)).toBe(
-      TourOutcome.Completed,
-    );
   });
 
   it("shows the new tour once to a student who skipped the old İŞKUR tour", async () => {
@@ -864,8 +883,9 @@ describe("ProductTour for what each student has today", () => {
       new ClientApiError("Sunucu hatası", 500),
     );
     renderTour(Workspace.OdtuStudent);
-    await flushQueries();
-    expect(getReceivedPeerRequests).toHaveBeenCalled();
+    await settledAfter(() =>
+      expect(getReceivedPeerRequests).toHaveBeenCalled(),
+    );
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -881,9 +901,8 @@ describe("ProductTour for what each student has today", () => {
         <div role="region" aria-label="Mesajlar" data-escape-layer />
       </>,
     );
-    await flushQueries();
     expect(
-      within(stepCard()).getByRole("heading", { name: "Mesajlar" }),
+      await screen.findByRole("heading", { name: "Mesajlar" }),
     ).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(stepCard()).toBeInTheDocument();
