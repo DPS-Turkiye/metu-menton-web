@@ -294,6 +294,29 @@ describe("StudentHomeView", () => {
     expect(screen.getByText("Yan blok")).toBeVisible();
   });
 
+  it("puts another edition's main blocks ahead of the suggested mentors", () => {
+    homeReturns({ mentors: [itemAt(PEER_MENTORS_FIXTURE, 0)] });
+    renderWithQueryClient(<StudentHomeView main={<p>Yapılacaklar blok</p>} />);
+    const mentors = screen.getByRole("region", {
+      name: "Sana önerilen mentorlar",
+    });
+    expect(
+      screen.getByText("Yapılacaklar blok").compareDocumentPosition(mentors) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("lets the side blocks share the width when nothing fills the main column", () => {
+    homeReturns({ mentors: [] });
+    const { container } = renderWithQueryClient(
+      <StudentHomeView main={null} aside={<p>Yan blok</p>} />,
+    );
+    const main = container.querySelector(".peer");
+    // The layout switches on CSS (:empty), so the main column must render no node at all when it has nothing.
+    expect(main).toBeEmptyDOMElement();
+    expect(screen.getByText("Yan blok")).toBeVisible();
+  });
+
   it("shows only the loading note until the data is in", () => {
     homeReturns({ ready: false, isLoading: true, greeting: null });
     renderWithQueryClient(<StudentHomeView />);

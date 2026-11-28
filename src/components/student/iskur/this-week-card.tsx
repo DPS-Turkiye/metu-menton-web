@@ -51,6 +51,7 @@ export function IskurThisWeekCard() {
       <IskurToday state={state} />
       <section
         aria-labelledby="iskur-this-week"
+        data-tour="iskur-this-week"
         className="rounded-card border border-border-default bg-background-surface p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -65,13 +66,15 @@ export function IskurThisWeekCard() {
             >
               {t("team")}
             </Button>
-            <Button
-              size={ButtonSize.Small}
-              variant={ButtonVariant.Secondary}
-              href={iskurWorkLogHref(week.weekStart)}
-            >
-              {t("openLog")}
-            </Button>
+            <span data-tour="iskur-work-log">
+              <Button
+                size={ButtonSize.Small}
+                variant={ButtonVariant.Secondary}
+                href={iskurWorkLogHref(week.weekStart)}
+              >
+                {t("openLog")}
+              </Button>
+            </span>
           </div>
         </div>
 
@@ -124,7 +127,11 @@ export function IskurThisWeekCard() {
 function IskurToday({ state }: { state: ThisWeek }) {
   const t = useTranslations("iskurToday");
   return (
-    <section aria-labelledby="iskur-today" className="flex flex-col gap-3.5">
+    <section
+      aria-labelledby="iskur-today"
+      data-tour="iskur-todo"
+      className="flex flex-col gap-3.5"
+    >
       <h2
         id="iskur-today"
         className="flex items-baseline gap-2 type-h3 text-text-primary"
