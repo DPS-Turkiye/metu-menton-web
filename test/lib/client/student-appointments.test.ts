@@ -37,9 +37,11 @@ beforeEach(() => {
   });
 });
 
-it("reads the student's appointments from the app's own API", async () => {
+it("reads the student's peer-mentoring sessions from the backend", async () => {
   expect(await getStudentAppointments(true)).toEqual(STUDENT_APPOINTMENTS);
-  expect(httpClient.get).toHaveBeenCalledWith("/api/student/appointments");
+  expect(backendHttp.get).toHaveBeenCalledWith(
+    "/api/peer-mentoring/appointments",
+  );
 });
 
 it("adds the Office Hours requests after the peer sessions", async () => {

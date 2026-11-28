@@ -1,30 +1,42 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProgramFeature } from "@/interfaces/program";
+import { backendHttp } from "@/lib/client/backend-http";
 import { getMyProgramFeatures } from "@/lib/client/program-features";
-import { httpClient } from "@/lib/http-client";
-import { createAxiosResponse } from "@test/fixtures/health";
+import { SIGNED_IN_USER_ID } from "@test/mocks/backend-http";
 
-vi.mock("@/lib/http-client", () => ({ httpClient: { get: vi.fn() } }));
+vi.mock("@/lib/client/backend-http", async () =>
+  (await import("@test/mocks/backend-http")).backendHttpMock(),
+);
+
+beforeEach(() => vi.clearAllMocks());
 
 describe("getMyProgramFeatures", () => {
-  it("reads the signed-in person's features", async () => {
-    vi.mocked(httpClient.get).mockResolvedValue(
-      createAxiosResponse(
-        { programFeatures: [ProgramFeature.OfficeHours] },
-        200,
-      ),
-    );
+  it("reads the features from the signed-in person's own account", async () => {
+    vi.mocked(backendHttp.get).mockResolvedValue({
+      status: 200,
+      data: {
+        programFeatures: [ProgramFeature.OfficeHours, "SOMETHING_NEW"],
+      },
+    });
     await expect(getMyProgramFeatures()).resolves.toEqual([
       ProgramFeature.OfficeHours,
     ]);
-    expect(httpClient.get).toHaveBeenCalledWith("/api/me/program-features");
+    expect(backendHttp.get).toHaveBeenCalledWith(
+      `/api/users/${encodeURIComponent(SIGNED_IN_USER_ID)}`,
+    );
   });
 
-  it("throws the route's refusal", async () => {
-    vi.mocked(httpClient.get).mockResolvedValue(
-      createAxiosResponse({ message: "Oturum gerekli." }, 401),
-    );
+  it("answers null when the account does not say", async () => {
+    vi.mocked(backendHttp.get).mockResolvedValue({ status: 200, data: {} });
+    await expect(getMyProgramFeatures()).resolves.toBeNull();
+  });
+
+  it("throws the backend's refusal", async () => {
+    vi.mocked(backendHttp.get).mockResolvedValue({
+      status: 401,
+      data: { message: "Oturum gerekli." },
+    });
     await expect(getMyProgramFeatures()).rejects.toThrow();
   });
 });
