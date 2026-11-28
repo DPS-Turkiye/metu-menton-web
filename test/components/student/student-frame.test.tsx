@@ -43,6 +43,10 @@ const researchAssistant: AppSession = {
   edition: Edition.Odtu,
 };
 let session: AppSession = odtuStudent;
+let onboardingHolding = false;
+vi.mock("@/hooks/use-iskur-onboarding-gate", () => ({
+  useIskurOnboardingGate: () => ({ holding: onboardingHolding }),
+}));
 vi.mock("next/navigation", () => ({
   usePathname: () => pathname,
   useRouter: () => ({ replace }),
@@ -73,6 +77,7 @@ function desktopNav(name: string) {
 
 beforeEach(() => {
   session = odtuStudent;
+  onboardingHolding = false;
   replace.mockClear();
   vi.mocked(getMyProgramFeatures).mockResolvedValue([
     ProgramFeature.PeerMentoring,
@@ -170,6 +175,17 @@ describe("StudentFrame", () => {
     ).toBeInTheDocument();
     expect(
       within(nav).getByRole("link", { name: "Office Hours" }),
+    ).toBeInTheDocument();
+  });
+
+  it("holds the page, but not the menu, while the İŞKUR onboarding gate decides", () => {
+    onboardingHolding = true;
+    renderWithQueryClient(<StudentFrame>Ana Sayfa içeriği</StudentFrame>);
+    expect(screen.queryByText("Ana Sayfa içeriği")).toBeNull();
+    expect(
+      within(desktopNav("Öğrenci menüsü")).getByRole("link", {
+        name: "Ana Sayfa",
+      }),
     ).toBeInTheDocument();
   });
 

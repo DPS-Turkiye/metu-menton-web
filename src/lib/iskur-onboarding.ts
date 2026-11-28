@@ -3,6 +3,7 @@ import {
   IskurTeamRolePreference,
   type IskurApplication,
   type IskurApplications,
+  type IskurOnboarding,
   type IskurOnboardingForm,
   type IskurOnboardingInput,
   type IskurOnboardingUnit,
@@ -29,6 +30,28 @@ import type { IskurPlacementPreference } from "@/types/iskur-workspace";
 export const ISKUR_ONBOARDING_HREF = "/iskur/onboarding";
 /** Set by "Sonra hatırlat"; lasts until the browser closes, so the form is asked for again next time. */
 export const ISKUR_ONBOARDING_LATER_COOKIE = "iskur_onboarding_later";
+
+/** Whether "Sonra hatırlat" was chosen in this browser session, read from a `document.cookie` string. */
+export function iskurOnboardingDeferred(cookies: string): boolean {
+  return cookies
+    .split(";")
+    .some((cookie) =>
+      cookie.trim().startsWith(`${ISKUR_ONBOARDING_LATER_COOKIE}=`),
+    );
+}
+
+/**
+ * Where a student page sends a new İŞKUR intern instead: the onboarding form, until they send it. Nobody else is
+ * sent anywhere: the backend has no form for a student who is not an intern, and a form it could not read never
+ * locks anyone out of their pages.
+ */
+export function iskurOnboardingGateTarget(
+  onboarding: IskurOnboarding | undefined,
+  deferred: boolean,
+): string | null {
+  if (deferred || onboarding === undefined) return null;
+  return onboarding.form.submittedAt === null ? ISKUR_ONBOARDING_HREF : null;
+}
 /** What the form says about the default structure's four units; a unit the coordinators renamed has no text. */
 export enum IskurUnitText {
   Creative = "creative",
