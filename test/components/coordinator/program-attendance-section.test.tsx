@@ -2,7 +2,11 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProgramAttendanceSection } from "@/components/coordinator/program-attendance-section";
-import { getProgramAttendance } from "@/lib/client/program-attendance";
+import { SessionsExportFormat } from "@/interfaces/program-report";
+import {
+  downloadProgramAttendance,
+  getProgramAttendance,
+} from "@/lib/client/program-attendance";
 import { attendanceReport } from "@test/fixtures/program-attendance";
 import { renderWithQueryClient } from "@test/test-utils";
 

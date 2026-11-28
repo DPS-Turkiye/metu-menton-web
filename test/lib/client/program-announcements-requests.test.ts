@@ -1,6 +1,5 @@
 import { beforeEach, describe, vi } from "vitest";
 
-import { AnnouncementAudience } from "@/interfaces/program-announcement";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
   getMyAnnouncements,
@@ -28,17 +27,10 @@ const calls: ClientCall[] = [
     args: [`${P}/announcements`],
   },
   {
-    title: "postProgramAnnouncement posts the text for its audience",
-    call: () =>
-      postProgramAnnouncement(PROGRAM, {
-        body: "Yarın demo günü",
-        audience: AnnouncementAudience.Mentors,
-      }),
+    title: "postProgramAnnouncement posts the text",
+    call: () => postProgramAnnouncement(PROGRAM, "Yarın demo günü"),
     method: "post",
-    args: [
-      `${P}/announcements`,
-      { body: "Yarın demo günü", audience: AnnouncementAudience.Mentors },
-    ],
+    args: [`${P}/announcements`, { body: "Yarın demo günü" }],
   },
   {
     title: "getMyAnnouncements reads the announcements meant for the caller",
