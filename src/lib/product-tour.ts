@@ -1,8 +1,11 @@
+import type { IskurTeamReveal } from "@/interfaces/iskur-onboarding";
 import { Workspace } from "@/interfaces/workspace";
 import {
   CardPlacement,
+  IskurStage,
   TourAdvance,
   TourAnchor,
+  TourNeed,
   TourRole,
   TourStepKey,
   type Box,
@@ -57,8 +60,8 @@ export const TOURS: Readonly<Record<TourRole, TourDefinition>> = {
       },
     ],
   },
-  [TourRole.IskurStudent]: {
-    role: TourRole.IskurStudent,
+  [TourRole.PeerMentor]: {
+    role: TourRole.PeerMentor,
     workspace: Workspace.OdtuStudent,
     home: STUDENT_HOME,
     exit: STUDENT_HOME,
@@ -85,6 +88,91 @@ export const TOURS: Readonly<Record<TourRole, TourDefinition>> = {
         anchor: TourAnchor.AppointmentsFirstRow,
         advance: TourAdvance.Finish,
         route: STUDENT_APPOINTMENTS,
+      },
+    ],
+  },
+  [TourRole.IskurNewcomer]: {
+    role: TourRole.IskurNewcomer,
+    workspace: Workspace.OdtuStudent,
+    home: STUDENT_HOME,
+    exit: STUDENT_HOME,
+    steps: [
+      {
+        key: TourStepKey.Placement,
+        anchor: TourAnchor.IskurPlacement,
+        advance: TourAdvance.Next,
+        route: STUDENT_HOME,
+      },
+      {
+        key: TourStepKey.PeerMentoringOptional,
+        anchor: TourAnchor.NavPeerMentoring,
+        advance: TourAdvance.Next,
+        needs: TourNeed.PeerMentoring,
+      },
+      {
+        key: TourStepKey.Profile,
+        anchor: TourAnchor.NavMyProfile,
+        advance: TourAdvance.Finish,
+      },
+    ],
+  },
+  [TourRole.IskurIntern]: {
+    role: TourRole.IskurIntern,
+    workspace: Workspace.OdtuStudent,
+    home: STUDENT_HOME,
+    exit: STUDENT_HOME,
+    steps: [
+      {
+        key: TourStepKey.Team,
+        anchor: TourAnchor.IskurTeam,
+        advance: TourAdvance.Next,
+        route: STUDENT_HOME,
+      },
+      {
+        key: TourStepKey.Todo,
+        anchor: TourAnchor.IskurTodo,
+        advance: TourAdvance.Next,
+      },
+      {
+        key: TourStepKey.ThisWeek,
+        anchor: TourAnchor.IskurThisWeek,
+        advance: TourAdvance.Next,
+      },
+      {
+        key: TourStepKey.WorkLog,
+        anchor: TourAnchor.IskurWorkLog,
+        advance: TourAdvance.Click,
+      },
+      {
+        // The header is on every student page, the work log's included.
+        key: TourStepKey.Messages,
+        anchor: TourAnchor.IskurMessages,
+        advance: TourAdvance.Finish,
+      },
+    ],
+  },
+  [TourRole.PeerMentee]: {
+    role: TourRole.PeerMentee,
+    workspace: Workspace.OdtuStudent,
+    home: STUDENT_HOME,
+    exit: STUDENT_HOME,
+    steps: [
+      {
+        key: TourStepKey.FindMentors,
+        anchor: TourAnchor.NavPeerMentoring,
+        advance: TourAdvance.Click,
+        route: STUDENT_HOME,
+      },
+      {
+        key: TourStepKey.Discover,
+        anchor: TourAnchor.PeerMentorDirectory,
+        advance: TourAdvance.Next,
+        route: STUDENT_PEER_MENTORING,
+      },
+      {
+        key: TourStepKey.Appointments,
+        anchor: TourAnchor.NavMyAppointments,
+        advance: TourAdvance.Finish,
       },
     ],
   },
@@ -121,9 +209,9 @@ export const TOURS: Readonly<Record<TourRole, TourDefinition>> = {
 };
 
 /**
- * The tour that may open for this account in its workspace. A student gets one only for something they can do today:
- * Office Hours while it is open, or answering a request once they are a peer mentor with one waiting (that tour
- * comes first). Teknokent workspaces have no tour yet.
+ * The tour that may open for this account in its workspace. A student gets the one for where they are now, and only
+ * for something they can do today: answering a request waiting for them, their team's daily work, the placement,
+ * Office Hours while it is open, or finding a peer mentor. Teknokent workspaces have no tour yet.
  */
 export function tourRoleOf(
   workspace: Workspace | null,
@@ -131,8 +219,50 @@ export function tourRoleOf(
 ): TourRole | null {
   if (workspace === Workspace.OdtuAcademician) return TourRole.Academician;
   if (workspace !== Workspace.OdtuStudent) return null;
-  if (student.hasRequestToAnswer) return TourRole.IskurStudent;
-  return student.officeHoursOpen ? TourRole.Student : null;
+  if (student.hasRequestToAnswer) return TourRole.PeerMentor;
+  if (student.iskurStage === IskurStage.Placed) return TourRole.IskurIntern;
+  if (student.iskurStage === IskurStage.Newcomer) {
+    return TourRole.IskurNewcomer;
+  }
+  if (student.officeHoursOpen) return TourRole.Student;
+  return student.peerMentoringShown ? TourRole.PeerMentee : null;
+}
+
+/** Where an İŞKUR intern is, from their team reveal (null when they are not an intern). */
+export function iskurStageOf(
+  reveal: Pick<IskurTeamReveal, "placement"> | null,
+): IskurStage {
+  if (reveal === null) return IskurStage.None;
+  return reveal.placement === null ? IskurStage.Newcomer : IskurStage.Placed;
+}
+
+const LATER_TOURS: Partial<Record<TourRole, readonly TourRole[]>> = {
+  [TourRole.IskurNewcomer]: [TourRole.IskurIntern, TourRole.PeerMentor],
+  [TourRole.IskurIntern]: [TourRole.PeerMentor],
+};
+
+/**
+ * The tours an intern gets after this one, as they move on (placed in a team, then a peer mentor with a request).
+ * Once one of them is seen, an earlier one does not open by itself any more (a mentor whose requests are answered
+ * is not walked back through the placement).
+ */
+export function laterTours(role: TourRole): readonly TourRole[] {
+  return LATER_TOURS[role] ?? [];
+}
+
+/** The tour as this student gets it: without the steps whose element their screens do not have. */
+export function tourFor(
+  role: TourRole,
+  student: StudentTourFacts,
+): TourDefinition {
+  const tour = TOURS[role];
+  return {
+    ...tour,
+    steps: tour.steps.filter(
+      (step) =>
+        step.needs !== TourNeed.PeerMentoring || student.peerMentoringShown,
+    ),
+  };
 }
 
 /** Whether a tour run belongs on this workspace's pages, so a run in progress there goes on. */
@@ -403,7 +533,10 @@ const FIRST_APPOINTMENT: Illustration = {
 /** The welcome dialog's picture: students share one, academicians get the smaller "empty chairs" one. */
 export const TOUR_ILLUSTRATIONS: Readonly<Record<TourRole, Illustration>> = {
   [TourRole.Student]: FIRST_APPOINTMENT,
-  [TourRole.IskurStudent]: FIRST_APPOINTMENT,
+  [TourRole.PeerMentor]: FIRST_APPOINTMENT,
+  [TourRole.IskurNewcomer]: FIRST_APPOINTMENT,
+  [TourRole.IskurIntern]: FIRST_APPOINTMENT,
+  [TourRole.PeerMentee]: FIRST_APPOINTMENT,
   [TourRole.Academician]: {
     src: "/ia/tour/office-hours-ready.webp",
     width: 286,

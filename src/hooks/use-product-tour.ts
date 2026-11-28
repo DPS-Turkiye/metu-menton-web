@@ -1,9 +1,10 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 
 import { useAppSession } from "@/components/providers/session-provider";
+import { useIskurTeamReveal } from "@/hooks/use-iskur-team-reveal";
 import { useOfficeHoursOpen } from "@/hooks/use-office-hours-open";
 import {
   usePeerMentorProfile,
@@ -14,57 +15,86 @@ import { useAnchorShown, useTourTarget } from "@/hooks/use-tour-target";
 import { UserRole } from "@/interfaces/session";
 import { Workspace } from "@/interfaces/workspace";
 import { hasPermission } from "@/lib/permissions";
-import { isOnRoute, isTourOf, tourRoleOf, TOURS } from "@/lib/product-tour";
-import { readTourOutcome, writeTourOutcome } from "@/lib/product-tour-storage";
-import { STUDENT_OFFICE_HOURS_HREF } from "@/lib/student-features";
+import {
+  iskurStageOf,
+  isOnRoute,
+  isTourOf,
+  tourFor,
+  tourRoleOf,
+} from "@/lib/product-tour";
+import {
+  settleLegacyTour,
+  tourSeen,
+  writeTourOutcome,
+} from "@/lib/product-tour-storage";
+import {
+  STUDENT_OFFICE_HOURS_HREF,
+  STUDENT_PEER_MENTORING_HREF,
+} from "@/lib/student-features";
 import { useProductTourStore } from "@/stores/product-tour-store";
 import {
+  IskurStage,
   TourAdvance,
   TourOutcome,
   TourPhase,
   type StudentTourFacts,
 } from "@/types/product-tour";
 
+/** An academician's tour asks nothing about students. */
 const NO_STUDENT_FACTS: StudentTourFacts = {
+  iskurStage: IskurStage.None,
+  peerMentoringShown: false,
   officeHoursOpen: false,
   hasRequestToAnswer: false,
 };
 
 /**
- * What an ODTÜ student can do today that a tour could show, once it is known; null while it is still loading.
- * Nothing is fetched outside the student workspace, and the mentor's requests only for a peer mentor.
+ * What an ODTÜ student can do today that a tour could show, once it is known; null while it is still loading or
+ * could not be read (no tour is better than the wrong one). Nothing is fetched outside the student workspace, and
+ * the mentor's requests only for a peer mentor.
  */
 function useStudentTourFacts(student: boolean): StudentTourFacts | null {
   const session = useAppSession();
   const officeHours = useOfficeHoursOpen();
   const features = useStudentFeatures(student);
+  const team = useIskurTeamReveal(student);
   // The badge puts the mentor role in the session, which is what lets the backend show the requests.
   const mentor = student && hasPermission(session, UserRole.Mentor);
   const profile = usePeerMentorProfile(mentor);
   const published = Boolean(profile.data);
   const received = useReceivedPeerRequests(published);
-  const loading =
+  const unknown =
     !officeHours.settled ||
     !features.settled ||
+    team.isPending ||
+    team.failed ||
     (mentor && profile.isPending) ||
     (published && received.query.isPending);
-  if (!student || loading) return null;
+  if (!student || unknown) return null;
   return {
+    iskurStage: iskurStageOf(team.reveal),
+    peerMentoringShown: features.shows(STUDENT_PEER_MENTORING_HREF),
     officeHoursOpen:
       officeHours.open && features.shows(STUDENT_OFFICE_HOURS_HREF),
     hasRequestToAnswer: received.waiting.length > 0,
   };
 }
 
-/** The tour that may open in this workspace, once the account is known; null when there is none (yet). */
+/**
+ * The tour that may open in this workspace once the account is known (`role` null when there is none), and what the
+ * student's screens have, which decides the tour's steps.
+ */
 export function useTourRole(workspace: Workspace) {
   const session = useAppSession();
   const student = workspace === Workspace.OdtuStudent;
-  const facts = useStudentTourFacts(student);
-  const known = session !== null && (!student || facts !== null);
+  const studentFacts = useStudentTourFacts(student);
+  const known = session !== null && (!student || studentFacts !== null);
+  const facts = studentFacts ?? NO_STUDENT_FACTS;
   return {
     userId: session?.userId ?? null,
-    role: known ? tourRoleOf(workspace, facts ?? NO_STUDENT_FACTS) : null,
+    known,
+    facts,
+    role: known ? tourRoleOf(workspace, facts) : null,
   };
 }
 
@@ -73,7 +103,7 @@ export function useTourRole(workspace: Workspace) {
  * through the steps across pages, and remembers the outcome per user and role.
  */
 export function useProductTour(workspace: Workspace) {
-  const { userId, role: opens } = useTourRole(workspace);
+  const { userId, known, facts, role: opens } = useTourRole(workspace);
   const pathname = usePathname();
   const router = useRouter();
   const storedRun = useProductTourStore((state) => state.run);
@@ -90,7 +120,15 @@ export function useProductTour(workspace: Workspace) {
       ? storedRun
       : null;
   const role = run?.role ?? opens;
-  const definition = role === null ? null : TOURS[role];
+  // The steps depend on the student's screens, so a run waits for them instead of counting steps it may not have.
+  const { peerMentoringShown } = facts;
+  const definition = useMemo(
+    () =>
+      role === null || !known
+        ? null
+        : tourFor(role, { ...NO_STUDENT_FACTS, peerMentoringShown }),
+    [known, peerMentoringShown, role],
+  );
   const step =
     run?.phase === TourPhase.Step
       ? (definition?.steps[run.stepIndex] ?? null)
@@ -98,19 +136,29 @@ export function useProductTour(workspace: Workspace) {
   const stepCount = definition?.steps.length ?? 0;
 
   useEffect(() => {
+    if (userId === null || !known) return;
+    settleLegacyTour(userId, opens);
     if (
-      userId === null ||
-      role === null ||
+      opens === null ||
       definition === null ||
       storedRun !== null ||
       !isOnRoute(pathname, definition.home) ||
-      readTourOutcome(userId, role) !== null
+      tourSeen(userId, opens)
     ) {
       return;
     }
     // The store decides with what it holds now: the run hydrated a moment ago in this same commit wins.
-    actions.openIfIdle(userId, role);
-  }, [actions, definition, pathname, role, storedRun, userId]);
+    actions.openIfIdle(userId, opens);
+  }, [actions, definition, known, opens, pathname, storedRun, userId]);
+
+  // A step saved before the student's screens lost its element (the menu no longer shows it): nothing to point at.
+  const stepGone =
+    run?.phase === TourPhase.Step &&
+    definition !== null &&
+    run.stepIndex >= definition.steps.length;
+  useEffect(() => {
+    if (stepGone) actions.finish();
+  }, [actions, stepGone]);
 
   const stepIndex = run?.stepIndex ?? -1;
   const next = () => actions.next(stepCount, stepIndex);

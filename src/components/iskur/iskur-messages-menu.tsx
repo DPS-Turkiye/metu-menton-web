@@ -12,6 +12,7 @@ import {
   channelSubtitle,
   ISKUR_MESSAGES_HREF,
 } from "@/lib/iskur-channels";
+import { TourAnchor } from "@/types/product-tour";
 
 /** The header's Mesajlar icon and panel (5.1); shown only to someone with İŞKUR channels. */
 export function IskurMessagesMenu() {
@@ -59,6 +60,7 @@ export function IskurMessagesMenu() {
         ref={buttonRef}
         aria-expanded={open}
         aria-controls="iskur-messages-panel"
+        data-tour={TourAnchor.IskurMessages}
         onClick={() => setOpen((current) => !current)}
         className="relative grid size-9 place-items-center rounded-lg text-text-secondary hover:bg-background-subtle"
       >

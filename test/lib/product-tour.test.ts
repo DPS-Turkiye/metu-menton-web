@@ -7,22 +7,29 @@ import {
   grow,
   interactiveTarget,
   isInteractiveElement,
+  iskurStageOf,
   isOnRoute,
   isShown,
   isTourOf,
+  laterTours,
   panesAround,
   placeCard,
   TOUR_ILLUSTRATIONS,
+  tourFor,
   tourRoleOf,
   TOURS,
 } from "@/lib/product-tour";
 import {
   CardPlacement,
+  IskurStage,
   TourAdvance,
   TourAnchor,
   TourRole,
+  TourStepKey,
   type Box,
+  type StudentTourFacts,
 } from "@/types/product-tour";
+import { reveal } from "@test/fixtures/iskur-onboarding";
 
 const DESKTOP = { width: 1440, height: 900 };
 
@@ -30,26 +37,46 @@ function box(left: number, top: number, width: number, height: number): Box {
   return { left, top, width, height };
 }
 
-const NOTHING_TO_SHOW = { officeHoursOpen: false, hasRequestToAnswer: false };
+const NOTHING_TO_SHOW: StudentTourFacts = {
+  iskurStage: IskurStage.None,
+  peerMentoringShown: false,
+  officeHoursOpen: false,
+  hasRequestToAnswer: false,
+};
+
+function studentTour(facts: Partial<StudentTourFacts>) {
+  return tourRoleOf(Workspace.OdtuStudent, { ...NOTHING_TO_SHOW, ...facts });
+}
 
 describe("tourRoleOf", () => {
-  it("gives a student the appointment tour only while Office Hours is open to them", () => {
-    expect(
-      tourRoleOf(Workspace.OdtuStudent, {
-        ...NOTHING_TO_SHOW,
-        officeHoursOpen: true,
-      }),
-    ).toBe(TourRole.Student);
-    expect(tourRoleOf(Workspace.OdtuStudent, NOTHING_TO_SHOW)).toBeNull();
+  it("gives a student in no semester no tour: nothing works for them yet", () => {
+    expect(studentTour({})).toBeNull();
   });
 
-  it("gives a peer mentor with a request waiting the request tour first", () => {
+  it("gives an İŞKUR intern the tour of where they are: the placement, then the team", () => {
+    expect(studentTour({ iskurStage: IskurStage.Newcomer })).toBe(
+      TourRole.IskurNewcomer,
+    );
+    expect(studentTour({ iskurStage: IskurStage.Placed })).toBe(
+      TourRole.IskurIntern,
+    );
+  });
+
+  it("puts a request waiting for a peer mentor first, before their team tour", () => {
     expect(
-      tourRoleOf(Workspace.OdtuStudent, {
-        officeHoursOpen: true,
-        hasRequestToAnswer: true,
-      }),
-    ).toBe(TourRole.IskurStudent);
+      studentTour({ iskurStage: IskurStage.Placed, hasRequestToAnswer: true }),
+    ).toBe(TourRole.PeerMentor);
+  });
+
+  it("gives Office Hours only while it is open, and never ahead of an intern's tour", () => {
+    expect(studentTour({ officeHoursOpen: true })).toBe(TourRole.Student);
+    expect(
+      studentTour({ officeHoursOpen: true, iskurStage: IskurStage.Newcomer }),
+    ).toBe(TourRole.IskurNewcomer);
+  });
+
+  it("gives a student outside İŞKUR the find-a-mentor tour when their semester runs peer mentoring", () => {
+    expect(studentTour({ peerMentoringShown: true })).toBe(TourRole.PeerMentee);
   });
 
   it("gives academicians their tour whatever the student facts say", () => {
@@ -59,17 +86,64 @@ describe("tourRoleOf", () => {
   });
 
   it("has no tour for Teknokent and staff workspaces, or no workspace", () => {
-    const everything = { officeHoursOpen: true, hasRequestToAnswer: true };
+    const everything: StudentTourFacts = {
+      iskurStage: IskurStage.Placed,
+      peerMentoringShown: true,
+      officeHoursOpen: true,
+      hasRequestToAnswer: true,
+    };
     expect(tourRoleOf(Workspace.GirisimMentee, everything)).toBeNull();
     expect(tourRoleOf(Workspace.Coordinator, everything)).toBeNull();
     expect(tourRoleOf(null, everything)).toBeNull();
   });
 });
 
+describe("iskurStageOf", () => {
+  it("reads the stage from the team reveal", () => {
+    expect(iskurStageOf(null)).toBe(IskurStage.None);
+    expect(iskurStageOf(reveal({ placement: null }))).toBe(IskurStage.Newcomer);
+    expect(iskurStageOf(reveal())).toBe(IskurStage.Placed);
+  });
+});
+
+describe("laterTours", () => {
+  it("lists the intern's next tours, and none for the others", () => {
+    expect(laterTours(TourRole.IskurNewcomer)).toEqual([
+      TourRole.IskurIntern,
+      TourRole.PeerMentor,
+    ]);
+    expect(laterTours(TourRole.IskurIntern)).toEqual([TourRole.PeerMentor]);
+    expect(laterTours(TourRole.PeerMentor)).toEqual([]);
+    expect(laterTours(TourRole.Student)).toEqual([]);
+  });
+});
+
+describe("tourFor", () => {
+  it("leaves out the Akran Mentörlüğü step when the menu does not show it", () => {
+    const keys = (shown: boolean) =>
+      tourFor(TourRole.IskurNewcomer, {
+        ...NOTHING_TO_SHOW,
+        peerMentoringShown: shown,
+      }).steps.map((step) => step.key);
+    expect(keys(true)).toEqual([
+      TourStepKey.Placement,
+      TourStepKey.PeerMentoringOptional,
+      TourStepKey.Profile,
+    ]);
+    expect(keys(false)).toEqual([TourStepKey.Placement, TourStepKey.Profile]);
+  });
+
+  it("keeps every step of a tour without such steps", () => {
+    expect(tourFor(TourRole.IskurIntern, NOTHING_TO_SHOW).steps).toEqual(
+      TOURS[TourRole.IskurIntern].steps,
+    );
+  });
+});
+
 describe("isTourOf", () => {
   it("keeps both student tours on the student pages and the academician's on theirs", () => {
     expect(isTourOf(TourRole.Student, Workspace.OdtuStudent)).toBe(true);
-    expect(isTourOf(TourRole.IskurStudent, Workspace.OdtuStudent)).toBe(true);
+    expect(isTourOf(TourRole.PeerMentor, Workspace.OdtuStudent)).toBe(true);
     expect(isTourOf(TourRole.Academician, Workspace.OdtuStudent)).toBe(false);
     expect(isTourOf(TourRole.Academician, Workspace.OdtuAcademician)).toBe(
       true,
@@ -78,10 +152,54 @@ describe("isTourOf", () => {
 });
 
 describe("TOURS", () => {
-  it("follows the frames: 5 student steps, 4 İŞKUR steps, 4 academician steps", () => {
+  it("has the agreed steps: 5 Office Hours, 4 request, 3 placement, 5 team, 3 find-a-mentor, 4 academician", () => {
     expect(TOURS[TourRole.Student].steps).toHaveLength(5);
-    expect(TOURS[TourRole.IskurStudent].steps).toHaveLength(4);
+    expect(TOURS[TourRole.PeerMentor].steps).toHaveLength(4);
+    expect(TOURS[TourRole.IskurNewcomer].steps).toHaveLength(3);
+    expect(TOURS[TourRole.IskurIntern].steps).toHaveLength(5);
+    expect(TOURS[TourRole.PeerMentee].steps).toHaveLength(3);
     expect(TOURS[TourRole.Academician].steps).toHaveLength(4);
+  });
+
+  it("opens each student tour on an element that student's home has", () => {
+    expect(TOURS[TourRole.IskurNewcomer].steps[0]?.anchor).toBe(
+      TourAnchor.IskurPlacement,
+    );
+    expect(TOURS[TourRole.IskurIntern].steps[0]?.anchor).toBe(
+      TourAnchor.IskurTeam,
+    );
+    expect(TOURS[TourRole.PeerMentee].steps[0]?.anchor).toBe(
+      TourAnchor.NavPeerMentoring,
+    );
+  });
+
+  it("walks the intern from the home blocks to the work log and ends on Mesajlar", () => {
+    const steps = TOURS[TourRole.IskurIntern].steps;
+    expect(steps.map((step) => step.anchor)).toEqual([
+      TourAnchor.IskurTeam,
+      TourAnchor.IskurTodo,
+      TourAnchor.IskurThisWeek,
+      TourAnchor.IskurWorkLog,
+      TourAnchor.IskurMessages,
+    ]);
+    expect(steps[3]?.advance).toBe(TourAdvance.Click);
+    expect(steps.at(-1)?.advance).toBe(TourAdvance.Finish);
+  });
+
+  it("points no student tour at Office Hours except the Office Hours one", () => {
+    const officeHoursAnchors = new Set<TourAnchor>(
+      TOURS[TourRole.Student].steps.map((step) => step.anchor),
+    );
+    for (const role of [
+      TourRole.PeerMentor,
+      TourRole.IskurNewcomer,
+      TourRole.IskurIntern,
+      TourRole.PeerMentee,
+    ]) {
+      for (const step of TOURS[role].steps) {
+        expect(officeHoursAnchors.has(step.anchor)).toBe(false);
+      }
+    }
   });
 
   it("starts every tour on its home page and ends the academician's in Randevularım", () => {
@@ -96,7 +214,7 @@ describe("TOURS", () => {
     expect(TOURS[TourRole.Student].steps[0]?.anchor).toBe(
       TourAnchor.NavOfficeHours,
     );
-    expect(TOURS[TourRole.IskurStudent].steps[0]?.anchor).toBe(
+    expect(TOURS[TourRole.PeerMentor].steps[0]?.anchor).toBe(
       TourAnchor.NavPeerMentoring,
     );
   });
@@ -105,7 +223,7 @@ describe("TOURS", () => {
     expect(TOURS[TourRole.Student].steps.at(-1)?.advance).toBe(
       TourAdvance.Finish,
     );
-    expect(TOURS[TourRole.IskurStudent].steps.at(-1)?.advance).toBe(
+    expect(TOURS[TourRole.PeerMentor].steps.at(-1)?.advance).toBe(
       TourAdvance.Finish,
     );
     expect(TOURS[TourRole.Academician].steps.at(-1)?.advance).toBe(
@@ -127,7 +245,7 @@ describe("TOURS", () => {
     expect(TOURS[TourRole.Student].steps[1]?.route).toBe(
       "/student/office-hours",
     );
-    expect(TOURS[TourRole.IskurStudent].steps[1]?.route).toBe(
+    expect(TOURS[TourRole.PeerMentor].steps[1]?.route).toBe(
       "/student/peer-mentoring",
     );
   });
@@ -143,7 +261,7 @@ describe("TOURS", () => {
     expect(TOUR_ILLUSTRATIONS[TourRole.Academician].src).toBe(
       "/ia/tour/office-hours-ready.webp",
     );
-    expect(TOUR_ILLUSTRATIONS[TourRole.IskurStudent]).toBe(
+    expect(TOUR_ILLUSTRATIONS[TourRole.PeerMentor]).toBe(
       TOUR_ILLUSTRATIONS[TourRole.Student],
     );
   });

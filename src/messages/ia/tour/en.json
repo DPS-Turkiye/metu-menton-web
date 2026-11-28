@@ -65,6 +65,54 @@
         "replayHint": "You can open these tips again from My Profile.",
         "exit": "Back to My Appointments"
       }
+    },
+    "ISKUR_NEWCOMER": {
+      "welcome": {
+        "title": "Welcome to hocam",
+        "body": "Your İŞKUR internship starts with the placement form. Let us show you where to go next; it takes a minute.",
+        "outline": {
+          "first": "Send the placement form",
+          "second": "See your team on Home once it is set",
+          "third": "Get support from a peer mentor if you like"
+        }
+      },
+      "end": {
+        "body": "Once your team is set, a short tour will welcome you on Home again.",
+        "replayHint": "You can watch the tour again from My Profile.",
+        "exit": "Back to Home"
+      }
+    },
+    "ISKUR_INTERN": {
+      "welcome": {
+        "title": "Let's start working with your team",
+        "body": "Your team is set. Let us show you the places you will use every day; it takes a minute.",
+        "outline": {
+          "first": "See your team and whom to ask",
+          "second": "Follow To do and This week",
+          "third": "Write and send your work log"
+        }
+      },
+      "end": {
+        "body": "When your leader assigns a task, you will see it under To do. To become a peer mentor, follow the steps under Give mentoring.",
+        "replayHint": "You can watch the tour again from My Profile.",
+        "exit": "Back to Home"
+      }
+    },
+    "PEER_MENTEE": {
+      "welcome": {
+        "title": "Let's find your peer mentor",
+        "body": "A peer mentor can help with your courses, internship or career. Let us show you where; it takes a minute.",
+        "outline": {
+          "first": "Go to Peer Mentoring",
+          "second": "Find a mentor under Discover",
+          "third": "Follow your meetings in My appointments"
+        }
+      },
+      "end": {
+        "body": "When you send a mentor a request, you will see the answer under Peer Mentoring.",
+        "replayHint": "You can watch the tour again from My Profile.",
+        "exit": "Back to Home"
+      }
     }
   },
   "steps": {
@@ -132,6 +180,61 @@
       "title": "Answer the request",
       "body": "Accept, Decline or Suggest another time. A time you suggest is confirmed once the student accepts it.",
       "hint": "Click Accept"
+    },
+    "placement": {
+      "title": "Your placement",
+      "body": "Once you send the form, your coordinator places you in a team; your team shows up here when it is set.",
+      "hint": "Click Next"
+    },
+    "peerMentoringOptional": {
+      "title": "Peer Mentoring",
+      "body": "If you would like mentoring, find peer mentors under Discover and send a request. Optional.",
+      "hint": "Click Next"
+    },
+    "profile": {
+      "title": "My profile",
+      "body": "Your details and interests are here; you can also watch this tour again from here.",
+      "hint": "Click Finish tour"
+    },
+    "team": {
+      "title": "My team",
+      "body": "Your team and your leader are here. Whom to ask about what is under “Who do I ask?”.",
+      "hint": "Click Next"
+    },
+    "todo": {
+      "title": "To do",
+      "body": "A missing day, a fix your leader asked for or a log to send is listed here.",
+      "hint": "Click Next"
+    },
+    "thisWeek": {
+      "title": "This week",
+      "body": "Your team work and peer mentoring hours. Peer mentoring is optional.",
+      "hint": "Click Next"
+    },
+    "workLog": {
+      "title": "Work log",
+      "body": "Write what you did every day; send your weekly summary at the end of the week.",
+      "hint": "Click Open work log"
+    },
+    "messages": {
+      "title": "Messages",
+      "body": "Your team channels and announcements are here.",
+      "hint": "Click Finish tour"
+    },
+    "findMentors": {
+      "title": "Go to Peer Mentoring",
+      "body": "Peer mentors and the requests you sent them are here.",
+      "hint": "Click Peer Mentoring"
+    },
+    "discover": {
+      "title": "Find a mentor under Discover",
+      "body": "Search by topic, look at a profile, send a request.",
+      "hint": "Click Next"
+    },
+    "appointments": {
+      "title": "My appointments",
+      "body": "Your meetings with your mentor are in My appointments.",
+      "hint": "Click Finish tour"
     }
   }
 }

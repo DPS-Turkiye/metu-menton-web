@@ -79,11 +79,11 @@ describe("product tour store", () => {
 
   it("finishes early with Turu Bitir and forgets the run when dismissed", () => {
     actions().hydrate("user-1");
-    actions().open(TourRole.IskurStudent);
+    actions().open(TourRole.PeerMentor);
     actions().start();
     actions().finish();
     expect(run()?.phase).toBe(TourPhase.Done);
-    actions().dismiss(TourRole.IskurStudent);
+    actions().dismiss(TourRole.PeerMentor);
     expect(run()).toBeNull();
     expect(readTourRun("user-1")).toBeNull();
   });
