@@ -8859,5 +8859,10 @@
     "title": "Office Hours is coming soon",
     "logoAlt": "Maintenance and development work",
     "short": "Coming soon"
+  },
+  "mentorUnavailable": {
+    "title": "This mentor's profile isn't open to you",
+    "body": "This mentor isn't in any of your programs, or their profile isn't published yet.",
+    "back": "Back to the Mentor Pool"
   }
 }

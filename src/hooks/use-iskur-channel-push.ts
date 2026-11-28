@@ -4,7 +4,7 @@ import { Client, type StompSubscription } from "@stomp/stompjs";
 import { useEffect, useRef, useState } from "react";
 
 import type { IskurChannelEvent } from "@/interfaces/iskur-channels";
-import { postRealtimeToken } from "@/lib/client/meeting-notes";
+import { postRealtimeToken } from "@/lib/client/realtime-token";
 import { getIskurChannelTopic, getRealtimeUrl } from "@/lib/const";
 import { parseIskurChannelEvent } from "@/lib/iskur-channels";
 

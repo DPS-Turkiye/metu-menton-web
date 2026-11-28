@@ -8861,5 +8861,10 @@
     "title": "Office Hours çok yakında",
     "logoAlt": "Bakım ve geliştirme çalışması",
     "short": "Çok yakında"
+  },
+  "mentorUnavailable": {
+    "title": "Bu mentor profili sana açık değil",
+    "body": "Bu mentor katıldığın programlardan birinde değil ya da profili henüz yayında değil.",
+    "back": "Mentor Havuzu'na dön"
   }
 }
