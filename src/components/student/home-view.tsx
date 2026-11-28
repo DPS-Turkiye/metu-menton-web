@@ -53,7 +53,8 @@ const QUICK_IMAGE_DIR = "/ia/student";
 
 /**
  * Ana Sayfa (Figma 3.1). `top`, `main` and `aside` are extension points: another student edition (İŞKUR) adds its
- * own blocks above both columns, below the main column or in the side column without changing this screen.
+ * own blocks above both columns, at the head of the main column (its to-dos come before the suggested mentors), or
+ * in the side column, without changing this screen.
  */
 export function StudentHomeView({
   top,
@@ -100,8 +101,12 @@ export function StudentHomeView({
           ) : null}
           <QuickActions home={home} />
           {top}
-          <div className={`grid items-start gap-6 ${COLUMNS}`}>
-            <div className="flex min-w-0 flex-col gap-8">
+          {/* When nothing fills the main column, the side blocks share the full width instead of leaving it empty. */}
+          <div
+            className={`grid items-start gap-6 ${COLUMNS} lg:has-[>.peer:empty]:grid-cols-1`}
+          >
+            <div className="peer flex min-w-0 flex-col gap-8 empty:hidden">
+              {main}
               {home.mentors.length > 0 ? (
                 <section
                   aria-labelledby="student-mentors"
@@ -127,9 +132,8 @@ export function StudentHomeView({
                   </ul>
                 </section>
               ) : null}
-              {main}
             </div>
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-8 lg:peer-empty:grid lg:peer-empty:grid-cols-2 lg:peer-empty:items-start lg:peer-empty:gap-6">
               <PendingRequests home={home} />
               {home.advisor ? (
                 <AdvisorCard

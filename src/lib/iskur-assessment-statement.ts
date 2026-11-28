@@ -82,6 +82,10 @@ export const ISKUR_ASSESSMENT_HEADING_ID = "iskur-assessment-statements";
 export const decideButtonId = (statementId: string) =>
   `iskur-assessment-decide-${statementId}`;
 
+/** A waiting statement's name line, which also names its decision form's choices for screen readers. */
+export const statementNameId = (statementId: string) =>
+  `iskur-assessment-name-${statementId}`;
+
 /** The decision form's save button, which takes focus back after a failed save. */
 export const confirmDecisionId = (statementId: string) =>
   `iskur-assessment-confirm-${statementId}`;

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IskurHomeView } from "@/components/student/iskur-home-view";
+import { useIskurTeamReveal } from "@/hooks/use-iskur-team-reveal";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import {
   PeerMentorGateState,
@@ -12,13 +13,19 @@ import {
   type PeerMentorProfile,
 } from "@/interfaces/peer-mentoring";
 import { ClientApiError } from "@/lib/client/api";
+import { getIskurChannels } from "@/lib/client/iskur-channels";
 import { getIskurTeamReveal } from "@/lib/client/iskur-onboarding";
+import { getIskurWeek } from "@/lib/client/iskur-weeks";
 import { getAvailabilitySettings } from "@/lib/client/mentor-profile";
 import { decideMentorRequest } from "@/lib/client/mentor-requests";
 import {
   getPeerMentorProfile,
   getReceivedPeerRequests,
 } from "@/lib/client/peer-mentoring";
+import {
+  announcementsChannel,
+  iskurChannel,
+} from "@test/fixtures/iskur-channels";
 import { reveal } from "@test/fixtures/iskur-onboarding";
 import { primaryButtons, renderWithQueryClient } from "@test/test-utils";
 
@@ -30,6 +37,13 @@ vi.mock("@/lib/client/iskur-assessment-statement", () => ({
 }));
 vi.mock("@/lib/client/iskur-onboarding", () => ({
   getIskurTeamReveal: vi.fn(),
+  getIskurOnboarding: vi.fn(),
+}));
+vi.mock("@/lib/client/iskur-channels", () => ({
+  getIskurChannels: vi.fn(),
+}));
+vi.mock("@/components/iskur/team-change-request", () => ({
+  IskurTeamChangeRequest: () => null,
 }));
 vi.mock("@/lib/client/iskur-weeks", () => ({
   getIskurLeaderQueue: vi.fn().mockResolvedValue({
@@ -40,13 +54,16 @@ vi.mock("@/lib/client/iskur-weeks", () => ({
 }));
 vi.mock("@/components/student/home-view", () => ({
   StudentHomeView: ({
+    top,
     main,
     aside,
   }: {
+    top?: ReactNode;
     main?: ReactNode;
     aside?: ReactNode;
   }) => (
     <div>
+      <div data-testid="home-top">{top}</div>
       <div data-testid="home-main">{main}</div>
       <div data-testid="home-aside">{aside}</div>
     </div>
@@ -110,12 +127,22 @@ function received(
   };
 }
 
+/** Says when the team reveal has answered, so "nothing shows" is checked after the data, not before it. */
+function RevealLoaded() {
+  const { isLoading } = useIskurTeamReveal();
+  return isLoading ? null : <span>yüklendi</span>;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   gate.state = PeerMentorGateState.Earned;
   vi.mocked(getIskurTeamReveal).mockRejectedValue(
     new ClientApiError("yok", 404),
   );
+  vi.mocked(getIskurChannels).mockResolvedValue({
+    channels: [],
+    totalUnread: 0,
+  });
   vi.mocked(getPeerMentorProfile).mockResolvedValue(PROFILE);
   vi.mocked(getAvailabilitySettings).mockResolvedValue({
     rules: [],
@@ -276,11 +303,89 @@ describe("IskurHomeView", () => {
     expect(screen.queryByText("Rozet bekleniyor")).toBeNull();
   });
 
-  it("leaves the shared home alone for everyone else", () => {
+  it("leaves the shared home alone for everyone else", async () => {
     gate.state = PeerMentorGateState.Hidden;
-    renderWithQueryClient(<IskurHomeView />);
+    renderWithQueryClient(
+      <>
+        <IskurHomeView />
+        <RevealLoaded />
+      </>,
+    );
 
+    expect(await screen.findByText("yüklendi")).toBeInTheDocument();
+    expect(screen.getByTestId("home-top")).toBeEmptyDOMElement();
     expect(screen.getByTestId("home-main")).toBeEmptyDOMElement();
     expect(screen.getByTestId("home-aside")).toBeEmptyDOMElement();
+    expect(getIskurWeek).not.toHaveBeenCalled();
+  });
+
+  it("lays a placed intern's team out in both columns, with the channels listed once (Figma 6.1)", async () => {
+    gate.state = PeerMentorGateState.NoBadge;
+    vi.mocked(getIskurTeamReveal).mockResolvedValue(reveal());
+    vi.mocked(getIskurChannels).mockResolvedValue({
+      channels: [announcementsChannel(), iskurChannel({ unopened: true })],
+      totalUnread: 0,
+    });
+    renderWithQueryClient(<IskurHomeView />);
+
+    const main = screen.getByTestId("home-main");
+    const aside = screen.getByTestId("home-aside");
+    expect(
+      await within(main).findByRole("region", { name: "Kime sorarım?" }),
+    ).toBeInTheDocument();
+    expect(
+      within(aside).getByRole("region", { name: "Ekibim" }),
+    ).toBeInTheDocument();
+    expect(
+      await within(aside).findByRole("link", { name: /Genel Duyurular/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("link", { name: /Genel Duyurular/ }),
+    ).toHaveLength(1);
+    // The opened-channels note stays a status line in the main column, not a second list.
+    expect(
+      within(main).getByText(/Kanalların açıldı: Medya ve Kreatif Üretim/),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("home-top")).toBeEmptyDOMElement();
+  });
+
+  it("puts the wait for placement above both columns and keeps the channel card until Ekibim exists", async () => {
+    gate.state = PeerMentorGateState.NoBadge;
+    vi.mocked(getIskurTeamReveal).mockResolvedValue(
+      reveal({ placement: null }),
+    );
+    vi.mocked(getIskurChannels).mockResolvedValue({
+      channels: [announcementsChannel()],
+      totalUnread: 0,
+    });
+    renderWithQueryClient(<IskurHomeView />);
+
+    expect(
+      await within(screen.getByTestId("home-top")).findByText(
+        "Yerleştirme bekleniyor",
+      ),
+    ).toBeInTheDocument();
+    const aside = screen.getByTestId("home-aside");
+    expect(
+      await within(aside).findByRole("region", { name: "Ekibim" }),
+    ).toBeInTheDocument();
+    expect(
+      within(aside).getByRole("link", { name: /Genel Duyurular/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Kime sorarım?" })).toBeNull();
+  });
+
+  it("gives an intern their week even when the badge side shows nothing", async () => {
+    gate.state = PeerMentorGateState.Hidden;
+    vi.mocked(getIskurTeamReveal).mockResolvedValue(reveal());
+    renderWithQueryClient(<IskurHomeView />);
+
+    await vi.waitFor(() => expect(getIskurWeek).toHaveBeenCalled());
+    expect(
+      await screen.findByRole("region", { name: "Ekibim" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Mentorluk Ver'e git" }),
+    ).toBeNull();
   });
 });

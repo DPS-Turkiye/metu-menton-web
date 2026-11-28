@@ -83,8 +83,8 @@ export function useIskurAssessmentStatements(programId: string) {
       showToast({ message: t("decided"), tone: ToastTone.Success });
     },
     onError: (failure: Error, { id }) => {
-      // The save button was disabled while saving; a Vazgeç pressed meanwhile has already chosen a target.
-      setFocusId((current) => current ?? confirmDecisionId(id));
+      // The save button was disabled while saving, which drops focus.
+      setFocusId(confirmDecisionId(id));
       showToast({
         message: errorMessage(failure, t("decideFailed")),
         tone: ToastTone.Error,
@@ -136,7 +136,10 @@ export function useIskurAssessmentStatements(programId: string) {
       setForm(emptyDecisionForm());
       setFocusId(null);
     },
-    cancel: () => close(decidingId),
+    // A decision already sent goes through, so the form cannot be closed as if it had been cancelled.
+    cancel: () => {
+      if (!decide.isPending) close(decidingId);
+    },
     confirm: () => {
       if (decidingId && checked?.ok) {
         setFocusId(null);

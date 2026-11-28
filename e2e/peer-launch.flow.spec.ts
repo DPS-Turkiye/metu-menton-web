@@ -531,22 +531,31 @@ test.describe("İŞKUR", () => {
     await signInAs(page, Persona.MehmetKaya);
     await onboard(page);
     await page.goto("/student");
+    // Ana Sayfa's "Ekibim" (Figma 6.1): the team's name and its people come before the channels, which can share a name.
+    let team = page.getByRole("region", { name: "Ekibim" });
     await expect(
-      page.getByRole("heading", { name: `Ekibin belli oldu: ${teamName}` }),
+      team.getByText(teamName, { exact: true }).first(),
     ).toBeVisible();
-    // Finalized before the onboarding, so the reveal says "Kesin atama" and names the leader under "Kime sorarım?".
-    await expect(page.getByText("Kesin atama")).toBeVisible();
+    // Finalized before the onboarding, so Ekibim says "Kesin atama" and "Kime sorarım?" names the leader.
+    await expect(team.getByText("Kesin atama")).toBeVisible();
+    await expect(team.getByText(`${Persona.MehmetKaya} (sen)`)).toBeVisible();
     await expect(
-      page.getByText(`Ekip liderin · ${Persona.ZeynepDemir}`),
+      page
+        .getByRole("region", { name: "Kime sorarım?" })
+        .getByText(`Ekip liderin · ${Persona.ZeynepDemir}`),
     ).toBeVisible();
 
     await signInAs(page, Persona.ZeynepDemir);
     await onboard(page);
     await page.goto("/student");
+    team = page.getByRole("region", { name: "Ekibim" });
     await expect(
-      page.getByRole("heading", { name: `Ekibin belli oldu: ${teamName}` }),
+      team.getByText(teamName, { exact: true }).first(),
     ).toBeVisible();
-    await expect(page.getByText("Ekip lideri · 1 üye")).toBeVisible();
+    await expect(team.getByText("Ekip lideri · 1 üye")).toBeVisible();
+    await expect(
+      team.getByText(Persona.MehmetKaya, { exact: true }).first(),
+    ).toBeVisible();
   });
 
   test("the leader assigns Mehmet a task", async ({ page }) => {
@@ -753,7 +762,13 @@ test.describe("İŞKUR", () => {
     // Becoming a peer mentor is optional; until the badge the home says "Rozet bekleniyor".
     await expect(page.getByText("Rozet bekleniyor").first()).toBeVisible();
     await expect(page.getByText(/^Bu Haftam/)).toHaveCount(0);
-    await expect(page.getByText(/^Ekibin belli oldu/)).toHaveCount(0);
+    // Not placed: no team on the home yet.
+    await expect(page.getByRole("link", { name: "Ekip sayfası" })).toHaveCount(
+      0,
+    );
+    await expect(
+      page.getByRole("region", { name: "Kime sorarım?" }),
+    ).toHaveCount(0);
 
     await peerMentoring(page, "Mentorluk Ver");
     await page.getByRole("link", { name: "Eğitime Git" }).click();
