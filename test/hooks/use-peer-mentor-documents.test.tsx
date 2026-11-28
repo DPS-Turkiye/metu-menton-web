@@ -14,6 +14,7 @@ import {
 import { ToastTone } from "@/interfaces/toast";
 import {
   deletePeerMentorDocument,
+  downloadPeerMentorDocument,
   getOwnPeerMentorDocuments,
   getPeerMentorDocuments,
   updatePeerMentorDocumentVisibility,
@@ -35,6 +36,7 @@ vi.mock("@/lib/client/peer-mentor-documents", async (importOriginal) => ({
   ...(await importOriginal<
     typeof import("@/lib/client/peer-mentor-documents")
   >()),
+  downloadPeerMentorDocument: vi.fn(),
   getOwnPeerMentorDocuments: vi.fn(),
   getPeerMentorDocuments: vi.fn(),
   updatePeerMentorDocumentVisibility: vi.fn(),
@@ -205,7 +207,6 @@ describe("usePeerMentorSharedDocuments", () => {
         id: peerFileFixture().id,
         name: "Transkript_2026_Guz.pdf",
         evidenceType: PeerEvidenceType.Cv,
-        href: `/api/peer-mentoring/documents/${peerFileFixture().id}/content`,
       },
     ]);
     expect(result.current.links).toEqual([
@@ -215,5 +216,26 @@ describe("usePeerMentorSharedDocuments", () => {
         host: "github.com",
       },
     ]);
+
+    // "Görüntüle" saves the file through the API's session, never a link to this app.
+    act(() =>
+      result.current.openFile(peerFileFixture().id, "Transkript_2026_Guz.pdf"),
+    );
+    await waitFor(() =>
+      expect(downloadPeerMentorDocument).toHaveBeenCalledWith(
+        peerFileFixture().id,
+        "Transkript_2026_Guz.pdf",
+      ),
+    );
+    vi.mocked(downloadPeerMentorDocument).mockRejectedValueOnce(new Error("x"));
+    act(() =>
+      result.current.openFile(peerFileFixture().id, "Transkript_2026_Guz.pdf"),
+    );
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith({
+        message: "Dosya açılamadı.",
+        tone: ToastTone.Error,
+      }),
+    );
   });
 });
