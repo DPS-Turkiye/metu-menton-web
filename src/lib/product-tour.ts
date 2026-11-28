@@ -7,6 +7,7 @@ import {
   TourStepKey,
   type Box,
   type CardPosition,
+  type StudentTourFacts,
   type TourDefinition,
 } from "@/types/product-tour";
 
@@ -21,6 +22,7 @@ const ACADEMICIAN_APPOINTMENTS = "/academician/appointments";
 export const TOURS: Readonly<Record<TourRole, TourDefinition>> = {
   [TourRole.Student]: {
     role: TourRole.Student,
+    workspace: Workspace.OdtuStudent,
     home: STUDENT_HOME,
     exit: STUDENT_HOME,
     steps: [
@@ -57,6 +59,7 @@ export const TOURS: Readonly<Record<TourRole, TourDefinition>> = {
   },
   [TourRole.IskurStudent]: {
     role: TourRole.IskurStudent,
+    workspace: Workspace.OdtuStudent,
     home: STUDENT_HOME,
     exit: STUDENT_HOME,
     steps: [
@@ -87,6 +90,7 @@ export const TOURS: Readonly<Record<TourRole, TourDefinition>> = {
   },
   [TourRole.Academician]: {
     role: TourRole.Academician,
+    workspace: Workspace.OdtuAcademician,
     home: ACADEMICIAN_HOME,
     exit: ACADEMICIAN_APPOINTMENTS,
     steps: [
@@ -117,18 +121,23 @@ export const TOURS: Readonly<Record<TourRole, TourDefinition>> = {
 };
 
 /**
- * The tour this account gets in its workspace: ODTÜ students (İŞKUR participants have their own) and academicians.
- * Teknokent workspaces have no tour yet.
+ * The tour that may open for this account in its workspace. A student gets one only for something they can do today:
+ * Office Hours while it is open, or answering a request once they are a peer mentor with one waiting (that tour
+ * comes first). Teknokent workspaces have no tour yet.
  */
 export function tourRoleOf(
   workspace: Workspace | null,
-  iskurParticipant: boolean,
+  student: StudentTourFacts,
 ): TourRole | null {
   if (workspace === Workspace.OdtuAcademician) return TourRole.Academician;
-  if (workspace === Workspace.OdtuStudent) {
-    return iskurParticipant ? TourRole.IskurStudent : TourRole.Student;
-  }
-  return null;
+  if (workspace !== Workspace.OdtuStudent) return null;
+  if (student.hasRequestToAnswer) return TourRole.IskurStudent;
+  return student.officeHoursOpen ? TourRole.Student : null;
+}
+
+/** Whether a tour run belongs on this workspace's pages, so a run in progress there goes on. */
+export function isTourOf(role: TourRole, workspace: Workspace) {
+  return TOURS[role].workspace === workspace;
 }
 
 /** The `data-tour` selector of a step's anchor. */

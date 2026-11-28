@@ -4,28 +4,67 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { useAppSession } from "@/components/providers/session-provider";
-import { useInstitutionRecord } from "@/hooks/use-institution-record";
+import { useOfficeHoursOpen } from "@/hooks/use-office-hours-open";
+import {
+  usePeerMentorProfile,
+  useReceivedPeerRequests,
+} from "@/hooks/use-peer-mentor-give";
+import { useStudentFeatures } from "@/hooks/use-student-features";
 import { useAnchorShown, useTourTarget } from "@/hooks/use-tour-target";
+import { UserRole } from "@/interfaces/session";
 import { Workspace } from "@/interfaces/workspace";
-import { isOnRoute, tourRoleOf, TOURS } from "@/lib/product-tour";
+import { hasPermission } from "@/lib/permissions";
+import { isOnRoute, isTourOf, tourRoleOf, TOURS } from "@/lib/product-tour";
 import { readTourOutcome, writeTourOutcome } from "@/lib/product-tour-storage";
+import { STUDENT_OFFICE_HOURS_HREF } from "@/lib/student-features";
 import { useProductTourStore } from "@/stores/product-tour-store";
-import { TourAdvance, TourOutcome, TourPhase } from "@/types/product-tour";
+import {
+  TourAdvance,
+  TourOutcome,
+  TourPhase,
+  type StudentTourFacts,
+} from "@/types/product-tour";
+
+const NO_STUDENT_FACTS: StudentTourFacts = {
+  officeHoursOpen: false,
+  hasRequestToAnswer: false,
+};
 
 /**
- * The tour written for this workspace, once the account is known. An ODTÜ student's tour depends on whether
- * they are an İŞKUR participant, so it waits for their institution record.
+ * What an ODTÜ student can do today that a tour could show, once it is known; null while it is still loading.
+ * Nothing is fetched outside the student workspace, and the mentor's requests only for a peer mentor.
  */
+function useStudentTourFacts(student: boolean): StudentTourFacts | null {
+  const session = useAppSession();
+  const officeHours = useOfficeHoursOpen();
+  const features = useStudentFeatures(student);
+  // The badge puts the mentor role in the session, which is what lets the backend show the requests.
+  const mentor = student && hasPermission(session, UserRole.Mentor);
+  const profile = usePeerMentorProfile(mentor);
+  const published = Boolean(profile.data);
+  const received = useReceivedPeerRequests(published);
+  const loading =
+    !officeHours.settled ||
+    !features.settled ||
+    (mentor && profile.isPending) ||
+    (published && received.query.isPending);
+  if (!student || loading) return null;
+  return {
+    officeHoursOpen:
+      officeHours.open && features.shows(STUDENT_OFFICE_HOURS_HREF),
+    hasRequestToAnswer: received.waiting.length > 0,
+  };
+}
+
+/** The tour that may open in this workspace, once the account is known; null when there is none (yet). */
 export function useTourRole(workspace: Workspace) {
   const session = useAppSession();
   const student = workspace === Workspace.OdtuStudent;
-  const institution = useInstitutionRecord(student);
-  const known = session !== null && !(student && institution.isPending);
+  const facts = useStudentTourFacts(student);
+  const known = session !== null && (!student || facts !== null);
   return {
     userId: session?.userId ?? null,
-    role: known
-      ? tourRoleOf(workspace, institution.data?.iskurParticipant ?? false)
-      : null,
+    role: known ? tourRoleOf(workspace, facts ?? NO_STUDENT_FACTS) : null,
   };
 }
 
@@ -34,7 +73,7 @@ export function useTourRole(workspace: Workspace) {
  * through the steps across pages, and remembers the outcome per user and role.
  */
 export function useProductTour(workspace: Workspace) {
-  const { userId, role } = useTourRole(workspace);
+  const { userId, role: opens } = useTourRole(workspace);
   const pathname = usePathname();
   const router = useRouter();
   const storedRun = useProductTourStore((state) => state.run);
@@ -44,9 +83,14 @@ export function useProductTour(workspace: Workspace) {
     if (userId !== null) actions.hydrate(userId);
   }, [actions, userId]);
 
+  // A run started here goes on even when its tour would no longer open (the request it pointed at was just accepted);
+  // a run of another workspace's tour stays saved but is not shown here.
+  const run =
+    storedRun !== null && isTourOf(storedRun.role, workspace)
+      ? storedRun
+      : null;
+  const role = run?.role ?? opens;
   const definition = role === null ? null : TOURS[role];
-  // A run of another workspace's tour stays saved but is not shown here.
-  const run = storedRun?.role === role ? storedRun : null;
   const step =
     run?.phase === TourPhase.Step
       ? (definition?.steps[run.stepIndex] ?? null)

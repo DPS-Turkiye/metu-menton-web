@@ -9,6 +9,7 @@ import {
   isInteractiveElement,
   isOnRoute,
   isShown,
+  isTourOf,
   panesAround,
   placeCard,
   TOUR_ILLUSTRATIONS,
@@ -29,22 +30,50 @@ function box(left: number, top: number, width: number, height: number): Box {
   return { left, top, width, height };
 }
 
+const NOTHING_TO_SHOW = { officeHoursOpen: false, hasRequestToAnswer: false };
+
 describe("tourRoleOf", () => {
-  it("gives ODTÜ students the appointment tour and İŞKUR participants the peer-mentoring one", () => {
-    expect(tourRoleOf(Workspace.OdtuStudent, false)).toBe(TourRole.Student);
-    expect(tourRoleOf(Workspace.OdtuStudent, true)).toBe(TourRole.IskurStudent);
+  it("gives a student the appointment tour only while Office Hours is open to them", () => {
+    expect(
+      tourRoleOf(Workspace.OdtuStudent, {
+        ...NOTHING_TO_SHOW,
+        officeHoursOpen: true,
+      }),
+    ).toBe(TourRole.Student);
+    expect(tourRoleOf(Workspace.OdtuStudent, NOTHING_TO_SHOW)).toBeNull();
   });
 
-  it("gives academicians their tour whatever the İŞKUR flag says", () => {
-    expect(tourRoleOf(Workspace.OdtuAcademician, true)).toBe(
+  it("gives a peer mentor with a request waiting the request tour first", () => {
+    expect(
+      tourRoleOf(Workspace.OdtuStudent, {
+        officeHoursOpen: true,
+        hasRequestToAnswer: true,
+      }),
+    ).toBe(TourRole.IskurStudent);
+  });
+
+  it("gives academicians their tour whatever the student facts say", () => {
+    expect(tourRoleOf(Workspace.OdtuAcademician, NOTHING_TO_SHOW)).toBe(
       TourRole.Academician,
     );
   });
 
   it("has no tour for Teknokent and staff workspaces, or no workspace", () => {
-    expect(tourRoleOf(Workspace.GirisimMentee, false)).toBeNull();
-    expect(tourRoleOf(Workspace.Coordinator, false)).toBeNull();
-    expect(tourRoleOf(null, true)).toBeNull();
+    const everything = { officeHoursOpen: true, hasRequestToAnswer: true };
+    expect(tourRoleOf(Workspace.GirisimMentee, everything)).toBeNull();
+    expect(tourRoleOf(Workspace.Coordinator, everything)).toBeNull();
+    expect(tourRoleOf(null, everything)).toBeNull();
+  });
+});
+
+describe("isTourOf", () => {
+  it("keeps both student tours on the student pages and the academician's on theirs", () => {
+    expect(isTourOf(TourRole.Student, Workspace.OdtuStudent)).toBe(true);
+    expect(isTourOf(TourRole.IskurStudent, Workspace.OdtuStudent)).toBe(true);
+    expect(isTourOf(TourRole.Academician, Workspace.OdtuStudent)).toBe(false);
+    expect(isTourOf(TourRole.Academician, Workspace.OdtuAcademician)).toBe(
+      true,
+    );
   });
 });
 

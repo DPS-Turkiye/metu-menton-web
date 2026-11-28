@@ -6,13 +6,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProductTour } from "@/components/product-tour/product-tour";
 import { ProductTourReplayButton } from "@/components/product-tour/product-tour-replay-button";
 import { TARGET_WAIT_MS } from "@/hooks/use-tour-target";
+import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
+import { ProgramFeature } from "@/interfaces/program";
 import { IdentityKind, UserRole, type AppSession } from "@/interfaces/session";
 import { Workspace } from "@/interfaces/workspace";
-import { fetchInstitutionRecord } from "@/lib/client/institution";
+import {
+  getPeerMentorProfile,
+  getReceivedPeerRequests,
+} from "@/lib/client/peer-mentoring";
+import { getMyProgramFeatures } from "@/lib/client/program-features";
 import { readTourOutcome, writeTourOutcome } from "@/lib/product-tour-storage";
 import { TourOutcome, TourRole } from "@/types/product-tour";
 import {
-  institutionRecord,
+  peerMentorProfileFixture,
+  receivedPeerRequest,
+} from "@test/fixtures/peer-mentoring";
+import {
   odtuSession,
   resetProductTour,
   seedTourStep,
@@ -20,7 +29,12 @@ import {
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
 let pathname = "/student";
-let session: AppSession | null = odtuSession();
+/** A student while Office Hours is open to them: the appointment tour's case. */
+function openOfficeHoursSession(overrides: Partial<AppSession> = {}) {
+  return odtuSession({ officeHoursOpen: true, ...overrides });
+}
+
+let session: AppSession | null = openOfficeHoursSession();
 const push = vi.fn<(href: string) => void>();
 
 vi.mock("next/navigation", () => ({
@@ -29,10 +43,19 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/components/providers/session-provider", () => ({
   useAppSession: () => session,
+  useSession: () => ({
+    session,
+    isLoading: false,
+    refresh: vi.fn(),
+    logout: vi.fn(),
+  }),
 }));
-vi.mock("@/lib/client/institution", () => ({
-  fetchInstitutionRecord: vi.fn(),
-  fetchInstitutionAdvisees: vi.fn(),
+vi.mock("@/lib/client/program-features", () => ({
+  getMyProgramFeatures: vi.fn(),
+}));
+vi.mock("@/lib/client/peer-mentoring", () => ({
+  getPeerMentorProfile: vi.fn(),
+  getReceivedPeerRequests: vi.fn(),
 }));
 
 const ACADEMICIAN = odtuSession({
@@ -63,14 +86,27 @@ function stepCard() {
   return screen.getByRole("dialog", { name: /./ });
 }
 
+/** A peer mentor with a published profile and one request waiting for their answer. */
+function mentorWithRequest() {
+  session = openOfficeHoursSession({
+    permissions: [UserRole.Mentee, UserRole.Mentor],
+  });
+  vi.mocked(getPeerMentorProfile).mockResolvedValue(peerMentorProfileFixture());
+  vi.mocked(getReceivedPeerRequests).mockResolvedValue([
+    receivedPeerRequest("r1", "Zeynep Kaya"),
+  ]);
+}
+
 beforeEach(() => {
   resetProductTour();
   pathname = "/student";
-  session = odtuSession();
+  session = openOfficeHoursSession();
   push.mockReset();
-  vi.mocked(fetchInstitutionRecord)
+  vi.mocked(getMyProgramFeatures)
     .mockReset()
-    .mockResolvedValue(institutionRecord());
+    .mockResolvedValue([ProgramFeature.OfficeHours, ProgramFeature.Iskur]);
+  vi.mocked(getPeerMentorProfile).mockReset().mockResolvedValue(null);
+  vi.mocked(getReceivedPeerRequests).mockReset().mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -89,10 +125,8 @@ describe("ProductTour welcome", () => {
     expect(screen.getByText("Office Hours'a git")).toBeInTheDocument();
   });
 
-  it("gives an İŞKUR participant the peer-mentoring tour", async () => {
-    vi.mocked(fetchInstitutionRecord).mockResolvedValue(
-      institutionRecord({ iskurParticipant: true }),
-    );
+  it("gives a peer mentor with a request waiting the answer-a-request tour", async () => {
+    mentorWithRequest();
     renderTour(Workspace.OdtuStudent);
     expect(
       await screen.findByRole("dialog", {
@@ -101,7 +135,72 @@ describe("ProductTour welcome", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens the academician tour on the academician home without asking for a record", async () => {
+  it("opens no tour while Office Hours is closed to the student", async () => {
+    session = odtuSession({ officeHoursOpen: false });
+    renderTour(Workspace.OdtuStudent);
+    await flushQueries();
+    expect(getMyProgramFeatures).toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens no Office Hours tour when the student's semester does not run it", async () => {
+    vi.mocked(getMyProgramFeatures).mockResolvedValue([
+      ProgramFeature.PeerMentoring,
+    ]);
+    renderTour(Workspace.OdtuStudent);
+    await flushQueries();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("asks for no mentor requests for a student without the badge", async () => {
+    renderTour(Workspace.OdtuStudent);
+    expect(
+      await screen.findByRole("dialog", {
+        name: "İlk randevunu birlikte alalım",
+      }),
+    ).toBeInTheDocument();
+    expect(getPeerMentorProfile).not.toHaveBeenCalled();
+    expect(getReceivedPeerRequests).not.toHaveBeenCalled();
+  });
+
+  it("opens no request tour for a peer mentor with nothing to answer", async () => {
+    mentorWithRequest();
+    session = odtuSession({ permissions: [UserRole.Mentee, UserRole.Mentor] });
+    vi.mocked(getReceivedPeerRequests).mockResolvedValue([
+      receivedPeerRequest(
+        "r1",
+        "Zeynep Kaya",
+        MentorshipRequestStatus.Accepted,
+      ),
+    ]);
+    renderTour(Workspace.OdtuStudent);
+    await flushQueries();
+    expect(getReceivedPeerRequests).toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens no request tour before the peer mentor has published a profile", async () => {
+    mentorWithRequest();
+    session = odtuSession({ permissions: [UserRole.Mentee, UserRole.Mentor] });
+    vi.mocked(getPeerMentorProfile).mockResolvedValue(null);
+    renderTour(Workspace.OdtuStudent);
+    await flushQueries();
+    expect(getReceivedPeerRequests).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("keeps a request tour going after the request it pointed at was answered", async () => {
+    session = odtuSession({ permissions: [UserRole.Mentee, UserRole.Mentor] });
+    pathname = "/student/peer-mentoring";
+    seedTourStep("student-1", TourRole.IskurStudent, 2);
+    renderTour(Workspace.OdtuStudent);
+    await flushQueries();
+    expect(
+      within(stepCard()).getByRole("heading", { name: "Talebi kabul et" }),
+    ).toBeInTheDocument();
+  });
+
+  it("opens the academician tour on the academician home without asking for student data", async () => {
     session = ACADEMICIAN;
     pathname = "/academician";
     renderTour(Workspace.OdtuAcademician);
@@ -110,14 +209,15 @@ describe("ProductTour welcome", () => {
         name: "Office Hours'a hazırlanalım",
       }),
     ).toBeInTheDocument();
-    expect(fetchInstitutionRecord).not.toHaveBeenCalled();
+    expect(getMyProgramFeatures).not.toHaveBeenCalled();
+    expect(getPeerMentorProfile).not.toHaveBeenCalled();
   });
 
   it("stays closed away from the home page, once seen, and for workspaces without a tour", async () => {
     pathname = "/student/profile";
     const { unmount } = renderTour(Workspace.OdtuStudent);
     await flushQueries();
-    expect(fetchInstitutionRecord).toHaveBeenCalled();
+    expect(getMyProgramFeatures).toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     unmount();
 

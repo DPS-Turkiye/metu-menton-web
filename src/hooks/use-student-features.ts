@@ -19,16 +19,19 @@ export const MY_PROGRAM_FEATURES_QUERY_KEY = [
  * or when the backend does not say (null), nothing is hidden: the pages themselves still work, so a slow or older
  * backend must not take a menu item away.
  */
-export function useStudentFeatures() {
+export function useStudentFeatures(enabled = true) {
   const query = useQuery({
     queryKey: MY_PROGRAM_FEATURES_QUERY_KEY,
     queryFn: getMyProgramFeatures,
+    enabled,
   });
   const view = query.data
     ? studentFeatureView(query.data)
     : ALL_STUDENT_FEATURES;
   return {
     view,
+    /** The answer is in, or could not be read: `view` will not change on its own any more. */
+    settled: query.isFetched || query.isError,
     /** Whether a student page or shortcut is shown; pages outside the features always are. */
     shows: (href: string) => showsStudentHref(href, view),
     /** The menu items or shortcuts whose pages the student is shown. */

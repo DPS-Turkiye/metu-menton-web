@@ -1,9 +1,24 @@
-/** Who a product tour is written for; each has its own steps, copy and "seen" flag. */
+import type { Workspace } from "@/interfaces/workspace";
+
+/**
+ * Who a product tour is written for; each has its own steps, copy and "seen" flag. The values are the keys of what a
+ * browser saved, so they stay as they are.
+ */
 export enum TourRole {
+  /** Office Hours: only while it is open to the student. */
   Student = "ODTU_STUDENT",
+  /** Answering a mentoring request: a peer mentor with a request waiting. */
   IskurStudent = "ISKUR_STUDENT",
   Academician = "ODTU_ACADEMICIAN",
 }
+
+/** What decides an ODTÜ student's tour: a tour opens only when the student can do what it shows. */
+export type StudentTourFacts = {
+  /** Office Hours is open to the student and their semester shows it. */
+  officeHoursOpen: boolean;
+  /** A published peer mentor with at least one request waiting for their answer. */
+  hasRequestToAnswer: boolean;
+};
 
 /**
  * The `data-tour` values screens put on the element a step points at. They are plain attributes, so a screen
@@ -79,6 +94,8 @@ export type TourStep = {
 
 export type TourDefinition = {
   role: TourRole;
+  /** The workspace whose pages show the tour; a run started there continues there. */
+  workspace: Workspace;
   /** Where the tour opens on its own the first time. */
   home: string;
   /** Where the end dialog's button leads. */
