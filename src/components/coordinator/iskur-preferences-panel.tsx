@@ -4,12 +4,12 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { useIskurApplicationDocument } from "@/hooks/use-file-download";
 import type { IskurApplicationsState } from "@/hooks/use-iskur-applications";
 import {
   IskurDocumentSlot,
   type IskurApplication,
 } from "@/interfaces/iskur-onboarding";
-import { iskurApplicationDocumentHref } from "@/lib/client/iskur-onboarding";
 import { formatHours, scheduleMinutes } from "@/lib/iskur-onboarding";
 import { formatDateTime } from "@/lib/utils";
 
@@ -26,6 +26,7 @@ export function IskurPreferencesPanel({
   programId: string;
 }) {
   const t = useTranslations("iskurOnboarding.coordinator");
+  const openDocument = useIskurApplicationDocument(programId);
   const tUnits = useTranslations("iskurOnboarding.units");
   const tDays = useTranslations("iskurOnboarding.days");
   const tDocs = useTranslations("iskurOnboarding.documents");
@@ -106,18 +107,16 @@ export function IskurPreferencesPanel({
                 ? application.documents.cv
                 : application.documents.transcript;
             return file ? (
-              // A plain link: the route answers with an attachment, which next/link would try to render as a page.
-              <a
+              <button
                 key={slot}
-                href={iskurApplicationDocumentHref(
-                  programId,
-                  application.userId,
-                  slot,
-                )}
+                type="button"
+                onClick={() =>
+                  openDocument(application.userId, slot, file.fileName)
+                }
                 className="type-label-sm text-text-link"
               >
                 {t("open", { document: tDocs(slot) })}
-              </a>
+              </button>
             ) : (
               <span key={slot}>{t("noFile", { document: tDocs(slot) })}</span>
             );

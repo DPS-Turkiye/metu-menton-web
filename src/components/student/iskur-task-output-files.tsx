@@ -41,13 +41,13 @@ export function IskurTaskOutputFiles({ view }: { view: View }) {
               className="flex flex-wrap items-center gap-3 rounded-[12px] border border-border-subtle px-4 py-3"
             >
               <div className="min-w-0 flex-1">
-                <a
-                  href={view.outputHref(file.id)}
-                  download
-                  className="type-body break-all text-text-accent hover:underline"
+                <button
+                  type="button"
+                  onClick={() => view.openOutput(file.id, file.fileName)}
+                  className="text-left type-body break-all text-text-accent hover:underline"
                 >
                   {file.fileName}
-                </a>
+                </button>
                 <p className="type-caption text-text-muted">
                   {t("meta", {
                     size: formatFileSize(file.sizeBytes),

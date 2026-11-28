@@ -1,6 +1,7 @@
 import { describe, vi } from "vitest";
 
 import { IskurWeekDecision } from "@/interfaces/iskur-weeks";
+import { backendHttp } from "@/lib/client/backend-http";
 import {
   addIskurSupportEntry,
   decideIskurFallbackWeek,
@@ -19,15 +20,9 @@ import {
   type ClientCall,
 } from "@test/fixtures/client-calls";
 
-vi.mock("@/lib/http-client", () => ({
-  httpClient: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    patch: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
+vi.mock("@/lib/client/backend-http", async () =>
+  (await import("@test/mocks/backend-http")).backendHttpMock(),
+);
 
 const decision = {
   decision: IskurWeekDecision.Reject,
@@ -116,5 +111,5 @@ const calls: ClientCall[] = [
 ];
 
 describe("İŞKUR week client calls", () => {
-  itSendsEachClientCall(calls);
+  itSendsEachClientCall(calls, backendHttp);
 });

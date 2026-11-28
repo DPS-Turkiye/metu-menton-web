@@ -7,7 +7,7 @@ import type {
   IskurWorkEntryInput,
 } from "@/interfaces/iskur-weeks";
 import { requireSuccess } from "@/lib/client/api";
-import { httpClient } from "@/lib/http-client";
+import { backendHttp } from "@/lib/client/backend-http";
 
 const week = (weekStart: string) =>
   `/api/iskur/week/${encodeURIComponent(weekStart)}`;
@@ -18,7 +18,7 @@ const fallback = (programId: string) =>
 
 export async function getIskurWeek(weekStart: string | null) {
   return requireSuccess(
-    await httpClient.get<IskurWeek>(`/api/iskur/week${query(weekStart)}`),
+    await backendHttp.get<IskurWeek>(`/api/iskur/week${query(weekStart)}`),
   );
 }
 
@@ -27,7 +27,7 @@ export async function saveIskurWeekEntries(
   entries: IskurWorkEntryInput[],
 ) {
   return requireSuccess(
-    await httpClient.put<IskurWeek>(`${week(weekStart)}/entries`, { entries }),
+    await backendHttp.put<IskurWeek>(`${week(weekStart)}/entries`, { entries }),
   );
 }
 
@@ -36,7 +36,7 @@ export async function addIskurSupportEntry(
   input: IskurSupportEntryInput,
 ) {
   return requireSuccess(
-    await httpClient.post<IskurWeek>(
+    await backendHttp.post<IskurWeek>(
       `${week(weekStart)}/support-activity`,
       input,
     ),
@@ -45,13 +45,13 @@ export async function addIskurSupportEntry(
 
 export async function submitIskurWeek(weekStart: string) {
   return requireSuccess(
-    await httpClient.post<IskurWeek>(`${week(weekStart)}/submit`),
+    await backendHttp.post<IskurWeek>(`${week(weekStart)}/submit`),
   );
 }
 
 export async function objectToIskurWeek(weekStart: string, objection: string) {
   return requireSuccess(
-    await httpClient.post<IskurWeek>(`${week(weekStart)}/objection`, {
+    await backendHttp.post<IskurWeek>(`${week(weekStart)}/objection`, {
       objection,
     }),
   );
@@ -59,7 +59,7 @@ export async function objectToIskurWeek(weekStart: string, objection: string) {
 
 export async function getIskurLeaderQueue(weekStart: string | null) {
   return requireSuccess(
-    await httpClient.get<IskurLeaderQueue>(
+    await backendHttp.get<IskurLeaderQueue>(
       `/api/iskur/leader/weeks${query(weekStart)}`,
     ),
   );
@@ -67,7 +67,7 @@ export async function getIskurLeaderQueue(weekStart: string | null) {
 
 export async function getIskurLeaderWeek(weekId: string) {
   return requireSuccess(
-    await httpClient.get<IskurLeaderWeek>(
+    await backendHttp.get<IskurLeaderWeek>(
       `/api/iskur/leader/weeks/${encodeURIComponent(weekId)}`,
     ),
   );
@@ -78,7 +78,7 @@ export async function decideIskurLeaderWeek(
   input: IskurWeekDecisionInput,
 ) {
   return requireSuccess(
-    await httpClient.post<IskurLeaderWeek>(
+    await backendHttp.post<IskurLeaderWeek>(
       `/api/iskur/leader/weeks/${encodeURIComponent(weekId)}/decision`,
       input,
     ),
@@ -90,7 +90,7 @@ export async function getIskurFallbackQueue(
   weekStart: string | null,
 ) {
   return requireSuccess(
-    await httpClient.get<IskurLeaderQueue>(
+    await backendHttp.get<IskurLeaderQueue>(
       `${fallback(programId)}${query(weekStart)}`,
     ),
   );
@@ -98,7 +98,7 @@ export async function getIskurFallbackQueue(
 
 export async function getIskurFallbackWeek(programId: string, weekId: string) {
   return requireSuccess(
-    await httpClient.get<IskurLeaderWeek>(
+    await backendHttp.get<IskurLeaderWeek>(
       `${fallback(programId)}/${encodeURIComponent(weekId)}`,
     ),
   );
@@ -110,7 +110,7 @@ export async function decideIskurFallbackWeek(
   input: IskurWeekDecisionInput,
 ) {
   return requireSuccess(
-    await httpClient.post<IskurLeaderWeek>(
+    await backendHttp.post<IskurLeaderWeek>(
       `${fallback(programId)}/${encodeURIComponent(weekId)}/decision`,
       input,
     ),

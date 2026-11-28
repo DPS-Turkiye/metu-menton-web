@@ -6,6 +6,7 @@ import { IskurTaskStatus } from "@/interfaces/iskur-tasks";
 import { ClientApiError } from "@/lib/client/api";
 import {
   deleteIskurTask,
+  downloadIskurTaskOutput,
   getIskurTask,
   removeIskurTaskOutput,
   updateIskurTask,
@@ -27,8 +28,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/lib/client/iskur-tasks", () => ({
   deleteIskurTask: vi.fn(),
   getIskurTask: vi.fn(),
-  iskurTaskOutputHref: (taskId: string, outputId: string) =>
-    `/files/${taskId}/${outputId}`,
+  downloadIskurTaskOutput: vi.fn(async () => undefined),
   removeIskurTaskOutput: vi.fn(),
   updateIskurTask: vi.fn(),
   uploadIskurTaskOutput: vi.fn(),
@@ -182,8 +182,13 @@ describe("useIskurTask", () => {
     expect(lastToast()).toBe("Dosya eklendi.");
     expect(result.current.form?.actualMinutes).toBe("60");
     expect(result.current.completeBlock).toBeNull();
-    expect(result.current.outputHref(OUTPUT_ID)).toBe(
-      `/files/${TASK_ID}/${OUTPUT_ID}`,
+    result.current.openOutput(OUTPUT_ID, "rapor.pdf");
+    await waitFor(() =>
+      expect(downloadIskurTaskOutput).toHaveBeenCalledWith(
+        TASK_ID,
+        OUTPUT_ID,
+        "rapor.pdf",
+      ),
     );
   });
 

@@ -1,6 +1,7 @@
 import { beforeEach, describe, vi } from "vitest";
 
 import { IskurChannelKind } from "@/interfaces/iskur-channels";
+import { backendHttp } from "@/lib/client/backend-http";
 import {
   acknowledgeIskurMessage,
   getIskurChannelPreferences,
@@ -16,15 +17,9 @@ import {
   type ClientCall,
 } from "@test/fixtures/client-calls";
 
-vi.mock("@/lib/http-client", () => ({
-  httpClient: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    patch: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
+vi.mock("@/lib/client/backend-http", async () =>
+  (await import("@test/mocks/backend-http")).backendHttpMock(),
+);
 
 const input = { body: "Merhaba", title: null, important: false };
 
@@ -97,5 +92,5 @@ const calls: ClientCall[] = [
 describe("İŞKUR channels client", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  itSendsEachClientCall(calls);
+  itSendsEachClientCall(calls, backendHttp);
 });

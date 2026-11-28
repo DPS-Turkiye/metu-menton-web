@@ -5,14 +5,15 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useFileDownload } from "@/hooks/use-file-download";
 import { ISKUR_TEAM_TASKS_KEY } from "@/hooks/use-iskur-team";
 import { IskurTaskStatus, type IskurTask } from "@/interfaces/iskur-tasks";
 import { ToastTone } from "@/interfaces/toast";
 import { ClientApiError } from "@/lib/client/api";
 import {
   deleteIskurTask,
+  downloadIskurTaskOutput,
   getIskurTask,
-  iskurTaskOutputHref,
   removeIskurTaskOutput,
   updateIskurTask,
   uploadIskurTaskOutput,
@@ -41,6 +42,7 @@ export const iskurTaskQueryKey = (taskId: string) =>
 export function useIskurTask(taskId: string) {
   const t = useTranslations("iskurTask");
   const { showToast } = useToast();
+  const download = useFileDownload();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<IskurTaskForm | null>(null);
@@ -182,7 +184,9 @@ export function useIskurTask(taskId: string) {
     outputFilesMax: ISKUR_TASK_OUTPUT_MAX_FILES,
     canAttach: (task?.canAttach ?? false) && !busy,
     uploading: attach.isPending,
-    outputHref: (outputId: string) => iskurTaskOutputHref(taskId, outputId),
+    /** Saves a handed-in file. */
+    openOutput: (outputId: string, fileName: string) =>
+      download(() => downloadIskurTaskOutput(taskId, outputId, fileName)),
     attachFile: (file: File) => {
       if (busy || !task?.canAttach) return;
       const problem = taskOutputProblem(file);

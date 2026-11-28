@@ -2,16 +2,18 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import { useFileDownload } from "@/hooks/use-file-download";
 import {
+  downloadIskurProgramTaskOutput,
   getIskurTaskOutputs,
-  iskurProgramTaskOutputHref,
 } from "@/lib/client/iskur-tasks";
 
 export const iskurTaskOutputsQueryKey = (programId: string) =>
   ["iskur-task-outputs", programId] as const;
 
-/** The coordinator's list of the files handed in with the program's İŞKUR tasks, and where each downloads from. */
+/** The coordinator's list of the files handed in with the program's İŞKUR tasks, and saving each of them. */
 export function useIskurTaskOutputs(programId: string) {
+  const download = useFileDownload();
   const query = useQuery({
     queryKey: iskurTaskOutputsQueryKey(programId),
     queryFn: () => getIskurTaskOutputs(programId),
@@ -23,7 +25,9 @@ export function useIskurTaskOutputs(programId: string) {
     tasks,
     enabled: query.data?.enabled ?? false,
     fileCount: tasks.reduce((sum, task) => sum + task.files.length, 0),
-    hrefOf: (taskId: string, outputId: string) =>
-      iskurProgramTaskOutputHref(programId, taskId, outputId),
+    openFile: (taskId: string, outputId: string, fileName: string) =>
+      download(() =>
+        downloadIskurProgramTaskOutput(programId, taskId, outputId, fileName),
+      ),
   };
 }
