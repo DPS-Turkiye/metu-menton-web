@@ -70,6 +70,7 @@ export function RoleFrame({
   roleLabel,
   headerExtras,
   notificationHref,
+  tourHeld = false,
   children,
 }: {
   allowedRoles?: UserRole[];
@@ -82,6 +83,8 @@ export function RoleFrame({
   headerExtras?: ReactNode;
   /** Where a notification's link leads in this workspace; as the backend sent it when left out. */
   notificationHref?: ((href: string) => string) | undefined;
+  /** While the workspace may still send the user elsewhere (the İŞKUR form), its tour must not open over the page. */
+  tourHeld?: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations("common");
@@ -108,7 +111,7 @@ export function RoleFrame({
       notificationHref={notificationHref}
     >
       {children}
-      {workspace ? <ProductTour workspace={workspace} /> : null}
+      {workspace && !tourHeld ? <ProductTour workspace={workspace} /> : null}
     </RoleShell>
   );
 }

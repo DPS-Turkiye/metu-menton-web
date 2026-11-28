@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { RoleFrame, type RoleNavItem } from "@/components/common/role-frame";
 import { IskurMessagesMenu } from "@/components/iskur/iskur-messages-menu";
+import { useIskurOnboardingGate } from "@/hooks/use-iskur-onboarding-gate";
 import { useStudentFeatures } from "@/hooks/use-student-features";
 import { Workspace } from "@/interfaces/workspace";
 import {
@@ -52,6 +53,7 @@ export const STUDENT_NAV: RoleNavItem[] = [
 export function StudentFrame({ children }: { children: ReactNode }) {
   const t = useTranslations("roleFrame.workspace");
   const features = useStudentFeatures();
+  const onboardingGate = useIskurOnboardingGate();
   return (
     <RoleFrame
       workspace={Workspace.OdtuStudent}
@@ -61,8 +63,9 @@ export function StudentFrame({ children }: { children: ReactNode }) {
       roleLabel={t("student")}
       headerExtras={<IskurMessagesMenu />}
       notificationHref={studentNotificationHref}
+      tourHeld={onboardingGate.holding}
     >
-      {children}
+      {onboardingGate.holding ? null : children}
     </RoleFrame>
   );
 }
