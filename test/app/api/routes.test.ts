@@ -12,8 +12,11 @@ const routes = readdirSync(API_DIR, { recursive: true })
 
 describe("this app's own API routes", () => {
   // The browser calls the backend itself, on the API's session cookie; nothing here acts for a signed-in user.
-  it("are only the health check", () => {
-    expect(routes).toEqual(["health/route.ts"]);
+  it("are only the health check and the public calendar feed", () => {
+    expect(routes).toEqual([
+      "health/route.ts",
+      "office-hours/calendar/[token]/route.ts",
+    ]);
   });
 
   it("send no credential and read no session", () => {

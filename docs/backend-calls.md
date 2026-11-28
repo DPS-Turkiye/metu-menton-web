@@ -1,6 +1,6 @@
 # Calling the backend
 
-The browser calls the Spring backend (`https://api.menton.com.tr`, `NEXT_PUBLIC_BACKEND_URL`) itself. Nothing sits
+The browser calls the Spring backend (`NEXT_PUBLIC_BACKEND_URL`) itself. Nothing sits
 in between: this app holds no session and no backend credential.
 
 ## Signing in and the session
@@ -55,8 +55,8 @@ Only two route handlers remain, and `test/app/api/routes.test.ts` keeps it that 
 a credential.
 
 - `src/app/api/health`: the frontend's health check; it asks the backend's `/api/health`.
-- `src/app/api/email-unsubscribe`: the one-click `List-Unsubscribe` URL in mail already sent. It checks the link's
-  token and posts it to the backend's public `/api/email-center/unsubscribe`; the token is the only proof.
-
-They use `apiText`, `invalidRequest`, `backendResponse` and `apiErrorResponse` from `src/lib/server/api-response.ts`.
-Do not add another route that calls the backend for a signed-in person: call the backend from the browser instead.
+- `src/app/api/office-hours/calendar/[token]`: an Office Hours calendar link (FR-OH-23), which Moodle fetches from
+  its own server, signed out. It checks the token's shape, limits each address, and asks the backend's public
+  `/api/office-hours/calendar-feeds/{token}` (`src/lib/api/office-hours-calendar.ts`); the token is the only proof.
+  The link itself is made in the browser, from the token the backend hands the office-hours session's person.
+  Do not add another route that calls the backend for a signed-in person: call the backend from the browser instead.

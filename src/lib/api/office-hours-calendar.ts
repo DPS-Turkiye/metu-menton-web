@@ -7,7 +7,7 @@ import type { BackendResponse } from "@/lib/server/api-response";
 
 /**
  * The iCalendar text behind a link, as it is; 404 for an unknown or reset one. Moodle fetches the link from its own
- * server with no session, so it stays a route of this app; the backend path is public, since the link's token is
+ * server, signed out, so it stays a route of this app; the backend path is public, since the link's token is
  * the only proof, and no credential goes with it.
  */
 export async function fetchCalendarFeed(

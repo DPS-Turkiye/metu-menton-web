@@ -21,17 +21,17 @@ These rules apply to every change, by people and by coding agents. The reasoning
 
 ## Where code goes
 
-| Layer               | Folder                                     | Owns                                                                                                       |
-| ------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Views               | `src/app/**/page.tsx`, `src/components/**` | Rendering and wiring events to callbacks. Nothing else.                                                    |
-| Hooks               | `src/hooks/use-*.ts`                       | Screen state, TanStack Query calls, mutations, toasts, derived values for a view.                          |
-| Domain logic        | `src/lib/*.ts`                             | Pure functions: rules, calculations, formatting, mapping. No React, no network. Unit-tested in `test/lib`. |
-| Browser API clients | `src/lib/client/*.ts`                      | Calls from the browser straight to the backend through `backendHttp` and `requireSuccess`.                 |
-| This app's routes   | `src/app/api/{health,email-unsubscribe}`   | Only these two, with no session and no credential. Do not add a route that calls the backend for a user.   |
-| Server helpers      | `src/lib/server/*.ts`, `src/lib/api/*.ts`  | Server-only code: account type, edition, and the two routes' schema, backend call and response helpers.    |
-| Contracts and enums | `src/interfaces/*.ts`                      | Types and enums for domain data and API payloads.                                                          |
-| UI-only types       | `src/types/*.ts`                           | View models and UI enums that never cross the API.                                                         |
-| UI text             | `src/messages/{tr,en}.json`                | Every user-facing string. `tr.json` is the source of truth.                                                |
+| Layer               | Folder                                       | Owns                                                                                                       |
+| ------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Views               | `src/app/**/page.tsx`, `src/components/**`   | Rendering and wiring events to callbacks. Nothing else.                                                    |
+| Hooks               | `src/hooks/use-*.ts`                         | Screen state, TanStack Query calls, mutations, toasts, derived values for a view.                          |
+| Domain logic        | `src/lib/*.ts`                               | Pure functions: rules, calculations, formatting, mapping. No React, no network. Unit-tested in `test/lib`. |
+| Browser API clients | `src/lib/client/*.ts`                        | Calls from the browser straight to the backend through `backendHttp` and `requireSuccess`.                 |
+| This app's routes   | `src/app/api/{health,office-hours/calendar}` | Only these two, with no session and no credential. Do not add a route that calls the backend for a user.   |
+| Server helpers      | `src/lib/server/*.ts`, `src/lib/api/*.ts`    | Server-only code: account type, edition, and the two routes' schema, backend call and response helpers.    |
+| Contracts and enums | `src/interfaces/*.ts`                        | Types and enums for domain data and API payloads.                                                          |
+| UI-only types       | `src/types/*.ts`                             | View models and UI enums that never cross the API.                                                         |
+| UI text             | `src/messages/{tr,en}.json`                  | Every user-facing string. `tr.json` is the source of truth.                                                |
 
 ## Rules
 

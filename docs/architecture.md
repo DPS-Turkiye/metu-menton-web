@@ -11,9 +11,9 @@ own HttpOnly session cookie. The data and the business rules of record live in t
 
 ## The big picture
 
-The browser talks to the backend (`https://api.menton.com.tr`) directly, on the API's own HttpOnly session cookie.
+The browser talks to the backend (`NEXT_PUBLIC_BACKEND_URL`) directly, on the API's own HttpOnly session cookie.
 The backend takes the caller from that cookie and decides what they may see and do. This app's server renders pages
-and serves two routes of its own (the health check and the unsubscribe link in mail); it holds no session and no
+and serves two routes of its own (the health check and the Office Hours calendar feed Moodle subscribes to); it holds no session and no
 backend credential.
 
 ```
