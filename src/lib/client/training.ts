@@ -7,38 +7,38 @@ import type {
   TrainingQuiz,
 } from "@/interfaces/training";
 import { requireSuccess } from "@/lib/client/api";
-import { httpClient } from "@/lib/http-client";
+import { backendHttp } from "@/lib/client/backend-http";
 
 const editorUrl = (programId: string) =>
   `/api/coordinator/programs/${encodeURIComponent(programId)}/training`;
 
 export async function getTrainingForEditor(programId: string) {
   return requireSuccess(
-    await httpClient.get<TrainingModuleForEditor>(editorUrl(programId)),
+    await backendHttp.get<TrainingModuleForEditor>(editorUrl(programId)),
   );
 }
 
 export async function putTraining(programId: string, input: SaveTrainingInput) {
   return requireSuccess(
-    await httpClient.put<TrainingModuleForEditor>(editorUrl(programId), input),
+    await backendHttp.put<TrainingModuleForEditor>(editorUrl(programId), input),
   );
 }
 
 export async function getStudentTraining() {
   return requireSuccess(
-    await httpClient.get<StudentTraining>("/api/training/peer"),
+    await backendHttp.get<StudentTraining>("/api/training/peer"),
   );
 }
 
 export async function postVideoWatched() {
   return requireSuccess(
-    await httpClient.post<StudentTraining>("/api/training/peer/video-watched"),
+    await backendHttp.post<StudentTraining>("/api/training/peer/video-watched"),
   );
 }
 
 export async function getTrainingQuiz() {
   return requireSuccess(
-    await httpClient.get<TrainingQuiz>("/api/training/peer/quiz"),
+    await backendHttp.get<TrainingQuiz>("/api/training/peer/quiz"),
   );
 }
 
@@ -47,7 +47,7 @@ export async function postTrainingAttempt(
   answers: Record<string, number>,
 ) {
   return requireSuccess(
-    await httpClient.post<TrainingAttemptResult>(
+    await backendHttp.post<TrainingAttemptResult>(
       "/api/training/peer/attempts",
       {
         version,
@@ -59,19 +59,19 @@ export async function postTrainingAttempt(
 
 export async function getPrismLink(programId: string) {
   return requireSuccess(
-    await httpClient.get<PrismLink>(`${editorUrl(programId)}/prism`),
+    await backendHttp.get<PrismLink>(`${editorUrl(programId)}/prism`),
   );
 }
 
 export async function putPrismLink(programId: string, url: string) {
   return requireSuccess(
-    await httpClient.put<PrismLink>(`${editorUrl(programId)}/prism`, { url }),
+    await backendHttp.put<PrismLink>(`${editorUrl(programId)}/prism`, { url }),
   );
 }
 
 export async function postPrismCompleted() {
   return requireSuccess(
-    await httpClient.post<StudentTraining>(
+    await backendHttp.post<StudentTraining>(
       "/api/training/peer/prism-completed",
     ),
   );
