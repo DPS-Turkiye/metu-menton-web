@@ -17,8 +17,12 @@ import {
   getReceivedPeerRequests,
 } from "@/lib/client/peer-mentoring";
 import { getMyProgramFeatures } from "@/lib/client/program-features";
-import { readTourOutcome, writeTourOutcome } from "@/lib/product-tour-storage";
-import { TourOutcome, TourRole } from "@/types/product-tour";
+import {
+  readTourOutcome,
+  writeTourOutcome,
+  writeTourRun,
+} from "@/lib/product-tour-storage";
+import { TourOutcome, TourPhase, TourRole } from "@/types/product-tour";
 import { reveal } from "@test/fixtures/iskur-onboarding";
 import {
   peerMentorProfileFixture,
@@ -172,8 +176,10 @@ describe("ProductTour welcome", () => {
   });
 
   it("opens no request tour for a peer mentor with nothing to answer", async () => {
-    mentorWithRequest();
     session = odtuSession({ permissions: [UserRole.Mentee, UserRole.Mentor] });
+    vi.mocked(getPeerMentorProfile).mockResolvedValue(
+      peerMentorProfileFixture(),
+    );
     vi.mocked(getReceivedPeerRequests).mockResolvedValue([
       receivedPeerRequest(
         "r1",
@@ -188,9 +194,7 @@ describe("ProductTour welcome", () => {
   });
 
   it("opens no request tour before the peer mentor has published a profile", async () => {
-    mentorWithRequest();
     session = odtuSession({ permissions: [UserRole.Mentee, UserRole.Mentor] });
-    vi.mocked(getPeerMentorProfile).mockResolvedValue(null);
     renderTour(Workspace.OdtuStudent);
     await flushQueries();
     expect(getReceivedPeerRequests).not.toHaveBeenCalled();
@@ -816,9 +820,9 @@ describe("ProductTour for what each student has today", () => {
     );
   });
 
-  it("shows the new tour once to a student who skipped the old one", async () => {
+  it("shows the new tour once to a student who skipped the old İŞKUR tour", async () => {
     iskurIntern(true);
-    writeTourOutcome("student-1", TourRole.Student, TourOutcome.Skipped);
+    writeTourOutcome("student-1", TourRole.PeerMentor, TourOutcome.Skipped);
     renderTour(Workspace.OdtuStudent);
     expect(
       await screen.findByRole("dialog", {
@@ -836,6 +840,54 @@ describe("ProductTour for what each student has today", () => {
     expect(
       await screen.findByRole("dialog", { name: "Akran mentorunu bulalım" }),
     ).toBeInTheDocument();
+  });
+
+  it("replaces a welcome left from before the student was placed with the team tour's", async () => {
+    iskurIntern(true);
+    writeTourRun("student-1", {
+      role: TourRole.IskurNewcomer,
+      phase: TourPhase.Welcome,
+      stepIndex: 0,
+    });
+    renderTour(Workspace.OdtuStudent);
+    expect(
+      await screen.findByRole("dialog", {
+        name: "Ekibinle çalışmaya başlayalım",
+      }),
+    ).toBeInTheDocument();
+    expect(readTourOutcome("student-1", TourRole.IskurNewcomer)).toBeNull();
+  });
+
+  it("opens no tour while a peer mentor's requests cannot be read", async () => {
+    mentorWithRequest();
+    vi.mocked(getReceivedPeerRequests).mockRejectedValue(
+      new ClientApiError("Sunucu hatası", 500),
+    );
+    renderTour(Workspace.OdtuStudent);
+    await flushQueries();
+    expect(getReceivedPeerRequests).toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("leaves Escape to the open Mesajlar panel on the last step instead of skipping the tour", async () => {
+    iskurIntern(true);
+    seedTourStep("student-1", TourRole.IskurIntern, 4);
+    renderTour(
+      Workspace.OdtuStudent,
+      <>
+        <button type="button" data-tour="iskur-messages">
+          Mesajlar
+        </button>
+        <div role="region" aria-label="Mesajlar" data-escape-layer />
+      </>,
+    );
+    await flushQueries();
+    expect(
+      within(stepCard()).getByRole("heading", { name: "Mesajlar" }),
+    ).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(stepCard()).toBeInTheDocument();
+    expect(readTourOutcome("student-1", TourRole.IskurIntern)).toBeNull();
   });
 
   it("opens no tour while it cannot tell whether the student is an intern", async () => {

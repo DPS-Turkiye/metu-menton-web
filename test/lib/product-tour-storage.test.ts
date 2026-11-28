@@ -87,13 +87,35 @@ describe("settleLegacyTour", () => {
   });
 
   it("settles only once, so the tours of the student's later steps still open", () => {
-    writeTourOutcome("user-1", TourRole.PeerMentor, TourOutcome.Completed);
+    writeTourOutcome("user-1", TourRole.Student, TourOutcome.Completed);
     settleLegacyTour("user-1", TourRole.IskurNewcomer);
     settleLegacyTour("user-1", TourRole.IskurIntern);
     expect(readTourOutcome("user-1", TourRole.IskurNewcomer)).toBe(
       TourOutcome.Completed,
     );
-    expect(readTourOutcome("user-1", TourRole.IskurIntern)).toBeNull();
+    expect(tourSeen("user-1", TourRole.IskurIntern)).toBe(false);
+  });
+
+  it("does not let the old İŞKUR tour, skipped or finished, keep the intern's tours closed", () => {
+    writeTourOutcome("user-1", TourRole.PeerMentor, TourOutcome.Skipped);
+    settleLegacyTour("user-1", TourRole.IskurNewcomer);
+    expect(tourSeen("user-1", TourRole.IskurNewcomer)).toBe(false);
+
+    writeTourOutcome("user-2", TourRole.PeerMentor, TourOutcome.Completed);
+    settleLegacyTour("user-2", TourRole.IskurNewcomer);
+    expect(readTourOutcome("user-2", TourRole.IskurNewcomer)).toBe(
+      TourOutcome.Completed,
+    );
+    expect(tourSeen("user-2", TourRole.IskurIntern)).toBe(false);
+  });
+
+  it("keeps a request tour outcome saved after the rework", () => {
+    settleLegacyTour("user-1", TourRole.IskurIntern);
+    writeTourOutcome("user-1", TourRole.PeerMentor, TourOutcome.Completed);
+    settleLegacyTour("user-1", TourRole.IskurIntern);
+    expect(readTourOutcome("user-1", TourRole.PeerMentor)).toBe(
+      TourOutcome.Completed,
+    );
   });
 
   it("settles with no tour to open too, and never touches the old tours' own outcomes", () => {

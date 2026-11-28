@@ -77,6 +77,7 @@ export function IskurMessagesMenu() {
           ref={panelRef}
           id="iskur-messages-panel"
           role="region"
+          data-escape-layer
           aria-label={t("title")}
           className="absolute right-0 top-12 z-50 w-[min(92vw,377px)] overflow-hidden rounded-2xl border border-border-default bg-background-surface shadow-lg"
         >

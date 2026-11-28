@@ -68,8 +68,8 @@ function useStudentTourFacts(student: boolean): StudentTourFacts | null {
     !features.settled ||
     team.isPending ||
     team.failed ||
-    (mentor && profile.isPending) ||
-    (published && received.query.isPending);
+    (mentor && (profile.isPending || profile.isError)) ||
+    (published && (received.query.isPending || received.query.isError));
   if (!student || unknown) return null;
   return {
     iskurStage: iskurStageOf(team.reveal),
@@ -115,10 +115,20 @@ export function useProductTour(workspace: Workspace) {
 
   // A run started here goes on even when its tour would no longer open (the request it pointed at was just accepted);
   // a run of another workspace's tour stays saved but is not shown here.
-  const run =
+  const ours =
     storedRun !== null && isTourOf(storedRun.role, workspace)
       ? storedRun
       : null;
+  // A welcome nobody started yet is for where the student was then: once they moved on (placed after a reload), the
+  // welcome of their new tour replaces it.
+  const staleRole =
+    known && ours?.phase === TourPhase.Welcome && ours.role !== opens
+      ? ours.role
+      : null;
+  const run = staleRole === null ? ours : null;
+  useEffect(() => {
+    if (staleRole !== null) actions.dismiss(staleRole);
+  }, [actions, staleRole]);
   const role = run?.role ?? opens;
   // The steps depend on the student's screens, so a run waits for them instead of counting steps it may not have.
   const { peerMentoringShown } = facts;

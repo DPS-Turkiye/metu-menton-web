@@ -93,10 +93,13 @@ export function tourSeen(userId: string, role: TourRole) {
 export function settleLegacyTour(userId: string, role: TourRole | null) {
   if (read("localStorage", legacyKey(userId)) !== null) return;
   write("localStorage", legacyKey(userId), LEGACY_SETTLED);
-  if (role === null || !REWORKED_TOURS.includes(role)) return;
   const finishedOld = LEGACY_TOURS.some(
     (tour) => readTourOutcome(userId, tour) === TourOutcome.Completed,
   );
+  // The old İŞKUR tour saved under the request tour's key, which comes after the intern's tours: kept, it would keep
+  // them closed for good. Interns met it without a request to answer, so the request tour may open once when one comes.
+  write("localStorage", outcomeKey(userId, TourRole.PeerMentor), null);
+  if (role === null || !REWORKED_TOURS.includes(role)) return;
   if (finishedOld && readTourOutcome(userId, role) === null) {
     writeTourOutcome(userId, role, TourOutcome.Completed);
   }
