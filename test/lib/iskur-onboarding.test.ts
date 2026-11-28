@@ -12,8 +12,12 @@ import {
   dayMinutes,
   formatHours,
   hasOverlap,
+  ISKUR_ONBOARDING_HREF,
+  ISKUR_ONBOARDING_LATER_COOKIE,
   iskurDocumentProblem,
   IskurDocumentProblem,
+  iskurOnboardingDeferred,
+  iskurOnboardingGateTarget,
   leadershipAnswered,
   leadershipEligibility,
   minutesOf,
@@ -528,5 +532,48 @@ describe("İŞKUR documents and the team", () => {
       wantsLeadership: false,
       unitScores: { [ETKI]: 0, [KREATIF]: 3, gone: 0 },
     });
+  });
+});
+
+describe("iskurOnboardingDeferred", () => {
+  it('reads "Sonra hatırlat" from the browser\'s cookies, among others or alone', () => {
+    expect(
+      iskurOnboardingDeferred(
+        `locale=tr; ${ISKUR_ONBOARDING_LATER_COOKIE}=1; menton_tour=done`,
+      ),
+    ).toBe(true);
+    expect(iskurOnboardingDeferred(`${ISKUR_ONBOARDING_LATER_COOKIE}=1`)).toBe(
+      true,
+    );
+  });
+
+  it("is false without the cookie, or for a cookie that only starts with its name", () => {
+    expect(iskurOnboardingDeferred("")).toBe(false);
+    expect(iskurOnboardingDeferred("locale=tr")).toBe(false);
+    expect(
+      iskurOnboardingDeferred(`${ISKUR_ONBOARDING_LATER_COOKIE}_old=1`),
+    ).toBe(false);
+  });
+});
+
+describe("iskurOnboardingGateTarget", () => {
+  it("sends an intern with an unsent form to onboarding", () => {
+    expect(iskurOnboardingGateTarget(onboarding(emptyForm()), false)).toBe(
+      ISKUR_ONBOARDING_HREF,
+    );
+  });
+
+  it("lets an intern who sent the form through", () => {
+    expect(
+      iskurOnboardingGateTarget(
+        onboarding(completeForm({ submittedAt: "2026-11-19T10:00:00Z" })),
+        false,
+      ),
+    ).toBeNull();
+  });
+
+  it('sends nobody anywhere without a form, or after "Sonra hatırlat"', () => {
+    expect(iskurOnboardingGateTarget(undefined, false)).toBeNull();
+    expect(iskurOnboardingGateTarget(onboarding(emptyForm()), true)).toBeNull();
   });
 });

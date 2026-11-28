@@ -53,6 +53,21 @@ describe("RoleFrame product tour", () => {
     ).toBeInTheDocument();
   });
 
+  it("holds the tour while the workspace may still send the user elsewhere", () => {
+    render(
+      <RoleFrame
+        workspace={Workspace.OdtuStudent}
+        homeHref="/student"
+        menuLabel="studentMenu"
+        nav={[]}
+        tourHeld
+      >
+        <p>Home</p>
+      </RoleFrame>,
+    );
+    expect(screen.queryByText(/^tour for/)).not.toBeInTheDocument();
+  });
+
   it("has no tour when the deployment is not the ODTÜ edition", () => {
     current = odtuSession({
       permissions: [UserRole.Mentee],
