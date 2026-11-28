@@ -27,7 +27,10 @@ const GOOGLE_API_ORIGINS = [
 // The AWS SDK presigns virtual-hosted style, https://<bucket>.s3.eu-central-1.amazonaws.com/...
 const OBJECT_STORAGE_ORIGINS = ["https://*.s3.eu-central-1.amazonaws.com"];
 
-/** The build's environment, of which the NEXT_PUBLIC_ backend, realtime and Firebase auth-domain settings are read. */
+/**
+ * The build's environment, of which the NEXT_PUBLIC_ backend, realtime, object-storage and Firebase auth-domain
+ * settings are read, and the browser tests' CSP_ALLOW_LOOPBACK_BACKEND.
+ */
 type PolicyEnv = Readonly<Record<string, string | undefined>>;
 
 function originOf(url: string | undefined): string | null {
@@ -40,10 +43,15 @@ function originOf(url: string | undefined): string | null {
   }
 }
 
+// A plain-HTTP origin on this machine's own loopback, as the browser tests' stack runs the backend.
+const LOOPBACK_ORIGIN = /^(http|ws):\/\/(127\.0\.0\.1|localhost)(:\d+)?$/;
+
 /**
  * The origins the browser may call: the backend over HTTPS and its WebSocket (/ws) twin, the realtime URL when it
- * is set apart, and Firebase's auth domain. A deployed policy takes only secure origins, so a build left pointing
- * at a local backend stays closed rather than opening plain HTTP.
+ * is set apart, the object store that presigned upload and preview links point at when it is not AWS S3 (ODTÜ's own
+ * store), and Firebase's auth domain. A deployed policy takes only secure origins, so a build left pointing at a
+ * local backend stays closed rather than opening plain HTTP; only the browser tests' production build, which runs
+ * the backend on loopback, opts in to that with CSP_ALLOW_LOOPBACK_BACKEND=true.
  */
 function backendOrigins(env: PolicyEnv, isDevelopment: boolean): string[] {
   const backend = originOf(env.NEXT_PUBLIC_BACKEND_URL);
@@ -53,11 +61,17 @@ function backendOrigins(env: PolicyEnv, isDevelopment: boolean): string[] {
     backend,
     socketTwin,
     originOf(env.NEXT_PUBLIC_REALTIME_URL),
+    originOf(env.NEXT_PUBLIC_OBJECT_STORAGE_URL),
     authDomain ? originOf(`https://${authDomain}`) : null,
   ].filter((origin): origin is string => origin !== null);
+  const allowsLoopback = env.CSP_ALLOW_LOOPBACK_BACKEND === "true";
   return isDevelopment
     ? origins
-    : origins.filter((origin) => /^(https|wss):\/\//.test(origin));
+    : origins.filter(
+        (origin) =>
+          /^(https|wss):\/\//.test(origin) ||
+          (allowsLoopback && LOOPBACK_ORIGIN.test(origin)),
+      );
 }
 
 export function buildContentSecurityPolicy(

@@ -117,6 +117,8 @@ APP_URL=http://127.0.0.1:$WEB_PORT
 BACKEND_URL=http://127.0.0.1:$API_PORT
 NEXT_PUBLIC_BACKEND_URL=http://127.0.0.1:$API_PORT
 NEXT_PUBLIC_REALTIME_URL=ws://127.0.0.1:$API_PORT/ws
+# The production build's CSP lets the page call this plain-HTTP backend on loopback.
+CSP_ALLOW_LOOPBACK_BACKEND=true
 BACKEND_USERNAME=e2e
 BACKEND_PASSWORD=$service_password
 SESSION_PASSWORD=$session_password

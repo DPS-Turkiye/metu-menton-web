@@ -111,6 +111,36 @@ describe("browser security headers", () => {
     expect(policy).not.toContain("127.0.0.1");
   });
 
+  it("allows the object store that presigned file links point at", () => {
+    const sources = connectSources(
+      buildContentSecurityPolicy(false, {
+        NEXT_PUBLIC_BACKEND_URL: "https://api.menton.example",
+        NEXT_PUBLIC_OBJECT_STORAGE_URL: "https://files.menton.example/",
+      }),
+    );
+
+    expect(sources).toContain("https://files.menton.example");
+  });
+
+  it("lets only the browser tests' build call a plain-HTTP backend on loopback", () => {
+    const env = {
+      NEXT_PUBLIC_BACKEND_URL: "http://127.0.0.1:8097",
+      NEXT_PUBLIC_REALTIME_URL: "ws://127.0.0.1:8097/ws",
+      CSP_ALLOW_LOOPBACK_BACKEND: "true",
+    };
+
+    expect(connectSources(buildContentSecurityPolicy(false, env))).toEqual(
+      expect.arrayContaining(["http://127.0.0.1:8097", "ws://127.0.0.1:8097"]),
+    );
+    const elsewhere = buildContentSecurityPolicy(false, {
+      ...env,
+      NEXT_PUBLIC_BACKEND_URL: "http://api.menton.example",
+      NEXT_PUBLIC_REALTIME_URL: "ws://api.menton.example/ws",
+    });
+    expect(elsewhere).not.toContain("http://api.menton.example");
+    expect(elsewhere).not.toContain("ws://api.menton.example");
+  });
+
   // The Akran Mentoru training embeds YouTube's privacy-enhanced player and loads its IFrame API.
   it("lets the training's YouTube player in, and nothing else of YouTube's", () => {
     const policy = buildContentSecurityPolicy(false);
