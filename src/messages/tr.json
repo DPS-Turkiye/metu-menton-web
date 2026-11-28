@@ -8201,7 +8201,6 @@
       "provisionalNoWeek": "Geçici atama",
       "final": "Kesin atama",
       "unitChip": "{unit} birimi",
-      "title": "Ekibin belli oldu: {team}",
       "introMember": "Lideriniz {leader}. 4 haftalık deneme döneminden sonra koordinatörün ekibini ve rolünü kesinleştirecek; bu sürede ekip değiştirmek istersen 4. haftada belirtebilirsin.",
       "introLeader": "Bu ekipte ekip liderisin. 4 haftalık deneme döneminden sonra koordinatörün ekibini ve rolünü kesinleştirecek.",
       "introNoLeader": "Liderin henüz belli değil. 4 haftalık deneme döneminden sonra koordinatörün ekibini ve rolünü kesinleştirecek.",

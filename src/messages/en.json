@@ -8199,7 +8199,6 @@
       "provisionalNoWeek": "Provisional placement",
       "final": "Confirmed placement",
       "unitChip": "{unit} unit",
-      "title": "Your team is set: {team}",
       "introMember": "Your leader is {leader}. After the 4-week trial your coordinator confirms your team and role; if you want to change teams, say so in week 4.",
       "introLeader": "You lead this team. After the 4-week trial your coordinator confirms your team and role.",
       "introNoLeader": "Your leader is not set yet. After the 4-week trial your coordinator confirms your team and role.",
