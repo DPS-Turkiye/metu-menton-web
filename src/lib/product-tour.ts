@@ -91,6 +91,8 @@ export const TOURS: Readonly<Record<TourRole, TourDefinition>> = {
       },
     ],
   },
+  // TEST UI: placeholder until the design team's screen; replace when it arrives.
+  // (The placement, team and find-a-mentor tours below have no "Product Tour" frame in the revised file yet.)
   [TourRole.IskurNewcomer]: {
     role: TourRole.IskurNewcomer,
     workspace: Workspace.OdtuStudent,
