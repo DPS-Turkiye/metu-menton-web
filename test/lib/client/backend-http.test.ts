@@ -88,6 +88,20 @@ describe("backendHttp", () => {
     expect(calls("GET /api/x")).toHaveLength(2);
   });
 
+  // The Moodle launch's own cookie: a 401 means the launch ended, not that a Menton session should start.
+  it.each([
+    "/api/office-hours/session",
+    "/api/office-hours/users/u-1/courses/c-1/office-hours",
+  ])("never starts a Menton session for %s", async (path) => {
+    answers[`GET ${path}`] = { status: 401 };
+
+    const response = await backendHttp.get(path);
+
+    expect(response.status).toBe(401);
+    expect(calls(`GET ${path}`)).toHaveLength(1);
+    expect(calls("POST /api/auth/session")).toHaveLength(0);
+  });
+
   it("answers the second 401 instead of looping", async () => {
     answers["GET /api/x"] = { status: 401 };
 

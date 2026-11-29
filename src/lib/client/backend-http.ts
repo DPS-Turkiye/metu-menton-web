@@ -7,10 +7,6 @@ import { REQUEST_TIMEOUT_MS, toTransportError } from "@/lib/http-client";
 import { isMarkedSignedOut } from "@/lib/session-signals";
 
 declare module "axios" {
-  interface AxiosRequestConfig {
-    /** Set by a caller whose 401 must not start a session and retry (the office-hours launch's own calls). */
-    sessionRetried?: boolean;
-  }
   interface InternalAxiosRequestConfig {
     /** Already sent again once after starting a session; a second 401 is the answer. */
     sessionRetried?: boolean;
@@ -20,6 +16,17 @@ declare module "axios" {
 }
 
 const SESSION_PATH = "/api/auth/session";
+
+/**
+ * Calls on the office-hours session (the Moodle launch's own cookie): their 401 means the launch has ended, so it
+ * never starts a Menton session from the tab's Firebase sign-in and sends the call again.
+ */
+function onOfficeHoursSession(url: string | undefined) {
+  return (
+    url === "/api/office-hours/session" ||
+    (url?.startsWith("/api/office-hours/users/") ?? false)
+  );
+}
 
 /**
  * Calls the backend straight from the browser on the API's own session cookie (HttpOnly: this code never sees
@@ -40,6 +47,7 @@ export const backendHttp = axios.create({
 
 backendHttp.interceptors.request.use(async (config) => {
   config.baseURL = getPublicBackendUrl();
+  if (onOfficeHoursSession(config.url)) config.sessionRetried = true;
   if (!config.headers.has("Authorization") && config.sentAsUid === undefined) {
     config.sentAsUid = await currentFirebaseUid().catch(() => null);
   }

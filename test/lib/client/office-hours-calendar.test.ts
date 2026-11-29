@@ -13,7 +13,6 @@ vi.mock("@/lib/client/backend-http", async () =>
   (await import("@test/mocks/backend-http")).backendHttpMock(),
 );
 vi.mock("@/lib/client/office-hours-session", () => ({
-  ON_OFFICE_HOURS_SESSION: { sessionRetried: true },
   officeHoursUserPath: vi.fn((suffix: string) =>
     Promise.resolve(`/api/office-hours/users/u%2F1/${suffix}`),
   ),
@@ -33,10 +32,8 @@ describe("office hours calendar link client", () => {
   it("asks for the session person's own link and answers it on this site's address", async () => {
     await expect(getPersonalCalendarLink()).resolves.toEqual({ url: LINK });
     expect(officeHoursUserPath).toHaveBeenCalledWith("calendar-feed");
-    // On the launch's session: its 401 must not start a Menton session and retry.
     expect(backendHttp.get).toHaveBeenCalledWith(
       "/api/office-hours/users/u%2F1/calendar-feed",
-      { sessionRetried: true },
     );
   });
 
@@ -44,8 +41,6 @@ describe("office hours calendar link client", () => {
     await expect(resetPersonalCalendarLink()).resolves.toEqual({ url: LINK });
     expect(backendHttp.post).toHaveBeenCalledWith(
       "/api/office-hours/users/u%2F1/calendar-feed/reset",
-      undefined,
-      { sessionRetried: true },
     );
   });
 
@@ -53,13 +48,10 @@ describe("office hours calendar link client", () => {
     await getCourseCalendarLink("c/1");
     expect(backendHttp.get).toHaveBeenCalledWith(
       "/api/office-hours/users/u%2F1/courses/c%2F1/calendar-feed",
-      { sessionRetried: true },
     );
     await resetCourseCalendarLink("c/1");
     expect(backendHttp.post).toHaveBeenCalledWith(
       "/api/office-hours/users/u%2F1/courses/c%2F1/calendar-feed/reset",
-      undefined,
-      { sessionRetried: true },
     );
   });
 
