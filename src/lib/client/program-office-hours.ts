@@ -6,15 +6,17 @@ import type {
   ProgramOfficeHoursStudentsQuery,
 } from "@/interfaces/program-office-hours";
 import { requireSuccess } from "@/lib/client/api";
-import { httpClient } from "@/lib/http-client";
+import { backendHttp } from "@/lib/client/backend-http";
 
-/** The query string for the filters that are set; an empty filter is left out rather than sent blank. */
+/** The query string for the filters that are set; text is trimmed, and an empty filter is left out rather than sent blank. */
 export function programOfficeHoursSearch(
   query: ProgramOfficeHoursQuery | ProgramOfficeHoursStudentsQuery,
 ) {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
-    if (value !== null && value !== "") search.set(key, String(value));
+    if (value === null) continue;
+    const text = String(value).trim();
+    if (text !== "") search.set(key, text);
   }
   return search.toString();
 }
@@ -24,7 +26,7 @@ export async function getProgramOfficeHoursAppointments(
   query: ProgramOfficeHoursQuery,
 ) {
   return requireSuccess(
-    await httpClient.get<ProgramOfficeHoursAppointments>(
+    await backendHttp.get<ProgramOfficeHoursAppointments>(
       `/api/coordinator/programs/${encodeURIComponent(programId)}/office-hours/appointments?${programOfficeHoursSearch(query)}`,
     ),
   );
@@ -35,7 +37,7 @@ export async function getProgramOfficeHoursAppointment(
   requestId: string,
 ) {
   return requireSuccess(
-    await httpClient.get<ProgramOfficeHoursAppointment>(
+    await backendHttp.get<ProgramOfficeHoursAppointment>(
       `/api/coordinator/programs/${encodeURIComponent(programId)}/office-hours/appointments/${encodeURIComponent(requestId)}`,
     ),
   );
@@ -46,7 +48,7 @@ export async function getProgramOfficeHoursStudents(
   query: ProgramOfficeHoursStudentsQuery,
 ) {
   return requireSuccess(
-    await httpClient.get<ProgramOfficeHoursStudents>(
+    await backendHttp.get<ProgramOfficeHoursStudents>(
       `/api/coordinator/programs/${encodeURIComponent(programId)}/office-hours/students?${programOfficeHoursSearch(query)}`,
     ),
   );

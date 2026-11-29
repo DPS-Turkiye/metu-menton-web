@@ -4,16 +4,16 @@ import type {
   IskurTeamSupports,
 } from "@/interfaces/iskur-team-support";
 import { requireSuccess } from "@/lib/client/api";
-import { httpClient } from "@/lib/http-client";
+import { backendHttp } from "@/lib/client/backend-http";
 
 const BASE = "/api/iskur/team-support";
 
 export async function getIskurTeamSupports() {
-  return requireSuccess(await httpClient.get<IskurTeamSupports>(BASE));
+  return requireSuccess(await backendHttp.get<IskurTeamSupports>(BASE));
 }
 
 export async function openIskurTeamSupport(input: IskurTeamSupportInput) {
-  return requireSuccess(await httpClient.post<IskurTeamSupports>(BASE, input));
+  return requireSuccess(await backendHttp.post<IskurTeamSupports>(BASE, input));
 }
 
 export async function answerIskurTeamSupport(
@@ -22,7 +22,7 @@ export async function answerIskurTeamSupport(
   note: string | null,
 ) {
   return requireSuccess(
-    await httpClient.post<IskurTeamSupports>(
+    await backendHttp.post<IskurTeamSupports>(
       `${BASE}/${encodeURIComponent(requestId)}/${accept ? "accept" : "decline"}`,
       { note },
     ),
@@ -31,7 +31,7 @@ export async function answerIskurTeamSupport(
 
 export async function getIskurTaskSupports(taskId: string) {
   return requireSuccess(
-    await httpClient.get<IskurTeamSupport[]>(
+    await backendHttp.get<IskurTeamSupport[]>(
       `/api/iskur/tasks/${encodeURIComponent(taskId)}/team-support`,
     ),
   );

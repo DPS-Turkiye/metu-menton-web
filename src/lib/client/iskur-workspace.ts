@@ -6,20 +6,20 @@ import type {
   IskurWorkspace,
 } from "@/interfaces/iskur-workspace";
 import { requireSuccess } from "@/lib/client/api";
-import { httpClient } from "@/lib/http-client";
+import { backendHttp } from "@/lib/client/backend-http";
 
 const base = (programId: string) =>
   `/api/coordinator/programs/${encodeURIComponent(programId)}/iskur`;
 
 export async function getIskurWorkspace(programId: string) {
   return requireSuccess(
-    await httpClient.get<IskurWorkspace>(`${base(programId)}/workspace`),
+    await backendHttp.get<IskurWorkspace>(`${base(programId)}/workspace`),
   );
 }
 
 export async function createDefaultIskurStructure(programId: string) {
   return requireSuccess(
-    await httpClient.post<IskurWorkspace>(
+    await backendHttp.post<IskurWorkspace>(
       `${base(programId)}/structure/default`,
     ),
   );
@@ -30,7 +30,7 @@ export async function createIskurUnit(
   input: IskurUnitInput,
 ) {
   return requireSuccess(
-    await httpClient.post<IskurWorkspace>(`${base(programId)}/units`, input),
+    await backendHttp.post<IskurWorkspace>(`${base(programId)}/units`, input),
   );
 }
 
@@ -40,7 +40,7 @@ export async function updateIskurUnit(
   input: IskurUnitInput,
 ) {
   return requireSuccess(
-    await httpClient.put<IskurWorkspace>(
+    await backendHttp.put<IskurWorkspace>(
       `${base(programId)}/units/${encodeURIComponent(unitId)}`,
       input,
     ),
@@ -49,7 +49,7 @@ export async function updateIskurUnit(
 
 export async function deleteIskurUnit(programId: string, unitId: string) {
   return requireSuccess(
-    await httpClient.delete<IskurWorkspace>(
+    await backendHttp.delete<IskurWorkspace>(
       `${base(programId)}/units/${encodeURIComponent(unitId)}`,
     ),
   );
@@ -61,7 +61,7 @@ export async function createIskurTeam(
   input: IskurTeamInput,
 ) {
   return requireSuccess(
-    await httpClient.post<IskurWorkspace>(
+    await backendHttp.post<IskurWorkspace>(
       `${base(programId)}/units/${encodeURIComponent(unitId)}/teams`,
       input,
     ),
@@ -74,7 +74,7 @@ export async function updateIskurTeam(
   input: IskurTeamInput,
 ) {
   return requireSuccess(
-    await httpClient.put<IskurWorkspace>(
+    await backendHttp.put<IskurWorkspace>(
       `${base(programId)}/teams/${encodeURIComponent(teamId)}`,
       input,
     ),
@@ -83,7 +83,7 @@ export async function updateIskurTeam(
 
 export async function deleteIskurTeam(programId: string, teamId: string) {
   return requireSuccess(
-    await httpClient.delete<IskurWorkspace>(
+    await backendHttp.delete<IskurWorkspace>(
       `${base(programId)}/teams/${encodeURIComponent(teamId)}`,
     ),
   );
@@ -95,7 +95,7 @@ export async function placeIskurIntern(
   input: IskurPlacementInput,
 ) {
   return requireSuccess(
-    await httpClient.put<IskurWorkspace>(
+    await backendHttp.put<IskurWorkspace>(
       `${base(programId)}/placements/${encodeURIComponent(userId)}`,
       input,
     ),
@@ -104,7 +104,7 @@ export async function placeIskurIntern(
 
 export async function unplaceIskurIntern(programId: string, userId: string) {
   return requireSuccess(
-    await httpClient.delete<IskurWorkspace>(
+    await backendHttp.delete<IskurWorkspace>(
       `${base(programId)}/placements/${encodeURIComponent(userId)}`,
     ),
   );
@@ -115,7 +115,7 @@ export async function finalizeIskurPlacements(
   input: IskurFinalizeInput,
 ) {
   return requireSuccess(
-    await httpClient.post<IskurWorkspace>(
+    await backendHttp.post<IskurWorkspace>(
       `${base(programId)}/placements/finalize`,
       input,
     ),

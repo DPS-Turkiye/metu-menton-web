@@ -373,7 +373,8 @@
         "title": "İŞKUR formundaki dosyan: {name}",
         "note": "Önce yalnızca program koordinatörün görür; istersen sonra profilinde gösterebilirsin.",
         "use": "Bunu kullan"
-      }
+      },
+      "openFailed": "Dosya açılamadı."
     },
     "availability": {
       "title": "Haftalık müsaitlik"
@@ -489,6 +490,7 @@
       "sharedDocuments": "Paylaşılan belgeler",
       "view": "Görüntüle",
       "viewFile": "{name} dosyasını görüntüle",
+      "openFailed": "Dosya açılamadı.",
       "portfolioLink": "Portfolyo ({host})"
     },
     "dialog": {

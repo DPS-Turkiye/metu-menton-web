@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { IskurDocumentSlot } from "@/interfaces/iskur-onboarding";
+import { backendHttp } from "@/lib/client/backend-http";
+import { downloadBackendFile } from "@/lib/client/download";
 import {
+  downloadIskurApplicationDocument,
   getIskurApplications,
   getIskurOnboarding,
   getIskurTeamReveal,
-  iskurApplicationDocumentHref,
   removeIskurOnboardingDocument,
   replaceIskurUnitSkills,
   saveIskurOnboardingDraft,
@@ -18,16 +20,10 @@ import {
   type ClientCall,
 } from "@test/fixtures/client-calls";
 
-vi.mock("@/lib/http-client", async (original) => ({
-  ...(await original<typeof import("@/lib/http-client")>()),
-  httpClient: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    patch: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
+vi.mock("@/lib/client/download", () => ({ downloadBackendFile: vi.fn() }));
+vi.mock("@/lib/client/backend-http", async () =>
+  (await import("@test/mocks/backend-http")).backendHttpMock(),
+);
 
 const COORDINATOR = "/api/coordinator/programs/p%2F1/iskur";
 const input = {
@@ -102,11 +98,19 @@ const calls: ClientCall[] = [
 ];
 
 describe("İŞKUR onboarding client", () => {
-  itSendsEachClientCall(calls);
+  itSendsEachClientCall(calls, backendHttp);
 
-  it("links an intern's document under the program", () => {
-    expect(
-      iskurApplicationDocumentHref("p/1", "u/1", IskurDocumentSlot.Cv),
-    ).toBe(`${COORDINATOR}/applications/u%2F1/documents/CV`);
+  it("saves an intern's document from under the program", async () => {
+    await downloadIskurApplicationDocument(
+      "p/1",
+      "u/1",
+      IskurDocumentSlot.Cv,
+      "cv.pdf",
+    );
+    expect(downloadBackendFile).toHaveBeenCalledWith(
+      `${COORDINATOR}/applications/u%2F1/documents/CV`,
+      {},
+      "cv.pdf",
+    );
   });
 });

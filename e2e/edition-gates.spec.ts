@@ -1,8 +1,7 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { sealData } from "iron-session";
 
-import { UserRole, type SessionData } from "@/interfaces/session";
-import { SESSION_COOKIE } from "@/lib/public-paths";
+import { UserRole } from "@/interfaces/session";
+import { SIGNED_IN_HINT_COOKIE } from "@/lib/session-hint";
 
 import { e2eEnv } from "./support/env";
 
@@ -10,26 +9,11 @@ const CLOSED_PAGES = ["/m/login", "/assistant", "/invite", "/auth/otg/start"];
 const MISSING_PAGE = "/no-such-page";
 
 /**
- * A signed-in visitor's cookie, sealed with the stack's own SESSION_PASSWORD exactly as the app seals one. The
- * account is fake and the backend never sees it: these requests only go through the proxy's routing.
+ * A signed-in visitor, as the proxy sees one: the first-party hint the browser writes when it signs in. The proxy
+ * only routes on it; no request here reaches the backend.
  */
-async function signedInCookie(): Promise<string> {
-  const password = process.env.SESSION_PASSWORD;
-  if (!password)
-    throw new Error(
-      "SESSION_PASSWORD is not set: source e2e/.stack/web.env first.",
-    );
-  const data: SessionData = {
-    user: {
-      userId: "00000000-0000-4000-8000-0000000000e2",
-      email: "e2e.student@example.invalid",
-      fullName: "E2E Öğrenci",
-      jobTitle: "",
-      role: UserRole.Mentee,
-    },
-    issuedAt: Date.now(),
-  };
-  return `${SESSION_COOKIE}=${await sealData(data, { password })}`;
+function signedInCookie(): string {
+  return `${SIGNED_IN_HINT_COOKIE}=${UserRole.Mentee}`;
 }
 
 async function answer(
@@ -67,7 +51,7 @@ test.describe("ODTU edition: pages", () => {
     test(`Teknokent page ${path} answers 404 to a signed-in visitor`, async ({
       request,
     }) => {
-      const cookie = await signedInCookie();
+      const cookie = signedInCookie();
 
       expect((await answer(request, path, cookie)).status).toBe(404);
       expect((await answer(request, MISSING_PAGE, cookie)).status).toBe(404);

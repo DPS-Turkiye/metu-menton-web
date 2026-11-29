@@ -3,14 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useIskurChannelPush } from "@/hooks/use-iskur-channel-push";
 import { IskurChannelEventType } from "@/interfaces/iskur-channels";
-import { postRealtimeToken } from "@/lib/client/meeting-notes";
+import { postRealtimeToken } from "@/lib/client/realtime-token";
 import { iskurStomp, type FakeIskurClient } from "@test/mocks/iskur-stomp";
 
 vi.mock("@stomp/stompjs", async () => {
   const { iskurStomp: fake } = await import("@test/mocks/iskur-stomp");
   return { Client: fake.Client };
 });
-vi.mock("@/lib/client/meeting-notes", () => ({ postRealtimeToken: vi.fn() }));
+vi.mock("@/lib/client/realtime-token", () => ({ postRealtimeToken: vi.fn() }));
 
 const TEAM = "00000000-0000-4000-8000-0000000000c1";
 const UNIT = "00000000-0000-4000-8000-0000000000c2";

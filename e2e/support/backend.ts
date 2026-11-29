@@ -1,29 +1,42 @@
-import { expect, type APIRequestContext } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
-import { e2eEnv, serviceAuthorization } from "./env";
+import { e2eEnv } from "./env";
 
 /**
- * Setting a scene through the backend, as the frontend does: the service credential and the acting person's id.
+ * Setting a scene through the backend as the person signed in on `page`: the call runs in that page, so it carries
+ * the API's own session cookie and the app's Origin, as the screens' calls do. Nothing names who is acting.
  * Only for preconditions; what a spec checks goes through the screens.
  */
 export async function asPerson<T>(
-  request: APIRequestContext,
+  page: Page,
   method: "GET" | "POST" | "PUT",
   path: string,
-  actorId: string,
   data?: unknown,
 ): Promise<T> {
-  const url = `${e2eEnv.apiUrl}${path}${path.includes("?") ? "&" : "?"}actorId=${actorId}`;
-  const response = await request.fetch(url, {
-    method,
-    headers: { Authorization: serviceAuthorization() },
-    ...(data === undefined ? {} : { data }),
-  });
-  const text = await response.text();
+  const answer = await page.evaluate(
+    async ({ url, method, body }) => {
+      const response = await fetch(url, {
+        method,
+        credentials: "include",
+        headers: body === null ? {} : { "Content-Type": "application/json" },
+        body,
+      });
+      return {
+        ok: response.ok,
+        status: response.status,
+        text: await response.text(),
+      };
+    },
+    {
+      url: `${e2eEnv.apiUrl}${path}`,
+      method,
+      body: data === undefined ? null : JSON.stringify(data),
+    },
+  );
   // The backend's error JSON says which rule refused the call; it carries no secrets.
   expect(
-    response.ok(),
-    `${method} ${path} answered ${response.status()}: ${text}`,
+    answer.ok,
+    `${method} ${path} answered ${answer.status}: ${answer.text}`,
   ).toBe(true);
-  return (text === "" ? undefined : JSON.parse(text)) as T;
+  return (answer.text === "" ? undefined : JSON.parse(answer.text)) as T;
 }

@@ -37,7 +37,7 @@ export function PersonPhotoAvatar({
     >
       <span className={photo.shown ? "invisible" : undefined}>{initials}</span>
       {photo.src ? (
-        // Same-origin and per viewer: the optimizer could not fetch it with the viewer's session. Keyed by the
+        // Per viewer, on the API host: the optimizer could not fetch it with the viewer's session. Keyed by the
         // address, so a load still pending for the last person cannot mark the next one's photo as shown.
         <Image
           key={photo.src}

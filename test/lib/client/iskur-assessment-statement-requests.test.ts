@@ -4,6 +4,7 @@ import {
   IskurAssessmentReason,
   IskurMentoringDecision,
 } from "@/interfaces/iskur-assessment-statement";
+import { backendHttp } from "@/lib/client/backend-http";
 import {
   decideIskurAssessmentStatement,
   getIskurAssessmentStatements,
@@ -15,15 +16,9 @@ import {
   type ClientCall,
 } from "@test/fixtures/client-calls";
 
-vi.mock("@/lib/http-client", () => ({
-  httpClient: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    patch: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
+vi.mock("@/lib/client/backend-http", async () =>
+  (await import("@test/mocks/backend-http")).backendHttpMock(),
+);
 
 const calls: ClientCall[] = [
   {
@@ -73,5 +68,5 @@ const calls: ClientCall[] = [
 describe("İŞKUR assessment statement client", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  itSendsEachClientCall(calls);
+  itSendsEachClientCall(calls, backendHttp);
 });

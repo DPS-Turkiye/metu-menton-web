@@ -12,8 +12,10 @@ import {
   PeerEvidenceType,
 } from "@/interfaces/peer-mentor-documents";
 import { ToastTone } from "@/interfaces/toast";
+import { ClientApiError } from "@/lib/client/api";
 import {
   deletePeerMentorDocument,
+  downloadPeerMentorDocument,
   getOwnPeerMentorDocuments,
   getPeerMentorDocuments,
   updatePeerMentorDocumentVisibility,
@@ -35,6 +37,7 @@ vi.mock("@/lib/client/peer-mentor-documents", async (importOriginal) => ({
   ...(await importOriginal<
     typeof import("@/lib/client/peer-mentor-documents")
   >()),
+  downloadPeerMentorDocument: vi.fn(),
   getOwnPeerMentorDocuments: vi.fn(),
   getPeerMentorDocuments: vi.fn(),
   updatePeerMentorDocumentVisibility: vi.fn(),
@@ -205,7 +208,6 @@ describe("usePeerMentorSharedDocuments", () => {
         id: peerFileFixture().id,
         name: "Transkript_2026_Guz.pdf",
         evidenceType: PeerEvidenceType.Cv,
-        href: `/api/peer-mentoring/documents/${peerFileFixture().id}/content`,
       },
     ]);
     expect(result.current.links).toEqual([
@@ -215,5 +217,29 @@ describe("usePeerMentorSharedDocuments", () => {
         host: "github.com",
       },
     ]);
+
+    // "Görüntüle" saves the file through the API's session, never a link to this app.
+    act(() =>
+      result.current.openFile(peerFileFixture().id, "Transkript_2026_Guz.pdf"),
+    );
+    await waitFor(() =>
+      expect(downloadPeerMentorDocument).toHaveBeenCalledWith(
+        peerFileFixture().id,
+        "Transkript_2026_Guz.pdf",
+      ),
+    );
+    // The backend's reason, when it gives one, rather than a bare "could not open".
+    vi.mocked(downloadPeerMentorDocument).mockRejectedValueOnce(
+      new ClientApiError("Bu belgeyi görme yetkin yok.", 403),
+    );
+    act(() =>
+      result.current.openFile(peerFileFixture().id, "Transkript_2026_Guz.pdf"),
+    );
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith({
+        message: "Bu belgeyi görme yetkin yok.",
+        tone: ToastTone.Error,
+      }),
+    );
   });
 });

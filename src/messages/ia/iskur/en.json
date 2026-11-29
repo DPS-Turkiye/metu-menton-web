@@ -373,7 +373,8 @@
         "title": "The file on your İŞKUR form: {name}",
         "note": "At first only your program coordinator sees it; you can show it on your profile afterwards.",
         "use": "Use this"
-      }
+      },
+      "openFailed": "Couldn't open the file."
     },
     "availability": {
       "title": "Weekly availability"
@@ -489,6 +490,7 @@
       "sharedDocuments": "Shared documents",
       "view": "View",
       "viewFile": "View {name}",
+      "openFailed": "Couldn't open the file.",
       "portfolioLink": "Portfolio ({host})"
     },
     "dialog": {

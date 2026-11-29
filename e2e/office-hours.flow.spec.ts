@@ -7,7 +7,7 @@ import {
   openOfficeHours,
   UUID_REGEX,
 } from "./support/office-hours";
-import { currentUserId, Persona, signInAs } from "./support/personas";
+import { Persona, signInAs } from "./support/personas";
 import { toTurkishDate } from "./support/time";
 
 // Office Hours from Menton itself: a student asks an academician for a slot, the academician accepts and later
@@ -23,29 +23,23 @@ type Slot = { startsAt: string };
 type Meeting = { id: string; topic: string | null; startsAt: string };
 type StudentRequest = { id: string };
 
-let academicianAccountId = "";
-let studentAccountId = "";
 let academicianId = "";
 
 test("the academician opens Office Hours: listed, with weekly hours", async ({
   page,
 }) => {
   await signInAs(page, Persona.AhmetOzturk);
-  academicianAccountId = await currentUserId(page);
-
-  await openOfficeHours(page.request, academicianAccountId);
+  await openOfficeHours(page);
 });
 
 test("the student finds the academician and asks for a slot", async ({
   page,
 }) => {
   await signInAs(page, Persona.AyseYilmaz);
-  studentAccountId = await currentUserId(page);
   const academicians = await asPerson<Academician[]>(
-    page.request,
+    page,
     "GET",
     "/api/office-hours/me/academicians",
-    studentAccountId,
   );
   academicianId =
     academicians.find((one) => one.fullName === Persona.AhmetOzturk)?.id ?? "";
@@ -111,10 +105,9 @@ test("the academician cancels it from Randevularım, with a reason", async ({
 }) => {
   await signInAs(page, Persona.AhmetOzturk);
   const meetings = await asPerson<Meeting[]>(
-    page.request,
+    page,
     "GET",
     "/api/office-hours/me/meetings",
-    academicianAccountId,
   );
   const meeting = meetings.find((one) => one.topic === BOOKED_TOPIC);
   expect(meeting?.id).toMatch(UUID_REGEX);
@@ -144,18 +137,16 @@ test("a request nobody answers expires and the student sees it", async ({
 }) => {
   await signInAs(page, Persona.AyseYilmaz);
   const slots = await asPerson<Slot[]>(
-    page.request,
+    page,
     "GET",
     `/api/office-hours/me/academicians/${academicianId}/slots`,
-    studentAccountId,
   );
   const late = slots.at(-1);
   expect(late).toBeDefined();
   const request = await asPerson<StudentRequest>(
-    page.request,
+    page,
     "POST",
     "/api/office-hours/me/requests",
-    studentAccountId,
     {
       academicianId,
       startsAt: new Date(late!.startsAt).toISOString(),

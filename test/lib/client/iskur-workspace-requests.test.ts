@@ -1,6 +1,7 @@
 import { beforeEach, describe, vi } from "vitest";
 
 import { IskurTeamRole } from "@/interfaces/iskur-workspace";
+import { backendHttp } from "@/lib/client/backend-http";
 import {
   createDefaultIskurStructure,
   createIskurTeam,
@@ -19,15 +20,9 @@ import {
   type ClientCall,
 } from "@test/fixtures/client-calls";
 
-vi.mock("@/lib/http-client", () => ({
-  httpClient: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    patch: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
+vi.mock("@/lib/client/backend-http", async () =>
+  (await import("@test/mocks/backend-http")).backendHttpMock(),
+);
 
 const BASE = "/api/coordinator/programs/p%2F1/iskur";
 const unit = { name: "Etki", coordinatorId: null };
@@ -113,5 +108,5 @@ describe("İŞKUR workspace client", () => {
     vi.clearAllMocks();
   });
 
-  itSendsEachClientCall(calls);
+  itSendsEachClientCall(calls, backendHttp);
 });

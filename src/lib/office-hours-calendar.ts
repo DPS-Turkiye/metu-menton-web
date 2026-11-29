@@ -1,4 +1,3 @@
-import { APP_URL } from "@/lib/const";
 import { Locale } from "@/lib/i18n";
 
 /**
@@ -17,11 +16,11 @@ const CALENDAR_TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const ICS_SUFFIX = /\.ics$/;
 
 /**
- * The link to paste into Moodle's calendar. It ends in ".ics" for calendars that look at the extension, and carries
- * the owner's language, because Moodle sends none when it fetches.
+ * The link to paste into Moodle's calendar, on this app's own address (`origin`, the page's). It ends in ".ics" for
+ * calendars that look at the extension, and carries the owner's language, because Moodle sends none when it fetches.
  */
-export function calendarFeedUrl(token: string, locale: Locale) {
-  const url = new URL(`${CALENDAR_FEED_PATH}/${token}.ics`, APP_URL);
+export function calendarFeedUrl(token: string, locale: Locale, origin: string) {
+  const url = new URL(`${CALENDAR_FEED_PATH}/${token}.ics`, origin);
   url.searchParams.set("lang", locale);
   return url.toString();
 }

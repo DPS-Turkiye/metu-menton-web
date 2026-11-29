@@ -5,7 +5,9 @@ import type {
   ProgramAttendanceReport,
 } from "@/interfaces/program-attendance";
 import { requireSuccess } from "@/lib/client/api";
-import { httpClient } from "@/lib/http-client";
+import { backendHttp } from "@/lib/client/backend-http";
+import { downloadBackendFile } from "@/lib/client/download";
+import { attendanceExportFilename } from "@/lib/report-export";
 
 const MINE = "/api/programs/mine/attendance";
 
@@ -14,12 +16,12 @@ function reportUrl(programId: string) {
 }
 
 export async function getMyAttendance() {
-  return requireSuccess(await httpClient.get<AttendanceStatus>(MINE));
+  return requireSuccess(await backendHttp.get<AttendanceStatus>(MINE));
 }
 
 export async function checkInMyAttendance(week: number) {
   return requireSuccess(
-    await httpClient.post<AttendanceStatus>(MINE, { week }),
+    await backendHttp.post<AttendanceStatus>(MINE, { week }),
   );
 }
 
@@ -28,16 +30,20 @@ export async function getProgramAttendance(
   range: AttendanceRange,
 ) {
   return requireSuccess(
-    await httpClient.get<ProgramAttendanceReport>(reportUrl(programId), {
+    await backendHttp.get<ProgramAttendanceReport>(reportUrl(programId), {
       params: range ?? undefined,
     }),
   );
 }
 
-/** A plain link: the browser downloads the file with the session cookie. */
-export function programAttendanceExportHref(
+/** Fetches the attendance file for the range (the whole program without one) and saves it. */
+export async function downloadProgramAttendance(
   programId: string,
   { range, format }: AttendanceExport,
 ) {
-  return `${reportUrl(programId)}/export?${new URLSearchParams({ ...range, format })}`;
+  await downloadBackendFile(
+    `${reportUrl(programId)}/export`,
+    { ...range, format },
+    attendanceExportFilename(range, format),
+  );
 }

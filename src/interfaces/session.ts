@@ -68,16 +68,8 @@ export type BackendUser = {
   personalOrganization?: boolean;
   /** The backend's edition; only /api/auth/me fills it. */
   edition?: Edition | null;
+  /** Whether Office Hours is open to this person (OFFICE_HOURS_ENABLED on the API, or an admin); only /me fills it. */
+  officeHoursOpen?: boolean | null;
   /** The features of the person's semester, [] when in none; read as untrusted, see `featureList`. */
   programFeatures?: unknown;
-};
-
-export type SessionData = {
-  user?: AppSession;
-  /** When the session was saved (epoch ms); see currentSessionUser. */
-  issuedAt?: number;
-  /** When the backend last confirmed the account (epoch ms); see getSessionUser. */
-  checkedAt?: number;
-  /** Signed in with "remember me", so a re-save keeps the cookie's lifetime. */
-  persist?: boolean;
 };

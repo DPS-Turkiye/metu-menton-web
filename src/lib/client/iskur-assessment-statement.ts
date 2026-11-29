@@ -5,14 +5,14 @@ import type {
   IskurAssessmentStatements,
 } from "@/interfaces/iskur-assessment-statement";
 import { requireSuccess } from "@/lib/client/api";
-import { httpClient } from "@/lib/http-client";
+import { backendHttp } from "@/lib/client/backend-http";
 
 const MINE = "/api/iskur/assessment-statement";
 const coordinatorBase = (programId: string) =>
   `/api/coordinator/programs/${encodeURIComponent(programId)}/iskur/assessment-statements`;
 
 export async function getMyIskurAssessmentStatement() {
-  return requireSuccess(await httpClient.get<IskurAssessmentMine>(MINE));
+  return requireSuccess(await backendHttp.get<IskurAssessmentMine>(MINE));
 }
 
 export async function sendIskurAssessmentStatement(
@@ -20,13 +20,15 @@ export async function sendIskurAssessmentStatement(
   text: string,
 ) {
   return requireSuccess(
-    await httpClient.post<IskurAssessmentMine>(MINE, { reason, text }),
+    await backendHttp.post<IskurAssessmentMine>(MINE, { reason, text }),
   );
 }
 
 export async function getIskurAssessmentStatements(programId: string) {
   return requireSuccess(
-    await httpClient.get<IskurAssessmentStatements>(coordinatorBase(programId)),
+    await backendHttp.get<IskurAssessmentStatements>(
+      coordinatorBase(programId),
+    ),
   );
 }
 
@@ -36,7 +38,7 @@ export async function decideIskurAssessmentStatement(
   input: IskurAssessmentDecisionInput,
 ) {
   return requireSuccess(
-    await httpClient.post<IskurAssessmentStatements>(
+    await backendHttp.post<IskurAssessmentStatements>(
       `${coordinatorBase(programId)}/${encodeURIComponent(statementId)}/decide`,
       input,
     ),

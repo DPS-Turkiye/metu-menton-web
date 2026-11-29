@@ -4,8 +4,9 @@
 #
 # NEXT_PUBLIC_* values are compiled into the browser bundle by `next build`, so each deployment builds its own image
 # with them as build arguments. APP_EDITION and APP_URL are build arguments too, because pages prerendered during the
-# build read them, and must be set again, to the same values, when the container runs. Secrets (BACKEND_PASSWORD,
-# SESSION_PASSWORD) are never build arguments: they come from the container's environment at run time only.
+# build read them, and must be set again, to the same values, when the container runs. NEXT_PUBLIC_APP_EDITION is
+# APP_EDITION's, so the browser and the server name the same edition. The app holds no secret: the browser calls the
+# API on its own session.
 
 FROM node:24-bookworm-slim AS build
 
@@ -23,6 +24,8 @@ ARG APP_EDITION=TEKNOKENT
 ARG APP_URL
 ARG NEXT_PUBLIC_BACKEND_URL
 ARG NEXT_PUBLIC_REALTIME_URL
+# The object store presigned file links point at, when it is not AWS S3 (ODTÜ: the files host); allowed in the CSP.
+ARG NEXT_PUBLIC_OBJECT_STORAGE_URL
 ARG NEXT_PUBLIC_FIREBASE_API_KEY
 ARG NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
 ARG NEXT_PUBLIC_FIREBASE_PROJECT_ID
@@ -40,9 +43,11 @@ ARG NEXT_PUBLIC_OFFICE_HOURS_CALENDAR_FEED_ENABLED=false
 ARG NEXT_PUBLIC_ODTU_DEV_LOGIN=false
 
 ENV APP_EDITION=$APP_EDITION \
+    NEXT_PUBLIC_APP_EDITION=$APP_EDITION \
     APP_URL=$APP_URL \
     NEXT_PUBLIC_BACKEND_URL=$NEXT_PUBLIC_BACKEND_URL \
     NEXT_PUBLIC_REALTIME_URL=$NEXT_PUBLIC_REALTIME_URL \
+    NEXT_PUBLIC_OBJECT_STORAGE_URL=$NEXT_PUBLIC_OBJECT_STORAGE_URL \
     NEXT_PUBLIC_FIREBASE_API_KEY=$NEXT_PUBLIC_FIREBASE_API_KEY \
     NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=$NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN \
     NEXT_PUBLIC_FIREBASE_PROJECT_ID=$NEXT_PUBLIC_FIREBASE_PROJECT_ID \

@@ -3,32 +3,31 @@ import type {
   ProgramMembershipChange,
 } from "@/interfaces/admin-membership";
 import { requireSuccess } from "@/lib/client/api";
-import { httpClient } from "@/lib/http-client";
+import { backendHttp, withToken } from "@/lib/client/backend-http";
 
 const membershipUrl = (userId: string) =>
   `/api/admin/users/${encodeURIComponent(userId)}/program`;
 
-const bearer = (idToken: string) => ({
-  headers: { Authorization: `Bearer ${idToken}` },
-});
-
 export async function getProgramMembership(userId: string) {
   return requireSuccess(
-    await httpClient.get<ProgramMembership>(membershipUrl(userId)),
+    await backendHttp.get<ProgramMembership>(membershipUrl(userId)),
   );
 }
 
-/** A refusal for open work carries it as `ClientApiError.blockers`. */
+/**
+ * A change revokes badges and permissions, so it carries the admin's own Firebase token rather than riding on the
+ * session cookie, as deleting an account does. A refusal for open work carries it as `ClientApiError.blockers`.
+ */
 export async function addStudentToProgram(
   userId: string,
   programId: string,
   idToken: string,
 ) {
   return requireSuccess(
-    await httpClient.put<ProgramMembershipChange>(
+    await backendHttp.put<ProgramMembershipChange>(
       membershipUrl(userId),
       { programId },
-      bearer(idToken),
+      withToken(idToken),
     ),
   );
 }
@@ -38,9 +37,9 @@ export async function removeStudentFromProgram(
   idToken: string,
 ) {
   return requireSuccess(
-    await httpClient.delete<ProgramMembershipChange>(
+    await backendHttp.delete<ProgramMembershipChange>(
       membershipUrl(userId),
-      bearer(idToken),
+      withToken(idToken),
     ),
   );
 }

@@ -12,7 +12,7 @@ type BackendAvailability = Omit<
 
 /**
  * Office hours reuse the mentor availability editor, which calls the capacity menteeCapacity; the backend calls
- * it studentCapacity. These two keep the rename at the API route, so neither side has to learn the other's word.
+ * it studentCapacity. These two keep the rename in the office-hours client, so neither side has to learn the other's word.
  */
 export function toEditorSettings<Backend extends BackendAvailability>(
   backend: Backend,

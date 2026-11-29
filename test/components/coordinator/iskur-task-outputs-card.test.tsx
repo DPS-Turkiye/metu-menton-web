@@ -1,8 +1,12 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IskurTaskOutputsCard } from "@/components/coordinator/iskur-task-outputs-card";
-import { getIskurTaskOutputs } from "@/lib/client/iskur-tasks";
+import {
+  downloadIskurProgramTaskOutput,
+  getIskurTaskOutputs,
+} from "@/lib/client/iskur-tasks";
 import {
   createIskurTaskOutputs,
   OUTPUT_ID,
@@ -11,12 +15,8 @@ import {
 import { renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/iskur-tasks", () => ({
+  downloadIskurProgramTaskOutput: vi.fn(async () => undefined),
   getIskurTaskOutputs: vi.fn(),
-  iskurProgramTaskOutputHref: (
-    programId: string,
-    taskId: string,
-    outputId: string,
-  ) => `/files/${programId}/${taskId}/${outputId}`,
 }));
 
 describe("IskurTaskOutputsCard", () => {
@@ -38,11 +38,19 @@ describe("IskurTaskOutputsCard", () => {
         "Medya ve Kreatif Üretim · Mert Demir · son tarih 20 Kasım",
       ),
     ).toBeInTheDocument();
-    const link = screen.getByRole("link", {
-      name: "afis-oneri.pdf",
-    });
-    expect(link).toHaveAttribute("href", `/files/p1/${TASK_ID}/${OUTPUT_ID}`);
-    expect(link).toHaveAttribute("download");
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "afis-oneri.pdf",
+      }),
+    );
+    await waitFor(() =>
+      expect(downloadIskurProgramTaskOutput).toHaveBeenCalledWith(
+        "p1",
+        TASK_ID,
+        OUTPUT_ID,
+        "afis-oneri.pdf",
+      ),
+    );
     expect(screen.queryByText(/şu an kapalı/)).not.toBeInTheDocument();
   });
 

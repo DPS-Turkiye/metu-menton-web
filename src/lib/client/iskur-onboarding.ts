@@ -6,7 +6,9 @@ import type {
   IskurTeamReveal,
 } from "@/interfaces/iskur-onboarding";
 import { requireSuccess } from "@/lib/client/api";
-import { httpClient, UPLOAD_TIMEOUT_MS } from "@/lib/http-client";
+import { backendHttp } from "@/lib/client/backend-http";
+import { downloadBackendFile } from "@/lib/client/download";
+import { UPLOAD_TIMEOUT_MS } from "@/lib/http-client";
 
 const ONBOARDING = "/api/iskur/onboarding";
 
@@ -14,18 +16,18 @@ const coordinatorBase = (programId: string) =>
   `/api/coordinator/programs/${encodeURIComponent(programId)}/iskur`;
 
 export async function getIskurOnboarding() {
-  return requireSuccess(await httpClient.get<IskurOnboarding>(ONBOARDING));
+  return requireSuccess(await backendHttp.get<IskurOnboarding>(ONBOARDING));
 }
 
 export async function saveIskurOnboardingDraft(input: IskurOnboardingInput) {
   return requireSuccess(
-    await httpClient.put<IskurOnboarding>(ONBOARDING, input),
+    await backendHttp.put<IskurOnboarding>(ONBOARDING, input),
   );
 }
 
 export async function submitIskurOnboarding(input: IskurOnboardingInput) {
   return requireSuccess(
-    await httpClient.post<IskurOnboarding>(`${ONBOARDING}/submit`, input),
+    await backendHttp.post<IskurOnboarding>(`${ONBOARDING}/submit`, input),
   );
 }
 
@@ -37,7 +39,7 @@ export async function uploadIskurOnboardingDocument(
   const data = new FormData();
   data.set("file", file);
   return requireSuccess(
-    await httpClient.post<IskurOnboarding>(
+    await backendHttp.post<IskurOnboarding>(
       `${ONBOARDING}/documents/${encodeURIComponent(slot)}`,
       data,
       { timeout: UPLOAD_TIMEOUT_MS },
@@ -47,31 +49,38 @@ export async function uploadIskurOnboardingDocument(
 
 export async function removeIskurOnboardingDocument(slot: IskurDocumentSlot) {
   return requireSuccess(
-    await httpClient.delete<IskurOnboarding>(
+    await backendHttp.delete<IskurOnboarding>(
       `${ONBOARDING}/documents/${encodeURIComponent(slot)}`,
     ),
   );
 }
 
 export async function getIskurTeamReveal() {
-  return requireSuccess(await httpClient.get<IskurTeamReveal>("/api/iskur/me"));
+  return requireSuccess(
+    await backendHttp.get<IskurTeamReveal>("/api/iskur/me"),
+  );
 }
 
 export async function getIskurApplications(programId: string) {
   return requireSuccess(
-    await httpClient.get<IskurApplications>(
+    await backendHttp.get<IskurApplications>(
       `${coordinatorBase(programId)}/applications`,
     ),
   );
 }
 
-/** Where the browser opens an intern's CV or transcript; the route streams it as an attachment. */
-export function iskurApplicationDocumentHref(
+/** Saves an intern's CV or transcript for the program's coordinator; the backend sends it as an attachment. */
+export function downloadIskurApplicationDocument(
   programId: string,
   userId: string,
   slot: IskurDocumentSlot,
+  fallbackName: string,
 ) {
-  return `${coordinatorBase(programId)}/applications/${encodeURIComponent(userId)}/documents/${encodeURIComponent(slot)}`;
+  return downloadBackendFile(
+    `${coordinatorBase(programId)}/applications/${encodeURIComponent(userId)}/documents/${encodeURIComponent(slot)}`,
+    {},
+    fallbackName,
+  );
 }
 
 export async function replaceIskurUnitSkills(
@@ -80,7 +89,7 @@ export async function replaceIskurUnitSkills(
   names: string[],
 ) {
   return requireSuccess(
-    await httpClient.put<IskurApplications>(
+    await backendHttp.put<IskurApplications>(
       `${coordinatorBase(programId)}/units/${encodeURIComponent(unitId)}/skills`,
       { names },
     ),

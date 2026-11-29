@@ -1,37 +1,28 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { StudentYear } from "@/interfaces/student-signup";
-import { Workspace } from "@/interfaces/workspace";
 import {
-  createSession,
   fetchAccountStatus,
   getProgramEligibility,
-  refreshSession,
   registerFounder,
   registerMember,
   registerMentor,
   registerStudent,
   saveLanguage,
-  switchWorkspace,
 } from "@/lib/client/auth";
+import { backendHttp } from "@/lib/client/backend-http";
 import { currentIdToken } from "@/lib/firebase/auth";
-import { httpClient } from "@/lib/http-client";
 import { Locale } from "@/lib/i18n";
 import {
   itSendsEachClientCall,
   type ClientCall,
 } from "@test/fixtures/client-calls";
+import { createMentorResponse } from "@test/fixtures/mentors";
 
-vi.mock("@/lib/http-client", () => ({
-  httpClient: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    patch: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
 vi.mock("@/lib/firebase/auth", () => ({ currentIdToken: vi.fn() }));
+vi.mock("@/lib/client/backend-http", async () =>
+  (await import("@test/mocks/backend-http")).backendHttpMock(),
+);
 
 const BEARER = { headers: { Authorization: "Bearer given-token" } };
 const SIGNED_IN = { headers: { Authorization: "Bearer firebase-token" } };
@@ -40,13 +31,12 @@ const founder = { fullName: "Ada Kaya", email: "ada@acme.test" };
 
 const calls: ClientCall[] = [
   {
-    title:
-      "getProgramEligibility asks about the encoded program with the given token",
+    title: "getProgramEligibility asks about the program with the given token",
     call: () => getProgramEligibility("prog 1&x", "given-token"),
     method: "get",
     args: [
-      "/api/auth/register/program-eligibility?programId=prog%201%26x",
-      BEARER,
+      "/api/auth/register/program-eligibility",
+      { ...BEARER, params: { programId: "prog 1&x" } },
     ],
   },
   {
@@ -107,39 +97,14 @@ const calls: ClientCall[] = [
     title: "fetchAccountStatus reads the account with the given token",
     call: () => fetchAccountStatus("given-token"),
     method: "get",
-    args: ["/api/auth/status", BEARER],
-  },
-  {
-    title: "createSession asks for a session that is not remembered by default",
-    call: () => createSession("given-token"),
-    method: "post",
-    args: ["/api/session", { rememberMe: false }, BEARER],
-  },
-  {
-    title: "createSession asks for a remembered session when told to",
-    call: () => createSession("given-token", true),
-    method: "post",
-    args: ["/api/session", { rememberMe: true }, BEARER],
-  },
-  {
-    title: "switchWorkspace posts the workspace on the cookie session",
-    call: () => switchWorkspace(Workspace.OdtuStudent),
-    method: "post",
-    args: ["/api/session/workspace", { workspace: Workspace.OdtuStudent }],
+    args: ["/api/auth/me", BEARER],
   },
   {
     title: "saveLanguage puts the language with the signed-in user's token",
     call: () => saveLanguage(Locale.En),
     method: "put",
-    args: ["/api/session/language", { language: Locale.En }, SIGNED_IN],
+    args: ["/api/auth/me/language", { language: Locale.En }, SIGNED_IN],
     returnsNothing: true,
-  },
-  {
-    title:
-      "refreshSession re-reads the session with the signed-in user's token",
-    call: () => refreshSession(),
-    method: "post",
-    args: ["/api/session/refresh", {}, SIGNED_IN],
   },
 ];
 
@@ -149,23 +114,33 @@ describe("auth client", () => {
     vi.mocked(currentIdToken).mockResolvedValue("firebase-token");
   });
 
-  itSendsEachClientCall(calls);
+  itSendsEachClientCall(calls, backendHttp);
 
-  describe("signed out", () => {
+  describe("without a Firebase sign-in", () => {
     beforeEach(() => {
       vi.mocked(currentIdToken).mockResolvedValue(null);
     });
 
-    it("saveLanguage sends nothing when there is nobody to save it for", async () => {
-      await expect(saveLanguage(Locale.Tr)).resolves.toBeUndefined();
+    it("saveLanguage saves it on the session cookie", async () => {
+      vi.mocked(backendHttp.put).mockResolvedValue(
+        createMentorResponse(null, 204),
+      );
 
-      expect(httpClient.put).not.toHaveBeenCalled();
+      await saveLanguage(Locale.Tr);
+
+      expect(backendHttp.put).toHaveBeenCalledWith(
+        "/api/auth/me/language",
+        { language: Locale.Tr },
+        undefined,
+      );
     });
 
-    it("refreshSession answers null without asking the server", async () => {
-      await expect(refreshSession()).resolves.toBeNull();
+    it("saveLanguage is quiet when there is nobody to save it for", async () => {
+      vi.mocked(backendHttp.put).mockResolvedValue(
+        createMentorResponse({}, 401),
+      );
 
-      expect(httpClient.post).not.toHaveBeenCalled();
+      await expect(saveLanguage(Locale.Tr)).resolves.toBeUndefined();
     });
   });
 });

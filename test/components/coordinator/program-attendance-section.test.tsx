@@ -2,12 +2,17 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProgramAttendanceSection } from "@/components/coordinator/program-attendance-section";
-import { getProgramAttendance } from "@/lib/client/program-attendance";
+import { SessionsExportFormat } from "@/interfaces/program-report";
+import {
+  downloadProgramAttendance,
+  getProgramAttendance,
+} from "@/lib/client/program-attendance";
 import { attendanceReport } from "@test/fixtures/program-attendance";
 import { renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/program-attendance", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/client/program-attendance")>()),
+  downloadProgramAttendance: vi.fn(),
   getProgramAttendance: vi.fn(),
 }));
 
@@ -41,7 +46,7 @@ describe("ProgramAttendanceSection", () => {
     expect(rates).toHaveTextContent("%50");
   });
 
-  it("narrows to a date range and keeps the download links on it", async () => {
+  it("narrows to a date range and downloads the file for it", async () => {
     renderWithQueryClient(<ProgramAttendanceSection programId="program-1" />);
     await screen.findByRole("table");
 
@@ -61,14 +66,25 @@ describe("ProgramAttendanceSection", () => {
         to: "2026-11-12",
       }),
     );
-    expect(screen.getByRole("link", { name: "Excel indir" })).toHaveAttribute(
-      "href",
-      "/api/coordinator/programs/program-1/attendance/export?from=2026-11-09&to=2026-11-12&format=XLSX",
+    fireEvent.click(screen.getByRole("button", { name: "Excel indir" }));
+    await waitFor(() =>
+      expect(downloadProgramAttendance).toHaveBeenLastCalledWith("program-1", {
+        range: { from: "2026-11-09", to: "2026-11-12" },
+        format: SessionsExportFormat.Xlsx,
+      }),
     );
     fireEvent.click(screen.getByRole("button", { name: "Tüm program" }));
-    expect(screen.getByRole("link", { name: "CSV indir" })).toHaveAttribute(
-      "href",
-      "/api/coordinator/programs/program-1/attendance/export?format=CSV",
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "CSV indir" }),
+      ).not.toBeDisabled(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "CSV indir" }));
+    await waitFor(() =>
+      expect(downloadProgramAttendance).toHaveBeenLastCalledWith("program-1", {
+        range: null,
+        format: SessionsExportFormat.Csv,
+      }),
     );
   });
 

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { IskurTaskKind, IskurTaskStatus } from "@/interfaces/iskur-tasks";
+import { backendHttp } from "@/lib/client/backend-http";
+import { downloadBackendFile } from "@/lib/client/download";
 import {
   createDefaultIskurSupportActivities,
   createIskurSupportActivity,
@@ -11,11 +13,11 @@ import {
 import {
   createIskurTask,
   deleteIskurTask,
+  downloadIskurProgramTaskOutput,
+  downloadIskurTaskOutput,
   getIskurTask,
   getIskurTaskOutputs,
   getIskurTeamTasks,
-  iskurProgramTaskOutputHref,
-  iskurTaskOutputHref,
   removeIskurTaskOutput,
   updateIskurTask,
   uploadIskurTaskOutput,
@@ -26,16 +28,10 @@ import {
   type ClientCall,
 } from "@test/fixtures/client-calls";
 
-vi.mock("@/lib/http-client", async (original) => ({
-  ...(await original<typeof import("@/lib/http-client")>()),
-  httpClient: {
-    get: vi.fn(),
-    post: vi.fn(),
-    put: vi.fn(),
-    patch: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
+vi.mock("@/lib/client/download", () => ({ downloadBackendFile: vi.fn() }));
+vi.mock("@/lib/client/backend-http", async () =>
+  (await import("@test/mocks/backend-http")).backendHttpMock(),
+);
 
 const task = {
   assigneeId: "m1",
@@ -151,16 +147,22 @@ const calls: ClientCall[] = [
 ];
 
 describe("İŞKUR task and pool client calls", () => {
-  itSendsEachClientCall(calls);
+  itSendsEachClientCall(calls, backendHttp);
 });
 
-describe("İŞKUR task output links", () => {
-  it("point at this app's own routes, never at storage", () => {
-    expect(iskurTaskOutputHref("t/1", "o/1")).toBe(
+describe("İŞKUR task output downloads", () => {
+  it("save the file from the backend, never from storage", async () => {
+    await downloadIskurTaskOutput("t/1", "o/1", "a.pdf");
+    expect(downloadBackendFile).toHaveBeenCalledWith(
       "/api/iskur/tasks/t%2F1/outputs/o%2F1",
+      {},
+      "a.pdf",
     );
-    expect(iskurProgramTaskOutputHref("p/1", "t/1", "o/1")).toBe(
+    await downloadIskurProgramTaskOutput("p/1", "t/1", "o/1", "b.pdf");
+    expect(downloadBackendFile).toHaveBeenCalledWith(
       `${OUTPUTS}/t%2F1/o%2F1`,
+      {},
+      "b.pdf",
     );
   });
 });

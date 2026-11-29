@@ -58,9 +58,6 @@ firebase_web_config() {
 
 write_env() {
   mkdir -p "$STATE"
-  local service_password session_password
-  service_password="$(random)"
-  session_password="$(random)"
   umask 077
   cat >"$STATE/backend.env" <<ENV
 APP_IMAGE=$IMAGE
@@ -71,8 +68,8 @@ REDIS_PORT=${E2E_REDIS_PORT:-6387}
 DATABASE_NAME=menton
 DATABASE_USERNAME=menton
 DATABASE_PASSWORD=$(random)
-SECURITY_USERNAME=e2e
-SECURITY_PASSWORD=$service_password
+SESSION_SIGNING_KEY=$(random)
+BROWSER_ALLOWED_ORIGINS=http://127.0.0.1:$WEB_PORT
 REALTIME_TOKEN_SECRET=$(random)
 APP_EDITION=ODTU
 SWAGGER_ENABLED=false
@@ -92,6 +89,8 @@ AWS_S3_BUCKET=
 APP_PUBLIC_URL=http://127.0.0.1:$WEB_PORT
 REALTIME_ALLOWED_ORIGINS=http://127.0.0.1:$WEB_PORT
 DOCUMENTS_ALLOWED_ORIGINS=http://127.0.0.1:$WEB_PORT
+# The journeys walk through Office Hours, which is "coming soon" on the API too unless switched on.
+OFFICE_HOURS_ENABLED=true
 ENV
   if [ "$MODE" = flows ]; then
     local account
@@ -111,15 +110,15 @@ ENV
   fi
   cat >"$STATE/web.env" <<ENV
 APP_EDITION=ODTU
+NEXT_PUBLIC_APP_EDITION=ODTU
 # The journeys walk through Office Hours, which is "coming soon" unless switched on.
 OFFICE_HOURS_ENABLED=true
 APP_URL=http://127.0.0.1:$WEB_PORT
 BACKEND_URL=http://127.0.0.1:$API_PORT
 NEXT_PUBLIC_BACKEND_URL=http://127.0.0.1:$API_PORT
 NEXT_PUBLIC_REALTIME_URL=ws://127.0.0.1:$API_PORT/ws
-BACKEND_USERNAME=e2e
-BACKEND_PASSWORD=$service_password
-SESSION_PASSWORD=$session_password
+# The production build's CSP lets the page call this plain-HTTP backend on loopback.
+CSP_ALLOW_LOOPBACK_BACKEND=true
 NEXT_PUBLIC_ODTU_DEV_LOGIN=$([ "$MODE" = flows ] && echo true || echo false)
 NEXT_PUBLIC_OTG_LOGIN_ENABLED=false
 NEXT_TELEMETRY_DISABLED=1

@@ -10,10 +10,8 @@ frontend:
         - echo "APP_URL=$APP_URL" >> .env
         - echo "BACKEND_URL=$BACKEND_URL" >> .env
         - echo "NEXT_PUBLIC_BACKEND_URL=$BACKEND_URL" >> .env
-        - echo "BACKEND_USERNAME=$BACKEND_USERNAME" >> .env
-        - echo "BACKEND_PASSWORD=$BACKEND_PASSWORD" >> .env
-        - echo "SESSION_PASSWORD=$SESSION_PASSWORD" >> .env
         - echo "APP_EDITION=$APP_EDITION" >> .env
+        - echo "NEXT_PUBLIC_APP_EDITION=$APP_EDITION" >> .env
         - echo "NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID" >> .env
         - echo "NEXT_PUBLIC_REALTIME_URL=$NEXT_PUBLIC_REALTIME_URL" >> .env
         - echo "NEXT_PUBLIC_FIREBASE_API_KEY=$NEXT_PUBLIC_FIREBASE_API_KEY" >> .env

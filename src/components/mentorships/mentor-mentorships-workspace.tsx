@@ -111,7 +111,6 @@ export function MentorMentorshipsWorkspace() {
       if (startsAt) {
         try {
           await logMentorshipMeeting(request.id, {
-            mentorId: request.mentorId,
             scheduledAt: startsAt,
             durationMinutes: MENTORSHIP_MEETING_DURATION_MINUTES,
             status: MeetingStatus.Scheduled,
@@ -196,7 +195,6 @@ export function MentorMentorshipsWorkspace() {
         });
       } else if (normalizedLink) {
         await logMentorshipMeeting(editingLink.id, {
-          mentorId: editingLink.mentorId,
           scheduledAt: new Date().toISOString(),
           durationMinutes: MENTORSHIP_MEETING_DURATION_MINUTES,
           status: MeetingStatus.Scheduled,

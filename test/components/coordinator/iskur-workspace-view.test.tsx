@@ -7,6 +7,7 @@ import { IskurWorkspaceView } from "@/components/coordinator/iskur-workspace-vie
 import { IskurTeamRole } from "@/interfaces/iskur-workspace";
 import { getIskurInterns } from "@/lib/client/iskur-interns";
 import {
+  downloadIskurApplicationDocument,
   getIskurApplications,
   replaceIskurUnitSkills,
 } from "@/lib/client/iskur-onboarding";
@@ -84,17 +85,13 @@ vi.mock("@/lib/client/iskur-tasks", () => ({
     enabled: true,
     tasks: [],
   }),
-  iskurProgramTaskOutputHref: () => "/files",
+  downloadIskurProgramTaskOutput: vi.fn(),
 }));
 
 vi.mock("@/lib/client/iskur-onboarding", () => ({
   getIskurApplications: vi.fn(),
   replaceIskurUnitSkills: vi.fn(),
-  iskurApplicationDocumentHref: (
-    programId: string,
-    userId: string,
-    slot: string,
-  ) => `/files/${programId}/${userId}/${slot}`,
+  downloadIskurApplicationDocument: vi.fn(async () => undefined),
 }));
 
 const workspace = iskurWorkspace();
@@ -507,9 +504,14 @@ describe("IskurWorkspaceView", () => {
     expect(within(panel).getByText(/Görsel tasarım: İyi/)).toBeInTheDocument();
     expect(within(panel).getByText("Lider olmak istiyor")).toBeInTheDocument();
     expect(within(panel).getByText("Çatışma")).toBeInTheDocument();
-    expect(within(panel).getByRole("link", { name: "CV aç" })).toHaveAttribute(
-      "href",
-      "/files/p1/u-pool/CV",
+    await userEvent.click(within(panel).getByRole("button", { name: "CV aç" }));
+    await waitFor(() =>
+      expect(downloadIskurApplicationDocument).toHaveBeenCalledWith(
+        "p1",
+        "u-pool",
+        "CV",
+        expect.any(String),
+      ),
     );
     expect(within(panel).getByText("Transkript yok")).toBeInTheDocument();
   });

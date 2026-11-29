@@ -2,7 +2,10 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useIskurTaskOutputs } from "@/hooks/use-iskur-task-outputs";
-import { getIskurTaskOutputs } from "@/lib/client/iskur-tasks";
+import {
+  downloadIskurProgramTaskOutput,
+  getIskurTaskOutputs,
+} from "@/lib/client/iskur-tasks";
 import {
   createIskurTaskOutputs,
   OUTPUT_ID,
@@ -11,12 +14,8 @@ import {
 import { queryWrapper } from "@test/fixtures/query-wrapper";
 
 vi.mock("@/lib/client/iskur-tasks", () => ({
+  downloadIskurProgramTaskOutput: vi.fn(async () => undefined),
   getIskurTaskOutputs: vi.fn(),
-  iskurProgramTaskOutputHref: (
-    programId: string,
-    taskId: string,
-    outputId: string,
-  ) => `/files/${programId}/${taskId}/${outputId}`,
 }));
 
 describe("useIskurTaskOutputs", () => {
@@ -35,8 +34,14 @@ describe("useIskurTaskOutputs", () => {
     expect(getIskurTaskOutputs).toHaveBeenCalledWith("p1");
     expect(result.current.enabled).toBe(true);
     expect(result.current.fileCount).toBe(1);
-    expect(result.current.hrefOf(TASK_ID, OUTPUT_ID)).toBe(
-      `/files/p1/${TASK_ID}/${OUTPUT_ID}`,
+    result.current.openFile(TASK_ID, OUTPUT_ID, "rapor.pdf");
+    await waitFor(() =>
+      expect(downloadIskurProgramTaskOutput).toHaveBeenCalledWith(
+        "p1",
+        TASK_ID,
+        OUTPUT_ID,
+        "rapor.pdf",
+      ),
     );
   });
 

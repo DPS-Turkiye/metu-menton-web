@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { fetchCalendarFeed } from "@/lib/api/lti";
+import { fetchCalendarFeed } from "@/lib/api/office-hours-calendar";
 import {
   feedLocale,
   feedToken,
@@ -8,7 +8,7 @@ import {
 } from "@/lib/office-hours-calendar";
 import { clientAddress, createRateLimiter } from "@/lib/server/rate-limit";
 
-// Moodle fetches this from its own server with no session, so this route is open: the token is the only key, and
+// Moodle fetches this from its own server, signed out, so this route is open: the token is the only key, and
 // the backend decides whether it is one. Answers are plain text, since a calendar client shows nothing else.
 const NO_STORE = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
 

@@ -7,7 +7,7 @@ import type {
   IskurMessageReceipts,
 } from "@/interfaces/iskur-channels";
 import { requireSuccess } from "@/lib/client/api";
-import { httpClient } from "@/lib/http-client";
+import { backendHttp } from "@/lib/client/backend-http";
 import type { MutableChannelKind } from "@/lib/iskur-channels";
 
 const BASE = "/api/iskur";
@@ -16,7 +16,7 @@ const message = (id: string) => `${BASE}/messages/${encodeURIComponent(id)}`;
 
 export async function getIskurChannels(programId: string | null = null) {
   return requireSuccess(
-    await httpClient.get<IskurChannelList>(`${BASE}/channels`, {
+    await backendHttp.get<IskurChannelList>(`${BASE}/channels`, {
       params: programId ? { programId } : {},
     }),
   );
@@ -27,7 +27,7 @@ export async function getIskurMessages(
   before: string | null = null,
 ) {
   return requireSuccess(
-    await httpClient.get<IskurMessagePage>(`${channel(channelId)}/messages`, {
+    await backendHttp.get<IskurMessagePage>(`${channel(channelId)}/messages`, {
       params: before ? { before } : {},
     }),
   );
@@ -38,7 +38,7 @@ export async function postIskurMessage(
   input: IskurMessageInput,
 ) {
   return requireSuccess(
-    await httpClient.post<IskurMessage>(
+    await backendHttp.post<IskurMessage>(
       `${channel(channelId)}/messages`,
       input,
     ),
@@ -47,19 +47,19 @@ export async function postIskurMessage(
 
 export async function markIskurChannelRead(channelId: string) {
   return requireSuccess(
-    await httpClient.post<null>(`${channel(channelId)}/read`),
+    await backendHttp.post<null>(`${channel(channelId)}/read`),
   );
 }
 
 export async function acknowledgeIskurMessage(messageId: string) {
   return requireSuccess(
-    await httpClient.post<IskurMessage>(`${message(messageId)}/acknowledge`),
+    await backendHttp.post<IskurMessage>(`${message(messageId)}/acknowledge`),
   );
 }
 
 export async function getIskurMessageReceipts(messageId: string) {
   return requireSuccess(
-    await httpClient.get<IskurMessageReceipts>(
+    await backendHttp.get<IskurMessageReceipts>(
       `${message(messageId)}/receipts`,
     ),
   );
@@ -67,7 +67,7 @@ export async function getIskurMessageReceipts(messageId: string) {
 
 export async function getIskurChannelPreferences(programId: string) {
   return requireSuccess(
-    await httpClient.get<IskurChannelPreferences>(
+    await backendHttp.get<IskurChannelPreferences>(
       `${BASE}/channel-preferences`,
       { params: { programId } },
     ),
@@ -79,7 +79,7 @@ export async function updateIskurChannelPreferences(
   mutedKinds: MutableChannelKind[],
 ) {
   return requireSuccess(
-    await httpClient.put<IskurChannelPreferences>(
+    await backendHttp.put<IskurChannelPreferences>(
       `${BASE}/channel-preferences`,
       { programId, mutedKinds },
     ),
