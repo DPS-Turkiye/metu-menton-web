@@ -30,10 +30,42 @@ async function skipTours(page: Page) {
   );
 }
 
+/**
+ * Starts a person's turn from a clean browser, as signing out leaves it: no cookies (the site's hint and the API's
+ * session), and no stored sign-in (Firebase keeps its login in IndexedDB, the app its sign-in markers in storage).
+ * Clearing cookies alone would leave the last person's Firebase login behind, which a real person never switches
+ * from without signing out.
+ */
+async function freshBrowser(page: Page) {
+  // The site's health check: same origin, so the same storage, and no app code that could resume a session.
+  await page.goto("/api/health");
+  await page.evaluate(async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    const databases = await indexedDB.databases();
+    await Promise.all(
+      databases.map(
+        ({ name }) =>
+          new Promise<void>((resolve) => {
+            if (!name) {
+              resolve();
+              return;
+            }
+            const request = indexedDB.deleteDatabase(name);
+            request.onsuccess = () => resolve();
+            request.onerror = () => resolve();
+            request.onblocked = () => resolve();
+          }),
+      ),
+    );
+  });
+  await page.context().clearCookies();
+}
+
 /** Signs in through "ODTÜ Hesabıyla Giriş Yap" and the persona picker, the way a developer does by hand. */
 export async function signInAs(page: Page, persona: Persona) {
   await skipTours(page);
-  await page.context().clearCookies();
+  await freshBrowser(page);
   await page.goto("/login");
   await page.getByRole("button", { name: "ODTÜ Hesabıyla Giriş Yap" }).click();
   await expect(page).toHaveURL(/\/login\/odtu\/dev/);
@@ -64,7 +96,7 @@ export async function signInAsStaff(page: Page, staff: Staff) {
     `E2E_${staff}_EMAIL/_PASSWORD come from e2e/.stack/web.env`,
   ).toBe(true);
   await skipTours(page);
-  await page.context().clearCookies();
+  await freshBrowser(page);
   await page.goto("/login");
   await page.getByLabel("E-posta").fill(email ?? "");
   await typeUnreported(page.getByLabel("Şifre"), password ?? "");
