@@ -69,7 +69,10 @@ describe("downloadBackendFile", () => {
     expect(saved).toEqual([
       { href: "blob:file-1", download: "Görüşmeler.csv" },
     ]);
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:file-1");
+    // After the click has returned, so the browser has started the save.
+    await vi.waitFor(() =>
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:file-1"),
+    );
   });
 
   it("keeps a PDF a PDF, and hands anything else over as opaque bytes, never as a page", async () => {

@@ -7,6 +7,10 @@ import { REQUEST_TIMEOUT_MS, toTransportError } from "@/lib/http-client";
 import { isMarkedSignedOut } from "@/lib/session-signals";
 
 declare module "axios" {
+  interface AxiosRequestConfig {
+    /** Set by a caller whose 401 must not start a session and retry (the office-hours launch's own calls). */
+    sessionRetried?: boolean;
+  }
   interface InternalAxiosRequestConfig {
     /** Already sent again once after starting a session; a second 401 is the answer. */
     sessionRetried?: boolean;

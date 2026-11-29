@@ -162,7 +162,7 @@ describe("peer mentor documents client", () => {
     );
     expect(click).toHaveBeenCalledTimes(1);
     expect(urls.types).toEqual(["application/octet-stream"]);
-    expect(urls.revoked).toEqual(["blob:peer-file"]);
+    await vi.waitFor(() => expect(urls.revoked).toEqual(["blob:peer-file"]));
     expect(document.querySelector("a[download]")).toBeNull();
     click.mockRestore();
     urls.restore();

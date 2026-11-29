@@ -45,7 +45,8 @@ export function saveFile(file: Blob, filename: string, type = file.type) {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  // Not in the same tick: some browsers start the save only after the click has returned.
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 /**
