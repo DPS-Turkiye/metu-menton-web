@@ -8,7 +8,7 @@ import {
   UUID_REGEX,
   type TimeRange,
 } from "./support/office-hours";
-import { currentUserId, Persona, signInAs } from "./support/personas";
+import { Persona, signInAs } from "./support/personas";
 import {
   toTurkishDate,
   toTurkishTime,
@@ -25,23 +25,18 @@ const RUN = Date.now().toString(36);
 type Academician = { id: string; fullName: string };
 type InboxRequest = { id: string; proposedTimes: TimeRange[] };
 
-let academicianAccount = "";
-let studentAccount = "";
 let academicianId = "";
 
 test.beforeAll(async ({ browser }) => {
   const page = await browser.newPage();
   await signInAs(page, Persona.AhmetOzturk);
-  academicianAccount = await currentUserId(page);
-  await openOfficeHours(page.request, academicianAccount);
+  await openOfficeHours(page);
 
   await signInAs(page, Persona.AyseYilmaz);
-  studentAccount = await currentUserId(page);
   const academicians = await asPerson<Academician[]>(
-    page.request,
+    page,
     "GET",
     "/api/office-hours/me/academicians",
-    studentAccount,
   );
   academicianId =
     academicians.find((one) => one.fullName === Persona.AhmetOzturk)?.id ?? "";
@@ -49,13 +44,10 @@ test.beforeAll(async ({ browser }) => {
   await page.close();
 });
 
-function sendRequest(page: Page, topic: string) {
-  return requestNextWednesday(
-    page.request,
-    studentAccount,
-    academicianId,
-    topic,
-  );
+/** The student sends a request of their own; the page is left signed in as them. */
+async function sendRequest(page: Page, topic: string) {
+  await signInAs(page, Persona.AyseYilmaz);
+  return requestNextWednesday(page, academicianId, topic);
 }
 
 /** Opens the academician's drawer for a request, on the day of its time. */
@@ -122,10 +114,9 @@ test("the academician offers another time and the student takes it", async ({
     page.getByText("Önerdiğin saatler öğrenciye gönderildi."),
   ).toBeVisible();
   const inbox = await asPerson<InboxRequest[]>(
-    page.request,
+    page,
     "GET",
     "/api/office-hours/me/inbox",
-    academicianAccount,
   );
   const offered = inbox.find((one) => one.id === sent.id)?.proposedTimes[0];
   expect(offered, "the time the academician offered").toBeDefined();
@@ -154,15 +145,14 @@ test("the student cancels a booked meeting and the time is free again", async ({
 }) => {
   const topic = `E2E öğrenci iptali ${RUN}`;
   const sent = await sendRequest(page, topic);
+  await signInAs(page, Persona.AhmetOzturk);
   await asPerson(
-    page.request,
+    page,
     "POST",
     `/api/office-hours/me/requests/${sent.id}/decision`,
-    academicianAccount,
     { action: "ACCEPT", time: sent.startsAt },
   );
 
-  await signInAs(page, Persona.AhmetOzturk);
   await expect(
     await findAcademicianEntry(page, sent, "Onaylandı"),
   ).toBeVisible();

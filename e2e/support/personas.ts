@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
+import { asPerson } from "./backend";
+
 /**
  * The dev persona login's people (metu-menton-backend `dev/odtu-personas.json`). The stub only runs with
  * INSTITUTION_LOGIN_DEV_STUB on a dev profile, so these exist in E2E_MODE=flows only.
@@ -39,12 +41,10 @@ export async function signInAs(page: Page, persona: Persona) {
   await expect(page).not.toHaveURL(/\/login/, { timeout: 30_000 });
 }
 
-/** The signed-in person's Menton id, as the app's own session reports it. */
+/** The signed-in person's Menton id, as the API's session reports it. */
 export async function currentUserId(page: Page): Promise<string> {
-  const response = await page.request.get("/api/session");
-  expect(response.status()).toBe(200);
-  const session = (await response.json()) as { userId: string };
-  return session.userId;
+  const account = await asPerson<{ id: string }>(page, "GET", "/api/auth/me");
+  return account.id;
 }
 
 /** The E2E staff logins e2e/stack.sh makes in the Firebase test project (E2E_MODE=flows). */
