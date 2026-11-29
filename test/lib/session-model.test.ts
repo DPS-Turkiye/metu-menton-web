@@ -44,6 +44,19 @@ describe("toSession", () => {
     expect(toSession(mentee(), Edition.Odtu)?.edition).toBe(Edition.Odtu);
   });
 
+  it("opens Office Hours only as far as the API says, never by default", () => {
+    const user = mentee();
+    expect(toSession(user, Edition.Odtu)?.officeHoursOpen).toBe(false);
+    expect(
+      toSession({ ...user, officeHoursOpen: true }, Edition.Odtu)
+        ?.officeHoursOpen,
+    ).toBe(true);
+    expect(
+      toSession({ ...user, officeHoursOpen: null }, Edition.Odtu)
+        ?.officeHoursOpen,
+    ).toBe(false);
+  });
+
   it("builds a mentee session when organization info is present", () => {
     const session = toSession(mentee());
     expect(session).toMatchObject({
@@ -131,6 +144,7 @@ describe("toSession", () => {
       role: UserRole.Mentor,
       permissions: [UserRole.Mentor],
       edition: Edition.Teknokent,
+      officeHoursOpen: false,
     });
   });
 
@@ -152,6 +166,7 @@ describe("toSession", () => {
       role: UserRole.Admin,
       permissions: [UserRole.Admin],
       edition: Edition.Teknokent,
+      officeHoursOpen: false,
     });
   });
 
@@ -173,6 +188,7 @@ describe("toSession", () => {
       role: UserRole.Coordinator,
       permissions: [UserRole.Coordinator],
       edition: Edition.Teknokent,
+      officeHoursOpen: false,
     });
   });
 });

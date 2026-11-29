@@ -34,6 +34,7 @@ export function toSession(
     role: user.role,
     permissions: permissionsOf(user),
     edition,
+    officeHoursOpen: user.officeHoursOpen === true,
   };
   if (user.institutionKinds?.length) {
     session.institutionKinds = user.institutionKinds;
