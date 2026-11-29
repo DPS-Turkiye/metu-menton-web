@@ -63,11 +63,36 @@ describe("downloadBackendFile", () => {
       params: PARAMS,
       responseType: "blob",
     });
-    expect(URL.createObjectURL).toHaveBeenCalledWith(file);
+    expect(URL.createObjectURL).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "application/octet-stream" }),
+    );
     expect(saved).toEqual([
       { href: "blob:file-1", download: "Görüşmeler.csv" },
     ]);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:file-1");
+  });
+
+  it("keeps a PDF a PDF, and hands anything else over as opaque bytes, never as a page", async () => {
+    vi.mocked(backendHttp.get)
+      .mockResolvedValueOnce(
+        fileResponse(new Blob(["%PDF"]), 200, {
+          "content-type": "application/pdf; charset=binary",
+        }),
+      )
+      .mockResolvedValueOnce(
+        fileResponse(new Blob(["<html>"]), 200, {
+          "content-type": "text/html",
+        }),
+      );
+
+    await downloadBackendFile(URL_PATH, {}, "cv.pdf");
+    await downloadBackendFile(URL_PATH, {}, "odev.html");
+
+    expect(
+      vi
+        .mocked(URL.createObjectURL)
+        .mock.calls.map(([made]) => (made instanceof Blob ? made.type : null)),
+    ).toEqual(["application/pdf", "application/octet-stream"]);
   });
 
   it("uses the name built here when the header cannot be read", async () => {

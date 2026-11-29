@@ -10,21 +10,24 @@ import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 
 /**
- * Runs a file save (a download from the backend, on the browser's session) and says so when it fails. A file is
- * fetched and saved rather than linked: a link to the API would carry no session from this origin's page.
+ * Runs a file save (a download from the backend, on the browser's session) and says so when it fails, with the
+ * backend's reason when it gives one, else `failed`. A file is fetched and saved rather than linked: a link to the
+ * API would carry no session from this origin's page. A second click while a file is on its way is ignored.
  */
-export function useFileDownload() {
+export function useFileDownload(failed?: string) {
   const t = useTranslations("apiErrors");
   const { showToast } = useToast();
   const download = useMutation({
     mutationFn: (save: () => Promise<void>) => save(),
     onError: (error: Error) =>
       showToast({
-        message: errorMessage(error, t("fileOpenFailed")),
+        message: errorMessage(error, failed ?? t("fileOpenFailed")),
         tone: ToastTone.Error,
       }),
   });
-  return (save: () => Promise<void>) => download.mutate(save);
+  return (save: () => Promise<void>) => {
+    if (!download.isPending) download.mutate(save);
+  };
 }
 
 /** The coordinator's "CV" and "Transkript" in an intern's placement preferences. */

@@ -12,6 +12,7 @@ import {
   PeerEvidenceType,
 } from "@/interfaces/peer-mentor-documents";
 import { ToastTone } from "@/interfaces/toast";
+import { ClientApiError } from "@/lib/client/api";
 import {
   deletePeerMentorDocument,
   downloadPeerMentorDocument,
@@ -227,13 +228,16 @@ describe("usePeerMentorSharedDocuments", () => {
         "Transkript_2026_Guz.pdf",
       ),
     );
-    vi.mocked(downloadPeerMentorDocument).mockRejectedValueOnce(new Error("x"));
+    // The backend's reason, when it gives one, rather than a bare "could not open".
+    vi.mocked(downloadPeerMentorDocument).mockRejectedValueOnce(
+      new ClientApiError("Bu belgeyi görme yetkin yok.", 403),
+    );
     act(() =>
       result.current.openFile(peerFileFixture().id, "Transkript_2026_Guz.pdf"),
     );
     await waitFor(() =>
       expect(showToast).toHaveBeenCalledWith({
-        message: "Dosya açılamadı.",
+        message: "Bu belgeyi görme yetkin yok.",
         tone: ToastTone.Error,
       }),
     );

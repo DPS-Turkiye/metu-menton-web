@@ -24,9 +24,21 @@ async function withReadableFailure(
   }
 }
 
-/** Hands a file to the browser to save under `filename`. */
-export function saveFile(file: Blob, filename: string) {
-  const url = URL.createObjectURL(file);
+const PDF = "application/pdf";
+
+/**
+ * A PDF stays one; anything else is handed over as opaque bytes. A blob URL belongs to this origin, so a browser
+ * that opened a saved file instead of saving it must never render someone's upload as a page of this app.
+ */
+function savedType(type: string) {
+  return type.split(";")[0]?.trim().toLowerCase() === PDF
+    ? PDF
+    : "application/octet-stream";
+}
+
+/** Hands a file to the browser to save under `filename`; `type` is what the backend said the file is. */
+export function saveFile(file: Blob, filename: string, type = file.type) {
+  const url = URL.createObjectURL(new Blob([file], { type: savedType(type) }));
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
@@ -51,8 +63,10 @@ export async function downloadBackendFile(
   });
   // Throws the backend's reason for a refusal; on success the body is the file.
   requireSuccess(await withReadableFailure(response));
+  const type: unknown = response.headers["content-type"];
   saveFile(
     response.data,
     attachmentFilename(response.headers["content-disposition"]) ?? fallbackName,
+    typeof type === "string" ? type : response.data.type,
   );
 }

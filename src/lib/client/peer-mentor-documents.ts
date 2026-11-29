@@ -9,9 +9,8 @@ import type {
 import { ClientApiError, requireSuccess } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
 import { postUpload } from "@/lib/client/documents";
+import { downloadBackendFile } from "@/lib/client/download";
 import { UPLOAD_TIMEOUT_MS } from "@/lib/http-client";
-
-const PDF = "application/pdf";
 
 // The backend takes the peer mentor (or viewer) from the session and decides who may see which document.
 const PROFILE_DOCUMENTS = "/api/peer-mentoring/profile/documents";
@@ -106,27 +105,16 @@ export async function getPeerMentorDocuments(
 }
 
 /**
- * "Görüntüle": fetches the file and saves it. It is never opened in this origin: the bytes are handed over as a PDF
- * or, whatever else the backend might say, as opaque bytes, and always as a download.
+ * "Görüntüle": fetches the file and saves it, under the backend's name for it when it gives one. It is never opened
+ * in this origin, only handed to the browser as a download.
  */
 export async function downloadPeerMentorDocument(
   documentId: string,
   filename: string,
 ): Promise<void> {
-  const response = await backendHttp.get<Blob>(
+  await downloadBackendFile(
     `/api/peer-mentoring/documents/${encodeURIComponent(documentId)}/content`,
-    { responseType: "blob", headers: { Accept: "*/*" } },
+    {},
+    filename,
   );
-  const file = requireSuccess(response);
-  const type =
-    response.headers["content-type"] === PDF ? PDF : "application/octet-stream";
-  const url = URL.createObjectURL(new Blob([file], { type }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.rel = "noopener";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
 }

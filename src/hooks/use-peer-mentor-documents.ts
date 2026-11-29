@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { useFileDownload } from "@/hooks/use-file-download";
 import { IskurDocumentSlot } from "@/interfaces/iskur-onboarding";
 import {
   PeerDocumentVisibility,
@@ -330,13 +331,9 @@ export type PeerMentorDocumentsStep = ReturnType<
 >;
 
 function useOpenPeerMentorDocument(failed: string) {
-  const { showToast } = useToast();
-  const download = useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) =>
-      downloadPeerMentorDocument(id, name),
-    onError: () => showToast({ message: failed, tone: ToastTone.Error }),
-  });
-  return (id: string, name: string) => download.mutate({ id, name });
+  const download = useFileDownload(failed);
+  return (id: string, name: string) =>
+    download(() => downloadPeerMentorDocument(id, name));
 }
 
 /** A peer mentor's evidence on their profile, as far as the viewer may see it. */

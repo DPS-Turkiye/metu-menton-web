@@ -158,7 +158,7 @@ describe("peer mentor documents client", () => {
 
     expect(backendHttp.get).toHaveBeenCalledWith(
       "/api/peer-mentoring/documents/doc%201/content",
-      { responseType: "blob", headers: { Accept: "*/*" } },
+      { params: {}, responseType: "blob" },
     );
     expect(click).toHaveBeenCalledTimes(1);
     expect(urls.types).toEqual(["application/octet-stream"]);
