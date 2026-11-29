@@ -110,8 +110,8 @@ For the journeys, start the stack with `E2E_MODE=flows` and the test project's s
 
 - Every run gets fresh random secrets in `e2e/.stack/` (git-ignored, owner-only, removed by `down`). The service
   account only ever goes there; never print it, commit it or point the stack at a real project.
-- A journey sets its scene through the backend (`e2e/support/backend.ts`: the service credential and the acting
-  person's id) and checks what matters through the screens. `e2e/support/database.ts` moves a row's clock where
+- A journey sets its scene through the backend as the person signed in on the page (`e2e/support/backend.ts`: the
+  call runs in the page, on the API's session cookie) and checks what matters through the screens. `e2e/support/database.ts` moves a row's clock where
   waiting is not possible, such as an Office Hours request that should be four days old.
 - Chromium only: `npx playwright install chromium` once.
 - Tests use fake data only (personas, `.invalid` and `@example.test` addresses) and never real accounts.
