@@ -110,6 +110,7 @@ ENV
   fi
   cat >"$STATE/web.env" <<ENV
 APP_EDITION=ODTU
+NEXT_PUBLIC_APP_EDITION=ODTU
 # The journeys walk through Office Hours, which is "coming soon" unless switched on.
 OFFICE_HOURS_ENABLED=true
 APP_URL=http://127.0.0.1:$WEB_PORT
