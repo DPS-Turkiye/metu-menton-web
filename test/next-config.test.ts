@@ -122,6 +122,26 @@ describe("browser security headers", () => {
     expect(sources).toContain("https://files.menton.example");
   });
 
+  it("lets the page show avatars from a plain-HTTP API only where it may call one", () => {
+    const imgSources = (policy: string) =>
+      policy
+        .split("; ")
+        .find((part) => part.startsWith("img-src "))
+        ?.split(" ")
+        .slice(1) ?? [];
+    const local = { NEXT_PUBLIC_BACKEND_URL: "http://127.0.0.1:8097" };
+
+    expect(imgSources(buildContentSecurityPolicy(true, local))).toContain(
+      "http://127.0.0.1:8097",
+    );
+    expect(imgSources(buildContentSecurityPolicy(false, local))).toEqual([
+      "'self'",
+      "data:",
+      "blob:",
+      "https:",
+    ]);
+  });
+
   it("lets only the browser tests' build call a plain-HTTP backend on loopback", () => {
     const env = {
       NEXT_PUBLIC_BACKEND_URL: "http://127.0.0.1:8097",

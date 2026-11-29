@@ -88,10 +88,17 @@ export function buildContentSecurityPolicy(
   ]
     .filter(Boolean)
     .join(" ");
+  const backend = backendOrigins(env, isDevelopment);
+  // Avatars load from the API host: deployed it is HTTPS (covered by https:); locally and in the browser tests it is
+  // plain HTTP, so its origin is named too.
+  const imgSrc = [
+    "img-src 'self' data: blob: https:",
+    ...backend.filter((origin) => origin.startsWith("http:")),
+  ].join(" ");
   const connectSrc = [
     "connect-src 'self'",
     ...new Set([
-      ...backendOrigins(env, isDevelopment),
+      ...backend,
       ...GOOGLE_API_ORIGINS,
       ...OBJECT_STORAGE_ORIGINS,
       ...(isDevelopment ? LOCAL_BACKEND_ORIGINS : []),
@@ -106,7 +113,7 @@ export function buildContentSecurityPolicy(
     "object-src 'none'",
     scriptSrc,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https:",
+    imgSrc,
     "font-src 'self' data:",
     connectSrc,
     // blob: is the in-app document preview (PDF/office fetched same-origin).

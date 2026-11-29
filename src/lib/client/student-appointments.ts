@@ -4,8 +4,8 @@ import { backendHttp } from "@/lib/client/backend-http";
 import { getStudentOfficeHoursAppointments } from "@/lib/client/student-office-hours";
 
 /**
- * The peer-mentoring sessions booked on the student's requests, as mentee and as mentor, plus the Office Hours requests when Office Hours is open to the student
- * (while it is coming soon its routes refuse them, so they are not asked for).
+ * The peer-mentoring sessions booked on the student's requests, as mentee and as mentor, plus the Office Hours
+ * requests when Office Hours is open to the student (while it is coming soon the backend refuses them).
  */
 export async function getStudentAppointments(
   officeHoursOpen: boolean,
