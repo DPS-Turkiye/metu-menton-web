@@ -2,6 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { useRef } from "react";
 
 import type { IskurDocumentSlot } from "@/interfaces/iskur-onboarding";
 import { ToastTone } from "@/interfaces/toast";
@@ -25,8 +26,16 @@ export function useFileDownload(failed?: string) {
         tone: ToastTone.Error,
       }),
   });
+  // A ref, not isPending: two clicks in the same tick both see the render before the mutation started.
+  const busy = useRef(false);
   return (save: () => Promise<void>) => {
-    if (!download.isPending) download.mutate(save);
+    if (busy.current) return;
+    busy.current = true;
+    download.mutate(save, {
+      onSettled: () => {
+        busy.current = false;
+      },
+    });
   };
 }
 

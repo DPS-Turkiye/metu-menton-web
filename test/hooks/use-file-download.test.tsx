@@ -35,7 +35,11 @@ describe("useFileDownload", () => {
     );
     const { result } = renderHook(() => useFileDownload(), { wrapper });
 
-    act(() => result.current(save));
+    // A double click: both in the same tick, before any render.
+    act(() => {
+      result.current(save);
+      result.current(save);
+    });
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
     act(() => result.current(save));
     expect(save).toHaveBeenCalledTimes(1);
