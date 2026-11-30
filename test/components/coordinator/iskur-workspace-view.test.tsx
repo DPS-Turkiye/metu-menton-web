@@ -504,6 +504,9 @@ describe("IskurWorkspaceView", () => {
     expect(within(panel).getByText(/Görsel tasarım: İyi/)).toBeInTheDocument();
     expect(within(panel).getByText("Lider olmak istiyor")).toBeInTheDocument();
     expect(within(panel).getByText("Çatışma")).toBeInTheDocument();
+    vi.mocked(downloadIskurApplicationDocument).mockReturnValueOnce(
+      new Promise<void>(() => {}),
+    );
     await userEvent.click(within(panel).getByRole("button", { name: "CV aç" }));
     await waitFor(() =>
       expect(downloadIskurApplicationDocument).toHaveBeenCalledWith(
@@ -513,6 +516,9 @@ describe("IskurWorkspaceView", () => {
         expect.any(String),
       ),
     );
+    expect(
+      within(panel).getByRole("button", { name: "CV aç" }),
+    ).toHaveAttribute("aria-busy", "true");
     expect(within(panel).getByText("Transkript yok")).toBeInTheDocument();
   });
 

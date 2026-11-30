@@ -226,6 +226,9 @@ describe("IskurTaskDetailView", () => {
       expect(uploadIskurTaskOutput).toHaveBeenCalledWith(TASK_ID, file),
     );
 
+    vi.mocked(downloadIskurTaskOutput).mockReturnValueOnce(
+      new Promise<void>(() => {}),
+    );
     await userEvent.click(
       await screen.findByRole("button", { name: "afis-oneri.pdf" }),
     );
@@ -236,6 +239,9 @@ describe("IskurTaskDetailView", () => {
         "afis-oneri.pdf",
       ),
     );
+    expect(
+      screen.getByRole("button", { name: "afis-oneri.pdf" }),
+    ).toHaveAttribute("aria-busy", "true");
     expect(screen.getByText(/^2 MB · /)).toBeInTheDocument();
 
     await user.click(

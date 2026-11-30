@@ -5,7 +5,10 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { FileDownloadButton } from "@/components/common/file-download-button";
-import { useIskurApplicationDocument } from "@/hooks/use-file-download";
+import {
+  iskurApplicationDocumentKey,
+  useIskurApplicationDocument,
+} from "@/hooks/use-file-download";
 import type { IskurApplicationsState } from "@/hooks/use-iskur-applications";
 import {
   IskurDocumentSlot,
@@ -27,7 +30,7 @@ export function IskurPreferencesPanel({
   programId: string;
 }) {
   const t = useTranslations("iskurOnboarding.coordinator");
-  const { busySlot, openDocument } = useIskurApplicationDocument(programId);
+  const { busyKey, openDocument } = useIskurApplicationDocument(programId);
   const tUnits = useTranslations("iskurOnboarding.units");
   const tDays = useTranslations("iskurOnboarding.days");
   const tDocs = useTranslations("iskurOnboarding.documents");
@@ -110,8 +113,8 @@ export function IskurPreferencesPanel({
             return file ? (
               <FileDownloadButton
                 key={slot}
-                fileKey={slot}
-                busyKey={busySlot}
+                fileKey={iskurApplicationDocumentKey(application.userId, slot)}
+                busyKey={busyKey}
                 onDownload={() =>
                   openDocument(application.userId, slot, file.fileName)
                 }

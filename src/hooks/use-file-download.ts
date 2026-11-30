@@ -46,14 +46,20 @@ export function useFileDownload(failed?: string) {
   };
 }
 
+/** One intern's one document: the placement dialog can move to another intern while a file is on its way. */
+export const iskurApplicationDocumentKey = (
+  userId: string,
+  slot: IskurDocumentSlot,
+) => `${userId}:${slot}`;
+
 /** The coordinator's "CV" and "Transkript" in an intern's placement preferences. */
 export function useIskurApplicationDocument(programId: string) {
   const download = useFileDownload();
   return {
-    /** The slot of the file on its way. */
-    busySlot: download.busyKey,
+    /** The {@link iskurApplicationDocumentKey} of the file on its way. */
+    busyKey: download.busyKey,
     openDocument: (userId: string, slot: IskurDocumentSlot, fileName: string) =>
-      download.start(slot, () =>
+      download.start(iskurApplicationDocumentKey(userId, slot), () =>
         downloadIskurApplicationDocument(programId, userId, slot, fileName),
       ),
   };

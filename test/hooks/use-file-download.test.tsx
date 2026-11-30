@@ -52,7 +52,8 @@ describe("useFileDownload", () => {
       });
     });
     expect(result.current.busyKey).toBeNull();
-    act(() => result.current.start("a", save));
+    act(() => result.current.start("b", save));
+    await waitFor(() => expect(result.current.busyKey).toBe("b"));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
   });
 
