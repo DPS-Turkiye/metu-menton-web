@@ -45,13 +45,8 @@ describe("useFileDownload", () => {
     act(() => result.current.start("a", save));
     expect(save).toHaveBeenCalledTimes(1);
 
-    await act(async () => {
-      finish();
-      await new Promise((resolve) => {
-        setTimeout(resolve, 0);
-      });
-    });
-    expect(result.current.busyKey).toBeNull();
+    act(() => finish());
+    await waitFor(() => expect(result.current.busyKey).toBeNull());
     act(() => result.current.start("b", save));
     await waitFor(() => expect(result.current.busyKey).toBe("b"));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
@@ -74,6 +69,6 @@ describe("useFileDownload", () => {
         tone: ToastTone.Error,
       }),
     );
-    expect(result.current.busyKey).toBeNull();
+    await waitFor(() => expect(result.current.busyKey).toBeNull());
   });
 });
