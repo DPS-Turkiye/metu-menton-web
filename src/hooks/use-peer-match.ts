@@ -38,11 +38,10 @@ import {
   PeerMatchStep,
   type PeerMatchAnswers,
   type PeerMatchDraft,
-  type PeerMatchNeed,
 } from "@/types/iskur-student";
 
 /**
- * "Bana uygun mentoru bul": three questions, then the mentors. The answers live in the URL once they are complete, so
+ * "Bana uygun mentoru bul": two questions, then the mentors. The answers live in the URL once they are complete, so
  * Back and a reload keep them and nothing is stored.
  */
 export function usePeerMatch() {
@@ -116,7 +115,6 @@ export function usePeerMatch() {
     setTopic: (topic: PeerTopicCategory) =>
       change(withPeerMatchTopic(draft, topic, interests, catalogue)),
     toggleSubTopic: (id: string) => change(togglePeerMatchSubTopic(draft, id)),
-    setNeed: (need: PeerMatchNeed | null) => change({ ...draft, need }),
     setThisWeek: (thisWeek: boolean) => change({ ...draft, thisWeek }),
     back: () => {
       const previous = PEER_MATCH_STEPS[index - 1];

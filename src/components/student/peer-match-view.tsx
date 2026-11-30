@@ -16,11 +16,7 @@ import { Chip, SectionHeader } from "@/components/student/ia/ui";
 import { CATEGORY_ART } from "@/components/student/iskur-ui";
 import { RecommendedCard } from "@/components/student/peer-mentor-directory";
 import { usePeerMatch, usePeerMatchResults } from "@/hooks/use-peer-match";
-import {
-  PEER_MATCH_NEEDS,
-  PEER_MATCH_STEPS,
-  peerMatchHref,
-} from "@/lib/peer-match";
+import { PEER_MATCH_STEPS, peerMatchHref } from "@/lib/peer-match";
 import { STUDENT_PEER_MENTORING_HREF } from "@/lib/student-features";
 import {
   PeerMatchStep,
@@ -30,7 +26,7 @@ import {
 
 type Match = ReturnType<typeof usePeerMatch>;
 
-/** "Bana uygun mentoru bul": three short questions, then up to five mentors with why each one was suggested. */
+/** "Bana uygun mentoru bul": two short questions, then up to five mentors with why each one was suggested. */
 export function PeerMatchView() {
   const match = usePeerMatch();
   return match.answers ? (
@@ -126,9 +122,6 @@ function MatchQuestions({ match }: { match: Match }) {
           </header>
           {match.step === PeerMatchStep.Topic ? (
             <TopicQuestion match={match} />
-          ) : null}
-          {match.step === PeerMatchStep.Need ? (
-            <NeedQuestion match={match} />
           ) : null}
           {match.step === PeerMatchStep.When ? (
             <WhenQuestion match={match} />
@@ -260,33 +253,6 @@ function TopicQuestion({ match }: { match: Match }) {
           </div>
         </div>
       ) : null}
-    </div>
-  );
-}
-
-function NeedQuestion({ match }: { match: Match }) {
-  const t = useTranslations("iaIskur.take.match.need");
-  return (
-    <div
-      role="radiogroup"
-      aria-labelledby={QUESTION_ID}
-      className="flex flex-col gap-3"
-    >
-      {PEER_MATCH_NEEDS.map((need) => (
-        <AnswerCard
-          key={need}
-          name="peer-match-need"
-          label={t(`options.${need}`)}
-          checked={match.draft.need === need}
-          onChoose={() => match.setNeed(need)}
-        />
-      ))}
-      <AnswerCard
-        name="peer-match-need"
-        label={t("unsure")}
-        checked={match.draft.need === null}
-        onChoose={() => match.setNeed(null)}
-      />
     </div>
   );
 }
@@ -463,11 +429,6 @@ function AnswersSummary({
             <Chip>{tSubTopic(sub.labelKey)}</Chip>
           </li>
         ))}
-        {answers.need ? (
-          <li>
-            <Chip>{t(`need.options.${answers.need}`)}</Chip>
-          </li>
-        ) : null}
         <li>
           <Chip>{t(answers.thisWeek ? "when.week" : "when.any")}</Chip>
         </li>

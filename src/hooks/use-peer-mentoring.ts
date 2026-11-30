@@ -200,22 +200,6 @@ export function usePeerMatchReasons() {
   };
 }
 
-/** The answers as the start of the request message; the student edits it before sending. */
-function usePeerMatchMessage() {
-  const t = useTranslations("iaIskur.take.match.message");
-  const namesOf = useSubTopicNames();
-  return (answers: PeerMatchAnswers | null) => {
-    if (!answers) return "";
-    const names = namesOf(answers.subTopics);
-    const parts = [
-      names ? t("subTopics", { topics: names }) : null,
-      answers.need ? t(`need.${answers.need}`) : null,
-      answers.thisWeek ? t("week") : null,
-    ].filter((part) => part !== null);
-    return parts.length > 0 ? `${parts.join(" ")}\n` : "";
-  };
-}
-
 /** Keşfet: the active categories with their mentor counts, the recommended mentors, and the filtered list. */
 export function usePeerMentorDirectory() {
   const [category, setCategoryState] = useState<PeerTopicCategory | null>(null);
@@ -478,23 +462,20 @@ export function useMyPeerMentorships() {
 
 /**
  * The "Talep gönder" dialog: one of the mentor's categories and a short message. Once sent, the dialog shows the
- * request it created ("Talebin iletildi") instead of the form. The answers of "Bana uygun mentoru bul" pick the category
- * and open the message.
+ * request it created ("Talebin iletildi") instead of the form. The topic asked in "Bana uygun mentoru bul" is picked.
  */
 export function usePeerMentorRequestForm(
   mentor: PeerMentorCard,
   answers: PeerMatchAnswers | null = null,
 ) {
   const t = useTranslations("iaIskur.take.dialog");
-  const tMatch = useTranslations("iaIskur.take.match.message");
-  const opening = usePeerMatchMessage()(answers);
   const queryClient = useQueryClient();
   const [category, setCategory] = useState<PeerTopicCategory | null>(
     mentor.categories.find((item) => item === answers?.topic) ??
       mentor.categories[0] ??
       null,
   );
-  const [message, setMessage] = useState(opening);
+  const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
   const send = useMutation({
     mutationFn: (input: CreatePeerMentoringRequestInput) =>
@@ -512,11 +493,6 @@ export function usePeerMentorRequestForm(
     const text = message.trim();
     if (text.length < PEER_REQUEST_MESSAGE_MIN) {
       setError(t("messageTooShort", { min: PEER_REQUEST_MESSAGE_MIN }));
-      return;
-    }
-    // The ready text alone would reach the minimum without a word from the student.
-    if (text === opening.trim()) {
-      setError(tMatch("addOwnWords"));
       return;
     }
     if (!category) return;

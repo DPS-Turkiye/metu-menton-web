@@ -563,7 +563,7 @@
     "match": {
       "entry": {
         "title": "Not sure who to ask?",
-        "body": "Answer three short questions and we'll show the peer mentors who fit you.",
+        "body": "Answer two short questions and we'll show the peer mentors who fit you.",
         "action": "Find the right mentor"
       },
       "back": "Discover",
@@ -572,7 +572,6 @@
       "progress": "Step {number} of {total}",
       "steps": {
         "topic": "Topic",
-        "need": "Your aim",
         "when": "Time"
       },
       "topic": {
@@ -581,17 +580,6 @@
         "fromProfile": "Picked from the interests on your profile; you can change it.",
         "subTopics": "Sub-topics (optional)",
         "required": "Pick a topic to continue."
-      },
-      "need": {
-        "title": "What do you expect from your mentor?",
-        "subtitle": "This answer doesn't change the order. It opens your request message, and you can edit it before sending.",
-        "options": {
-          "start": "To learn where to start",
-          "solve": "To solve a problem I have",
-          "decide": "To make a decision",
-          "prepare": "To prepare for something"
-        },
-        "unsure": "I'm not sure yet"
       },
       "when": {
         "title": "When would you like to meet?",
@@ -625,17 +613,6 @@
         "subTopics": "Helps with the sub-topics you picked: {topics}",
         "topic": "Mentors on {topic}",
         "level": "Level in this topic: {level} (their own rating)"
-      },
-      "message": {
-        "subTopics": "Sub-topic: {topics}.",
-        "week": "I'd like to meet this week if possible.",
-        "need": {
-          "start": "I'd like to learn where to start.",
-          "solve": "I'd like to solve a problem I have.",
-          "decide": "I'd like to make a decision.",
-          "prepare": "I'd like to prepare for something."
-        },
-        "addOwnWords": "Add a sentence of your own to the ready text."
       }
     }
   },

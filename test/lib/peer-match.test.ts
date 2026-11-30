@@ -16,18 +16,16 @@ import {
   togglePeerMatchSubTopic,
   withPeerMatchTopic,
 } from "@/lib/peer-match";
-import { PeerMatchNeed, type PeerMatchAnswers } from "@/types/iskur-student";
+import type { PeerMatchAnswers } from "@/types/iskur-student";
 
 const answers: PeerMatchAnswers = {
   topic: PeerTopicCategory.CareerInternship,
   subTopics: ["fixture-cv", "interview-preparation"],
-  need: PeerMatchNeed.Decide,
   thisWeek: true,
 };
 const bare: PeerMatchAnswers = {
   topic: PeerTopicCategory.CampusLife,
   subTopics: [],
-  need: null,
   thisWeek: false,
 };
 const catalogue = PROFILE_COMPLETION_CATEGORIES;
@@ -57,10 +55,10 @@ describe("peer match links", () => {
     expect(peerMatchAnswers(new URLSearchParams("topic=FINTECH"))).toBeNull();
   });
 
-  it("read an unknown need or time as unanswered and a repeated sub-topic once", () => {
+  it("read an unknown time as unanswered and a repeated sub-topic once", () => {
     expect(
       peerMatchAnswers(
-        new URLSearchParams("topic=CAMPUS_LIFE&need=win&when=now&sub=a&sub=a"),
+        new URLSearchParams("topic=CAMPUS_LIFE&when=now&sub=a&sub=a"),
       ),
     ).toEqual({ ...bare, subTopics: ["a"] });
   });
@@ -70,7 +68,6 @@ describe("peer match links", () => {
       peerMatchAnswersIn({
         topic: "CAREER_INTERNSHIP",
         sub: ["fixture-cv", "interview-preparation"],
-        need: "decide",
         when: "week",
         other: undefined,
       }),
@@ -80,7 +77,7 @@ describe("peer match links", () => {
 });
 
 describe("peerMatchRequestParams", () => {
-  it("sends what the ranking uses, and never the need", () => {
+  it("sends what the ranking uses", () => {
     expect(peerMatchRequestParams(answers)).toEqual({
       category: PeerTopicCategory.CareerInternship,
       subTopics: "fixture-cv,interview-preparation",
@@ -110,7 +107,6 @@ describe("the questions' answers", () => {
     expect(draft).toEqual({
       topic: PeerTopicCategory.CareerInternship,
       subTopics: ["fixture-cv", "interview-preparation"],
-      need: null,
       thisWeek: false,
     });
     expect(isSavedTopic(draft, interests)).toBe(true);

@@ -563,7 +563,7 @@
     "match": {
       "entry": {
         "title": "Kime soracağını bilmiyor musun?",
-        "body": "Üç kısa soruyla, sana uygun akran mentorları gösterelim.",
+        "body": "İki kısa soruyla, sana uygun akran mentorları gösterelim.",
         "action": "Bana uygun mentoru bul"
       },
       "back": "Keşfet",
@@ -572,7 +572,6 @@
       "progress": "Adım {number} / {total}",
       "steps": {
         "topic": "Konu",
-        "need": "Beklentin",
         "when": "Zaman"
       },
       "topic": {
@@ -581,17 +580,6 @@
         "fromProfile": "Profilindeki ilgi alanlarına göre seçtik; değiştirebilirsin.",
         "subTopics": "Alt konular (isteğe bağlı)",
         "required": "Devam etmek için bir konu seç."
-      },
-      "need": {
-        "title": "Mentorundan ne bekliyorsun?",
-        "subtitle": "Bu cevap sıralamayı değiştirmez. Talep mesajının başına yazılır; göndermeden önce düzenleyebilirsin.",
-        "options": {
-          "start": "Nereden başlayacağımı öğrenmek",
-          "solve": "Yaşadığım bir sorunu çözmek",
-          "decide": "Bir karar vermek",
-          "prepare": "Bir şeye hazırlanmak"
-        },
-        "unsure": "Henüz emin değilim"
       },
       "when": {
         "title": "Ne zaman görüşmek istersin?",
@@ -625,17 +613,6 @@
         "subTopics": "Seçtiğin alt konularda yardımcı oluyor: {topics}",
         "topic": "{topic} konusunda mentorluk yapıyor",
         "level": "Bu konudaki düzeyi: {level} (kendi belirttiği)"
-      },
-      "message": {
-        "subTopics": "Alt konu: {topics}.",
-        "week": "Mümkünse bu hafta görüşmek isterim.",
-        "need": {
-          "start": "Nereden başlayacağımı öğrenmek istiyorum.",
-          "solve": "Yaşadığım bir sorunu çözmek istiyorum.",
-          "decide": "Bir karar vermek istiyorum.",
-          "prepare": "Bir şeye hazırlanmak istiyorum."
-        },
-        "addOwnWords": "Hazır metnin yanına kendi cümleni de ekle."
       }
     }
   },

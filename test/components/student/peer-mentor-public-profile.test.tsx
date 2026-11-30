@@ -13,11 +13,7 @@ import {
   downloadPeerMentorDocument,
   getPeerMentorDocuments,
 } from "@/lib/client/peer-mentor-documents";
-import {
-  createPeerMentoringRequest,
-  getPeerMentor,
-} from "@/lib/client/peer-mentoring";
-import { PeerMatchNeed } from "@/types/iskur-student";
+import { getPeerMentor } from "@/lib/client/peer-mentoring";
 import {
   peerFileFixture,
   peerLinkFixture,
@@ -108,7 +104,7 @@ describe("PeerMentorPublicProfile", () => {
     ).toBeVisible();
   });
 
-  it("keeps the matching answers: the way back, the reasons, and the request's topic and first words", async () => {
+  it("keeps the matching answers: the way back, the reasons, and the request's topic", async () => {
     const user = userEvent.setup();
     renderWithQueryClient(
       <PeerMentorPublicProfile
@@ -116,7 +112,6 @@ describe("PeerMentorPublicProfile", () => {
         answers={{
           topic: PeerTopicCategory.TechnicalDigital,
           subTopics: ["fixture-code"],
-          need: PeerMatchNeed.Prepare,
           thisWeek: true,
         }}
       />,
@@ -126,7 +121,7 @@ describe("PeerMentorPublicProfile", () => {
       await screen.findByRole("link", { name: "Önerilere dön" }),
     ).toHaveAttribute(
       "href",
-      "/student/peer-mentoring/match?topic=TECHNICAL_DIGITAL&sub=fixture-code&need=prepare&when=week",
+      "/student/peer-mentoring/match?topic=TECHNICAL_DIGITAL&sub=fixture-code&when=week",
     );
     expect(
       await screen.findByText("Seçtiğin alt konularda yardımcı oluyor: Python"),
@@ -146,48 +141,22 @@ describe("PeerMentorPublicProfile", () => {
         pressed: true,
       }),
     ).toBeVisible();
-    const message = dialog.getByRole("textbox", { name: "Kısa mesaj" });
-    expect(message).toHaveValue(
-      "Alt konu: Python. Bir şeye hazırlanmak istiyorum. Mümkünse bu hafta görüşmek isterim.\n",
-    );
-
-    await user.click(dialog.getByRole("button", { name: "Talebi gönder" }));
-    expect(
-      dialog.getByText("Hazır metnin yanına kendi cümleni de ekle."),
-    ).toBeVisible();
-    expect(createPeerMentoringRequest).not.toHaveBeenCalled();
-
-    await user.type(message, "Teknik mülakatım var.");
-    await user.click(dialog.getByRole("button", { name: "Talebi gönder" }));
-    expect(createPeerMentoringRequest).toHaveBeenCalledWith({
-      mentorId: "fixture-peer-1",
-      category: PeerTopicCategory.TechnicalDigital,
-      message:
-        "Alt konu: Python. Bir şeye hazırlanmak istiyorum. Mümkünse bu hafta görüşmek isterim.\nTeknik mülakatım var.",
-    });
+    expect(dialog.getByRole("textbox", { name: "Kısa mesaj" })).toHaveValue("");
   });
 
-  it("gives the usual reasons and an empty message when the mentor does not offer the asked topic", async () => {
-    const user = userEvent.setup();
+  it("gives the usual reasons when the mentor does not offer the asked topic", async () => {
     renderWithQueryClient(
       <PeerMentorPublicProfile
         mentorId="fixture-peer-1"
         answers={{
           topic: PeerTopicCategory.CampusLife,
           subTopics: [],
-          need: null,
           thisWeek: false,
         }}
       />,
     );
     expect(await screen.findByText("Bu derste güçlü: CENG 242")).toBeVisible();
     expect(screen.queryByText(/konusunda mentorluk yapıyor/)).toBeNull();
-    await user.click(
-      screen.getByRole("button", {
-        name: "Mentorluk talebi gönder, Deniz Kaya",
-      }),
-    );
-    expect(screen.getByRole("textbox", { name: "Kısa mesaj" })).toHaveValue("");
   });
 
   it("marks a mentor holding the Akran Mentoru badge as verified", async () => {

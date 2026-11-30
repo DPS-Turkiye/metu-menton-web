@@ -20,7 +20,6 @@ import {
   savePeerMentorIntake,
   savePeerMentorProfile,
 } from "@/lib/client/peer-mentoring";
-import { PeerMatchNeed } from "@/types/iskur-student";
 import {
   itSendsEachClientCall,
   type ClientCall,
@@ -134,7 +133,6 @@ const calls: ClientCall[] = [
       getPeerMatches({
         topic: PeerTopicCategory.CareerInternship,
         subTopics: ["fixture-cv", "excel"],
-        need: PeerMatchNeed.Solve,
         thisWeek: true,
       }),
     method: "get",

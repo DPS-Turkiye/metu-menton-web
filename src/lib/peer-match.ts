@@ -10,7 +10,6 @@ import { isEnumValue } from "@/lib/enum";
 import { peerMentorProfileHref } from "@/lib/peer-mentoring";
 import { toggleInterestSubtopic } from "@/lib/student-interests";
 import {
-  PeerMatchNeed,
   PeerMatchStep,
   type PeerMatchAnswers,
   type PeerMatchDraft,
@@ -20,12 +19,9 @@ export const PEER_MATCH_HREF = "/student/peer-mentoring/match";
 
 export const PEER_MATCH_STEPS = Object.values(PeerMatchStep);
 
-export const PEER_MATCH_NEEDS = Object.values(PeerMatchNeed);
-
 const PARAM = {
   topic: "topic",
   subTopic: "sub",
-  need: "need",
   when: "when",
 } as const;
 
@@ -38,11 +34,9 @@ export function peerMatchAnswers(
 ): PeerMatchAnswers | null {
   const topic = params.get(PARAM.topic);
   if (!isEnumValue(PeerTopicCategory, topic)) return null;
-  const need = params.get(PARAM.need);
   return {
     topic,
     subTopics: [...new Set(params.getAll(PARAM.subTopic))],
-    need: isEnumValue(PeerMatchNeed, need) ? need : null,
     thisWeek: params.get(PARAM.when) === THIS_WEEK,
   };
 }
@@ -65,7 +59,6 @@ function peerMatchQuery(answers: PeerMatchAnswers) {
   for (const subTopic of answers.subTopics) {
     query.append(PARAM.subTopic, subTopic);
   }
-  if (answers.need) query.set(PARAM.need, answers.need);
   if (answers.thisWeek) query.set(PARAM.when, THIS_WEEK);
   return query.toString();
 }
@@ -83,7 +76,7 @@ export function peerMatchProfileHref(
   return `${peerMentorProfileHref(mentorId)}?${peerMatchQuery(answers)}`;
 }
 
-/** What the backend ranks on; the need is not part of it. */
+/** The answers as the backend takes them. */
 export function peerMatchRequestParams(answers: PeerMatchAnswers) {
   return {
     category: answers.topic,
@@ -119,7 +112,6 @@ export function initialPeerMatchDraft(
   const empty: PeerMatchDraft = {
     topic: null,
     subTopics: [],
-    need: null,
     thisWeek: false,
   };
   const topic = interests.topics.find((id) =>

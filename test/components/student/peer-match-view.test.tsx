@@ -60,7 +60,7 @@ const TWO_MATCHES: PeerMentorMatches = {
   otherTopics: [{ category: PeerTopicCategory.CampusLife, mentorCount: 17 }],
 };
 
-const RESULTS = "topic=CAREER_INTERNSHIP&sub=fixture-cv&need=decide&when=week";
+const RESULTS = "topic=CAREER_INTERNSHIP&sub=fixture-cv&when=week";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -79,7 +79,7 @@ beforeEach(() => {
 });
 
 describe("PeerMatchView › the questions", () => {
-  it("asks topic, aim and time, and opens the results with every answer in the link", async () => {
+  it("asks topic and time, and opens the results with every answer in the link", async () => {
     const user = userEvent.setup();
     renderWithQueryClient(<PeerMatchView />);
 
@@ -93,20 +93,9 @@ describe("PeerMatchView › the questions", () => {
     await user.click(screen.getByRole("button", { name: "CV Hazırlama" }));
     await user.click(screen.getByRole("button", { name: "Devam" }));
 
-    const need = screen.getByRole("radiogroup", {
-      name: "Mentorundan ne bekliyorsun?",
-    });
     expect(
-      screen.getByRole("heading", { name: "Mentorundan ne bekliyorsun?" }),
+      screen.getByRole("heading", { name: "Ne zaman görüşmek istersin?" }),
     ).toHaveFocus();
-    expect(
-      within(need).getByRole("radio", { name: "Henüz emin değilim" }),
-    ).toBeChecked();
-    await user.click(
-      within(need).getByRole("radio", { name: "Bir karar vermek" }),
-    );
-    await user.click(screen.getByRole("button", { name: "Devam" }));
-
     const when = screen.getByRole("radiogroup", {
       name: "Ne zaman görüşmek istersin?",
     });
@@ -175,7 +164,7 @@ describe("PeerMatchView › the questions", () => {
     (await screen.findByRole("radio", { name: "Kariyer ve Staj" })).focus();
     await user.keyboard(" {Enter}");
     expect(
-      screen.getByRole("heading", { name: "Mentorundan ne bekliyorsun?" }),
+      screen.getByRole("heading", { name: "Ne zaman görüşmek istersin?" }),
     ).toHaveFocus();
     await user.click(screen.getByRole("button", { name: "Geri" }));
 
@@ -223,7 +212,6 @@ describe("PeerMatchView › the results", () => {
     expect(getPeerMatches).toHaveBeenCalledWith({
       topic: PeerTopicCategory.CareerInternship,
       subTopics: ["fixture-cv"],
-      need: "decide",
       thisWeek: true,
     });
     const cards = screen.getAllByRole("article");
@@ -265,7 +253,7 @@ describe("PeerMatchView › the results", () => {
       }),
     );
     expect(push).toHaveBeenCalledWith(
-      "/student/peer-mentoring/match?topic=CAMPUS_LIFE&need=decide&when=week",
+      "/student/peer-mentoring/match?topic=CAMPUS_LIFE&when=week",
     );
     expect(
       screen.getByRole("link", { name: "Tüm mentorları gör" }),

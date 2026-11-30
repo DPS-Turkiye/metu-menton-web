@@ -54,23 +54,13 @@ export enum PeerTakeTab {
 /** "Bana uygun mentoru bul", in order. The value is the step's message key. */
 export enum PeerMatchStep {
   Topic = "topic",
-  Need = "need",
   When = "when",
-}
-
-/** What the student wants from a mentor. It opens the request message; no mentor data could rank on it honestly. */
-export enum PeerMatchNeed {
-  Start = "start",
-  Solve = "solve",
-  Decide = "decide",
-  Prepare = "prepare",
 }
 
 /** The student's answers, kept in the URL only. */
 export type PeerMatchAnswers = {
   topic: PeerTopicCategory;
   subTopics: string[];
-  need: PeerMatchNeed | null;
   thisWeek: boolean;
 };
 
