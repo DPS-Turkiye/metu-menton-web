@@ -559,6 +559,84 @@
       "pendingTitle": "Bekleyen talep",
       "closedTitle": "Geçmiş",
       "active": "Aktif"
+    },
+    "match": {
+      "entry": {
+        "title": "Kime soracağını bilmiyor musun?",
+        "body": "Üç kısa soruyla, sana uygun akran mentorları gösterelim.",
+        "action": "Bana uygun mentoru bul"
+      },
+      "back": "Keşfet",
+      "title": "Bana uygun mentoru bul",
+      "stepsLabel": "Mentor bulma adımları",
+      "progress": "Adım {number} / {total}",
+      "steps": {
+        "topic": "Konu",
+        "need": "Beklentin",
+        "when": "Zaman"
+      },
+      "topic": {
+        "title": "Hangi konuda destek arıyorsun?",
+        "subtitle": "Bir konu seç. İstersen alt konularla daralt.",
+        "fromProfile": "Profilindeki ilgi alanlarına göre seçtik; değiştirebilirsin.",
+        "subTopics": "Alt konular (isteğe bağlı)",
+        "required": "Devam etmek için bir konu seç."
+      },
+      "need": {
+        "title": "Mentorundan ne bekliyorsun?",
+        "subtitle": "Bu cevap sıralamayı değiştirmez. Talep mesajının başına yazılır; göndermeden önce düzenleyebilirsin.",
+        "options": {
+          "start": "Nereden başlayacağımı öğrenmek",
+          "solve": "Yaşadığım bir sorunu çözmek",
+          "decide": "Bir karar vermek",
+          "prepare": "Bir şeye hazırlanmak"
+        },
+        "unsure": "Henüz emin değilim"
+      },
+      "when": {
+        "title": "Ne zaman görüşmek istersin?",
+        "subtitle": "“Bu hafta” dersen, önümüzdeki 7 günde boş saati olan mentorlar öne geçer.",
+        "week": "Bu hafta",
+        "any": "Acelem yok"
+      },
+      "prev": "Geri",
+      "next": "Devam",
+      "submit": "Mentorları göster",
+      "edit": "Cevapları değiştir",
+      "answers": "Cevapların",
+      "result": {
+        "title": "Sana uygun mentorlar",
+        "found": "{total} mentor bulundu",
+        "best": "Sana en uygun {shown} tanesi",
+        "order": {
+          "any": "Sıralama: seçtiğin alt konular, mentorun kendi belirttiği düzey, aynı bölüm, ardından daha az mentee ve bekleyen talebi olan.",
+          "week": "Sıralama: seçtiğin alt konular, bu hafta boş saati, mentorun kendi belirttiği düzey, aynı bölüm, ardından daha az mentee ve bekleyen talebi olan."
+        },
+        "noSubTopic": "Seçtiğin alt konuları ekleyen mentor yok. Bu konuda mentorluk yapanları gösteriyoruz.",
+        "noneFree": "Bu listedeki mentorların önümüzdeki 7 günde boş saati görünmüyor.",
+        "noneTitle": "Bu konuda şu an önerebileceğimiz mentor yok",
+        "noneBody": "Kapasitesi dolu olan, yeni talep almayan ya da zaten talep gönderdiğin mentorlar burada gösterilmez.",
+        "others": "Mentoru olan diğer konular",
+        "otherCount": "{topic} · {count} mentor",
+        "all": "Tüm mentorları gör",
+        "backToResults": "Önerilere dön"
+      },
+      "reasons": {
+        "subTopics": "Seçtiğin alt konularda yardımcı oluyor: {topics}",
+        "topic": "{topic} konusunda mentorluk yapıyor",
+        "level": "Bu konudaki düzeyi: {level} (kendi belirttiği)"
+      },
+      "message": {
+        "subTopics": "Alt konu: {topics}.",
+        "week": "Mümkünse bu hafta görüşmek isterim.",
+        "need": {
+          "start": "Nereden başlayacağımı öğrenmek istiyorum.",
+          "solve": "Yaşadığım bir sorunu çözmek istiyorum.",
+          "decide": "Bir karar vermek istiyorum.",
+          "prepare": "Bir şeye hazırlanmak istiyorum."
+        },
+        "addOwnWords": "Hazır metnin yanına kendi cümleni de ekle."
+      }
     }
   },
   "home": {

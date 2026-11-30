@@ -15,8 +15,10 @@ import {
 import { PeerMentorRequestDialog } from "@/components/student/peer-mentor-request-dialog";
 import { PeerMentorSharedEvidence } from "@/components/student/peer-mentor-shared-evidence";
 import { usePeerMentor } from "@/hooks/use-peer-mentoring";
+import { peerMatchHref } from "@/lib/peer-match";
 import { formatYearMonth } from "@/lib/peer-mentoring";
 import { httpUrlOrNull, initials } from "@/lib/utils";
+import type { PeerMatchAnswers } from "@/types/iskur-student";
 
 const BACK_HREF = "/student/peer-mentoring";
 
@@ -24,25 +26,33 @@ const BACK_HREF = "/student/peer-mentoring";
  * A peer mentor's profile as students see it (Figma 4.2): who they are, the topics and sub-topics they help with, their
  * experience and links, why they were recommended, their weekly hours and the request button.
  */
-export function PeerMentorPublicProfile({ mentorId }: { mentorId: string }) {
+export function PeerMentorPublicProfile({
+  mentorId,
+  answers = null,
+}: {
+  mentorId: string;
+  /** The answers of "Bana uygun mentoru bul", when the student came from there. */
+  answers?: PeerMatchAnswers | null;
+}) {
   const t = useTranslations("iaIskur.take.profile");
+  const tMatch = useTranslations("iaIskur.take.match.result");
   const tDiscover = useTranslations("iaIskur.take.discover");
   const tTopic = useTranslations("peerTopics");
   const tSubTopic = useTranslations("studentProfileCompletion.subtopics");
   const tDay = useTranslations("options.weekday");
   const locale = useLocale();
-  const view = usePeerMentor(mentorId);
+  const view = usePeerMentor(mentorId, answers);
   const { mentor } = view;
   const linkedinUrl = httpUrlOrNull(mentor?.linkedinUrl);
 
   return (
     <div className="space-y-8">
       <Link
-        href={BACK_HREF}
+        href={answers ? peerMatchHref(answers) : BACK_HREF}
         className="inline-flex h-9 items-center gap-1.5 px-3 type-button-sm text-text-primary hover:underline"
       >
         <ArrowLeft aria-hidden className="size-4" strokeWidth={1.5} />
-        {t("back")}
+        {answers ? tMatch("backToResults") : t("back")}
       </Link>
       <QueryNotice isLoading={view.isLoading} error={view.error} />
       {!view.isLoading && !view.error && !mentor ? (
@@ -238,6 +248,7 @@ export function PeerMentorPublicProfile({ mentorId }: { mentorId: string }) {
           {view.requesting ? (
             <PeerMentorRequestDialog
               mentor={mentor}
+              answers={answers}
               onClose={view.closeRequest}
             />
           ) : null}

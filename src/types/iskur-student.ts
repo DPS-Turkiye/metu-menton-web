@@ -1,3 +1,5 @@
+import type { PeerTopicCategory } from "@/interfaces/peer-mentoring";
+
 /**
  * Mentorluk Ver's tabs once the peer mentor's profile is published (Figma 7.1, 7.3, 7.7), plus Faaliyet Raporum for
  * the reports every peer mentor writes. The value is the URL's `tab`, so report links (`tab=report`) land on it.
@@ -48,6 +50,34 @@ export enum PeerTakeTab {
   Discover = "discover",
   Mine = "mine",
 }
+
+/** "Bana uygun mentoru bul", in order. The value is the step's message key. */
+export enum PeerMatchStep {
+  Topic = "topic",
+  Need = "need",
+  When = "when",
+}
+
+/** What the student wants from a mentor. It opens the request message; no mentor data could rank on it honestly. */
+export enum PeerMatchNeed {
+  Start = "start",
+  Solve = "solve",
+  Decide = "decide",
+  Prepare = "prepare",
+}
+
+/** The student's answers, kept in the URL only. */
+export type PeerMatchAnswers = {
+  topic: PeerTopicCategory;
+  subTopics: string[];
+  need: PeerMatchNeed | null;
+  thisWeek: boolean;
+};
+
+/** The answers while the questions are open: the topic may still be missing. */
+export type PeerMatchDraft = Omit<PeerMatchAnswers, "topic"> & {
+  topic: PeerTopicCategory | null;
+};
 
 /** Whether the student can send a mentor a request now. */
 export enum PeerRequestAvailability {

@@ -23,11 +23,12 @@ import {
   usePeerMentorPreviewPerson,
   usePeerMentorWizard,
 } from "@/hooks/use-peer-mentor-give";
-import { PEER_TOPIC_LEVELS, PeerTopicLevel } from "@/interfaces/peer-mentoring";
+import { PEER_TOPIC_LEVELS } from "@/interfaces/peer-mentoring";
 import {
   formatYearMonth,
   PEER_EXPERIENCE_SUMMARY_MAX,
   PEER_EXPERIENCE_TITLE_MAX,
+  PEER_LEVEL_KEY,
   PEER_MENTOR_GIVE_HREF,
 } from "@/lib/peer-mentoring";
 import { formatTime } from "@/lib/utils";
@@ -44,11 +45,6 @@ const STEP_KEY = {
 } as const;
 
 const HELP_TIPS = ["concrete", "who", "how", "noContact"] as const;
-const LEVEL_KEY = {
-  [PeerTopicLevel.Basic]: "basic",
-  [PeerTopicLevel.Intermediate]: "intermediate",
-  [PeerTopicLevel.Advanced]: "advanced",
-} as const satisfies Record<PeerTopicLevel, string>;
 
 type Wizard = ReturnType<typeof usePeerMentorWizard>;
 
@@ -365,7 +361,7 @@ function SubtopicsStep({ wizard }: { wizard: Wizard }) {
                       checked={chosen}
                       onChange={() => wizard.setLevel(group.id, level)}
                     />
-                    {t(`level.${LEVEL_KEY[level]}`)}
+                    {t(`level.${PEER_LEVEL_KEY[level]}`)}
                   </label>
                 );
               })}

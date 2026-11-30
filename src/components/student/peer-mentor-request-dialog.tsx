@@ -23,6 +23,7 @@ import type {
   PeerMentoringRequest,
 } from "@/interfaces/peer-mentoring";
 import { PEER_MENTORSHIPS_HREF } from "@/lib/peer-mentoring";
+import type { PeerMatchAnswers } from "@/types/iskur-student";
 
 const panelClassName =
   "w-full max-w-[560px] rounded-[28px] bg-background-surface p-7 shadow-modal outline-none";
@@ -36,14 +37,17 @@ const fieldClass =
  */
 export function PeerMentorRequestDialog({
   mentor,
+  answers = null,
   onClose,
 }: {
   mentor: PeerMentorCard;
+  /** The answers of "Bana uygun mentoru bul", when the student came from there. */
+  answers?: PeerMatchAnswers | null;
   onClose: () => void;
 }) {
   const t = useTranslations("iaIskur.take.dialog");
   const tTopic = useTranslations("peerTopics");
-  const form = usePeerMentorRequestForm(mentor);
+  const form = usePeerMentorRequestForm(mentor, answers);
 
   if (form.sent) {
     return (

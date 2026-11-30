@@ -130,6 +130,13 @@ describe("PeerMentoringView › Keşfet", () => {
     ).toHaveAttribute("href", "/student/peer-mentoring/mentors/fixture-peer-4");
   });
 
+  it("offers the three questions above the filters", () => {
+    renderWithQueryClient(<PeerMentoringView />);
+    expect(
+      screen.getByRole("link", { name: "Bana uygun mentoru bul" }),
+    ).toHaveAttribute("href", "/student/peer-mentoring/match");
+  });
+
   it("marks a recommended mentor who holds the training badge", async () => {
     const { getPeerMentors } = await import("@/lib/client/peer-mentoring");
     const mentors = await getPeerMentors({ category: null, query: "" });

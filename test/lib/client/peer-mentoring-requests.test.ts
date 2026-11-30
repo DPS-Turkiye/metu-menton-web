@@ -7,6 +7,7 @@ import {
   createPeerMentoringRequest,
   deletePeerMentorDraft,
   getPeerCategories,
+  getPeerMatches,
   getPeerMentee,
   getPeerMentor,
   getPeerMentorCounts,
@@ -19,6 +20,7 @@ import {
   savePeerMentorIntake,
   savePeerMentorProfile,
 } from "@/lib/client/peer-mentoring";
+import { PeerMatchNeed } from "@/types/iskur-student";
 import {
   itSendsEachClientCall,
   type ClientCall,
@@ -124,6 +126,27 @@ const calls: ClientCall[] = [
     args: [
       "/api/peer-mentoring/mentors",
       { params: { category: undefined, q: "lineer", subTopic: undefined } },
+    ],
+  },
+  {
+    title: "getPeerMatches sends the topic, sub-topics and hurry only",
+    call: () =>
+      getPeerMatches({
+        topic: PeerTopicCategory.CareerInternship,
+        subTopics: ["fixture-cv", "excel"],
+        need: PeerMatchNeed.Solve,
+        thisWeek: true,
+      }),
+    method: "get",
+    args: [
+      "/api/peer-mentoring/match",
+      {
+        params: {
+          category: PeerTopicCategory.CareerInternship,
+          subTopics: "fixture-cv,excel",
+          thisWeek: true,
+        },
+      },
     ],
   },
   {

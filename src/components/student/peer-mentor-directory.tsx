@@ -18,6 +18,7 @@ import {
   type PeerMentorCard,
 } from "@/interfaces/peer-mentoring";
 import { isEnumValue } from "@/lib/enum";
+import { PEER_MATCH_HREF } from "@/lib/peer-match";
 import {
   hasPeerMentorBadge,
   peerMentorProfileHref,
@@ -37,6 +38,7 @@ export function PeerMentorDirectory({
   onSearchFocused?: () => void;
 }) {
   const t = useTranslations("iaIskur.take.discover");
+  const tMatch = useTranslations("iaIskur.take.match.entry");
   const tTopic = useTranslations("peerTopics");
   const tSubTopic = useTranslations("studentProfileCompletion.subtopics");
   const directory = usePeerMentorDirectory();
@@ -56,6 +58,21 @@ export function PeerMentorDirectory({
 
   return (
     <div className="flex flex-col gap-7">
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      <section
+        aria-labelledby="peer-match-entry"
+        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-card-featured-border bg-card-featured-bg p-5"
+      >
+        <div className="min-w-0 flex-1 basis-64">
+          <h2 id="peer-match-entry" className="type-label-lg text-text-primary">
+            {tMatch("title")}
+          </h2>
+          <p className="type-body-sm text-text-secondary">{tMatch("body")}</p>
+        </div>
+        <Button href={PEER_MATCH_HREF} variant={ButtonVariant.Secondary}>
+          {tMatch("action")}
+        </Button>
+      </section>
       <div
         data-tour={TourAnchor.PeerMentorDirectory}
         className="flex flex-wrap items-center gap-3"
@@ -197,14 +214,17 @@ export function PeerMentorDirectory({
   );
 }
 
-function RecommendedCard({
+/** A suggested mentor: who they are, "Neden önerildi", and the way to their profile. */
+export function RecommendedCard({
   mentor,
   reasons,
   availability,
+  href = peerMentorProfileHref(mentor.mentorId),
 }: {
   mentor: PeerMentorCard;
   reasons: readonly string[];
   availability: PeerRequestAvailability;
+  href?: string;
 }) {
   const t = useTranslations("iaIskur.take.discover");
   const open = availability === PeerRequestAvailability.Open;
@@ -214,7 +234,7 @@ function RecommendedCard({
       className="flex h-full flex-col gap-3.5 rounded-2xl border border-border-default bg-background-surface p-5"
     >
       <div className="flex items-center py-4 sm:px-5">
-        <MentorHeading mentor={mentor} large />
+        <MentorHeading mentor={mentor} href={href} large />
       </div>
       {hasPeerMentorBadge(mentor.badges) ? (
         <div>
@@ -228,7 +248,7 @@ function RecommendedCard({
       <div className="mt-auto flex flex-col gap-3.5">
         <AvailabilityLine mentor={mentor} availability={availability} />
         <Button
-          href={peerMentorProfileHref(mentor.mentorId)}
+          href={href}
           variant={open ? ButtonVariant.Secondary : ButtonVariant.Ghost}
           fullWidth
         >
@@ -243,18 +263,17 @@ function RecommendedCard({
 /** Avatar, name and "bölüm · sınıf". */
 function MentorHeading({
   mentor,
+  href = peerMentorHref(mentor.mentorId),
   large = false,
 }: {
   mentor: PeerMentorCard;
+  href?: string;
   large?: boolean;
 }) {
   const t = useTranslations("iaIskur.take.discover");
   return (
     <div className="flex min-w-0 flex-1 basis-56 items-center gap-4">
-      <ProfilePictureLink
-        href={peerMentorHref(mentor.mentorId)}
-        name={mentor.fullName}
-      >
+      <ProfilePictureLink href={href} name={mentor.fullName}>
         <InitialsAvatar
           personId={mentor.mentorId}
           initials={initials(mentor.fullName)}
