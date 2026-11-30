@@ -18,6 +18,7 @@ import { iskurPerson, iskurWorkspace } from "@test/fixtures/iskur-workspace";
 import { queryWrapper } from "@test/fixtures/query-wrapper";
 
 vi.mock("@/lib/client/iskur-workspace", () => ({
+  announceIskurTeams: vi.fn(),
   createDefaultIskurStructure: vi.fn(),
   createIskurTeam: vi.fn(),
   createIskurUnit: vi.fn(),
@@ -120,6 +121,9 @@ describe("useIskurWorkspace", () => {
     act(() => pending.result.current.openPlacement(iskurPerson()));
     act(() =>
       pending.result.current.openFinalize({ teamId: null, unitId: null }, null),
+    );
+    act(() =>
+      pending.result.current.openAnnounce({ teamId: null, unitId: null }, null),
     );
     expect(pending.result.current.dialog).toBeNull();
     expect(pending.result.current.leaderOptions).toEqual([]);

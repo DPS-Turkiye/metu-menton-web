@@ -7,14 +7,15 @@ import { useState } from "react";
 import { iskurTeamChangesQueryKey } from "@/hooks/use-iskur-team-changes";
 import {
   IskurTeamRole,
-  type IskurFinalizeInput,
   type IskurPerson,
+  type IskurScopeInput,
   type IskurTeam,
   type IskurUnit,
   type IskurWorkspace,
 } from "@/interfaces/iskur-workspace";
 import { ToastTone } from "@/interfaces/toast";
 import {
+  announceIskurTeams,
   createDefaultIskurStructure,
   createIskurTeam,
   createIskurUnit,
@@ -29,6 +30,7 @@ import {
 } from "@/lib/client/iskur-workspace";
 import { iskurAssessmentStatementsQueryKey } from "@/lib/iskur-assessment-statement";
 import {
+  announcementAudience,
   defaultMentoringMinutes,
   findPlacement,
   placementForm,
@@ -150,13 +152,24 @@ export function useIskurWorkspace(
       setDialog({ kind: IskurDialogKind.Team, unitId, team });
       change.reset();
     },
-    openFinalize: (scope: IskurFinalizeInput, scopeName: string | null) => {
+    openFinalize: (scope: IskurScopeInput, scopeName: string | null) => {
       if (!workspace) return;
       setDialog({
         kind: IskurDialogKind.Finalize,
         scope,
         name: scopeName,
         count: provisionalCount(workspace, scope),
+      });
+      change.reset();
+    },
+    openAnnounce: (scope: IskurScopeInput, scopeName: string | null) => {
+      if (!workspace) return;
+      setDialog({
+        kind: IskurDialogKind.Announce,
+        scope,
+        name: scopeName,
+        audience: announcementAudience(workspace, scope),
+        mailOn: workspace.mailOn,
       });
       change.reset();
     },
@@ -255,6 +268,9 @@ export function useIskurWorkspace(
       if (dialog?.kind === IskurDialogKind.Finalize) {
         const scope = dialog.scope;
         run(() => finalizeIskurPlacements(programId, scope));
+      } else if (dialog?.kind === IskurDialogKind.Announce) {
+        const scope = dialog.scope;
+        run(() => announceIskurTeams(programId, scope));
       } else if (dialog?.kind === IskurDialogKind.DeleteUnit) {
         const unitId = dialog.unit.id;
         run(() => deleteIskurUnit(programId, unitId));

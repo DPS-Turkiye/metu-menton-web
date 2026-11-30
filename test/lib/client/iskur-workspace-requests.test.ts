@@ -3,6 +3,7 @@ import { beforeEach, describe, vi } from "vitest";
 import { IskurTeamRole } from "@/interfaces/iskur-workspace";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
+  announceIskurTeams,
   createDefaultIskurStructure,
   createIskurTeam,
   createIskurUnit,
@@ -94,6 +95,12 @@ const calls: ClientCall[] = [
     call: () => unplaceIskurIntern("p/1", "s/1"),
     method: "delete",
     args: [`${BASE}/placements/s%2F1`],
+  },
+  {
+    title: "announceIskurTeams announces a scope",
+    call: () => announceIskurTeams("p/1", { teamId: "t1", unitId: null }),
+    method: "post",
+    args: [`${BASE}/placements/announce`, { teamId: "t1", unitId: null }],
   },
   {
     title: "finalizeIskurPlacements finalizes a scope",

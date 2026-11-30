@@ -1,9 +1,11 @@
 import {
+  IskurAnnouncementMail,
+  IskurAnnouncementState,
   IskurPlacementStatus,
   IskurTeamRole,
-  type IskurFinalizeInput,
   type IskurPlacement,
   type IskurPlacementInput,
+  type IskurScopeInput,
   type IskurTeam,
   type IskurUnit,
   type IskurWorkspace,
@@ -11,6 +13,7 @@ import {
 import {
   IskurDialogKind,
   IskurFormProblem,
+  type IskurAnnouncementAudience,
   type IskurDialog,
   type IskurPlacementForm,
   type IskurPlacementPreference,
@@ -78,18 +81,62 @@ export function teamLeaders(workspace: IskurWorkspace, teamId: string) {
     .filter((person) => person.role === IskurTeamRole.Leader);
 }
 
-/** How many provisional placements "Atamayı kesinleştir" would make final in this scope. */
-export function provisionalCount(
-  workspace: IskurWorkspace,
-  scope: IskurFinalizeInput,
-) {
+function placementsIn(workspace: IskurWorkspace, scope: IskurScopeInput) {
   return workspace.units
     .filter((unit) => scope.unitId == null || unit.id === scope.unitId)
     .flatMap((unit) => unit.teams)
     .filter((team) => scope.teamId == null || team.id === scope.teamId)
-    .flatMap((team) => team.people)
-    .filter((person) => person.status === IskurPlacementStatus.Provisional)
-    .length;
+    .flatMap((team) => team.people);
+}
+
+/** How many provisional placements "Atamayı kesinleştir" would make final in this scope. */
+export function provisionalCount(
+  workspace: IskurWorkspace,
+  scope: IskurScopeInput,
+) {
+  return placementsIn(workspace, scope).filter(
+    (person) => person.status === IskurPlacementStatus.Provisional,
+  ).length;
+}
+
+/** Who "Ekipleri duyur" would tell in this scope, as the backend decides it. */
+export function announcementAudience(
+  workspace: IskurWorkspace,
+  scope: IskurScopeInput,
+): IskurAnnouncementAudience {
+  const people = placementsIn(workspace, scope);
+  const changed = people.filter(
+    (person) =>
+      person.announcement?.state === IskurAnnouncementState.TeamChanged,
+  );
+  const due = people.filter(
+    (person) => person.announcement?.state === IskurAnnouncementState.NotTold,
+  );
+  return {
+    count: due.length + changed.length,
+    changed: changed.length,
+    withoutLeader: [...due, ...changed]
+      .filter(
+        (person) =>
+          person.role === IskurTeamRole.Member && person.leaderId == null,
+      )
+      .map((person) => person.fullName),
+  };
+}
+
+/** The whole program's announcement line: who is still to be told, and the e-mails on their way or lost. */
+export function announcementTotals(workspace: IskurWorkspace) {
+  const everyone = { teamId: null, unitId: null };
+  const mails = placementsIn(workspace, everyone).map(
+    (person) => person.announcement?.mail,
+  );
+  return {
+    due: announcementAudience(workspace, everyone).count,
+    waiting: mails.filter((mail) => mail === IskurAnnouncementMail.Waiting)
+      .length,
+    failed: mails.filter((mail) => mail === IskurAnnouncementMail.Failed)
+      .length,
+  };
 }
 
 /**
