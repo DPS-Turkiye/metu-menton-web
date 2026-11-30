@@ -49,6 +49,9 @@ export enum PeerTakeTab {
   Mine = "mine",
 }
 
+/** A category's or sub-topic's names by its id, one per language. */
+export type PeerTopicNames = Record<string, readonly string[]>;
+
 /** Whether the student can send a mentor a request now. */
 export enum PeerRequestAvailability {
   Open = "open",

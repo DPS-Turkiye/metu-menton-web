@@ -19,12 +19,17 @@ import {
 } from "@/hooks/use-peer-mentoring";
 import { AppointmentSide } from "@/interfaces/appointment";
 import { PeerMentorGateState } from "@/interfaces/peer-mentoring";
-import { PeerTakeTab } from "@/types/iskur-student";
+import { PeerTakeTab, type PeerTopicNames } from "@/types/iskur-student";
 
 const TAKE_TABS_ID = "peer-take";
 
 /** Akran Mentörlüğü: Mentorluk Al (Keşfet, Aldığım mentorluklar), and Mentorluk Ver for peer mentors and future ones. */
-export function PeerMentoringView() {
+export function PeerMentoringView({
+  topicNames,
+}: {
+  /** Both languages' topic names, for Keşfet's search. */
+  topicNames: PeerTopicNames;
+}) {
   const t = useTranslations("iaIskur.take");
   const { side: asked, setSide } = usePeerMentoringSide();
   const gate = usePeerMentorGate();
@@ -52,7 +57,7 @@ export function PeerMentoringView() {
         />
       ) : null}
       {side === AppointmentSide.Mentee ? (
-        <TakeSide nested={canGive} />
+        <TakeSide nested={canGive} topicNames={topicNames} />
       ) : (
         <PeerMentorGiveView />
       )}
@@ -64,7 +69,13 @@ export function PeerMentoringView() {
  * Under the Al | Ver switch, Al's own tabs take Ver's smaller segment look (Figma 7.1), so they read as part of
  * Mentorluk Al rather than a third choice beside it. Without the switch they are the page's only tabs (Figma 4.1).
  */
-function TakeSide({ nested }: { nested: boolean }) {
+function TakeSide({
+  nested,
+  topicNames,
+}: {
+  nested: boolean;
+  topicNames: PeerTopicNames;
+}) {
   const t = useTranslations("iaIskur.take.tabs");
   const take = usePeerTakeTab();
   const { tab, setTab } = take;
@@ -93,6 +104,7 @@ function TakeSide({ nested }: { nested: boolean }) {
       >
         <PeerMentorDirectory
           key={take.discoverKey}
+          topicNames={topicNames}
           focusSearch={take.focusSearch}
           onSearchFocused={take.searchFocused}
         />
