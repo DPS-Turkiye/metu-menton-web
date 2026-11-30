@@ -112,13 +112,23 @@ export function announcementAudience(
   const due = people.filter(
     (person) => person.announcement?.state === IskurAnnouncementState.NotTold,
   );
+  // The backend leaves out a leader who is no longer an intern of the program, so that message names none either.
+  const gone = new Set(
+    placementsIn(workspace, { teamId: null, unitId: null })
+      .filter(
+        (person) =>
+          person.announcement?.state === IskurAnnouncementState.NotAnIntern,
+      )
+      .map((person) => person.userId),
+  );
   return {
     count: due.length + changed.length,
     changed: changed.length,
     withoutLeader: [...due, ...changed]
       .filter(
         (person) =>
-          person.role === IskurTeamRole.Member && person.leaderId == null,
+          person.role === IskurTeamRole.Member &&
+          (person.leaderId == null || gone.has(person.leaderId)),
       )
       .map((person) => person.fullName),
   };
