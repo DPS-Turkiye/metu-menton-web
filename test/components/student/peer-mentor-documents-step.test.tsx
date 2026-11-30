@@ -131,7 +131,7 @@ describe("PeerMentorDocumentsStep", () => {
     expect(screen.getByText("1 / 2 zorunlu belge yüklendi")).toBeVisible();
     await user.click(
       within(transcript).getByRole("button", {
-        name: "Transkript_2026_Guz.pdf dosyasını görüntüle",
+        name: "Transkript_2026_Guz.pdf dosyasını indir",
       }),
     );
     expect(downloadPeerMentorDocument).toHaveBeenCalledWith(

@@ -12,14 +12,15 @@ import { useToast } from "@/stores/toast-store";
 
 /**
  * Runs a file save (a download from the backend, on the browser's session) and says so when it fails, with the
- * backend's reason when it gives one, else `failed`. A file is fetched and saved rather than linked: a link to the
+ * backend's reason when it gives one, else `failed`. `busyKey` is the file on its way, for its button. A file is fetched and saved rather than linked: a link to the
  * API would carry no session from this origin's page. A second click while a file is on its way is ignored.
  */
 export function useFileDownload(failed?: string) {
   const t = useTranslations("apiErrors");
   const { showToast } = useToast();
   const download = useMutation({
-    mutationFn: (save: () => Promise<void>) => save(),
+    mutationFn: ({ save }: { key: string; save: () => Promise<void> }) =>
+      save(),
     onError: (error: Error) =>
       showToast({
         message: errorMessage(error, failed ?? t("fileOpenFailed")),
@@ -28,22 +29,32 @@ export function useFileDownload(failed?: string) {
   });
   // A ref, not isPending: two clicks in the same tick both see the render before the mutation started.
   const busy = useRef(false);
-  return (save: () => Promise<void>) => {
-    if (busy.current) return;
-    busy.current = true;
-    download.mutate(save, {
-      onSettled: () => {
-        busy.current = false;
-      },
-    });
+  return {
+    busyKey: download.isPending ? download.variables.key : null,
+    start: (key: string, save: () => Promise<void>) => {
+      if (busy.current) return;
+      busy.current = true;
+      download.mutate(
+        { key, save },
+        {
+          onSettled: () => {
+            busy.current = false;
+          },
+        },
+      );
+    },
   };
 }
 
 /** The coordinator's "CV" and "Transkript" in an intern's placement preferences. */
 export function useIskurApplicationDocument(programId: string) {
   const download = useFileDownload();
-  return (userId: string, slot: IskurDocumentSlot, fileName: string) =>
-    download(() =>
-      downloadIskurApplicationDocument(programId, userId, slot, fileName),
-    );
+  return {
+    /** The slot of the file on its way. */
+    busySlot: download.busyKey,
+    openDocument: (userId: string, slot: IskurDocumentSlot, fileName: string) =>
+      download.start(slot, () =>
+        downloadIskurApplicationDocument(programId, userId, slot, fileName),
+      ),
+  };
 }

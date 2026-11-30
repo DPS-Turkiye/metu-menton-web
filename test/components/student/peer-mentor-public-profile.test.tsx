@@ -305,7 +305,7 @@ describe("PeerMentorPublicProfile", () => {
     expect(within(shared).getByText("CV")).toBeVisible();
     await userEvent.click(
       within(shared).getByRole("button", {
-        name: "CV_DenizKaya.pdf dosyasını görüntüle",
+        name: "CV_DenizKaya.pdf dosyasını indir",
       }),
     );
     expect(downloadPeerMentorDocument).toHaveBeenCalledWith(

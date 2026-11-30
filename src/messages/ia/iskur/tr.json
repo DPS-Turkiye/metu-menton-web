@@ -335,7 +335,7 @@
       "uploading": "Yükleniyor…",
       "fileMeta": "{size} · Yüklendi",
       "removeFile": "{name} dosyasını kaldır",
-      "viewFile": "{name} dosyasını görüntüle",
+      "downloadFile": "{name} dosyasını indir",
       "addMaterial": "Materyal ekle",
       "otherKindsLabel": "Materyal türü",
       "visibilityLabel": "{card}: kim görsün?",
@@ -374,7 +374,7 @@
         "note": "Önce yalnızca program koordinatörün görür; istersen sonra profilinde gösterebilirsin.",
         "use": "Bunu kullan"
       },
-      "openFailed": "Dosya açılamadı."
+      "openFailed": "Dosya indirilemedi."
     },
     "availability": {
       "title": "Haftalık müsaitlik"
@@ -488,9 +488,9 @@
       "experienceRange": "{start} – {end}",
       "ongoing": "Devam ediyor",
       "sharedDocuments": "Paylaşılan belgeler",
-      "view": "Görüntüle",
-      "viewFile": "{name} dosyasını görüntüle",
-      "openFailed": "Dosya açılamadı.",
+      "download": "İndir",
+      "downloadFile": "{name} dosyasını indir",
+      "openFailed": "Dosya indirilemedi.",
       "portfolioLink": "Portfolyo ({host})"
     },
     "dialog": {

@@ -17,6 +17,7 @@ import { useTranslations } from "next-intl";
 import { useId, useRef, type ReactNode } from "react";
 
 import { QueryNotice } from "@/components/admin/admin-ui";
+import { FileDownloadButton } from "@/components/common/file-download-button";
 import { ToggleSwitch } from "@/components/common/toggle-switch";
 import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
 import { InlineAlert } from "@/components/ia/inline-alert";
@@ -354,14 +355,15 @@ function FileItem({ item, step }: { item: PeerMentorDocument; step: Step }) {
           <FileText aria-hidden className="size-5 text-text-accent" />
         </span>
         <span className="min-w-0 flex-1">
-          <button
-            type="button"
-            onClick={() => step.openFile(item.id, name)}
-            aria-label={t("viewFile", { name })}
+          <FileDownloadButton
+            fileKey={item.id}
+            busyKey={step.busyFileId}
+            onDownload={() => step.openFile(item.id, name)}
+            label={t("downloadFile", { name })}
             className={`block max-w-full truncate text-left type-label text-text-primary hover:underline ${FOCUS_RING}`}
           >
             {name}
-          </button>
+          </FileDownloadButton>
           <span className="block type-caption text-text-secondary">
             {t("fileMeta", { size: formatFileSize(item.sizeBytes ?? 0) })}
           </span>

@@ -105,7 +105,7 @@ export async function getPeerMentorDocuments(
 }
 
 /**
- * "Görüntüle": fetches the file and saves it, under the backend's name for it when it gives one. It is never opened
+ * Fetches the file and saves it, under the backend's name for it when it gives one. It is never opened
  * in this origin, only handed to the browser as a download.
  */
 export async function downloadPeerMentorDocument(

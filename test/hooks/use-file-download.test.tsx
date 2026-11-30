@@ -37,11 +37,12 @@ describe("useFileDownload", () => {
 
     // A double click: both in the same tick, before any render.
     act(() => {
-      result.current(save);
-      result.current(save);
+      result.current.start("a", save);
+      result.current.start("a", save);
     });
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    act(() => result.current(save));
+    await waitFor(() => expect(result.current.busyKey).toBe("a"));
+    act(() => result.current.start("a", save));
     expect(save).toHaveBeenCalledTimes(1);
 
     await act(async () => {
@@ -50,7 +51,8 @@ describe("useFileDownload", () => {
         setTimeout(resolve, 0);
       });
     });
-    act(() => result.current(save));
+    expect(result.current.busyKey).toBeNull();
+    act(() => result.current.start("a", save));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
   });
 
@@ -60,7 +62,7 @@ describe("useFileDownload", () => {
     });
 
     act(() =>
-      result.current(() =>
+      result.current.start("a", () =>
         Promise.reject(new ClientApiError("Bu dosya artık yok.", 404)),
       ),
     );
@@ -71,5 +73,6 @@ describe("useFileDownload", () => {
         tone: ToastTone.Error,
       }),
     );
+    expect(result.current.busyKey).toBeNull();
   });
 });

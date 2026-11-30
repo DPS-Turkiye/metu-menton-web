@@ -236,7 +236,7 @@ export function usePeerMentorDocumentsStep({
     onError: toastError(t("removeFailed")),
   });
 
-  const open = useOpenPeerMentorDocument(t("openFailed"));
+  const file = useOpenPeerMentorDocument(t("openFailed"));
 
   return {
     cards,
@@ -251,8 +251,9 @@ export function usePeerMentorDocumentsStep({
     isUploading: upload.isPending,
     isAddingLink: link.isPending,
     isChangingVisibility: visibility.isPending,
-    /** "Görüntüle": saves the file. */
-    openFile: open,
+    /** Saves the file; `busyFileId` is the one on its way. */
+    openFile: file.open,
+    busyFileId: file.busyFileId,
     /** A saved link as an href, only when it is a web address. */
     linkHref: (url: string | null) => httpUrlOrNull(url),
     pickOtherType: setOtherType,
@@ -332,15 +333,18 @@ export type PeerMentorDocumentsStep = ReturnType<
 
 function useOpenPeerMentorDocument(failed: string) {
   const download = useFileDownload(failed);
-  return (id: string, name: string) =>
-    download(() => downloadPeerMentorDocument(id, name));
+  return {
+    busyFileId: download.busyKey,
+    open: (id: string, name: string) =>
+      download.start(id, () => downloadPeerMentorDocument(id, name)),
+  };
 }
 
 /** A peer mentor's evidence on their profile, as far as the viewer may see it. */
 export function usePeerMentorSharedDocuments(mentorId: string) {
   const tType = useTranslations("iaIskur.wizard.documents.types");
   const tProfile = useTranslations("iaIskur.take.profile");
-  const open = useOpenPeerMentorDocument(tProfile("openFailed"));
+  const file = useOpenPeerMentorDocument(tProfile("openFailed"));
   const documents = useQuery({
     queryKey: [...PEER_MENTOR_DOCUMENTS_QUERY_KEY, "mentor", mentorId],
     queryFn: () => getPeerMentorDocuments(mentorId),
@@ -353,7 +357,8 @@ export function usePeerMentorSharedDocuments(mentorId: string) {
       evidenceType: file.evidenceType,
     })),
     links,
-    /** "Görüntüle": saves the file. */
-    openFile: open,
+    /** Saves the file; `busyFileId` is the one on its way. */
+    openFile: file.open,
+    busyFileId: file.busyFileId,
   };
 }
