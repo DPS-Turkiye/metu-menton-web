@@ -184,9 +184,13 @@ export function useIskurTask(taskId: string) {
     outputFilesMax: ISKUR_TASK_OUTPUT_MAX_FILES,
     canAttach: (task?.canAttach ?? false) && !busy,
     uploading: attach.isPending,
+    /** The handed-in file on its way. */
+    busyFileId: download.busyKey,
     /** Saves a handed-in file. */
     openOutput: (outputId: string, fileName: string) =>
-      download(() => downloadIskurTaskOutput(taskId, outputId, fileName)),
+      download.start(outputId, () =>
+        downloadIskurTaskOutput(taskId, outputId, fileName),
+      ),
     attachFile: (file: File) => {
       if (busy || !task?.canAttach) return;
       const problem = taskOutputProblem(file);

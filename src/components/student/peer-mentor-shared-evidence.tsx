@@ -3,6 +3,7 @@
 import { FileText, Link2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { FileDownloadButton } from "@/components/common/file-download-button";
 import { usePeerMentorSharedDocuments } from "@/hooks/use-peer-mentor-documents";
 
 /**
@@ -18,7 +19,8 @@ export function PeerMentorSharedEvidence({
 }) {
   const t = useTranslations("iaIskur.take.profile");
   const tType = useTranslations("iaIskur.wizard.documents.types");
-  const { files, links, openFile } = usePeerMentorSharedDocuments(mentorId);
+  const { files, links, openFile, busyFileId } =
+    usePeerMentorSharedDocuments(mentorId);
 
   return (
     <>
@@ -46,14 +48,15 @@ export function PeerMentorSharedEvidence({
                     {tType(file.evidenceType)}
                   </span>
                 </span>
-                <button
-                  type="button"
-                  onClick={() => openFile(file.id, file.name)}
-                  aria-label={t("viewFile", { name: file.name })}
+                <FileDownloadButton
+                  fileKey={file.id}
+                  busyKey={busyFileId}
+                  onDownload={() => openFile(file.id, file.name)}
+                  label={t("downloadFile", { name: file.name })}
                   className="shrink-0 px-1 type-button-sm text-text-link hover:underline"
                 >
-                  {t("view")}
-                </button>
+                  {t("download")}
+                </FileDownloadButton>
               </li>
             ))}
           </ul>

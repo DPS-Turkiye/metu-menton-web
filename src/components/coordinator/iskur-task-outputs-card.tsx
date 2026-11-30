@@ -3,6 +3,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 
+import { FileDownloadButton } from "@/components/common/file-download-button";
 import { Card } from "@/components/ia/card";
 import { useIskurTaskOutputs } from "@/hooks/use-iskur-task-outputs";
 import { formatReportDay } from "@/lib/peer-weekly-report";
@@ -58,15 +59,16 @@ export function IskurTaskOutputsCard({ programId }: { programId: string }) {
               <ul className="space-y-1">
                 {task.files.map((file) => (
                   <li key={file.id}>
-                    <button
-                      type="button"
-                      onClick={() =>
+                    <FileDownloadButton
+                      fileKey={file.id}
+                      busyKey={outputs.busyFileId}
+                      onDownload={() =>
                         outputs.openFile(task.taskId, file.id, file.fileName)
                       }
                       className="text-left type-body-sm break-all text-text-accent hover:underline"
                     >
                       {file.fileName}
-                    </button>
+                    </FileDownloadButton>
                     <span className="ml-2 type-caption text-text-muted">
                       {t("fileMeta", {
                         size: formatFileSize(file.sizeBytes),

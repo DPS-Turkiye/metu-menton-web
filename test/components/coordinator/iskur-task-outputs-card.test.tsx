@@ -38,6 +38,9 @@ describe("IskurTaskOutputsCard", () => {
         "Medya ve Kreatif Üretim · Mert Demir · son tarih 20 Kasım",
       ),
     ).toBeInTheDocument();
+    vi.mocked(downloadIskurProgramTaskOutput).mockReturnValueOnce(
+      new Promise<void>(() => {}),
+    );
     await userEvent.click(
       screen.getByRole("button", {
         name: "afis-oneri.pdf",
@@ -51,6 +54,9 @@ describe("IskurTaskOutputsCard", () => {
         "afis-oneri.pdf",
       ),
     );
+    expect(
+      screen.getByRole("button", { name: "afis-oneri.pdf" }),
+    ).toHaveAttribute("aria-busy", "true");
     expect(screen.queryByText(/şu an kapalı/)).not.toBeInTheDocument();
   });
 

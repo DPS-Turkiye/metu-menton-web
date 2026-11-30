@@ -335,7 +335,7 @@
       "uploading": "Uploading…",
       "fileMeta": "{size} · Uploaded",
       "removeFile": "Remove {name}",
-      "viewFile": "View {name}",
+      "downloadFile": "Download {name}",
       "addMaterial": "Add material",
       "otherKindsLabel": "Material type",
       "visibilityLabel": "{card}: who sees it?",
@@ -374,7 +374,7 @@
         "note": "At first only your program coordinator sees it; you can show it on your profile afterwards.",
         "use": "Use this"
       },
-      "openFailed": "Couldn't open the file."
+      "openFailed": "Couldn't download the file."
     },
     "availability": {
       "title": "Weekly availability"
@@ -488,9 +488,9 @@
       "experienceRange": "{start} – {end}",
       "ongoing": "Ongoing",
       "sharedDocuments": "Shared documents",
-      "view": "View",
-      "viewFile": "View {name}",
-      "openFailed": "Couldn't open the file.",
+      "download": "Download",
+      "downloadFile": "Download {name}",
+      "openFailed": "Couldn't download the file.",
       "portfolioLink": "Portfolio ({host})"
     },
     "dialog": {

@@ -303,15 +303,23 @@ describe("PeerMentorPublicProfile", () => {
     });
     expect(within(shared).getByText("CV_DenizKaya.pdf")).toBeVisible();
     expect(within(shared).getByText("CV")).toBeVisible();
+    vi.mocked(downloadPeerMentorDocument).mockReturnValueOnce(
+      new Promise<void>(() => {}),
+    );
     await userEvent.click(
       within(shared).getByRole("button", {
-        name: "CV_DenizKaya.pdf dosyasını görüntüle",
+        name: "CV_DenizKaya.pdf dosyasını indir",
       }),
     );
     expect(downloadPeerMentorDocument).toHaveBeenCalledWith(
       "8a0e2f4c-0000-4000-8000-000000000003",
       "CV_DenizKaya.pdf",
     );
+    expect(
+      within(shared).getByRole("button", {
+        name: "CV_DenizKaya.pdf dosyasını indir",
+      }),
+    ).toHaveAttribute("aria-busy", "true");
     const links = screen.getByRole("region", { name: "Bağlantılar" });
     expect(
       within(links).getByRole("link", { name: /Portfolyo/ }),

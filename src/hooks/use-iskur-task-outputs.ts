@@ -25,8 +25,10 @@ export function useIskurTaskOutputs(programId: string) {
     tasks,
     enabled: query.data?.enabled ?? false,
     fileCount: tasks.reduce((sum, task) => sum + task.files.length, 0),
+    /** The file on its way. */
+    busyFileId: download.busyKey,
     openFile: (taskId: string, outputId: string, fileName: string) =>
-      download(() =>
+      download.start(outputId, () =>
         downloadIskurProgramTaskOutput(programId, taskId, outputId, fileName),
       ),
   };

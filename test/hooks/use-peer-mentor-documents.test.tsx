@@ -218,7 +218,7 @@ describe("usePeerMentorSharedDocuments", () => {
       },
     ]);
 
-    // "Görüntüle" saves the file through the API's session, never a link to this app.
+    // "İndir" saves the file through the API's session, never a link to this app.
     act(() =>
       result.current.openFile(peerFileFixture().id, "Transkript_2026_Guz.pdf"),
     );

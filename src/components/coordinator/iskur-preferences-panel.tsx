@@ -4,7 +4,11 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { useIskurApplicationDocument } from "@/hooks/use-file-download";
+import { FileDownloadButton } from "@/components/common/file-download-button";
+import {
+  iskurApplicationDocumentKey,
+  useIskurApplicationDocument,
+} from "@/hooks/use-file-download";
 import type { IskurApplicationsState } from "@/hooks/use-iskur-applications";
 import {
   IskurDocumentSlot,
@@ -26,7 +30,7 @@ export function IskurPreferencesPanel({
   programId: string;
 }) {
   const t = useTranslations("iskurOnboarding.coordinator");
-  const openDocument = useIskurApplicationDocument(programId);
+  const { busyKey, openDocument } = useIskurApplicationDocument(programId);
   const tUnits = useTranslations("iskurOnboarding.units");
   const tDays = useTranslations("iskurOnboarding.days");
   const tDocs = useTranslations("iskurOnboarding.documents");
@@ -107,16 +111,17 @@ export function IskurPreferencesPanel({
                 ? application.documents.cv
                 : application.documents.transcript;
             return file ? (
-              <button
+              <FileDownloadButton
                 key={slot}
-                type="button"
-                onClick={() =>
+                fileKey={iskurApplicationDocumentKey(application.userId, slot)}
+                busyKey={busyKey}
+                onDownload={() =>
                   openDocument(application.userId, slot, file.fileName)
                 }
                 className="type-label-sm text-text-link"
               >
                 {t("open", { document: tDocs(slot) })}
-              </button>
+              </FileDownloadButton>
             ) : (
               <span key={slot}>{t("noFile", { document: tDocs(slot) })}</span>
             );

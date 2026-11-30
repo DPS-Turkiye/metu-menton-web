@@ -4,6 +4,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useRef } from "react";
 
+import { FileDownloadButton } from "@/components/common/file-download-button";
 import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
 import type { useIskurTask } from "@/hooks/use-iskur-task";
 import { ISKUR_TASK_OUTPUT_ACCEPT } from "@/lib/iskur-tasks";
@@ -41,13 +42,14 @@ export function IskurTaskOutputFiles({ view }: { view: View }) {
               className="flex flex-wrap items-center gap-3 rounded-[12px] border border-border-subtle px-4 py-3"
             >
               <div className="min-w-0 flex-1">
-                <button
-                  type="button"
-                  onClick={() => view.openOutput(file.id, file.fileName)}
+                <FileDownloadButton
+                  fileKey={file.id}
+                  busyKey={view.busyFileId}
+                  onDownload={() => view.openOutput(file.id, file.fileName)}
                   className="text-left type-body break-all text-text-accent hover:underline"
                 >
                   {file.fileName}
-                </button>
+                </FileDownloadButton>
                 <p className="type-caption text-text-muted">
                   {t("meta", {
                     size: formatFileSize(file.sizeBytes),
