@@ -133,6 +133,10 @@ export function PeerMentorRequestDialog({
           <textarea
             value={form.message}
             onChange={(event) => form.setMessage(event.target.value)}
+            // After the ready text, where the student goes on writing; a click still places the caret itself.
+            onFocus={({ currentTarget: field }) =>
+              field.setSelectionRange(field.value.length, field.value.length)
+            }
             maxLength={form.maxLength}
             rows={4}
             aria-describedby="peer-request-counter"

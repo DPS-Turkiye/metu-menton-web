@@ -69,7 +69,7 @@ export function PeerMentorDirectory({
           </h2>
           <p className="type-body-sm text-text-secondary">{tMatch("body")}</p>
         </div>
-        <Button href={PEER_MATCH_HREF} variant={ButtonVariant.Secondary}>
+        <Button href={PEER_MATCH_HREF} variant={ButtonVariant.Ghost}>
           {tMatch("action")}
         </Button>
       </section>

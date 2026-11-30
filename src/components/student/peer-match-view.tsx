@@ -366,9 +366,11 @@ function MatchResults({
                     : undefined
                 }
               />
-              <p className="type-body-sm text-text-muted">
-                {t(`result.order.${answers.thisWeek ? "week" : "any"}`)}
-              </p>
+              {results.mentors.length > 1 ? (
+                <p className="type-body-sm text-text-muted">
+                  {t(`result.order.${answers.thisWeek ? "week" : "any"}`)}
+                </p>
+              ) : null}
             </div>
             {results.noSubTopic ? (
               <InlineAlert tone={StatusTone.Info}>

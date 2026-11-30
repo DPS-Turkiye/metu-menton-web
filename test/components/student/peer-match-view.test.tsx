@@ -272,7 +272,23 @@ describe("PeerMatchView › the results", () => {
     ).toHaveAttribute("href", "/student/peer-mentoring");
   });
 
-  it("says one mentor was found, and that the asked sub-topic and week have nobody", async () => {
+  it("says when nobody on the list has a free hour this week", async () => {
+    vi.mocked(getPeerMatches).mockResolvedValue({
+      ...TWO_MATCHES,
+      mentors: TWO_MATCHES.mentors.map((match) => ({
+        ...match,
+        mentor: { ...match.mentor, availableThisWeek: false },
+      })),
+    });
+    renderWithQueryClient(<PeerMatchView />);
+
+    expect(
+      await screen.findByText(/7 günde boş saati görünmüyor/),
+    ).toBeVisible();
+    expect(screen.getByText(/^Sıralama: seçtiğin alt konular/)).toBeVisible();
+  });
+
+  it("says one mentor was found, without an order, and that nobody lists the asked sub-topic", async () => {
     vi.mocked(getPeerMatches).mockResolvedValue({
       ...TWO_MATCHES,
       total: 1,
@@ -286,7 +302,8 @@ describe("PeerMatchView › the results", () => {
     expect(
       screen.getByText(/Seçtiğin alt konuları ekleyen mentor yok/),
     ).toBeVisible();
-    expect(screen.getByText(/7 günde boş saati görünmüyor/)).toBeVisible();
+    expect(screen.queryByText(/^Sıralama/)).toBeNull();
+    expect(screen.queryByText(/7 günde boş saati görünmüyor/)).toBeNull();
   });
 
   it("says nobody was found instead of filling the list", async () => {

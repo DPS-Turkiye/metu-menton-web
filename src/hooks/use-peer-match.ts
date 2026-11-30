@@ -166,10 +166,10 @@ export function usePeerMatchResults(answers: PeerMatchAnswers) {
       answers.subTopics.length > 0 &&
       found.length > 0 &&
       found.every((match) => match.subTopics.length === 0),
-    /** The student is in a hurry, and nobody shown has a free hour. */
+    /** The student is in a hurry, and nobody shown has a free hour; a single card says so itself. */
     noneFree:
       answers.thisWeek &&
-      found.length > 0 &&
+      found.length > 1 &&
       found.every((match) => !match.mentor.availableThisWeek),
     /** Offered only beside a short list. */
     otherTopics:
