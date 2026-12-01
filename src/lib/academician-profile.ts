@@ -164,6 +164,23 @@ export function tagError(tags: string[], tag: string): ProfileTagError | null {
   return null;
 }
 
+/**
+ * The form to save with a tag still typed in the box: unchanged when the box is blank, the tag added when it can
+ * join, and the reason it can't otherwise (the form is then not to be saved).
+ */
+export function withDraftTag(
+  form: AcademicianProfileForm,
+  draft: string,
+): { form: AcademicianProfileForm; problem: ProfileTagError | null } {
+  if (!draft.trim()) return { form, problem: null };
+  const problem = tagError(form.expertise, draft);
+  if (problem) return { form, problem };
+  return {
+    form: { ...form, expertise: [...form.expertise, draft.trim()] },
+    problem: null,
+  };
+}
+
 /** The response-time choices the backend accepts: 1 to 14 days. */
 export const RESPONSE_DAY_OPTIONS = Array.from(
   { length: OFFICE_HOURS_PROFILE_LIMITS.responseDays },
