@@ -10,6 +10,7 @@ import {
   toProfileForm,
   toProfilePayload,
   validateProfileForm,
+  withDraftTag,
 } from "@/lib/academician-profile";
 import { ProfileFormError, ProfileTagError } from "@/types/academician-profile";
 import { officeHoursProfile } from "@test/fixtures/office-hours-me";
@@ -131,4 +132,27 @@ it("offers 1 to 14 days, as the backend accepts", () => {
   expect(RESPONSE_DAY_OPTIONS[0]).toBe(1);
   expect(RESPONSE_DAY_OPTIONS.at(-1)).toBe(14);
   expect(RESPONSE_DAY_OPTIONS).toHaveLength(14);
+});
+
+describe("withDraftTag", () => {
+  const form = toProfileForm(PROFILE);
+
+  it("leaves the form as it is when nothing is typed", () => {
+    expect(withDraftTag(form, "   ")).toEqual({ form, problem: null });
+  });
+
+  it("adds a typed tag that can join, trimmed", () => {
+    const drafted = withDraftTag(form, "  Veri  ");
+    expect(drafted.problem).toBeNull();
+    expect(drafted.form.expertise).toEqual(["ML", "Veri"]);
+    expect(form.expertise).toEqual(["ML"]);
+  });
+
+  it("gives the reason a typed tag can't join and keeps the form", () => {
+    expect(withDraftTag(form, "ml")).toEqual({
+      form,
+      problem: ProfileTagError.Duplicate,
+    });
+    expect(withDraftTag(form, "<b>x</b>").problem).toBe(ProfileTagError.Markup);
+  });
 });
