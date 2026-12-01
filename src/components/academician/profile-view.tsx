@@ -378,13 +378,14 @@ function TopicsCard({ form, profile }: { form: Form; profile: Profile }) {
       <ul className="flex flex-col gap-3">
         {form.topics.map((row, index) => {
           const errorId = `profile-topic-${row.key}-error`;
+          const error = errors.topics[row.key];
           return (
             <RowShell
               key={row.key}
               label={t("row", { number: index + 1 })}
               removeLabel={t("remove", { number: index + 1 })}
               onRemove={() => topics.remove(row.key)}
-              error={errors.topics[row.key]}
+              error={error}
               errorId={errorId}
             >
               <Labelled
@@ -395,7 +396,8 @@ function TopicsCard({ form, profile }: { form: Form; profile: Profile }) {
                   id={`profile-topic-${row.key}-title`}
                   value={row.title}
                   maxLength={LIMITS.topicTitle}
-                  aria-describedby={errorId}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? errorId : undefined}
                   onChange={(event) =>
                     topics.change(row.key, { title: event.target.value })
                   }
@@ -410,7 +412,8 @@ function TopicsCard({ form, profile }: { form: Form; profile: Profile }) {
                   id={`profile-topic-${row.key}-body`}
                   value={row.body}
                   maxLength={LIMITS.topicBody}
-                  aria-describedby={errorId}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? errorId : undefined}
                   onChange={(event) =>
                     topics.change(row.key, { body: event.target.value })
                   }
@@ -452,13 +455,14 @@ function CoursesCard({ form, profile }: { form: Form; profile: Profile }) {
       <ul className="flex flex-col gap-3">
         {form.courses.map((row, index) => {
           const errorId = `profile-course-${row.key}-error`;
+          const error = errors.courses[row.key];
           return (
             <RowShell
               key={row.key}
               label={t("row", { number: index + 1 })}
               removeLabel={t("remove", { number: index + 1 })}
               onRemove={() => courses.remove(row.key)}
-              error={errors.courses[row.key]}
+              error={error}
               errorId={errorId}
             >
               <div className="grid gap-3 sm:grid-cols-[160px_minmax(0,1fr)]">
@@ -471,7 +475,8 @@ function CoursesCard({ form, profile }: { form: Form; profile: Profile }) {
                     value={row.code}
                     maxLength={LIMITS.courseCode}
                     placeholder={t("codePlaceholder")}
-                    aria-describedby={errorId}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? errorId : undefined}
                     onChange={(event) =>
                       courses.change(row.key, { code: event.target.value })
                     }
@@ -486,7 +491,8 @@ function CoursesCard({ form, profile }: { form: Form; profile: Profile }) {
                     id={`profile-course-${row.key}-name`}
                     value={row.name}
                     maxLength={LIMITS.courseName}
-                    aria-describedby={errorId}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? errorId : undefined}
                     onChange={(event) =>
                       courses.change(row.key, { name: event.target.value })
                     }
