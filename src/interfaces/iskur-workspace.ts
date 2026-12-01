@@ -20,6 +20,28 @@ export enum IskurWarning {
   DaysMissing = "DAYS_MISSING",
 }
 
+/** Whether an intern has been told about the team they are placed in now ("Ekipleri duyur"). */
+export enum IskurAnnouncementState {
+  NotTold = "NOT_TOLD",
+  TeamChanged = "TEAM_CHANGED",
+  Told = "TOLD",
+  NotAnIntern = "NOT_AN_INTERN",
+}
+
+/** How the e-mail of an intern's last team announcement went. */
+export enum IskurAnnouncementMail {
+  None = "NONE",
+  Waiting = "WAITING",
+  Sent = "SENT",
+  Failed = "FAILED",
+}
+
+export interface IskurAnnouncement {
+  state: IskurAnnouncementState;
+  toldAt: string | null;
+  mail: IskurAnnouncementMail;
+}
+
 export interface IskurCoordinator {
   userId: string;
   fullName: string;
@@ -52,6 +74,7 @@ export interface IskurPlacement extends IskurPerson {
   split: IskurWeeklySplit | null;
   warnings: IskurWarning[];
   finalizedAt: string | null;
+  announcement: IskurAnnouncement | null;
 }
 
 export interface IskurTeam {
@@ -83,6 +106,8 @@ export interface IskurWorkspace {
     finalized: number;
     leaders: number;
   };
+  /** False while the server sends no e-mail: an announcement is then a bell message only. */
+  mailOn: boolean;
 }
 
 export interface IskurUnitInput {
@@ -103,8 +128,8 @@ export interface IskurPlacementInput {
   mentoringMinutes: number | null;
 }
 
-/** Neither set finalizes the whole program. */
-export interface IskurFinalizeInput {
+/** One team, one unit, or (neither set) the whole program: what a finalize or an announcement covers. */
+export interface IskurScopeInput {
   teamId: string | null;
   unitId: string | null;
 }

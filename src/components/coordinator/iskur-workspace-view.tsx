@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
 
 import { ModalDialog } from "@/components/common/modal-dialog";
+import { IskurAnnounceDialog } from "@/components/coordinator/iskur-announce-dialog";
 import { IskurAssessmentStatementsCard } from "@/components/coordinator/iskur-assessment-statements-card";
 import { IskurPreferencesPanel } from "@/components/coordinator/iskur-preferences-panel";
 import { IskurTaskOutputsCard } from "@/components/coordinator/iskur-task-outputs-card";
@@ -25,6 +26,8 @@ import {
   type IskurWorkspaceState,
 } from "@/hooks/use-iskur-workspace";
 import {
+  IskurAnnouncementMail,
+  IskurAnnouncementState,
   IskurPlacementStatus,
   IskurTeamRole,
   type IskurPerson,
@@ -36,6 +39,7 @@ import {
 import { ProgramTab } from "@/lib/coordinator-program-detail";
 import { iskurSupportActivitiesHref } from "@/lib/iskur-support-activities";
 import {
+  announcementTotals,
   confirmCopy,
   ISKUR_NAME_MAX,
   ISKUR_ROLES,
@@ -138,14 +142,17 @@ function Summary({
   const { counts } = workspace;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="type-body-sm text-text-secondary">
-        {t("counts", {
-          interns: counts.interns,
-          placed: counts.placed,
-          finalized: counts.finalized,
-          leaders: counts.leaders,
-        })}
-      </p>
+      <div>
+        <p className="type-body-sm text-text-secondary">
+          {t("counts", {
+            interns: counts.interns,
+            placed: counts.placed,
+            finalized: counts.finalized,
+            leaders: counts.leaders,
+          })}
+        </p>
+        <AnnouncementLine workspace={workspace} />
+      </div>
       <div className="flex flex-wrap gap-2">
         {workspace.units.length === 0 ? (
           <Button
@@ -171,18 +178,51 @@ function Summary({
           {t("supportPool")}
         </Button>
         {workspace.units.length > 0 ? (
-          <Button
-            size={ButtonSize.Small}
-            variant={ButtonVariant.Secondary}
-            onClick={() =>
-              state.openFinalize({ teamId: null, unitId: null }, null)
-            }
-          >
-            {t("finalizeAll")}
-          </Button>
+          <>
+            {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+            <Button
+              size={ButtonSize.Small}
+              onClick={() =>
+                state.openAnnounce({ teamId: null, unitId: null }, null)
+              }
+            >
+              {t("announceAll")}
+            </Button>
+            <Button
+              size={ButtonSize.Small}
+              variant={ButtonVariant.Secondary}
+              onClick={() =>
+                state.openFinalize({ teamId: null, unitId: null }, null)
+              }
+            >
+              {t("finalizeAll")}
+            </Button>
+          </>
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** TEST UI: placeholder until the design team's screen; replace when it arrives. */
+function AnnouncementLine({ workspace }: { workspace: IskurWorkspace }) {
+  const t = useTranslations("iskurWorkspace");
+  const totals = announcementTotals(workspace);
+  return (
+    <p className="type-caption text-text-secondary">
+      {[
+        t("announceDue", { count: totals.due }),
+        totals.waiting > 0
+          ? t("announceMailWaiting", { count: totals.waiting })
+          : null,
+        totals.failed > 0
+          ? t("announceMailFailed", { count: totals.failed })
+          : null,
+        workspace.mailOn ? null : t("announceMailOff"),
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+    </p>
   );
 }
 
@@ -289,6 +329,16 @@ function UnitCard({
           >
             {t("addTeam")}
           </Button>
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          <Button
+            size={ButtonSize.Small}
+            variant={ButtonVariant.Secondary}
+            onClick={() =>
+              state.openAnnounce({ teamId: null, unitId: unit.id }, unit.name)
+            }
+          >
+            {t("announceUnit")}
+          </Button>
           <Button
             size={ButtonSize.Small}
             variant={ButtonVariant.Secondary}
@@ -357,6 +407,16 @@ function TeamBlock({
             onClick={() => state.openTeam(unitId, team)}
           >
             {t("renameTeam")}
+          </Button>
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          <Button
+            size={ButtonSize.Small}
+            variant={ButtonVariant.Tertiary}
+            onClick={() =>
+              state.openAnnounce({ teamId: team.id, unitId: null }, team.name)
+            }
+          >
+            {t("announceTeam")}
           </Button>
           <Button
             size={ButtonSize.Small}
@@ -448,6 +508,7 @@ function PlacementRow({
           </StatusBadge>
           {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
           {person.peerMentor ? null : <BadgePendingTag />}
+          <AnnouncementTags person={person} />
         </div>
         <p className="type-caption text-text-secondary">
           {person.split && person.weeklyDays != null
@@ -471,6 +532,32 @@ function PlacementRow({
         {t("edit")}
       </Button>
     </li>
+  );
+}
+
+const ANNOUNCEMENT_TONES: Record<IskurAnnouncementState, StatusTone> = {
+  [IskurAnnouncementState.NotTold]: StatusTone.Neutral,
+  [IskurAnnouncementState.TeamChanged]: StatusTone.Warning,
+  [IskurAnnouncementState.Told]: StatusTone.Success,
+  [IskurAnnouncementState.NotAnIntern]: StatusTone.Neutral,
+};
+
+/** TEST UI: placeholder until the design team's screen; replace when it arrives. */
+function AnnouncementTags({ person }: { person: IskurPlacement }) {
+  const t = useTranslations("iskurWorkspace");
+  const announcement = person.announcement;
+  if (!announcement) return null;
+  return (
+    <>
+      <StatusBadge tone={ANNOUNCEMENT_TONES[announcement.state]}>
+        {t(`announcement.${announcement.state}`)}
+      </StatusBadge>
+      {announcement.mail === IskurAnnouncementMail.Failed ? (
+        <StatusBadge tone={StatusTone.Error}>
+          {t("announcementMailFailed")}
+        </StatusBadge>
+      ) : null}
+    </>
   );
 }
 
@@ -504,6 +591,8 @@ function Dialogs({
           }
         />
       );
+    case IskurDialogKind.Announce:
+      return <IskurAnnounceDialog state={state} dialog={dialog} />;
     case IskurDialogKind.Unit:
     case IskurDialogKind.Team:
       return <NameDialog state={state} workspace={workspace} />;

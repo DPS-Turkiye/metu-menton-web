@@ -1,4 +1,6 @@
 import {
+  IskurAnnouncementMail,
+  IskurAnnouncementState,
   IskurPlacementStatus,
   IskurTeamRole,
   IskurWarning,
@@ -37,6 +39,11 @@ export function iskurPlacement(
     },
     warnings: [],
     finalizedAt: null,
+    announcement: {
+      state: IskurAnnouncementState.NotTold,
+      toldAt: null,
+      mail: IskurAnnouncementMail.None,
+    },
     ...overrides,
   };
 }
@@ -94,6 +101,7 @@ export function iskurWorkspace(
       { userId: "c2", fullName: "Kaan Yurt" },
     ],
     counts: { interns: 3, placed: 2, finalized: 1, leaders: 1 },
+    mailOn: true,
     ...overrides,
   };
 }
