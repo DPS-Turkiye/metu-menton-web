@@ -1,8 +1,7 @@
 "use client";
 
-// TEST UI: the Revised pages leave the coordinator's screens out, so this follows the coordinator workspace's own
-// list style until the design team draws it; replace it when that arrives.
-import { ChevronRight, LifeBuoy } from "lucide-react";
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
+import { ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 
@@ -10,15 +9,12 @@ import { ProgramDetailFrame } from "@/components/coordinator/program-detail-fram
 import { Card } from "@/components/ia/card";
 import { ChipSelect, ToggleChip } from "@/components/ia/filter-chip";
 import { InlineAlert } from "@/components/ia/inline-alert";
-import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
+import { StatusTone } from "@/components/ia/status-badge";
 import { ReportStatusPill } from "@/components/student/reports/report-status-pill";
 import { usePeerReportReview } from "@/hooks/use-peer-report-review";
 import { useProgramNavigation } from "@/hooks/use-program-navigation";
 import { useReportDayLabel } from "@/hooks/use-report-format";
-import {
-  PeerReportKind,
-  type PeerReviewQueueItem,
-} from "@/interfaces/peer-report-review";
+import type { PeerReviewQueueItem } from "@/interfaces/peer-report-review";
 import { ProgramFeature } from "@/interfaces/program";
 import { ProgramTab } from "@/lib/coordinator-program-detail";
 import { peerReportBadge } from "@/lib/peer-reports";
@@ -32,7 +28,7 @@ import {
 
 type Review = ReturnType<typeof usePeerReportReview>;
 
-/** Raporlar (ODTÜ): the program's sent peer-mentor reports, by İŞKUR unit, each opening read-only. */
+/** Raporlar (ODTÜ): the program's sent weekly summaries, by İŞKUR unit; one the mentor has back stays closed. */
 export function PeerReportsView({ programId }: { programId: string }) {
   return (
     <ProgramDetailFrame programId={programId} tab={ProgramTab.Reports}>
@@ -215,55 +211,63 @@ function ReportRow({
   item: PeerReviewQueueItem;
   review: Review;
 }) {
+  const href = review.hrefOf(item);
+  const content = <RowContent item={item} opens={href !== null} />;
+  // The link has no aria-label: its own text (status, sending time) is what a screen reader should hear.
+  return (
+    <li>
+      {href ? (
+        <Link
+          href={href}
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-1 py-3 hover:bg-background-subtle focus-visible:outline-2 focus-visible:outline-border-selected"
+        >
+          {content}
+        </Link>
+      ) : (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-1 py-3">
+          {content}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function RowContent({
+  item,
+  opens,
+}: {
+  item: PeerReviewQueueItem;
+  opens: boolean;
+}) {
   const t = useTranslations("iaCoordinator.peerReports");
   const locale = useLocale();
   const dayLabel = useReportDayLabel();
-  const kind = t(`kinds.${item.kind}`);
-  const day =
-    item.kind === PeerReportKind.Weekly
-      ? t("weekOf", { day: dayLabel(item.day) })
-      : dayLabel(item.day);
-  const mentor = item.mentorName ?? t("unknownMentor");
   const badge = peerReportBadge(item.status);
   return (
-    <li>
-      <Link
-        href={review.hrefOf(item.kind, item.id)}
-        aria-label={t("open", { mentor, kind, day })}
-        className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-1 py-3 hover:bg-background-subtle focus-visible:outline-2 focus-visible:outline-border-selected"
-      >
-        <div className="min-w-0 flex-1 basis-60">
-          <p className="type-label text-text-primary">
-            {mentor} · {kind}
-          </p>
-          <p className="type-body-sm text-text-secondary">
-            {day}
-            {item.menteeName
-              ? ` · ${t("mentee", { name: item.menteeName })}`
-              : null}
-          </p>
-        </div>
-        {item.coordinatorSupportNeeded ? (
-          <StatusBadge
-            tone={StatusTone.Warning}
-            icon={
-              <LifeBuoy aria-hidden className="size-3.5" strokeWidth={1.5} />
-            }
-          >
-            {t("support")}
-          </StatusBadge>
-        ) : null}
-        {badge ? <ReportStatusPill badge={badge} /> : null}
-        <span className="type-caption text-text-muted">
-          {t("submitted", { date: formatDateTime(item.submittedAt, locale) })}
-        </span>
+    <>
+      <div className="min-w-0 flex-1 basis-60">
+        <p className="type-label text-text-primary">
+          {item.mentorName ?? t("unknownMentor")} · {t("weekly")}
+        </p>
+        <p className="type-body-sm text-text-secondary">
+          {t("weekOf", { day: dayLabel(item.day) })}
+        </p>
+        {opens ? null : (
+          <p className="type-caption text-text-muted">{t("withMentor")}</p>
+        )}
+      </div>
+      {badge ? <ReportStatusPill badge={badge} /> : null}
+      <span className="type-caption text-text-muted">
+        {t("submitted", { date: formatDateTime(item.submittedAt, locale) })}
+      </span>
+      {opens ? (
         <ChevronRight
           aria-hidden
           className="size-4 text-text-muted"
           strokeWidth={1.5}
         />
-      </Link>
-    </li>
+      ) : null}
+    </>
   );
 }
 

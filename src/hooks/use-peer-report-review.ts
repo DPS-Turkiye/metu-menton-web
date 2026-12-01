@@ -7,23 +7,27 @@ import { useState } from "react";
 import { iskurWorkspaceQueryKey } from "@/hooks/use-iskur-workspace";
 import {
   PEER_REVISION_NOTE_MAX,
-  type PeerReportKind,
   type PeerReviewedReport,
+  type PeerReviewQueueItem,
 } from "@/interfaces/peer-report-review";
 import { ToastTone } from "@/interfaces/toast";
 import { getIskurWorkspace } from "@/lib/client/iskur-workspace";
 import {
   approvePeerWeeklyReport,
-  getPeerReviewedReport,
   getPeerReviewQueue,
+  getPeerWeeklyReport,
   requestPeerWeeklyRevision,
 } from "@/lib/client/peer-report-review";
 import {
   canDecide,
   groupReviewQueue,
+  isAlreadyDecided,
+  isReadableWeek,
   isWaitingWeek,
-  peerReportHref,
+  peerWeeklyReportHref,
+  REVIEW_LIST_STATUSES,
   reviewUnits,
+  weekOfProgram,
 } from "@/lib/peer-report-review";
 import { useToast } from "@/stores/toast-store";
 import { ALL_UNITS, ReviewStatusFilter } from "@/types/peer-report-review";
@@ -31,12 +35,20 @@ import { ALL_UNITS, ReviewStatusFilter } from "@/types/peer-report-review";
 const peerReviewQueueKey = (programId: string) =>
   ["peer-report-review", programId] as const;
 
-const peerReviewedReportKey = (kind: PeerReportKind, reportId: string) =>
-  ["peer-report-review", "report", kind, reportId] as const;
+const peerWeeklyReportKey = (reportId: string) =>
+  ["peer-report-review", "week", reportId] as const;
+
+async function everySentWeek(programId: string) {
+  const lists = await Promise.all(
+    REVIEW_LIST_STATUSES.map((status) => getPeerReviewQueue(programId, status)),
+  );
+  return lists.flat();
+}
 
 /**
- * The coordinator's peer-mentor reports, grouped by İŞKUR unit as the program places its interns today. The units
- * come from the İŞKUR workspace when the program runs İŞKUR; without it, or if it fails, every report is unit-less.
+ * The coordinator's weekly summaries in every sent status, grouped by İŞKUR unit as the program places its interns
+ * today. The units come from the İŞKUR workspace when the program runs İŞKUR; without it, or if it fails, every
+ * report is unit-less.
  */
 export function usePeerReportReview(
   programId: string,
@@ -45,7 +57,7 @@ export function usePeerReportReview(
 ) {
   const queue = useQuery({
     queryKey: peerReviewQueueKey(programId),
-    queryFn: () => getPeerReviewQueue(programId),
+    queryFn: () => everySentWeek(programId),
   });
   const workspace = useQuery({
     queryKey: iskurWorkspaceQueryKey(programId),
@@ -57,8 +69,10 @@ export function usePeerReportReview(
   const items = queue.data ?? [];
   const placement = workspace.data ?? null;
   return {
-    loading: queue.isPending,
-    error: queue.error,
+    // Waiting for the units too, so the reports don't flash under "Birimi yok" before their units arrive.
+    loading: queue.isPending || (hasIskur && workspace.isPending),
+    // A failed refetch keeps the list already shown; only a list never loaded becomes the error.
+    error: queue.data ? null : queue.error,
     retry: () => void queue.refetch(),
     groups: groupReviewQueue(items, placement, { status, unitId }),
     units: reviewUnits(placement),
@@ -69,39 +83,52 @@ export function usePeerReportReview(
     setStatus,
     unitId,
     setUnitId,
-    hrefOf: (kind: PeerReportKind, reportId: string) =>
-      resolveHref(peerReportHref(programId, kind, reportId)),
+    /** The week's page, or null while it is back with its mentor and can't be opened. */
+    hrefOf: (item: PeerReviewQueueItem) =>
+      isReadableWeek(item)
+        ? resolveHref(peerWeeklyReportHref(programId, item.id))
+        : null,
   };
 }
 
-/** One sent report as the coordinator reads it, with "Onayla" and "Revizyon iste" on a weekly summary in review. */
-export function usePeerReviewedReport(
-  programId: string,
-  kind: PeerReportKind,
-  reportId: string,
-) {
+/** One weekly summary as the coordinator reads it, with "Onayla" and "Revizyon iste" while it is in review. */
+export function usePeerWeeklyReport(programId: string, reportId: string) {
   const t = useTranslations("iaCoordinator.peerReports.detail");
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const report = useQuery({
-    queryKey: peerReviewedReportKey(kind, reportId),
-    queryFn: () => getPeerReviewedReport(kind, reportId),
+    queryKey: peerWeeklyReportKey(reportId),
+    queryFn: () => getPeerWeeklyReport(reportId),
   });
   const [revising, setRevising] = useState(false);
   const [note, setNote] = useState("");
 
-  const settle = (saved: PeerReviewedReport, message: string) => {
-    queryClient.setQueryData(peerReviewedReportKey(kind, reportId), saved);
-    // The week's decision changes its daily and meeting reports too, so the whole list is read again.
+  const closeRevision = () => {
+    setRevising(false);
+    setNote("");
+  };
+  // The week's decision changes its daily and meeting reports too, so the whole list is read again.
+  const refreshList = () =>
     void queryClient.invalidateQueries({
       queryKey: peerReviewQueueKey(programId),
     });
-    setRevising(false);
-    setNote("");
+  const settle = (saved: PeerReviewedReport, message: string) => {
+    queryClient.setQueryData(peerWeeklyReportKey(reportId), saved);
+    refreshList();
+    closeRevision();
     showToast({ message, tone: ToastTone.Success });
   };
-  const failed = () =>
-    showToast({ message: t("decisionFailed"), tone: ToastTone.Error });
+  const failed = (error: unknown) => {
+    if (!isAlreadyDecided(error)) {
+      showToast({ message: t("decisionFailed"), tone: ToastTone.Error });
+      return;
+    }
+    // Retrying can only fail again, so show the decision that was made instead of the buttons.
+    void report.refetch();
+    refreshList();
+    closeRevision();
+    showToast({ message: t("alreadyDecided"), tone: ToastTone.Info });
+  };
 
   const approve = useMutation({
     mutationFn: () => approvePeerWeeklyReport(reportId),
@@ -115,20 +142,20 @@ export function usePeerReviewedReport(
   });
 
   const data = report.data ?? null;
+  const week = weekOfProgram(data, programId);
   return {
     report: data,
+    week,
+    /** Loaded, but a week of another program (or not a week): this page doesn't show it. */
+    elsewhere: data !== null && week === null,
     loading: report.isPending,
-    error: report.error,
     retry: () => void report.refetch(),
-    decidable: data ? canDecide(data) : false,
+    decidable: canDecide(week),
     busy: approve.isPending || revise.isPending,
     approve: () => approve.mutate(),
     revising,
     startRevision: () => setRevising(true),
-    cancelRevision: () => {
-      setRevising(false);
-      setNote("");
-    },
+    cancelRevision: closeRevision,
     note,
     setNote: (value: string) => setNote(value.slice(0, PEER_REVISION_NOTE_MAX)),
     noteReady: note.trim().length > 0,

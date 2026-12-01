@@ -1,11 +1,11 @@
 import { describe, vi } from "vitest";
 
-import { PeerReportKind } from "@/interfaces/peer-report-review";
+import { PeerReportStatus } from "@/interfaces/peer-reports";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
   approvePeerWeeklyReport,
-  getPeerReviewedReport,
   getPeerReviewQueue,
+  getPeerWeeklyReport,
   requestPeerWeeklyRevision,
 } from "@/lib/client/peer-report-review";
 import {
@@ -21,28 +21,25 @@ const BASE = "/api/peer-mentoring/reports/review";
 
 const calls: ClientCall[] = [
   {
-    title: "getPeerReviewQueue reads one program's sent reports",
-    call: () => getPeerReviewQueue("p 1"),
+    title:
+      "getPeerReviewQueue always names the status, since the backend defaults to in review",
+    call: () => getPeerReviewQueue("p 1", PeerReportStatus.RevisionRequested),
     method: "get",
-    args: [BASE, { params: { programId: "p 1" } }],
+    args: [
+      BASE,
+      {
+        params: {
+          programId: "p 1",
+          status: PeerReportStatus.RevisionRequested,
+        },
+      },
+    ],
   },
   {
-    title: "getPeerReviewedReport reads a meeting report, escaping its id",
-    call: () => getPeerReviewedReport(PeerReportKind.Meeting, "r/1"),
+    title: "getPeerWeeklyReport reads a weekly summary, escaping its id",
+    call: () => getPeerWeeklyReport("w/1"),
     method: "get",
-    args: [`${BASE}/meetings/r%2F1`],
-  },
-  {
-    title: "getPeerReviewedReport reads a daily report",
-    call: () => getPeerReviewedReport(PeerReportKind.Daily, "d1"),
-    method: "get",
-    args: [`${BASE}/days/d1`],
-  },
-  {
-    title: "getPeerReviewedReport reads a weekly summary",
-    call: () => getPeerReviewedReport(PeerReportKind.Weekly, "w1"),
-    method: "get",
-    args: [`${BASE}/weeks/w1`],
+    args: [`${BASE}/weeks/w%2F1`],
   },
   {
     title: "approvePeerWeeklyReport approves the week, naming nobody",

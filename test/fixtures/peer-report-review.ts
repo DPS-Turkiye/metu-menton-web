@@ -4,10 +4,6 @@ import {
   type PeerReviewQueueItem,
 } from "@/interfaces/peer-report-review";
 import { PeerReportStatus } from "@/interfaces/peer-reports";
-import {
-  completePeerMeetingReportFixture,
-  peerDailyReportFixture,
-} from "@test/fixtures/peer-reports";
 import { weeklyReport } from "@test/fixtures/peer-weekly-report";
 
 export const REVIEW_PROGRAM = "p1";
@@ -33,38 +29,27 @@ export function reviewQueueItem(
   };
 }
 
-/** A sent report of `kind` as the coordinator reads it; only that kind's body is set. */
+/** Ayşe's weekly summary as the coordinator reads it, in `status`. */
 export function reviewedReport(
-  kind: PeerReportKind,
   status = PeerReportStatus.InReview,
+  overrides: Partial<PeerReviewedReport> = {},
 ): PeerReviewedReport {
-  const sent = { status, editable: false, submittedAt: "2026-11-16T09:00:00Z" };
   return {
-    kind,
+    kind: PeerReportKind.Weekly,
     id: WEEKLY_ID,
     programId: REVIEW_PROGRAM,
     mentor: { id: "u-leader", fullName: "Ayşe Yıldız" },
-    meeting:
-      kind === PeerReportKind.Meeting
-        ? completePeerMeetingReportFixture({ id: "meeting-report-1", ...sent })
-        : null,
-    daily:
-      kind === PeerReportKind.Daily
-        ? peerDailyReportFixture({
-            id: "daily-1",
-            ...sent,
-            didToday: "İki görüşme yaptım.",
-          })
-        : null,
-    weekly:
-      kind === PeerReportKind.Weekly
-        ? weeklyReport({
-            id: WEEKLY_ID,
-            ...sent,
-            needsObserved: "Staj başvurusu kaygısı.",
-            growth: "Açık uçlu sorular sordum.",
-            nextWeekPlan: "Takip görüşmeleri.",
-          })
-        : null,
+    meeting: null,
+    daily: null,
+    weekly: weeklyReport({
+      id: WEEKLY_ID,
+      status,
+      editable: false,
+      submittedAt: "2026-11-16T09:00:00Z",
+      needsObserved: "Staj başvurusu kaygısı.",
+      growth: "Açık uçlu sorular sordum.",
+      nextWeekPlan: "Takip görüşmeleri.",
+    }),
+    ...overrides,
   };
 }

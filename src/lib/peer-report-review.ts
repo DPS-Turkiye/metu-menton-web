@@ -1,10 +1,13 @@
 import type { IskurWorkspace } from "@/interfaces/iskur-workspace";
-import {
-  PeerReportKind,
-  type PeerReviewedReport,
-  type PeerReviewQueueItem,
+import type {
+  PeerReviewedReport,
+  PeerReviewQueueItem,
 } from "@/interfaces/peer-report-review";
-import { PeerReportStatus } from "@/interfaces/peer-reports";
+import {
+  PeerReportStatus,
+  type PeerWeeklyReport,
+} from "@/interfaces/peer-reports";
+import { ClientApiError } from "@/lib/client/api";
 import {
   ALL_UNITS,
   ReviewStatusFilter,
@@ -12,30 +15,22 @@ import {
   type ReviewUnitGroup,
 } from "@/types/peer-report-review";
 
-/** The kind as the report's URL writes it: /peer-reports/weekly/<id>. */
-const SLUG_OF_KIND: Record<PeerReportKind, string> = {
-  [PeerReportKind.Meeting]: "meeting",
-  [PeerReportKind.Daily]: "daily",
-  [PeerReportKind.Weekly]: "weekly",
-};
-
-export function kindFromSlug(slug: string): PeerReportKind | null {
-  const kind = Object.values(PeerReportKind).find(
-    (candidate) => SLUG_OF_KIND[candidate] === slug,
-  );
-  return kind ?? null;
-}
+/**
+ * The statuses a sent weekly summary can show. The backend lists one status per call (in review when none is
+ * given), so the list asks for each and joins them.
+ */
+export const REVIEW_LIST_STATUSES = [
+  PeerReportStatus.InReview,
+  PeerReportStatus.Approved,
+  PeerReportStatus.RevisionRequested,
+] as const;
 
 export function peerReportsHref(programId: string) {
   return `/coordinator/programs/${encodeURIComponent(programId)}/peer-reports`;
 }
 
-export function peerReportHref(
-  programId: string,
-  kind: PeerReportKind,
-  reportId: string,
-) {
-  return `${peerReportsHref(programId)}/${SLUG_OF_KIND[kind]}/${encodeURIComponent(reportId)}`;
+export function peerWeeklyReportHref(programId: string, reportId: string) {
+  return `${peerReportsHref(programId)}/weekly/${encodeURIComponent(reportId)}`;
 }
 
 type PlacedUnit = ReviewUnit & { sortOrder: number };
@@ -70,10 +65,15 @@ function waitingCount(items: PeerReviewQueueItem[]) {
 
 /** A weekly summary nobody decided on yet: the only report a coordinator approves or sends back. */
 export function isWaitingWeek(item: PeerReviewQueueItem) {
-  return (
-    item.kind === PeerReportKind.Weekly &&
-    item.status === PeerReportStatus.InReview
-  );
+  return item.status === PeerReportStatus.InReview;
+}
+
+/**
+ * Whether the coordinator can open the week. One sent back is the mentor's again: the backend answers 404 for it
+ * until the mentor sends it anew.
+ */
+export function isReadableWeek(item: PeerReviewQueueItem) {
+  return item.status !== PeerReportStatus.RevisionRequested;
 }
 
 /**
@@ -119,54 +119,24 @@ export function reviewUnits(workspace: IskurWorkspace | null): ReviewUnit[] {
     .map(({ id, name }) => ({ id, name }));
 }
 
-/** Whether the coordinator can still decide on this report: a weekly summary that is in review. */
-export function canDecide(report: PeerReviewedReport) {
-  return (
-    report.kind === PeerReportKind.Weekly &&
-    report.weekly?.status === PeerReportStatus.InReview
-  );
+/**
+ * The week, if it belongs to the program whose frame shows it. A coordinator of two programs could otherwise open
+ * one program's report inside the other's page.
+ */
+export function weekOfProgram(
+  report: PeerReviewedReport | null,
+  programId: string,
+) {
+  if (!report?.weekly || report.programId !== programId) return null;
+  return report.weekly;
 }
 
-export type ReviewedFacts = {
-  status: PeerReportStatus | null;
-  day: string | null;
-  submittedAt: string | null;
-  revisionNote: string | null;
-};
+/** Whether the coordinator can still decide on the week: only while it is in review. */
+export function canDecide(week: PeerWeeklyReport | null) {
+  return week?.status === PeerReportStatus.InReview;
+}
 
-const NO_FACTS: ReviewedFacts = {
-  status: null,
-  day: null,
-  submittedAt: null,
-  revisionNote: null,
-};
-
-/** What the header shows for any kind: the body that is set gives its status, day, sending time and note. */
-export function reviewedFacts(report: PeerReviewedReport): ReviewedFacts {
-  const { meeting, daily, weekly } = report;
-  if (report.kind === PeerReportKind.Meeting && meeting) {
-    return {
-      status: meeting.status,
-      day: meeting.scheduledAt,
-      submittedAt: meeting.submittedAt,
-      revisionNote: meeting.revisionNote,
-    };
-  }
-  if (report.kind === PeerReportKind.Daily && daily) {
-    return {
-      status: daily.status,
-      day: daily.date,
-      submittedAt: daily.submittedAt,
-      revisionNote: daily.revisionNote,
-    };
-  }
-  if (report.kind === PeerReportKind.Weekly && weekly) {
-    return {
-      status: weekly.status,
-      day: weekly.weekStart,
-      submittedAt: weekly.submittedAt,
-      revisionNote: weekly.revisionNote,
-    };
-  }
-  return NO_FACTS;
+/** A 409 on a decision: another coordinator, or the seven-day auto approval, decided the week first. */
+export function isAlreadyDecided(error: unknown) {
+  return error instanceof ClientApiError && error.status === 409;
 }

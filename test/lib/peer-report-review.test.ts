@@ -1,17 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { PeerReportKind } from "@/interfaces/peer-report-review";
 import { PeerReportStatus } from "@/interfaces/peer-reports";
+import { ClientApiError } from "@/lib/client/api";
 import {
   canDecide,
   groupReviewQueue,
+  isAlreadyDecided,
+  isReadableWeek,
   isWaitingWeek,
-  kindFromSlug,
-  peerReportHref,
   peerReportsHref,
-  reviewedFacts,
+  peerWeeklyReportHref,
+  REVIEW_LIST_STATUSES,
   reviewUnits,
   unitsByMentor,
+  weekOfProgram,
 } from "@/lib/peer-report-review";
 import { ALL_UNITS, ReviewStatusFilter } from "@/types/peer-report-review";
 import { iskurWorkspace } from "@test/fixtures/iskur-workspace";
@@ -56,17 +58,23 @@ function never(): never {
   throw new Error("fixture has a person");
 }
 
-describe("kind slugs and links", () => {
-  it("round-trips each kind through its URL slug and refuses others", () => {
-    expect(kindFromSlug("weekly")).toBe(PeerReportKind.Weekly);
-    expect(kindFromSlug("daily")).toBe(PeerReportKind.Daily);
-    expect(kindFromSlug("meeting")).toBe(PeerReportKind.Meeting);
-    expect(kindFromSlug("WEEKLY")).toBeNull();
+describe("links and statuses", () => {
+  it("links a weekly summary under the program, escaping both ids", () => {
     expect(peerReportsHref("p 1")).toBe(
       "/coordinator/programs/p%201/peer-reports",
     );
-    expect(peerReportHref("p1", PeerReportKind.Daily, "r/1")).toBe(
-      "/coordinator/programs/p1/peer-reports/daily/r%2F1",
+    expect(peerWeeklyReportHref("p1", "r/1")).toBe(
+      "/coordinator/programs/p1/peer-reports/weekly/r%2F1",
+    );
+  });
+
+  it("asks for every status a sent week can show", () => {
+    expect([...REVIEW_LIST_STATUSES].sort()).toEqual(
+      [
+        PeerReportStatus.Approved,
+        PeerReportStatus.InReview,
+        PeerReportStatus.RevisionRequested,
+      ].sort(),
     );
   });
 });
@@ -86,9 +94,8 @@ describe("groupReviewQueue", () => {
     reviewQueueItem(),
     reviewQueueItem({
       id: "d1",
-      kind: PeerReportKind.Daily,
-      day: "2026-11-12",
-      submittedAt: "2026-11-12T18:00:00Z",
+      day: "2026-11-02",
+      submittedAt: "2026-11-09T18:00:00Z",
       status: PeerReportStatus.Approved,
     }),
     reviewQueueItem({ id: "w2", mentorId: "u-can", mentorName: "Can" }),
@@ -154,40 +161,45 @@ describe("reviewUnits", () => {
 });
 
 describe("decisions", () => {
-  it("only a weekly summary in review waits for and takes a decision", () => {
+  it("only a week in review waits for and takes a decision", () => {
     expect(isWaitingWeek(reviewQueueItem())).toBe(true);
-    expect(isWaitingWeek(reviewQueueItem({ kind: PeerReportKind.Daily }))).toBe(
+    expect(
+      isWaitingWeek(reviewQueueItem({ status: PeerReportStatus.Approved })),
+    ).toBe(false);
+    expect(canDecide(reviewedReport().weekly)).toBe(true);
+    expect(canDecide(reviewedReport(PeerReportStatus.Approved).weekly)).toBe(
       false,
     );
-    expect(canDecide(reviewedReport(PeerReportKind.Weekly))).toBe(true);
+    expect(canDecide(null)).toBe(false);
+  });
+
+  it("keeps a week sent back closed until its mentor sends it again", () => {
+    expect(isReadableWeek(reviewQueueItem())).toBe(true);
     expect(
-      canDecide(
-        reviewedReport(PeerReportKind.Weekly, PeerReportStatus.Approved),
+      isReadableWeek(reviewQueueItem({ status: PeerReportStatus.Approved })),
+    ).toBe(true);
+    expect(
+      isReadableWeek(
+        reviewQueueItem({ status: PeerReportStatus.RevisionRequested }),
       ),
     ).toBe(false);
-    expect(canDecide(reviewedReport(PeerReportKind.Daily))).toBe(false);
+  });
+
+  it("reads only a 409 as decided by someone else", () => {
+    expect(isAlreadyDecided(new ClientApiError("Conflict", 409))).toBe(true);
+    expect(isAlreadyDecided(new ClientApiError("Down", 500))).toBe(false);
+    expect(isAlreadyDecided(new Error("x"))).toBe(false);
   });
 });
 
-describe("reviewedFacts", () => {
-  it("reads the status, day and sending time of whichever body is set", () => {
-    expect(reviewedFacts(reviewedReport(PeerReportKind.Weekly))).toMatchObject({
-      status: PeerReportStatus.InReview,
-      day: "2026-11-09",
-      submittedAt: "2026-11-16T09:00:00Z",
-    });
-    expect(reviewedFacts(reviewedReport(PeerReportKind.Daily)).day).toBe(
-      "2026-11-12",
+describe("weekOfProgram", () => {
+  it("gives the week only inside its own program", () => {
+    const report = reviewedReport();
+    expect(weekOfProgram(report, report.programId)).toBe(report.weekly);
+    expect(weekOfProgram(report, "other-program")).toBeNull();
+    expect(weekOfProgram({ ...report, weekly: null }, report.programId)).toBe(
+      null,
     );
-    const meeting = reviewedReport(PeerReportKind.Meeting);
-    expect(reviewedFacts(meeting).day).toBe(meeting.meeting?.scheduledAt);
-    expect(
-      reviewedFacts({ ...reviewedReport(PeerReportKind.Weekly), weekly: null }),
-    ).toEqual({
-      status: null,
-      day: null,
-      submittedAt: null,
-      revisionNote: null,
-    });
+    expect(weekOfProgram(null, report.programId)).toBeNull();
   });
 });

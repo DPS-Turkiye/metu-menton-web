@@ -13,8 +13,8 @@ export enum PeerReportKind {
 }
 
 /**
- * One sent report in the coordinator's review list. `day` is the meeting's day, the report's day or the week's Monday;
- * the mentee and the support flag come with meeting reports only.
+ * One sent report in the coordinator's review list. The backend lists weekly summaries only today, so `day` is the
+ * week's Monday and the mentee and the support flag (meeting reports' fields) are null.
  */
 export type PeerReviewQueueItem = {
   kind: PeerReportKind;
