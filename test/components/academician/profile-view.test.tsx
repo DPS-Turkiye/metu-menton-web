@@ -327,4 +327,172 @@ describe("AcademicianProfileView", () => {
     ).toBeVisible();
     expect(screen.queryByRole("button", { name: "Kaydet" })).toBeNull();
   });
+
+  describe("#91 follow-ups", () => {
+    it.each([
+      ["topic", "Konu 1", "Konu başlığı"],
+      ["course", "Ders 1", "Ders kodu"],
+    ])(
+      "keeps focus in a %s field when the page re-renders before the first edit",
+      async (_kind, row, label) => {
+        let arrive: (record: InstitutionRecord) => void = () => undefined;
+        vi.mocked(fetchInstitutionRecord).mockReturnValue(
+          new Promise((resolve) => {
+            arrive = resolve;
+          }),
+        );
+        vi.mocked(getOfficeHoursProfileSettings).mockResolvedValue(
+          officeHoursProfile({
+            details: {
+              ...SAVED.details,
+              courses: [{ code: "CENG 140", name: "C Programlama" }],
+            },
+          }),
+        );
+        const user = userEvent.setup();
+        renderWithQueryClient(<AcademicianProfileView />);
+        const field = within(
+          await screen.findByRole("listitem", { name: row }),
+        ).getByLabelText(label);
+        await user.click(field);
+        expect(field).toHaveFocus();
+
+        // ODTÜ's record arriving re-renders the hook while nothing has been edited yet.
+        arrive(RECORD);
+        expect(await screen.findByText("Ayşe Yılmaz")).toBeVisible();
+        expect(field).toBeInTheDocument();
+        expect(field).toHaveFocus();
+      },
+    );
+
+    it("marks only the broken topic and course rows as invalid, pointing at their message", async () => {
+      vi.mocked(getOfficeHoursProfileSettings).mockResolvedValue(
+        officeHoursProfile({
+          details: {
+            ...SAVED.details,
+            courses: [{ code: "CENG 140", name: "C Programlama" }],
+          },
+        }),
+      );
+      const user = userEvent.setup();
+      renderWithQueryClient(<AcademicianProfileView />);
+      await user.click(
+        await screen.findByRole("button", { name: "Konu ekle" }),
+      );
+      await user.type(
+        within(screen.getByRole("listitem", { name: "Konu 2" })).getByLabelText(
+          "Kısa açıklama (isteğe bağlı)",
+        ),
+        "Başlıksız",
+      );
+      await user.click(screen.getByRole("button", { name: "Ders ekle" }));
+      await user.type(
+        within(screen.getByRole("listitem", { name: "Ders 2" })).getByLabelText(
+          "Ders kodu",
+        ),
+        "CENG 111",
+      );
+      await user.click(saveButton());
+
+      const badTopic = within(
+        screen.getByRole("listitem", { name: "Konu 2" }),
+      ).getByLabelText("Konu başlığı");
+      expect(badTopic).toHaveAttribute("aria-invalid", "true");
+      expect(badTopic).toHaveAccessibleDescription(
+        "Konu başlığını yaz ya da satırı kaldır.",
+      );
+      const badCourse = within(
+        screen.getByRole("listitem", { name: "Ders 2" }),
+      ).getByLabelText("Ders adı");
+      expect(badCourse).toHaveAttribute("aria-invalid", "true");
+      expect(badCourse).toHaveAccessibleDescription(
+        "Ders kodunu ve adını birlikte yaz ya da satırı kaldır.",
+      );
+      for (const [row, label] of [
+        ["Konu 1", "Konu başlığı"],
+        ["Ders 1", "Ders kodu"],
+      ] as const) {
+        const fine = within(
+          screen.getByRole("listitem", { name: row }),
+        ).getByLabelText(label);
+        expect(fine).not.toHaveAttribute("aria-invalid");
+        expect(fine).not.toHaveAttribute("aria-describedby");
+      }
+      expect(saveOfficeHoursProfileSettings).not.toHaveBeenCalled();
+    });
+
+    it("counts a typed tag as an unsaved change", async () => {
+      const user = userEvent.setup();
+      renderWithQueryClient(<AcademicianProfileView />);
+      const box = await screen.findByLabelText("Uzmanlık etiketleri");
+      expect(saveButton()).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Vazgeç" })).toBeDisabled();
+
+      await user.type(box, "   ");
+      expect(saveButton()).toBeDisabled();
+      await user.type(box, "Veri");
+      expect(saveButton()).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Vazgeç" })).toBeEnabled();
+    });
+
+    it("saves a typed tag with the rest, and stops on one that can't be added", async () => {
+      const user = userEvent.setup();
+      renderWithQueryClient(<AcademicianProfileView />);
+      const box = await screen.findByLabelText("Uzmanlık etiketleri");
+      await user.type(box, "ml");
+      await user.click(saveButton());
+      expect(screen.getByText("Bu etiket zaten ekli.")).toBeVisible();
+      expect(box).toHaveValue("ml");
+      expect(saveOfficeHoursProfileSettings).not.toHaveBeenCalled();
+
+      await user.clear(box);
+      await user.type(box, "Veri bilimi");
+      await user.click(saveButton());
+      expect(saveOfficeHoursProfileSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          details: expect.objectContaining({
+            expertise: ["ML", "Veri bilimi"],
+          }),
+        }),
+      );
+      expect(
+        await screen.findByText("Profil bilgilerin kaydedildi."),
+      ).toBeVisible();
+      expect(box).toHaveValue("");
+    });
+
+    it("keeps the typed tag on screen when the save fails", async () => {
+      vi.mocked(saveOfficeHoursProfileSettings).mockRejectedValue(
+        new ClientApiError("Bad request", 400),
+      );
+      const user = userEvent.setup();
+      renderWithQueryClient(<AcademicianProfileView />);
+      await user.type(
+        await screen.findByLabelText("Uzmanlık etiketleri"),
+        "Veri bilimi",
+      );
+      await user.click(saveButton());
+      expect(
+        await screen.findByText("Kaydedilemedi. Tekrar dene."),
+      ).toBeVisible();
+      expect(
+        within(
+          screen.getByRole("list", { name: "Eklenen etiketler" }),
+        ).getByText("Veri bilimi"),
+      ).toBeVisible();
+    });
+
+    it("clears the typed tag and its message on Vazgeç", async () => {
+      const user = userEvent.setup();
+      renderWithQueryClient(<AcademicianProfileView />);
+      const box = await screen.findByLabelText("Uzmanlık etiketleri");
+      await user.type(box, "ML{Enter}");
+      expect(screen.getByText("Bu etiket zaten ekli.")).toBeVisible();
+
+      await user.click(screen.getByRole("button", { name: "Vazgeç" }));
+      expect(box).toHaveValue("");
+      expect(screen.queryByText("Bu etiket zaten ekli.")).toBeNull();
+      expect(saveButton()).toBeDisabled();
+    });
+  });
 });

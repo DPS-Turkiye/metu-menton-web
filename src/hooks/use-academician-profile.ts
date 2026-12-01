@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState, type SubmitEvent } from "react";
+import { useMemo, useState, type SubmitEvent } from "react";
 
 import { useInstitutionRecord } from "@/hooks/use-institution-record";
 import {
@@ -20,6 +20,7 @@ import {
   toProfileForm,
   toProfilePayload,
   validateProfileForm,
+  withDraftTag,
 } from "@/lib/academician-profile";
 import {
   getOfficeHoursProfileSettings,
@@ -85,7 +86,13 @@ export function useAcademicianProfile() {
   const [errors, setErrors] = useState<AcademicianProfileErrors>(NO_ERRORS);
   const [tagDraft, setTagDraft] = useState("");
   const [tagProblem, setTagProblem] = useState<ProfileTagError | null>(null);
-  const form = edits ?? (settings.data ? toProfileForm(settings.data) : null);
+  // Built once per loaded profile: toProfileForm gives each topic and course row a new key, and a new key on every
+  // render would remount the row the person is typing in and lose their focus.
+  const base = useMemo(
+    () => (settings.data ? toProfileForm(settings.data) : null),
+    [settings.data],
+  );
+  const form = edits ?? base;
 
   const save = useMutation({
     mutationFn: (profile: OfficeHoursProfile) =>
@@ -102,7 +109,10 @@ export function useAcademicianProfile() {
   const edit = (
     next: (current: AcademicianProfileForm) => AcademicianProfileForm,
   ) => {
-    if (form) setEdits(next(form));
+    setEdits((previous) => {
+      const current = previous ?? base;
+      return current ? next(current) : previous;
+    });
   };
 
   const setField = (field: ProfileTextField, value: string) => {
@@ -162,13 +172,27 @@ export function useAcademicianProfile() {
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
     if (!form) return;
-    const next = validateProfileForm(form);
+    // A tag typed but not added yet is part of what they meant to save; state updates land after this call, so
+    // the form to send is built here.
+    const drafted = withDraftTag(form, tagDraft);
+    if (drafted.problem) {
+      setTagProblem(drafted.problem);
+      showToast({ message: t("fixErrors"), tone: ToastTone.Error });
+      return;
+    }
+    const next = validateProfileForm(drafted.form);
     setErrors(next);
     if (hasProfileErrors(next)) {
       showToast({ message: t("fixErrors"), tone: ToastTone.Error });
       return;
     }
-    save.mutate(toProfilePayload(form));
+    if (drafted.form !== form) {
+      // Kept in the edits so a failed save still shows the tag.
+      setEdits(drafted.form);
+      setTagDraft("");
+      setTagProblem(null);
+    }
+    save.mutate(toProfilePayload(drafted.form));
   };
 
   const limits = OFFICE_HOURS_PROFILE_LIMITS;
@@ -225,9 +249,11 @@ export function useAcademicianProfile() {
     discard: () => {
       setEdits(null);
       setErrors(NO_ERRORS);
+      setTagDraft("");
+      setTagProblem(null);
     },
     isSaving: save.isPending,
-    isDirty: edits !== null,
+    isDirty: edits !== null || tagDraft.trim() !== "",
     settingsLoading: settings.isLoading,
     settingsError: settings.error,
     retrySettings: () => void settings.refetch(),
