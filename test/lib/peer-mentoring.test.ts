@@ -12,6 +12,7 @@ import {
 } from "@/interfaces/peer-mentoring";
 import type { ProfileCompletionCategory } from "@/interfaces/student-profile-completion";
 import { TrainingState } from "@/interfaces/training";
+import { PROFILE_COMPLETION_CATEGORIES } from "@/lib/client/fixtures/student-profile-completion";
 import {
   canWithdrawPeerRequest,
   chosenSubtopics,
@@ -25,6 +26,7 @@ import {
   iskurHomeMode,
   latestGateAward,
   levelsFor,
+  matchesPeerSearch,
   mentorshipSince,
   nextSessionsByRequest,
   offeredSubTopics,
@@ -45,6 +47,7 @@ import {
   toExperienceForm,
   weeklyHours,
 } from "@/lib/peer-mentoring";
+import { peerTopicNames } from "@/lib/server/peer-topic-names";
 import enIskur from "@/messages/ia/iskur/en.json";
 import trIskur from "@/messages/ia/iskur/tr.json";
 import {
@@ -328,28 +331,94 @@ describe("chosenSubtopics", () => {
 });
 
 describe("splitRecommended", () => {
-  const mentors = ["a", "b", "c", "d", "e"].map((mentorId) => ({ mentorId }));
-  const withReason = (mentor: { mentorId: string }) => mentor.mentorId !== "b";
+  const mentor = (mentorId: string, shared = 0, availableThisWeek = false) => ({
+    mentorId,
+    shared,
+    availableThisWeek,
+  });
+  const ids = (mentors: { mentorId: string }[]) =>
+    mentors.map((item) => item.mentorId);
+  const withReason = (item: { mentorId: string }) => item.mentorId !== "b";
+  const shared = (item: { shared: number }) => item.shared;
 
-  it("recommends the first three mentors with a reason and lists everyone else", () => {
+  it("recommends by shared interests, then a free hour this week, then the given order, three at most", () => {
+    const mentors = [
+      mentor("a", 1),
+      mentor("b", 5, true),
+      mentor("c", 1, true),
+      mentor("d", 2),
+      mentor("e", 1),
+      mentor("f", 1, true),
+    ];
     const { recommended, others } = splitRecommended(
       mentors,
       withReason,
+      shared,
       false,
     );
-    expect(recommended.map((mentor) => mentor.mentorId)).toEqual([
-      "a",
-      "c",
-      "d",
-    ]);
-    expect(others.map((mentor) => mentor.mentorId)).toEqual(["b", "e"]);
+    expect(ids(recommended)).toEqual(["d", "c", "f"]);
+    expect(ids(others)).toEqual(["a", "b", "e"]);
+  });
+
+  it("keeps the given order among equals", () => {
+    const mentors = ["c", "a", "d"].map((id) => mentor(id));
+    expect(
+      ids(splitRecommended(mentors, withReason, shared, false).recommended),
+    ).toEqual(["c", "a", "d"]);
   });
 
   it("treats every mentor as a search result while the student filters", () => {
-    expect(splitRecommended(mentors, withReason, true)).toEqual({
+    const mentors = [mentor("a"), mentor("d", 2)];
+    expect(splitRecommended(mentors, withReason, shared, true)).toEqual({
       recommended: [],
       others: mentors,
     });
+  });
+});
+
+describe("matchesPeerSearch", () => {
+  const mentor = {
+    fullName: "Işıl Demir",
+    department: "İktisat",
+    helpWith: "Ders denkliği konuşabiliriz.",
+    categories: [PeerTopicCategory.CareerInternship],
+    subTopics: ["interview-preparation", "fixture-clubs", "Serbest konu"],
+  };
+  const found = (query: string) =>
+    matchesPeerSearch(
+      mentor,
+      query,
+      peerTopicNames(),
+      PROFILE_COMPLETION_CATEGORIES,
+    );
+
+  it.each([
+    "ışıl",
+    "IŞIL",
+    "işil",
+    "IKTISAT",
+    "denkliği",
+    " ",
+    "kariyer",
+    "career",
+    "mülakat",
+    "Interview",
+  ])("finds the mentor by “%s”", (query) => {
+    expect(found(query)).toBe(true);
+  });
+
+  it.each([
+    ["a topic they do not offer", "kampüs"],
+    ["a sub-topic of a topic that is not on their card", "toplulukları"],
+    ["a sub-topic's id", "interview-prep"],
+  ])("does not find them by %s", (_what, query) => {
+    expect(found(query)).toBe(false);
+  });
+
+  it("finds a mentor without a department", () => {
+    expect(
+      matchesPeerSearch({ ...mentor, department: null }, "ışıl", {}, []),
+    ).toBe(true);
   });
 });
 
@@ -474,11 +543,7 @@ describe("sub-topic helpers", () => {
         (sub) => sub.id,
       ),
     ).toEqual(["exchange", "shared"]);
-    expect(subTopicOptions(catalogue, null).map((sub) => sub.id)).toEqual([
-      "cv",
-      "shared",
-      "exchange",
-    ]);
+    expect(subTopicOptions(catalogue, null)).toEqual([]);
     expect(subTopicOptions(catalogue, PeerTopicCategory.CampusLife)).toEqual(
       [],
     );

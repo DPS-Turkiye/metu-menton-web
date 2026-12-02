@@ -22,6 +22,13 @@ const STUDENT: PeerMentoringPerson = {
   department: "Bilgisayar Mühendisliği",
 };
 
+export const PEER_MENTOR_SUBTOPICS: Record<string, string[]> = {
+  "fixture-peer-1": ["fixture-cv", "fixture-code"],
+  "fixture-peer-2": ["fixture-exchange"],
+  "fixture-peer-3": ["fixture-project"],
+  "fixture-peer-4": ["fixture-clubs", "fixture-time"],
+};
+
 export const PEER_MENTORS_FIXTURE: PeerMentorCard[] = [
   {
     mentorId: "fixture-peer-1",
@@ -32,6 +39,7 @@ export const PEER_MENTORS_FIXTURE: PeerMentorCard[] = [
       PeerTopicCategory.CareerInternship,
       PeerTopicCategory.TechnicalDigital,
     ],
+    subTopics: PEER_MENTOR_SUBTOPICS["fixture-peer-1"] ?? [],
     helpWith:
       "Yazılım stajı başvuruları, CV ve teknik mülakatlara hazırlık konusunda yardımcı olabilirim.",
     recommendationReasons: ["Bu derste güçlü: CENG 242", "Aynı bölüm"],
@@ -56,6 +64,7 @@ export const PEER_MENTORS_FIXTURE: PeerMentorCard[] = [
       PeerTopicCategory.International,
       PeerTopicCategory.AcademicDevelopment,
     ],
+    subTopics: PEER_MENTOR_SUBTOPICS["fixture-peer-2"] ?? [],
     helpWith:
       "Erasmus başvurusu, ders denkliği ve yurt dışında bir dönem geçirmek üzerine konuşabiliriz.",
     recommendationReasons: ["Yurt dışı deneyimi var"],
@@ -73,6 +82,7 @@ export const PEER_MENTORS_FIXTURE: PeerMentorCard[] = [
       PeerTopicCategory.Entrepreneurship,
       PeerTopicCategory.ResearchAcademicCareer,
     ],
+    subTopics: PEER_MENTOR_SUBTOPICS["fixture-peer-3"] ?? [],
     helpWith:
       "Bir proje fikrini prototipe çevirmek ve lisans araştırma projelerine katılmak konusunda deneyimimi paylaşırım.",
     recommendationReasons: ["Benzer bir projede çalıştı"],
@@ -90,6 +100,7 @@ export const PEER_MENTORS_FIXTURE: PeerMentorCard[] = [
       PeerTopicCategory.CampusLife,
       PeerTopicCategory.PersonalProfessional,
     ],
+    subTopics: PEER_MENTOR_SUBTOPICS["fixture-peer-4"] ?? [],
     helpWith:
       "Kampüse uyum, zaman yönetimi ve kulüplerde sorumluluk almak konusunda yanındayım.",
     recommendationReasons: [],
@@ -122,13 +133,6 @@ let requests: PeerMentoringRequest[] = structuredClone(INITIAL_REQUESTS);
 let nextRequest = 1;
 
 /** The catalogue sub-topics each fixture mentor offers (ids from the profile-completion catalogue). */
-export const PEER_MENTOR_SUBTOPICS: Record<string, string[]> = {
-  "fixture-peer-1": ["fixture-cv", "fixture-code"],
-  "fixture-peer-2": ["fixture-exchange"],
-  "fixture-peer-3": ["fixture-project"],
-  "fixture-peer-4": ["fixture-clubs", "fixture-time"],
-};
-
 export function peerMentorsFixture({
   category,
   query,

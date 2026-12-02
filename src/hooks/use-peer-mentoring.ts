@@ -40,6 +40,7 @@ import {
   CLOSED_PEER_REQUEST_STATUSES,
   filterableCategories,
   hasPeerMentorBadge,
+  matchesPeerSearch,
   offeredSubTopics,
   OPEN_PEER_REQUEST_STATUSES,
   PEER_MENTORING_SIDE_PARAM,
@@ -57,7 +58,11 @@ import {
 } from "@/lib/peer-mentoring";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
-import { PeerRequestAvailability, PeerTakeTab } from "@/types/iskur-student";
+import {
+  PeerRequestAvailability,
+  PeerTakeTab,
+  type PeerTopicNames,
+} from "@/types/iskur-student";
 
 export const PEER_MENTORS_QUERY_KEY = ["peer-mentors"] as const;
 export const PEER_MENTOR_QUERY_KEY = ["peer-mentor"] as const;
@@ -139,6 +144,9 @@ function usePeerMentorContext() {
     [requests.data],
   );
   return {
+    /** How many of the student's interests the mentor covers. */
+    sharedCountOf: (mentor: PeerMentorCard) =>
+      sharedInterests(mentor.categories, interests).length,
     reasonsOf: (mentor: PeerMentorCard) => {
       const shared = sharedInterests(mentor.categories, interests);
       return [
@@ -162,27 +170,17 @@ function usePeerMentorContext() {
 }
 
 /** Keşfet: the active categories with their mentor counts, the recommended mentors, and the filtered list. */
-export function usePeerMentorDirectory() {
+export function usePeerMentorDirectory(topicNames: PeerTopicNames) {
   const [category, setCategoryState] = useState<PeerTopicCategory | null>(null);
   const [subTopic, setSubTopic] = useState<string | null>(null);
   const [availableThisWeek, setAvailableThisWeek] = useState(false);
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query.trim());
+  const filters = { category, subTopic, availableThisWeek };
   const mentors = useQuery({
-    queryKey: [
-      ...PEER_MENTORS_QUERY_KEY,
-      category,
-      deferredQuery,
-      subTopic,
-      availableThisWeek,
-    ],
-    queryFn: () =>
-      getPeerMentors({
-        category,
-        query: deferredQuery,
-        subTopic,
-        availableThisWeek,
-      }),
+    queryKey: [...PEER_MENTORS_QUERY_KEY, filters],
+    // The text is searched here: only the web knows the topics' names.
+    queryFn: () => getPeerMentors({ ...filters, query: "" }),
   });
   const catalogue = useQuery({
     queryKey: PROFILE_COMPLETION_CATEGORIES_QUERY_KEY,
@@ -198,23 +196,20 @@ export function usePeerMentorDirectory() {
     deferredQuery !== "" ||
     subTopic != null ||
     availableThisWeek;
+  const listed = mentors.data?.filter((mentor) =>
+    matchesPeerSearch(mentor, deferredQuery, topicNames, catalogue.data ?? []),
+  );
   const split = splitRecommended(
-    mentors.data ?? [],
+    listed ?? [],
     (mentor) => context.reasonsOf(mentor).length > 0,
+    context.sharedCountOf,
     filtered,
   );
 
-  /** A sub-topic outside the newly chosen category no longer applies. */
+  /** Each category has its own sub-topics, so another one's no longer applies. */
   const setCategory = (next: PeerTopicCategory | null) => {
     setCategoryState(next);
-    if (
-      subTopic != null &&
-      !subTopicOptions(catalogue.data ?? [], next).some(
-        (option) => option.id === subTopic,
-      )
-    ) {
-      setSubTopic(null);
-    }
+    setSubTopic(null);
   };
 
   /** How many mentors offer the category; undefined until the counts load. */
@@ -238,7 +233,15 @@ export function usePeerMentorDirectory() {
     toggleAvailableThisWeek: () => setAvailableThisWeek((current) => !current),
     query,
     setQuery,
+    clear: () => {
+      setCategory(null);
+      setAvailableThisWeek(false);
+      setQuery("");
+    },
+    /** Something is chosen or typed, so there is something to clear. */
+    clearable: filtered || query !== "",
     mentors,
+    listed,
     filtered,
     recommended: split.recommended,
     others: split.others,
