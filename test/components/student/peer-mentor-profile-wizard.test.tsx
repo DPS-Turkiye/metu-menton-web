@@ -647,6 +647,7 @@ describe("PeerMentorProfileWizard", () => {
       await screen.findByText("Görev saatlerinden önerildi"),
     ).toBeVisible();
     expect(screen.getByText("Görev 7 sa 30 dk · mentorluk 2 sa")).toBeVisible();
+    expect(screen.getByText("Görev günlerin: Salı")).toBeVisible();
   });
 
   it("asks for a start month on an older card before moving on, since the backend needs one to publish", async () => {

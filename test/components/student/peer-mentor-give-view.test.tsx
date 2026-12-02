@@ -644,6 +644,7 @@ describe("PeerMentorGiveView", () => {
 
   it("shows the weekly hours editor on tab=availability", async () => {
     vi.mocked(getPeerMentorProfile).mockResolvedValue(publishedProfile());
+    vi.mocked(getIskurOnboarding).mockResolvedValue(onboarding());
     search = new URLSearchParams("tab=availability");
     renderWithQueryClient(<PeerMentorGiveView />);
 
@@ -664,8 +665,14 @@ describe("PeerMentorGiveView", () => {
     ).toHaveAttribute("href", "/iskur/onboarding");
   });
 
-  it("names no duty days for a peer mentor who is not an intern", async () => {
-    vi.mocked(fetchInstitutionRecord).mockResolvedValue(record(false));
+  it.each([
+    ["a peer mentor who is not an intern", false],
+    ["an intern whose form cannot be read", true],
+  ])("names no duty days for %s", async (_, intern) => {
+    vi.mocked(fetchInstitutionRecord).mockResolvedValue(record(intern));
+    vi.mocked(getIskurOnboarding).mockRejectedValue(
+      new ClientApiError("Sunucu hatası", 500),
+    );
     vi.mocked(getPeerMentorProfile).mockResolvedValue(publishedProfile());
     search = new URLSearchParams("tab=availability");
     renderWithQueryClient(<PeerMentorGiveView />);
@@ -934,6 +941,9 @@ describe("PeerMentorGiveView", () => {
       const end = screen.getByLabelText("Pazartesi 1. aralık bitiş");
       await user.clear(end);
       await user.type(end, "15:00");
+      // An hour past the work hours counts in the week's total like any other.
+      const summary = screen.getByRole("region", { name: "Haftalık özet" });
+      expect(within(summary).getByText("3 sa")).toBeVisible();
       await user.click(
         screen.getByRole("button", { name: "Cuma için saat ekle" }),
       );

@@ -670,7 +670,7 @@
       "open": "Mentorluğa açık"
     },
     "span": "{start} – {end} arası gösteriliyor",
-    "intro": "Görev saatlerin otomatik getirildi ve çizelgede gri görünür. Mentorluk saatlerini istediğin gün ve saatte açabilirsin; görev saatlerin yalnızca rehberdir.",
+    "intro": "Görev saatlerin otomatik getirildi ve çizelgede gri görünür. Mentorluk saatlerin görev saatlerinin dışına taşabilir ya da görev günü olmayan bir güne düşebilir; görev saatlerin yalnızca rehberdir.",
     "dutyDays": {
       "saved": "Görev günlerin: {days}",
       "none": "Kaydedilmiş görev günün yok. Görev günlerini İŞKUR formunda seçip gönderdiğinde burada görünür.",

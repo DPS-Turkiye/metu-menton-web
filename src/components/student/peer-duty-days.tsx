@@ -13,7 +13,7 @@ export function PeerDutyDays({ hours }: { hours: MentorDutyHours }) {
   const t = useTranslations("iaIskur.hours.dutyDays");
   const tDay = useTranslations("options.weekday");
   const locale = useLocale();
-  if (!hours.intern) return null;
+  if (hours.days === null) return null;
   if (hours.days.length === 0) {
     return (
       <div className="flex flex-wrap items-center gap-3 rounded-card border border-border-default bg-background-subtle px-4 py-3">

@@ -670,7 +670,7 @@
       "open": "Open for mentoring"
     },
     "span": "Showing {start} – {end}",
-    "intro": "Your work hours were filled in for you and show in grey on the chart. You can open mentoring hours on any day and at any time; your work hours are only a guide.",
+    "intro": "Your work hours were filled in for you and show in grey on the chart. Your mentoring hours may run past your work hours or fall on a day you do not work; your work hours are only a guide.",
     "dutyDays": {
       "saved": "Your work days: {days}",
       "none": "You have no saved work days. Once you choose them in the İŞKUR form and send it, they show here.",

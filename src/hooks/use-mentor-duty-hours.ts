@@ -35,7 +35,8 @@ export function useMentorDutyHours() {
   });
   const form = onboarding.data?.form;
   const duty = form?.submittedAt ? form.schedule : NO_DUTY;
-  const days = useMemo(() => dutyDays(duty), [duty]);
+  const known = onboarding.isSuccess;
+  const days = useMemo(() => (known ? dutyDays(duty) : null), [known, duty]);
   const week = useQuery({
     queryKey: iskurWeekQueryKey(null),
     queryFn: () => getIskurWeek(null),
@@ -64,10 +65,11 @@ export function useMentorDutyHours() {
       onboarding.isLoading ||
       week.isLoading ||
       (duty.length > 0 && appointments.isLoading),
-    /** Whether the person is an İŞKUR intern: only interns have duty days. */
-    intern,
     duty,
-    /** The days of the week the intern works, from their sent İŞKUR form; empty until it is sent. */
+    /**
+     * The days of the week the intern works, from their sent İŞKUR form; empty until it is sent. Null when not known:
+     * for someone who is not an intern, or when the form could not be read (never shown as "none saved").
+     */
     days,
     /** The week's mentoring minutes; null while the intern's split is not known. */
     mentoringMinutes,
