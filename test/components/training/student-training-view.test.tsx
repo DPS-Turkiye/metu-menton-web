@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -198,6 +198,14 @@ describe("StudentTrainingView", () => {
     await user.click(
       screen.getByRole("button", { name: "Prism eğitimini tamamladım" }),
     );
+    const confirm = screen.getByRole("dialog", {
+      name: "Prism eğitimini bitirdin mi?",
+    });
+    expect(postPrismCompleted).not.toHaveBeenCalled();
+    await user.click(
+      within(confirm).getByRole("button", { name: "Evet, tamamladım" }),
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     const waiting = await screen.findByRole("heading", {
       name: "Sonucun değerlendiriliyor",
     });
@@ -234,9 +242,49 @@ describe("StudentTrainingView", () => {
     await user.click(
       screen.getByRole("button", { name: "Prism eğitimini tamamladım" }),
     );
+    await user.click(screen.getByRole("button", { name: "Evet, tamamladım" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Kaydedilemedi.",
     );
+  });
+
+  // Trello #115: a student pressed "tamamladım" before finishing the video, and the press cannot be taken back.
+  it("asks before saving; 'Henüz değil' saves nothing and keeps the button", async () => {
+    vi.mocked(getStudentTraining).mockResolvedValue(
+      training({
+        state: TrainingState.PrismTodo,
+        videoId: null,
+        prismUrl: PRISM,
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<StudentTrainingView />);
+
+    const done = await screen.findByRole("button", {
+      name: "Prism eğitimini tamamladım",
+    });
+    await user.click(done);
+    const confirm = screen.getByRole("dialog", {
+      name: "Prism eğitimini bitirdin mi?",
+    });
+    expect(confirm).toHaveTextContent(
+      "videoyu sonuna kadar izleyip testi Prism'de tamamladıktan sonra",
+    );
+    const notYet = within(confirm).getByRole("button", { name: "Henüz değil" });
+    expect(notYet).toHaveFocus();
+    await user.click(notYet);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(postPrismCompleted).not.toHaveBeenCalled();
+    expect(done).toHaveFocus();
+    expect(
+      screen.getByRole("link", { name: "Eğitime Git" }),
+    ).toBeInTheDocument();
+
+    await user.click(done);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(postPrismCompleted).not.toHaveBeenCalled();
   });
 
   // Lane D: results applied before the coordinator set the Prism link.
