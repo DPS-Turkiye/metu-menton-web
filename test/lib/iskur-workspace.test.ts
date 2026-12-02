@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { IskurTeamRole } from "@/interfaces/iskur-workspace";
 import {
+  IskurAnnouncementState,
+  IskurTeamRole,
+} from "@/interfaces/iskur-workspace";
+import {
+  announcementAudience,
   confirmCopy,
   defaultMentoringMinutes,
   findPlacement,
@@ -60,6 +64,22 @@ describe("İŞKUR workspace rules", () => {
     expect(provisionalCount(workspace, { teamId: null, unitId: "other" })).toBe(
       0,
     );
+  });
+
+  it("warns about members whose leader has left the program", () => {
+    const loaded = iskurWorkspace();
+    const everyone = { teamId: null, unitId: null };
+    expect(announcementAudience(loaded, everyone).withoutLeader).toEqual([]);
+
+    const leader = findPlacement(loaded, "u-leader");
+    if (leader?.announcement) {
+      leader.announcement.state = IskurAnnouncementState.NotAnIntern;
+    }
+    expect(announcementAudience(loaded, everyone)).toEqual({
+      count: 1,
+      changed: 0,
+      withoutLeader: ["Burak Tan"],
+    });
   });
 
   it("starts the dialog from the placement, or from the first team for someone new", () => {

@@ -4,7 +4,11 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IskurWorkspaceView } from "@/components/coordinator/iskur-workspace-view";
-import { IskurTeamRole } from "@/interfaces/iskur-workspace";
+import {
+  IskurAnnouncementMail,
+  IskurAnnouncementState,
+  IskurTeamRole,
+} from "@/interfaces/iskur-workspace";
 import { getIskurInterns } from "@/lib/client/iskur-interns";
 import {
   downloadIskurApplicationDocument,
@@ -13,6 +17,7 @@ import {
 } from "@/lib/client/iskur-onboarding";
 import { getIskurTeamChanges } from "@/lib/client/iskur-team-change";
 import {
+  announceIskurTeams,
   createDefaultIskurStructure,
   createIskurTeam,
   createIskurUnit,
@@ -43,6 +48,7 @@ vi.mock("@/components/coordinator/program-detail-frame", () => ({
   }) => <>{children({})}</>,
 }));
 vi.mock("@/lib/client/iskur-workspace", () => ({
+  announceIskurTeams: vi.fn(),
   createDefaultIskurStructure: vi.fn(),
   createIskurTeam: vi.fn(),
   createIskurUnit: vi.fn(),
@@ -430,6 +436,97 @@ describe("IskurWorkspaceView", () => {
     ).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Sil" }));
     expect(deleteIskurUnit).toHaveBeenCalledWith("p1", "unit1");
+  });
+
+  it("announces the teams after a confirmation with the count and who has no leader", async () => {
+    const user = userEvent.setup();
+    const loaded = iskurWorkspace();
+    loaded.units[0]!.teams[0]!.people = [
+      iskurPlacement({
+        announcement: {
+          state: IskurAnnouncementState.TeamChanged,
+          toldAt: "2026-11-29T10:00:00Z",
+          mail: IskurAnnouncementMail.Failed,
+        },
+      }),
+      iskurPlacement({
+        userId: "u-member",
+        fullName: "Burak Tan",
+        role: IskurTeamRole.Member,
+        leaderId: null,
+      }),
+      iskurPlacement({
+        userId: "u-told",
+        fullName: "Ceren Su",
+        announcement: {
+          state: IskurAnnouncementState.Told,
+          toldAt: "2026-11-29T10:00:00Z",
+          mail: IskurAnnouncementMail.Waiting,
+        },
+      }),
+    ];
+    vi.mocked(getIskurWorkspace).mockResolvedValue(loaded);
+    vi.mocked(announceIskurTeams).mockResolvedValue(loaded);
+    renderWithQueryClient(<IskurWorkspaceView programId="p1" />);
+
+    expect(
+      await screen.findByText(
+        "2 öğrenciye ekibi duyurulmadı · 1 e-posta sırada · 1 e-posta gönderilemedi",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Yeni ekibi duyurulmadı")).toBeInTheDocument();
+    expect(screen.getByText("Duyuruldu")).toBeInTheDocument();
+    expect(screen.getByText("E-posta gönderilemedi")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Ekipleri duyur" }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(
+      dialog.getByText(
+        "2 öğrenciye ekibi ve lideri bildirim ve e-posta ile duyurulacak.",
+      ),
+    ).toBeInTheDocument();
+    expect(dialog.getByText(/Ekibin değişti/)).toBeInTheDocument();
+    expect(dialog.getByText("Burak Tan")).toBeInTheDocument();
+    expect(announceIskurTeams).not.toHaveBeenCalled();
+
+    await user.click(dialog.getByRole("button", { name: "Duyur" }));
+    await waitFor(() =>
+      expect(announceIskurTeams).toHaveBeenCalledWith("p1", {
+        teamId: null,
+        unitId: null,
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+  });
+
+  it("announces one unit or team, says when e-mail is off, and sends nothing when nobody waits", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getIskurWorkspace).mockResolvedValue(
+      iskurWorkspace({ mailOn: false }),
+    );
+    vi.mocked(announceIskurTeams).mockRejectedValue(new Error("olmadı"));
+    renderWithQueryClient(<IskurWorkspaceView programId="p1" />);
+    expect(await screen.findByText(/E-posta kapalı/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Birimi duyur" }));
+    let dialog = within(screen.getByRole("dialog"));
+    expect(
+      dialog.getByText(/2 öğrenciye .* yalnızca bildirimle/),
+    ).toBeInTheDocument();
+    await user.click(dialog.getByRole("button", { name: "Duyur" }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent("olmadı");
+    expect(announceIskurTeams).toHaveBeenCalledWith("p1", {
+      teamId: null,
+      unitId: "unit1",
+    });
+    await user.click(dialog.getByRole("button", { name: "Vazgeç" }));
+
+    await user.click(screen.getAllByRole("button", { name: "Duyur" })[1]!);
+    dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText(/Duyurulacak kimse yok/)).toBeInTheDocument();
+    expect(dialog.getByRole("button", { name: "Duyur" })).toBeDisabled();
   });
 
   it("offers the default structure to a program without units", async () => {
