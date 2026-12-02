@@ -7798,10 +7798,30 @@
       },
       "examples": "Örnek işler",
       "exampleItems": {
-        "social": "Sosyal medya içerikleri",
-        "video": "Video ve podcast üretimi",
-        "posters": "Afiş ve sunum tasarımları",
-        "web": "Web sitesi ve UX iyileştirme önerileri"
+        "creative": {
+          "social": "Sosyal medya içerikleri",
+          "video": "Video ve podcast üretimi",
+          "posters": "Afiş ve sunum tasarımları",
+          "web": "Web sitesi ve UX iyileştirme önerileri"
+        },
+        "venture": {
+          "ecosystem": "Girişim ekosistemi araştırmaları",
+          "programs": "Teknokent programlarına destek",
+          "market": "Pazar ve rakip analizleri",
+          "reports": "Rapor ve sunum hazırlama"
+        },
+        "community": {
+          "sports": "Spor ve sağlıklı yaşam etkinlikleri",
+          "culture": "Kültür ve sanat etkinlikleri",
+          "clubs": "Kampüs topluluklarıyla iş birlikleri",
+          "outreach": "Etkinlik duyurusu ve katılım takibi"
+        },
+        "impact": {
+          "sustainability": "Sürdürülebilirlik ve sosyal fayda projeleri",
+          "events": "Etkinlik planlama ve organizasyonu",
+          "sponsors": "Sponsor ve paydaş iletişimi",
+          "projects": "Proje planı ve takibi"
+        }
       },
       "showExamples": "Örnek işleri gör",
       "hideExamples": "Örnek işleri gizle"

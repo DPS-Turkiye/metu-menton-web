@@ -7796,10 +7796,30 @@
       },
       "examples": "Example work",
       "exampleItems": {
-        "social": "Social media content",
-        "video": "Video and podcast production",
-        "posters": "Poster and presentation design",
-        "web": "Website and UX improvement ideas"
+        "creative": {
+          "social": "Social media content",
+          "video": "Video and podcast production",
+          "posters": "Poster and presentation design",
+          "web": "Website and UX improvement ideas"
+        },
+        "venture": {
+          "ecosystem": "Startup ecosystem research",
+          "programs": "Support for Teknokent programs",
+          "market": "Market and competitor analysis",
+          "reports": "Reports and presentations"
+        },
+        "community": {
+          "sports": "Sports and healthy living events",
+          "culture": "Culture and arts events",
+          "clubs": "Partnerships with campus clubs",
+          "outreach": "Event announcements and turnout tracking"
+        },
+        "impact": {
+          "sustainability": "Sustainability and social benefit projects",
+          "events": "Event planning and organization",
+          "sponsors": "Sponsor and stakeholder communication",
+          "projects": "Project planning and tracking"
+        }
       },
       "showExamples": "See example work",
       "hideExamples": "Hide example work"
