@@ -1,6 +1,6 @@
 "use client";
 
-import { Client } from "@stomp/stompjs";
+import { Client, StompConfig, StompHeaders } from "@stomp/stompjs";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -25,6 +25,10 @@ export enum RealtimeStatus {
 
 type RealtimeUpdateListener = (update: string) => void;
 
+// `publish` takes a `StompHeaders` class instance, and lint rejects an object literal there.
+const jsonHeaders = () =>
+  Object.assign(new StompHeaders(), { "content-type": "application/json" });
+
 export function useMeetingRoomSocket(meetingId: string, enabled = true) {
   const queryClient = useQueryClient();
   const [connectionStatus, setConnectionStatus] = useState(
@@ -37,47 +41,53 @@ export function useMeetingRoomSocket(meetingId: string, enabled = true) {
   useEffect(() => {
     if (!meetingId || !enabled) return;
 
-    const client = new Client({
-      brokerURL: getRealtimeUrl(),
-      reconnectDelay: 4000,
-      beforeConnect: async () => {
-        try {
-          const { token } = await postRealtimeToken();
-          client.brokerURL = `${getRealtimeUrl()}?token=${encodeURIComponent(token)}`;
-        } catch (error) {
-          console.error("Realtime token could not be issued", error);
-          setConnectionStatus(RealtimeStatus.Offline);
-        }
-      },
-      onConnect: () => {
-        setConnectionStatus(RealtimeStatus.Connected);
-        client.subscribe(getMeetingRoomTopic(meetingId), (message) => {
-          const event = JSON.parse(message.body) as MeetingRoomEvent;
-          if (
-            event.type === MeetingRoomEventType.DocumentUpdated &&
-            event.update
-          ) {
-            const update = event.update;
-            listeners.current.forEach((listener) => listener(update));
+    // `Client` takes a `StompConfig` class instance, and lint rejects an object literal there.
+    const client = new Client(
+      Object.assign(new StompConfig(), {
+        brokerURL: getRealtimeUrl(),
+        reconnectDelay: 4000,
+        beforeConnect: async () => {
+          try {
+            const { token } = await postRealtimeToken();
+            client.brokerURL = `${getRealtimeUrl()}?token=${encodeURIComponent(token)}`;
+          } catch (error) {
+            console.error("Realtime token could not be issued", error);
+            setConnectionStatus(RealtimeStatus.Offline);
           }
-          if (
-            event.type === MeetingRoomEventType.PresenceUpdated &&
-            event.update
-          ) {
-            const update = event.update;
-            presenceListeners.current.forEach((listener) => listener(update));
-          }
-          if (event.type === MeetingRoomEventType.TodosUpdated && event.todos) {
-            queryClient.setQueryData(
-              meetingTodosQueryKey(meetingId),
-              event.todos,
-            );
-          }
-        });
-      },
-      onWebSocketClose: () => setConnectionStatus(RealtimeStatus.Offline),
-      onStompError: () => setConnectionStatus(RealtimeStatus.Offline),
-    });
+        },
+        onConnect: () => {
+          setConnectionStatus(RealtimeStatus.Connected);
+          client.subscribe(getMeetingRoomTopic(meetingId), (message) => {
+            const event = JSON.parse(message.body) as MeetingRoomEvent;
+            if (
+              event.type === MeetingRoomEventType.DocumentUpdated &&
+              event.update
+            ) {
+              const update = event.update;
+              listeners.current.forEach((listener) => listener(update));
+            }
+            if (
+              event.type === MeetingRoomEventType.PresenceUpdated &&
+              event.update
+            ) {
+              const update = event.update;
+              presenceListeners.current.forEach((listener) => listener(update));
+            }
+            if (
+              event.type === MeetingRoomEventType.TodosUpdated &&
+              event.todos
+            ) {
+              queryClient.setQueryData(
+                meetingTodosQueryKey(meetingId),
+                event.todos,
+              );
+            }
+          });
+        },
+        onWebSocketClose: () => setConnectionStatus(RealtimeStatus.Offline),
+        onStompError: () => setConnectionStatus(RealtimeStatus.Offline),
+      }),
+    );
 
     clientRef.current = client;
     client.activate();
@@ -113,7 +123,7 @@ export function useMeetingRoomSocket(meetingId: string, enabled = true) {
       if (!client?.connected) return;
       client.publish({
         destination: getMeetingDocumentDestination(meetingId),
-        headers: { "content-type": "application/json" },
+        headers: jsonHeaders(),
         body: JSON.stringify({ update, fullState }),
       });
     },
@@ -126,7 +136,7 @@ export function useMeetingRoomSocket(meetingId: string, enabled = true) {
       if (!client?.connected) return;
       client.publish({
         destination: getMeetingPresenceDestination(meetingId),
-        headers: { "content-type": "application/json" },
+        headers: jsonHeaders(),
         body: JSON.stringify({ update }),
       });
     },

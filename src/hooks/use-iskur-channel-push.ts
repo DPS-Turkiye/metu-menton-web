@@ -1,6 +1,6 @@
 "use client";
 
-import { Client, type StompSubscription } from "@stomp/stompjs";
+import { Client, StompConfig, type StompSubscription } from "@stomp/stompjs";
 import { useEffect, useRef, useState } from "react";
 
 import type { IskurChannelEvent } from "@/interfaces/iskur-channels";
@@ -36,33 +36,36 @@ export function useIskurChannelPush(
   useEffect(() => {
     if (!enabled) return;
     const held = subscriptions.current;
-    const client = new Client({
-      brokerURL: getRealtimeUrl(),
-      reconnectDelay: 5000,
-      beforeConnect: async () => {
-        try {
-          const { token } = await postRealtimeToken();
-          client.brokerURL = `${getRealtimeUrl()}?token=${encodeURIComponent(token)}`;
-        } catch (error) {
-          console.error("Realtime token could not be issued", error);
-          if (isCurrent()) setConnected(false);
-        }
-      },
-      onConnect: () => {
-        if (isCurrent()) setConnected(true);
-      },
-      // The broker forgets a closed socket's subscriptions, so the next connection subscribes afresh.
-      onWebSocketClose: () => {
-        if (!isCurrent()) return;
-        held.clear();
-        setConnected(false);
-      },
-      onStompError: () => {
-        if (!isCurrent()) return;
-        setConnected(false);
-        refused.current();
-      },
-    });
+    // `Client` takes a `StompConfig` class instance, and lint rejects an object literal there.
+    const client = new Client(
+      Object.assign(new StompConfig(), {
+        brokerURL: getRealtimeUrl(),
+        reconnectDelay: 5000,
+        beforeConnect: async () => {
+          try {
+            const { token } = await postRealtimeToken();
+            client.brokerURL = `${getRealtimeUrl()}?token=${encodeURIComponent(token)}`;
+          } catch (error) {
+            console.error("Realtime token could not be issued", error);
+            if (isCurrent()) setConnected(false);
+          }
+        },
+        onConnect: () => {
+          if (isCurrent()) setConnected(true);
+        },
+        // The broker forgets a closed socket's subscriptions, so the next connection subscribes afresh.
+        onWebSocketClose: () => {
+          if (!isCurrent()) return;
+          held.clear();
+          setConnected(false);
+        },
+        onStompError: () => {
+          if (!isCurrent()) return;
+          setConnected(false);
+          refused.current();
+        },
+      }),
+    );
     // A client that was replaced still reports its own close; that must not touch its successor's state.
     const isCurrent = () => clientRef.current === client;
     clientRef.current = client;

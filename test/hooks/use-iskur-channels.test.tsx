@@ -33,7 +33,9 @@ import { createTestQueryClient } from "@test/test-utils";
 
 vi.mock("@stomp/stompjs", async () => {
   const { iskurStomp: fake } = await import("@test/mocks/iskur-stomp");
-  return { Client: fake.Client };
+  const actual =
+    await vi.importActual<typeof import("@stomp/stompjs")>("@stomp/stompjs");
+  return { ...actual, Client: fake.Client };
 });
 vi.mock("@/lib/client/meeting-notes", () => ({
   postRealtimeToken: vi.fn(() =>

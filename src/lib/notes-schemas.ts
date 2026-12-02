@@ -98,5 +98,5 @@ export const updateMeetingTodoBodySchema = z
     done: z.boolean().optional(),
   })
   .refine((body) => body.title !== undefined || body.done !== undefined, {
-    message: "Bir başlık veya tamamlanma durumu girin.",
+    error: "Bir başlık veya tamamlanma durumu girin.",
   });

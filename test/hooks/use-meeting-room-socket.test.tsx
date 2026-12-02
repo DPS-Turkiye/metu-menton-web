@@ -51,7 +51,11 @@ const stomp = vi.hoisted(() => {
   return { FakeClient };
 });
 
-vi.mock("@stomp/stompjs", () => ({ Client: stomp.FakeClient }));
+vi.mock("@stomp/stompjs", async () => {
+  const actual =
+    await vi.importActual<typeof import("@stomp/stompjs")>("@stomp/stompjs");
+  return { ...actual, Client: stomp.FakeClient };
+});
 vi.mock("@/lib/client/realtime-token", () => ({ postRealtimeToken: vi.fn() }));
 
 const BROKER = "ws://localhost:8080/ws";
