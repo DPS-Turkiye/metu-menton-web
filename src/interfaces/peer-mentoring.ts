@@ -68,6 +68,8 @@ export type PeerMentorCard = {
   department: string | null;
   classYear: number | null;
   categories: PeerTopicCategory[];
+  /** Sub-topic ids from the interest catalogue. */
+  subTopics: string[];
   /** The mentor's own "neye yardım edebilirim" text. */
   helpWith: string;
   /** "Neden önerildi?" lines from the student matching. */
@@ -96,8 +98,6 @@ export type PeerMentorFilter = {
  * and the weekly hours. 404 for anyone the student's directory doesn't list.
  */
 export type PeerMentorDetail = PeerMentorCard & {
-  /** Sub-topic ids from the interest catalogue. */
-  subTopics: string[];
   strongCourses: string[];
   projects: string[];
   erasmus: string | null;

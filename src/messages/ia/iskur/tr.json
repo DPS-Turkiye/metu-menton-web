@@ -457,6 +457,7 @@
       "nameSuffix": ", {name}",
       "mentorCount": "{count} mentor",
       "subTopicFilter": "Alt konu",
+      "clear": "Temizle",
       "availableThisWeek": "Bu hafta boş saati olanlar",
       "mentoring": "Zaten mentorun",
       "paused": "Şu an yeni mentee almıyor",

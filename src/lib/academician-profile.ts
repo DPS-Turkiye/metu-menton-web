@@ -3,7 +3,7 @@ import {
   type OfficeHoursProfile,
 } from "@/interfaces/office-hours-me";
 import { withKey, withKeys } from "@/lib/keyed-list";
-import { isEmailAddress, typedUrlOrNull } from "@/lib/utils";
+import { foldTurkish, isEmailAddress, typedUrlOrNull } from "@/lib/utils";
 import {
   ProfileFormError,
   ProfileTagError,
@@ -149,19 +149,13 @@ export function toProfilePayload(
   };
 }
 
-// People type Turkish words with or without the dotless letters ("BILGISAYARLI" for "Bilgisayarlı"), so the four
-// i's count as one letter when tags are compared.
-function tagKey(tag: string) {
-  return tag.toLocaleLowerCase("tr").replaceAll("ı", "i");
-}
-
 /** Why `tag` can't join `tags`, or null when it can. Compared without case, so a near-copy is not added twice. */
 export function tagError(tags: string[], tag: string): ProfileTagError | null {
   const trimmed = tag.trim();
   if (!trimmed) return ProfileTagError.Empty;
   if (!isPlainText(trimmed)) return ProfileTagError.Markup;
-  const key = tagKey(trimmed);
-  if (tags.some((existing) => tagKey(existing) === key)) {
+  const key = foldTurkish(trimmed);
+  if (tags.some((existing) => foldTurkish(existing) === key)) {
     return ProfileTagError.Duplicate;
   }
   if (tags.length >= OFFICE_HOURS_PROFILE_LIMITS.tags) {

@@ -9,6 +9,7 @@ import {
   PeerMentorGateState,
   PeerTopicCategory,
 } from "@/interfaces/peer-mentoring";
+import { peerTopicNames } from "@/lib/server/peer-topic-names";
 import {
   addPeerMentoringRequestFixture,
   peerMentorCountsFixture,
@@ -106,7 +107,7 @@ async function mentorCard(name: string) {
 
 describe("PeerMentoringView › Keşfet", () => {
   it("recommends the mentors with a reason and lists the rest under Tüm mentorlar", async () => {
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
 
     const deniz = await mentorCard("Deniz Kaya");
     expect(
@@ -130,8 +131,8 @@ describe("PeerMentoringView › Keşfet", () => {
     ).toHaveAttribute("href", "/student/peer-mentoring/mentors/fixture-peer-4");
   });
 
-  it("offers the three questions above the filters", () => {
-    renderWithQueryClient(<PeerMentoringView />);
+  it("offers the match questions above the search", () => {
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     expect(
       screen.getByRole("link", { name: "Bana uygun mentoru bul" }),
     ).toHaveAttribute("href", "/student/peer-mentoring/match");
@@ -157,7 +158,7 @@ describe("PeerMentoringView › Keşfet", () => {
           : mentor,
       ),
     );
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     expect(
       within(await mentorCard("Deniz Kaya")).getByText("Eğitim rozeti"),
     ).toBeVisible();
@@ -167,7 +168,7 @@ describe("PeerMentoringView › Keşfet", () => {
   });
 
   it("has no red Primary on the mentor cards or rows", async () => {
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     await mentorCard("Deniz Kaya");
     expect(primaryButtons()).toHaveLength(0);
   });
@@ -177,7 +178,7 @@ describe("PeerMentoringView › Keşfet", () => {
       PeerTopicCategory.TechnicalDigital,
       PeerTopicCategory.CampusLife,
     ];
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
 
     const card = await mentorCard("Deniz Kaya");
     expect(
@@ -191,7 +192,7 @@ describe("PeerMentoringView › Keşfet", () => {
   });
 
   it("says why a request can't be sent to a mentor already asked or with no places", async () => {
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
 
     const elif = await mentorCard("Elif Şahin");
     expect(
@@ -222,7 +223,7 @@ describe("PeerMentoringView › Keşfet", () => {
         status: MentorshipRequestStatus.Accepted,
       },
     ]);
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
 
     const deniz = await mentorCard("Deniz Kaya");
     expect(await within(deniz).findByText("Zaten mentorun")).toBeVisible();
@@ -233,7 +234,7 @@ describe("PeerMentoringView › Keşfet", () => {
 
   it("filters by the Kategori dropdown and by text", async () => {
     const user = userEvent.setup();
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     await mentorCard("Deniz Kaya");
 
     const categorySelect = screen.getByRole("combobox", { name: "Kategori" });
@@ -266,8 +267,79 @@ describe("PeerMentoringView › Keşfet", () => {
     ).toBeVisible();
   });
 
+  it.each([
+    ["a category in Turkish", "girişimcilik", "Mert Aydın"],
+    ["a category in English, with a capital I", "INTERNATIONAL", "Elif Şahin"],
+    [
+      "a sub-topic in Turkish, without its dotless letter",
+      "cv hazirlama",
+      "Deniz Kaya",
+    ],
+    ["a sub-topic in English", "student clubs", "Zeynep Arslan"],
+  ])("finds mentors by %s", async (_what, text, name) => {
+    const { getPeerMentors } = await import("@/lib/client/peer-mentoring");
+    vi.mocked(getPeerMentors).mockClear();
+    const user = userEvent.setup();
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
+    await mentorCard("Deniz Kaya");
+
+    await user.type(screen.getByRole("searchbox"), text);
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("region", { name: /Sana önerilenler/ }),
+      ).toBeNull(),
+    );
+    const all = screen.getByRole("region", { name: "Tüm mentorlar" });
+    expect(within(all).getByRole("heading", { name })).toBeVisible();
+    expect(within(all).getByText("1 mentor")).toBeVisible();
+    // The browser searches the list it has.
+    expect(getPeerMentors).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears every filter at once, with the focus on the search box", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
+    await mentorCard("Deniz Kaya");
+    expect(screen.queryByRole("button", { name: "Temizle" })).toBeNull();
+
+    await user.type(screen.getByRole("searchbox"), "elif");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Kategori" }),
+      "Uluslararası Fırsatlar",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Bu hafta boş saati olanlar" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Temizle" }));
+
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+    expect(screen.getByRole("searchbox")).toHaveFocus();
+    expect(screen.getByRole("combobox", { name: "Kategori" })).toHaveValue("");
+    expect(
+      screen.getByRole("button", { name: "Bu hafta boş saati olanlar" }),
+    ).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByRole("button", { name: "Temizle" })).toBeNull();
+    expect(await mentorCard("Deniz Kaya")).toBeVisible();
+  });
+
+  it("recommends the mentor who shares most interests first", async () => {
+    interests = [
+      PeerTopicCategory.International,
+      PeerTopicCategory.AcademicDevelopment,
+    ];
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
+    const elif = await mentorCard("Elif Şahin");
+    await within(elif).findByText(/İlgi alanlarınla eşleşiyor/);
+    const recommended = screen.getByRole("region", {
+      name: /Sana önerilenler/,
+    });
+    expect(within(recommended).getAllByRole("article")[0]).toHaveAccessibleName(
+      "Elif Şahin",
+    );
+  });
+
   it("has no category chip row: search and the Kategori dropdown are the filters", async () => {
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     await mentorCard("Deniz Kaya");
 
     expect(
@@ -286,7 +358,7 @@ describe("PeerMentoringView › Keşfet", () => {
       { category: PeerTopicCategory.CareerInternship, mentorCount: 2 },
       { category: PeerTopicCategory.International, mentorCount: 0 },
     ]);
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     const categorySelect = screen.getByRole("combobox", { name: "Kategori" });
 
     expect(
@@ -306,7 +378,7 @@ describe("PeerMentoringView › Keşfet", () => {
   it("offers every category in the dropdown when the counts can't be read", async () => {
     const { getPeerMentorCounts } = await import("@/lib/client/peer-mentoring");
     vi.mocked(getPeerMentorCounts).mockRejectedValueOnce(new Error("down"));
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     await mentorCard("Deniz Kaya");
 
     const categorySelect = screen.getByRole("combobox", { name: "Kategori" });
@@ -320,9 +392,14 @@ describe("PeerMentoringView › Keşfet", () => {
   it("filters by a sub-topic and by a free slot this week", async () => {
     const user = userEvent.setup();
     const { getPeerMentors } = await import("@/lib/client/peer-mentoring");
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     await mentorCard("Deniz Kaya");
 
+    expect(screen.queryByRole("combobox", { name: "Alt konu" })).toBeNull();
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Kategori" }),
+      "Uluslararası Fırsatlar",
+    );
     await user.selectOptions(
       screen.getByRole("combobox", { name: "Alt konu" }),
       "Değişim Programları",
@@ -336,9 +413,10 @@ describe("PeerMentoringView › Keşfet", () => {
     );
 
     await user.selectOptions(
-      screen.getByRole("combobox", { name: "Alt konu" }),
-      "Alt konu",
+      screen.getByRole("combobox", { name: "Kategori" }),
+      "",
     );
+    expect(screen.queryByRole("combobox", { name: "Alt konu" })).toBeNull();
     const thisWeek = screen.getByRole("button", {
       name: "Bu hafta boş saati olanlar",
     });
@@ -356,8 +434,12 @@ describe("PeerMentoringView › Keşfet", () => {
 
   it("offers only the chosen category's sub-topics and drops one that no longer applies", async () => {
     const user = userEvent.setup();
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     await mentorCard("Deniz Kaya");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Kategori" }),
+      "Kariyer ve Staj",
+    );
     const subTopic = screen.getByRole("combobox", { name: "Alt konu" });
     await user.selectOptions(subTopic, "CV Hazırlama");
 
@@ -388,7 +470,7 @@ describe("PeerMentoringView › program categories", () => {
     const { getPeerMentors } = await import("@/lib/client/peer-mentoring");
     vi.mocked(getPeerCategories).mockResolvedValueOnce([]);
     vi.mocked(getPeerMentors).mockResolvedValueOnce([]);
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
 
     expect(
       await screen.findByText(
@@ -403,7 +485,7 @@ describe("PeerMentoringView › program categories", () => {
     vi.mocked(getPeerCategories).mockResolvedValueOnce([
       PeerTopicCategory.CareerInternship,
     ]);
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     const categorySelect = screen.getByRole("combobox", { name: "Kategori" });
 
     expect(
@@ -421,7 +503,7 @@ describe("PeerMentoringView › program categories", () => {
 
 describe("PeerMentoringView › switch", () => {
   it("shows only Mentorluk Al to a student who is neither in İŞKUR nor a peer mentor", async () => {
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     expect(screen.getByRole("tab", { name: "Keşfet" })).toHaveAttribute(
       "aria-selected",
       "true",
@@ -432,7 +514,7 @@ describe("PeerMentoringView › switch", () => {
   it("opens Aldığım mentorluklar from a ?tab=mine link, and Keşfet drops the parameter again", async () => {
     search = "tab=mine";
     const user = userEvent.setup();
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     expect(
       screen.getByRole("tab", { name: /^Aldığım mentorluklar/ }),
     ).toHaveAttribute("aria-selected", "true");
@@ -452,7 +534,9 @@ describe("PeerMentoringView › switch", () => {
       { ...elif, status: MentorshipRequestStatus.Withdrawn },
     ]);
     const user = userEvent.setup();
-    const view = renderWithQueryClient(<PeerMentoringView />);
+    const view = renderWithQueryClient(
+      <PeerMentoringView topicNames={peerTopicNames()} />,
+    );
     await mentorCard("Deniz Kaya");
     const searchBox = () =>
       screen.getByRole("searchbox", { name: "Mentor veya konu ara" });
@@ -463,7 +547,7 @@ describe("PeerMentoringView › switch", () => {
     );
 
     search = "tab=mine";
-    view.rerender(<PeerMentoringView />);
+    view.rerender(<PeerMentoringView topicNames={peerTopicNames()} />);
     const history = await screen.findByRole("region", { name: /Geçmiş/ });
     await user.click(
       within(history).getByRole("button", { name: "Başka mentor bul" }),
@@ -473,7 +557,7 @@ describe("PeerMentoringView › switch", () => {
     });
 
     search = "";
-    view.rerender(<PeerMentoringView />);
+    view.rerender(<PeerMentoringView topicNames={peerTopicNames()} />);
     expect(screen.getByRole("tab", { name: "Keşfet" })).toHaveAttribute(
       "aria-selected",
       "true",
@@ -488,14 +572,14 @@ describe("PeerMentoringView › switch", () => {
 
   it("answers a Mentorluk Ver link from such a student with Mentorluk Al", async () => {
     search = "as=MENTOR";
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     expect(await mentorCard("Deniz Kaya")).toBeVisible();
   });
 
   it("offers Mentorluk Ver to an İŞKUR student without the badge, with the tour anchor on it", async () => {
     gate.state = PeerMentorGateState.NoBadge;
     const user = userEvent.setup();
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
 
     const give = screen.getByRole("button", { name: "Mentorluk Ver" });
     expect(give).toHaveAttribute("data-tour", "peer-mentoring-give-toggle");
@@ -505,7 +589,7 @@ describe("PeerMentoringView › switch", () => {
     });
 
     search = "as=MENTOR";
-    renderWithQueryClient(<PeerMentoringView />);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     expect(
       screen.getByRole("heading", {
         name: "Mentor olmak için önce eğitimi tamamla",
@@ -517,7 +601,7 @@ describe("PeerMentoringView › switch", () => {
   it("reads in English", async () => {
     renderWithQueryClient(
       <InLocale locale="en">
-        <PeerMentoringView />
+        <PeerMentoringView topicNames={peerTopicNames()} />
       </InLocale>,
     );
     expect(screen.getByRole("tab", { name: "Discover" })).toBeVisible();

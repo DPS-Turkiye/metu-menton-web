@@ -25,14 +25,19 @@ import {
 } from "@/lib/peer-mentoring";
 import { peerMentorHref } from "@/lib/peer-profile-links";
 import { initials } from "@/lib/utils";
-import { PeerRequestAvailability } from "@/types/iskur-student";
+import {
+  PeerRequestAvailability,
+  type PeerTopicNames,
+} from "@/types/iskur-student";
 import { TourAnchor } from "@/types/product-tour";
 
 /** Mentorluk al › Keşfet (Figma 4.1): search and filters, the recommended mentors, then everyone. */
 export function PeerMentorDirectory({
+  topicNames,
   focusSearch = false,
   onSearchFocused,
 }: {
+  topicNames: PeerTopicNames;
   /** "Başka mentor bul" lands here: put the student in the search box. */
   focusSearch?: boolean;
   onSearchFocused?: () => void;
@@ -41,8 +46,8 @@ export function PeerMentorDirectory({
   const tMatch = useTranslations("iaIskur.take.match.entry");
   const tTopic = useTranslations("peerTopics");
   const tSubTopic = useTranslations("studentProfileCompletion.subtopics");
-  const directory = usePeerMentorDirectory();
-  const mentors = directory.mentors.data;
+  const directory = usePeerMentorDirectory(topicNames);
+  const mentors = directory.listed;
   const search = useRef<HTMLInputElement>(null);
   const focused = useRef(onSearchFocused);
 
@@ -73,11 +78,12 @@ export function PeerMentorDirectory({
           {tMatch("action")}
         </Button>
       </section>
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
       <div
         data-tour={TourAnchor.PeerMentorDirectory}
-        className="flex flex-wrap items-center gap-3"
+        className="flex flex-col gap-3"
       >
-        <label className="relative block min-w-64 flex-1 sm:max-w-[360px]">
+        <label className="relative block">
           <span className="sr-only">{t("search")}</span>
           <Search
             aria-hidden
@@ -93,41 +99,56 @@ export function PeerMentorDirectory({
             className="h-12 w-full rounded-input border border-border-control bg-background-surface pr-4 pl-11 type-body text-text-primary placeholder:text-text-placeholder focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-border-selected"
           />
         </label>
-        <ChipSelect
-          label={t("categoryFilter")}
-          value={directory.category ?? ""}
-          options={[
-            { value: "", label: t("categoryFilter") },
-            ...directory.categories.map((category) => ({
-              value: category,
-              label: tTopic(category),
-            })),
-          ]}
-          onChange={(value) =>
-            directory.setCategory(
-              isEnumValue(PeerTopicCategory, value) ? value : null,
-            )
-          }
-        />
-        {directory.subTopicOptions.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-3">
           <ChipSelect
-            label={t("subTopicFilter")}
-            value={directory.subTopic ?? ""}
+            label={t("categoryFilter")}
+            value={directory.category ?? ""}
             options={[
-              { value: "", label: t("subTopicFilter") },
-              ...directory.subTopicOptions.map((sub) => ({
-                value: sub.id,
-                label: tSubTopic(sub.labelKey),
+              { value: "", label: t("categoryFilter") },
+              ...directory.categories.map((category) => ({
+                value: category,
+                label: tTopic(category),
               })),
             ]}
-            onChange={(value) => directory.setSubTopic(value || null)}
+            onChange={(value) =>
+              directory.setCategory(
+                isEnumValue(PeerTopicCategory, value) ? value : null,
+              )
+            }
           />
-        ) : null}
-        <ToggleChip
-          label={t("availableThisWeek")}
-          pressed={directory.availableThisWeek}
-          onToggle={directory.toggleAvailableThisWeek}
-        />
+          {directory.subTopicOptions.length > 0 ? (
+            <ChipSelect
+              label={t("subTopicFilter")}
+              value={directory.subTopic ?? ""}
+              options={[
+                { value: "", label: t("subTopicFilter") },
+                ...directory.subTopicOptions.map((sub) => ({
+                  value: sub.id,
+                  label: tSubTopic(sub.labelKey),
+                })),
+              ]}
+              onChange={(value) => directory.setSubTopic(value || null)}
+            />
+          ) : null}
+          <ToggleChip
+            label={t("availableThisWeek")}
+            pressed={directory.availableThisWeek}
+            onToggle={directory.toggleAvailableThisWeek}
+          />
+          {directory.clearable ? (
+            <Button
+              variant={ButtonVariant.Tertiary}
+              size={ButtonSize.Small}
+              onClick={() => {
+                directory.clear();
+                // The button goes away with the filters; the focus stays with them.
+                search.current?.focus();
+              }}
+            >
+              {t("clear")}
+            </Button>
+          ) : null}
+        </div>
       </div>
       {directory.noActiveCategories ? (
         <InlineAlert tone={StatusTone.Info}>{t("noCategories")}</InlineAlert>
