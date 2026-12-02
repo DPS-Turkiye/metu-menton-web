@@ -287,6 +287,7 @@ function PrismSteps({
   );
 }
 
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
 /** "Prism eğitimini tamamladım" cannot be taken back, so it first asks whether the video and the test are done. */
 function PrismDoneDialog({
   flow,
