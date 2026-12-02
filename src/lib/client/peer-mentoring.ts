@@ -6,6 +6,7 @@ import type {
   PeerMentorDetail,
   PeerMentorFilter,
   PeerMentoringRequest,
+  PeerMentorMatches,
   PeerMentorProfile,
   PeerMentorProfileDraft,
   PeerTopicCategory,
@@ -16,7 +17,9 @@ import type {
 import { UserRole } from "@/interfaces/session";
 import { ClientApiError, requireSuccess } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
+import { peerMatchRequestParams } from "@/lib/peer-match";
 import { peerMentorSearchParams } from "@/lib/peer-mentoring";
+import type { PeerMatchAnswers } from "@/types/iskur-student";
 
 // The backend takes the student (or peer mentor) from the session; nothing here names them.
 
@@ -26,6 +29,17 @@ export async function getPeerMentors(
   return requireSuccess(
     await backendHttp.get<PeerMentorCard[]>("/api/peer-mentoring/mentors", {
       params: peerMentorSearchParams(filter),
+    }),
+  );
+}
+
+/** "Bana uygun mentoru bul": the best mentors for the answers; the backend stores nothing. */
+export async function getPeerMatches(
+  answers: PeerMatchAnswers,
+): Promise<PeerMentorMatches> {
+  return requireSuccess(
+    await backendHttp.get<PeerMentorMatches>("/api/peer-mentoring/match", {
+      params: peerMatchRequestParams(answers),
     }),
   );
 }

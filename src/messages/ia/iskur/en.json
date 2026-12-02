@@ -560,6 +560,61 @@
       "pendingTitle": "Pending request",
       "closedTitle": "Past",
       "active": "Active"
+    },
+    "match": {
+      "entry": {
+        "title": "Not sure who to ask?",
+        "body": "Answer two short questions and we'll show the peer mentors who fit you.",
+        "action": "Find the right mentor"
+      },
+      "back": "Discover",
+      "title": "Find the right mentor",
+      "stepsLabel": "Steps to find a mentor",
+      "progress": "Step {number} of {total}",
+      "steps": {
+        "topic": "Topic",
+        "when": "Time"
+      },
+      "topic": {
+        "title": "What do you need support with?",
+        "subtitle": "Pick one topic. Narrow it down with sub-topics if you like.",
+        "fromProfile": "Picked from the interests on your profile; you can change it.",
+        "subTopics": "Sub-topics (optional)",
+        "required": "Pick a topic to continue."
+      },
+      "when": {
+        "title": "When would you like to meet?",
+        "subtitle": "With “This week”, mentors who have a free hour in the next 7 days move up.",
+        "week": "This week",
+        "any": "I'm in no hurry"
+      },
+      "prev": "Back",
+      "next": "Continue",
+      "submit": "Show mentors",
+      "edit": "Change answers",
+      "answers": "Your answers",
+      "result": {
+        "title": "Mentors who fit you",
+        "found": "{total, plural, one {# mentor found} other {# mentors found}}",
+        "best": "The {shown} that fit you best",
+        "order": {
+          "any": "Order: your sub-topics, the mentor's own stated level, same department, then whoever has fewer mentees and waiting requests.",
+          "week": "Order: your sub-topics, a free hour this week, the mentor's own stated level, same department, then whoever has fewer mentees and waiting requests."
+        },
+        "noSubTopic": "No mentor lists the sub-topics you picked. These mentors help with the topic.",
+        "noneFree": "No mentor in this list shows a free hour in the next 7 days.",
+        "noneTitle": "We have no mentor to suggest on this topic right now",
+        "noneBody": "Mentors who are full, not taking requests, or whom you have already asked are not shown here.",
+        "others": "Other topics with mentors",
+        "otherCount": "{topic} · {count, plural, one {# mentor} other {# mentors}}",
+        "all": "See all mentors",
+        "backToResults": "Back to suggestions"
+      },
+      "reasons": {
+        "subTopics": "Helps with the sub-topics you picked: {topics}",
+        "topic": "Mentors on {topic}",
+        "level": "Level in this topic: {level} (their own rating)"
+      }
     }
   },
   "home": {

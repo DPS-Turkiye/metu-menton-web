@@ -17,6 +17,7 @@ import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import {
   PeerExperienceKind,
   PeerMentorGateState,
+  PeerTopicLevel,
   type PeerExperienceCard,
   type PeerMentorCard,
   type PeerMentorFilter,
@@ -478,6 +479,13 @@ export function mentorshipSince(
   const month = MONTH_KEYS[date.getMonth()];
   return month ? { day: date.getDate(), month } : null;
 }
+
+/** Each level's name under `iaIskur.wizard.level`. */
+export const PEER_LEVEL_KEY = {
+  [PeerTopicLevel.Basic]: "basic",
+  [PeerTopicLevel.Intermediate]: "intermediate",
+  [PeerTopicLevel.Advanced]: "advanced",
+} as const satisfies Record<PeerTopicLevel, string>;
 
 /** A month as the backend takes it ("2025-07"). */
 export const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;

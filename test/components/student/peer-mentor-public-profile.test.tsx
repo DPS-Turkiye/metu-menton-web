@@ -8,6 +8,7 @@ import {
   PeerDocumentVisibility,
   PeerEvidenceType,
 } from "@/interfaces/peer-mentor-documents";
+import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
 import {
   downloadPeerMentorDocument,
   getPeerMentorDocuments,
@@ -101,6 +102,61 @@ describe("PeerMentorPublicProfile", () => {
     expect(
       screen.getByRole("dialog", { name: "Mentorluk talebi gönder" }),
     ).toBeVisible();
+  });
+
+  it("keeps the matching answers: the way back, the reasons, and the request's topic", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(
+      <PeerMentorPublicProfile
+        mentorId="fixture-peer-1"
+        answers={{
+          topic: PeerTopicCategory.TechnicalDigital,
+          subTopics: ["fixture-code"],
+          thisWeek: true,
+        }}
+      />,
+    );
+
+    expect(
+      await screen.findByRole("link", { name: "Önerilere dön" }),
+    ).toHaveAttribute(
+      "href",
+      "/student/peer-mentoring/match?topic=TECHNICAL_DIGITAL&sub=fixture-code&when=week",
+    );
+    expect(
+      await screen.findByText("Seçtiğin alt konularda yardımcı oluyor: Python"),
+    ).toBeVisible();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Mentorluk talebi gönder, Deniz Kaya",
+      }),
+    );
+    const dialog = within(
+      screen.getByRole("dialog", { name: "Mentorluk talebi gönder" }),
+    );
+    expect(
+      dialog.getByRole("button", {
+        name: "Teknik ve Dijital Beceriler",
+        pressed: true,
+      }),
+    ).toBeVisible();
+    expect(dialog.getByRole("textbox", { name: "Kısa mesaj" })).toHaveValue("");
+  });
+
+  it("gives the usual reasons when the mentor does not offer the asked topic", async () => {
+    renderWithQueryClient(
+      <PeerMentorPublicProfile
+        mentorId="fixture-peer-1"
+        answers={{
+          topic: PeerTopicCategory.CampusLife,
+          subTopics: [],
+          thisWeek: false,
+        }}
+      />,
+    );
+    expect(await screen.findByText("Bu derste güçlü: CENG 242")).toBeVisible();
+    expect(screen.queryByText(/konusunda mentorluk yapıyor/)).toBeNull();
   });
 
   it("marks a mentor holding the Akran Mentoru badge as verified", async () => {

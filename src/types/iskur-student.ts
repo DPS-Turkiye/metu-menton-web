@@ -1,3 +1,5 @@
+import type { PeerTopicCategory } from "@/interfaces/peer-mentoring";
+
 /**
  * Mentorluk Ver's tabs once the peer mentor's profile is published (Figma 7.1, 7.3, 7.7), plus Faaliyet Raporum for
  * the reports every peer mentor writes. The value is the URL's `tab`, so report links (`tab=report`) land on it.
@@ -48,6 +50,24 @@ export enum PeerTakeTab {
   Discover = "discover",
   Mine = "mine",
 }
+
+/** "Bana uygun mentoru bul", in order. The value is the step's message key. */
+export enum PeerMatchStep {
+  Topic = "topic",
+  When = "when",
+}
+
+/** The student's answers, kept in the URL only. */
+export type PeerMatchAnswers = {
+  topic: PeerTopicCategory;
+  subTopics: string[];
+  thisWeek: boolean;
+};
+
+/** The answers while the questions are open: the topic may still be missing. */
+export type PeerMatchDraft = Omit<PeerMatchAnswers, "topic"> & {
+  topic: PeerTopicCategory | null;
+};
 
 /** A category's or sub-topic's names by its id, one per language. */
 export type PeerTopicNames = Record<string, readonly string[]>;

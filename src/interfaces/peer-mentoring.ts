@@ -108,6 +108,27 @@ export type PeerMentorDetail = PeerMentorCard & {
   experiences: PeerExperienceCard[];
 };
 
+/** A mentor found for a topic, with what their public profile says about it. */
+export type PeerMentorMatch = {
+  mentor: PeerMentorCard;
+  /** The asked sub-topics this mentor offers. */
+  subTopics: string[];
+  /** The level the mentor gave themselves in the topic. */
+  level: PeerTopicLevel | null;
+};
+
+/**
+ * "Bana uygun mentoru bul" (`GET /api/peer-mentoring/match`): the best few of the student's program, best first,
+ * without the mentors a request would not go through to.
+ */
+export type PeerMentorMatches = {
+  /** How many match in all; `mentors` holds only the best of them. */
+  total: number;
+  mentors: PeerMentorMatch[];
+  /** The other topics with a mentor this student could ask now. */
+  otherTopics: PeerCategoryCount[];
+};
+
 /** How many of the program's peer mentors offer an active category (`GET /api/peer-mentoring/mentor-counts`). */
 export type PeerCategoryCount = {
   category: PeerTopicCategory;
