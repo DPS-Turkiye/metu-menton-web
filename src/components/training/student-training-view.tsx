@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useId, useRef } from "react";
 
+import { ModalDialog } from "@/components/common/modal-dialog";
 import { IskurAssessmentStatement } from "@/components/iskur/assessment-statement";
 import { TrainingVideo } from "@/components/training/training-video";
 import { useStudentTraining } from "@/hooks/use-student-training";
@@ -268,7 +269,7 @@ function PrismSteps({
         {step.canMarkDone ? (
           <button
             type="button"
-            onClick={flow.markPrismCompleted}
+            onClick={flow.askPrismCompleted}
             disabled={flow.isMarkingPrism}
             className="rounded-full border border-[#22262b] px-5 py-2.5 text-sm font-medium text-[#22262b] disabled:opacity-60"
           >
@@ -281,6 +282,42 @@ function PrismSteps({
           {errorMessage(flow.prismError, t("prismMarkFailed"))}
         </p>
       ) : null}
+      {flow.confirmingPrism ? <PrismDoneDialog flow={flow} /> : null}
     </section>
+  );
+}
+
+/** "Prism eğitimini tamamladım" cannot be taken back, so it first asks whether the video and the test are done. */
+function PrismDoneDialog({
+  flow,
+}: {
+  flow: ReturnType<typeof useStudentTraining>;
+}) {
+  const t = useTranslations("studentTraining");
+  const titleId = useId();
+  return (
+    <ModalDialog labelledBy={titleId} onClose={flow.cancelPrismCompleted}>
+      <h2 id={titleId} className="text-base font-semibold text-[#22262b]">
+        {t("prismConfirmTitle")}
+      </h2>
+      <p className="text-sm text-[#676e78]">{t("prismConfirmBody")}</p>
+      {/* The dialog focuses its first control, so the safe "Henüz değil" comes first. */}
+      <div className="flex flex-wrap justify-end gap-3">
+        <button
+          type="button"
+          onClick={flow.cancelPrismCompleted}
+          className="rounded-full border border-[#22262b] px-5 py-2.5 text-sm font-medium text-[#22262b]"
+        >
+          {t("prismConfirmCancel")}
+        </button>
+        <button
+          type="button"
+          onClick={flow.markPrismCompleted}
+          className="rounded-full bg-[#22262b] px-5 py-2.5 text-sm font-medium text-white"
+        >
+          {t("prismConfirmYes")}
+        </button>
+      </div>
+    </ModalDialog>
   );
 }
