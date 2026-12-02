@@ -35,7 +35,8 @@ export function useMentorDutyHours() {
   });
   const form = onboarding.data?.form;
   const duty = form?.submittedAt ? form.schedule : NO_DUTY;
-  const known = onboarding.isSuccess;
+  // A form cached from another account in this tab must not stand for a non-intern's days.
+  const known = intern && onboarding.isSuccess;
   const days = useMemo(() => (known ? dutyDays(duty) : null), [known, duty]);
   const week = useQuery({
     queryKey: iskurWeekQueryKey(null),
