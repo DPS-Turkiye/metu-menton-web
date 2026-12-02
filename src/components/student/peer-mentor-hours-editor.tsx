@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
@@ -20,10 +20,8 @@ import {
   dutyMinutes,
   firstOffer,
   isDayShown,
-  isInsideDuty,
   meetingLengths,
   offeredMinutes,
-  outsideDuty,
   spanLabel,
 } from "@/lib/mentor-duty-hours";
 import { PEER_CAPACITY_MAX, PEER_CAPACITY_MIN } from "@/lib/peer-mentoring";
@@ -31,8 +29,9 @@ import { PEER_CAPACITY_MAX, PEER_CAPACITY_MIN } from "@/lib/peer-mentoring";
 type Editor = WeeklyAvailabilityForm;
 
 /**
- * An intern's mentoring hours inside their İŞKUR work hours (Figma 6.8): each day's work hours with the hours open for
- * mentoring on top, the week's summary, the meeting length, the mentee limit and the closed days.
+ * An intern's mentoring hours beside their İŞKUR work hours (Figma 6.8): each day's work hours with the hours open for
+ * mentoring on top, the week's summary, the meeting length, the mentee limit and the closed days. The work hours only
+ * guide: mentoring may run past them or fall on any day.
  */
 export function PeerMentorHoursEditor({
   editor,
@@ -67,10 +66,6 @@ export function PeerMentorHoursEditor({
           <Legend
             className="border border-status-info-icon bg-status-info-bg"
             label={t("legend.open")}
-          />
-          <Legend
-            className="border border-dashed border-status-error-icon bg-status-error-bg"
-            label={t("legend.conflict")}
           />
           <span className="type-caption text-text-muted">
             {t("span", spanLabel(span))}
@@ -140,7 +135,6 @@ function DayRow({
   const { day, label, ranges } = row;
   const duty = hours.duty.filter((range) => range.day === day);
   const work = dutyMinutes(hours.duty, day);
-  const outside = outsideDuty(hours.duty, ranges);
   const open = editing && ranges.length > 0;
   const add = () => {
     editor.addRange(day, firstOffer(hours.duty, day));
@@ -154,12 +148,8 @@ function DayRow({
           <span aria-hidden>{tShort(day)}</span>
           <span className="sr-only">{label}</span>
         </span>
-        {/* An empty work day's bar adds hours on a click too; keyboards and screen readers use "+ Ekle" beside it. */}
-        <BarFrame
-          addable={work > 0 && ranges.length === 0}
-          title={t("barAdd")}
-          onAdd={add}
-        >
+        {/* An empty day's bar adds hours on a click too; keyboards and screen readers use "+ Ekle" beside it. */}
+        <BarFrame addable={ranges.length === 0} title={t("barAdd")} onAdd={add}>
           {duty.map((range) => {
             const place = chartPlace(span, range.start, range.end);
             return (
@@ -176,35 +166,32 @@ function DayRow({
           {ranges.map((range) => {
             if (!range.startTime || !range.endTime) return null;
             const place = chartPlace(span, range.startTime, range.endTime);
-            const inside = isInsideDuty(hours.duty, range);
             return (
               <span
                 key={range.key}
-                className={`absolute inset-y-1 grid place-items-center overflow-hidden rounded-md border type-label-sm whitespace-nowrap ${
-                  inside
-                    ? "border-status-info-icon bg-status-info-bg text-status-info-text"
-                    : "border-dashed border-status-error-icon bg-status-error-bg text-status-error-text"
-                }`}
+                className="absolute inset-y-1 grid place-items-center overflow-hidden rounded-md border border-status-info-icon bg-status-info-bg type-label-sm whitespace-nowrap text-status-info-text"
                 style={{
                   left: `${String(place.left)}%`,
                   width: `${String(place.width)}%`,
                 }}
               >
-                {inside ? (
-                  <span className="hidden sm:inline">
-                    {range.startTime}–{range.endTime}
-                  </span>
-                ) : null}
+                <span className="hidden sm:inline">
+                  {range.startTime}–{range.endTime}
+                </span>
               </span>
             );
           })}
         </BarFrame>
         <div className="min-w-[160px] flex-1 type-body-sm text-text-secondary">
           <p>
-            {work === 0
-              ? t("notDuty")
-              : ranges.length === 0
-                ? t("dutyOnly", { work: duration(work) })
+            {ranges.length === 0
+              ? work === 0
+                ? t("notDuty")
+                : t("dutyOnly", { work: duration(work) })
+              : work === 0
+                ? t("notDutyAndOpen", {
+                    open: duration(offeredMinutes(ranges)),
+                  })
                 : t("dutyAndOpen", {
                     work: duration(work),
                     open: duration(offeredMinutes(ranges)),
@@ -218,11 +205,6 @@ function DayRow({
                 .join(", ")}
             </p>
           ) : null}
-          {outside.map((range) => (
-            <p key={range.key} className="type-caption text-status-error-text">
-              {t("outside", { start: range.startTime, end: range.endTime })}
-            </p>
-          ))}
         </div>
         <div className="flex w-[112px] justify-end">
           {ranges.length > 0 ? (
@@ -236,7 +218,7 @@ function DayRow({
               <Image alt="" src="/ia/icons/edit.svg" width={16} height={16} />
               {t("edit")}
             </Button>
-          ) : work > 0 ? (
+          ) : (
             <Button
               variant={ButtonVariant.Tertiary}
               size={ButtonSize.Small}
@@ -247,10 +229,6 @@ function DayRow({
               <Plus aria-hidden className="size-4" />
               {t("add")}
             </Button>
-          ) : (
-            <span className="grid h-9 w-10 place-items-center rounded-button-sm border border-border-default text-icon-default">
-              <Lock aria-hidden className="size-4" />
-            </span>
           )}
         </div>
       </div>
@@ -490,11 +468,7 @@ function Summary({
       </h3>
       <p className="flex items-end gap-2">
         <span className="type-metric text-text-primary">
-          {duration(
-            offeredMinutes(
-              draft.ranges.filter((range) => isInsideDuty(hours.duty, range)),
-            ),
-          )}
+          {duration(offeredMinutes(draft.ranges))}
         </span>
         <span className="type-body text-text-secondary">{t("open")}</span>
       </p>

@@ -573,7 +573,7 @@ export function useAvailabilitySlotForm() {
 /** The "Müsaitliği düzenle" modal: the weekly availability editor on the mentor's own settings. */
 export function useAvailabilitySettingsForm(
   onSaved: () => void,
-  rules: Pick<WeeklyAvailabilitySource, "check" | "suggestion"> = {},
+  rules: Pick<WeeklyAvailabilitySource, "suggestion"> = {},
 ) {
   const settingsQuery = useMentorAvailabilitySettings();
   const updateSettings = useUpdateMentorAvailabilitySettings();
