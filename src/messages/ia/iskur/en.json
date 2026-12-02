@@ -401,7 +401,6 @@
         "documents": "Required documents uploaded",
         "documentsMissing": "{missing, plural, one {# required document missing} other {# required documents missing}}",
         "hours": "Weekly hours added",
-        "hoursInside": "Availability fits your work hours",
         "hoursMissing": "You added no weekly hours; students cannot book you",
         "note": "Once published, students can discover you. Documents uploaded for verification are not shown in the preview."
       }
@@ -668,16 +667,19 @@
     "loading": "Loading…",
     "legend": {
       "duty": "Your work hours",
-      "open": "Open for mentoring",
-      "conflict": "Conflict"
+      "open": "Open for mentoring"
     },
     "span": "Showing {start} – {end}",
-    "intro": "Mentoring meetings take place inside your İŞKUR work hours, which were filled in for you.",
+    "intro": "Your work hours were filled in for you and show in grey on the chart. Your mentoring hours may run past your work hours or fall on a day you do not work; your work hours are only a guide.",
+    "dutyDays": {
+      "saved": "Your work days: {days}",
+      "none": "You have no saved work days. Once you choose them in the İŞKUR form and send it, they show here.",
+      "open": "Open the form"
+    },
     "notDuty": "Not a work day",
     "dutyOnly": "Work {work} · no mentoring",
     "dutyAndOpen": "Work {work} · mentoring {open}",
-    "outside": "{start}–{end} is outside your work hours.",
-    "outsideError": "Your mentoring hours must be inside your work hours: {day}.",
+    "notDutyAndOpen": "Not a work day · mentoring {open}",
     "editDay": "Edit {day} hours",
     "addDay": "Add hours on {day}",
     "add": "Add",
@@ -694,7 +696,7 @@
     "summary": {
       "title": "Weekly summary",
       "open": "open for meetings",
-      "target": "Your mentoring target is {target}: the rest is for preparation, reports and follow-up.",
+      "target": "The recommended weekly mentoring time is {target}. It is a recommendation, not a requirement; the rest is for preparation, reports and follow-up.",
       "length": "Meeting length",
       "minutes": "{minutes} min",
       "limit": "Active mentee limit",
@@ -704,12 +706,12 @@
       "suggested": "Suggested: at most 3",
       "limitHint": "When it fills up, Discover says “Not taking new mentees right now” and no new request comes."
     },
-    "hint": "To open hours for mentoring, click a work day's bar or press “+ Add”.",
+    "hint": "To open hours for mentoring, click a day's bar or press “+ Add”.",
     "edit": "Edit",
     "barAdd": "Click to add hours",
     "suggested": {
       "title": "Suggested from your work hours",
-      "body": "Your weekly mentoring target of {target} is spread over your work days. Save it as it is, or change the hours."
+      "body": "The recommended {target} of weekly mentoring is spread over your work days. Save it as it is, or change the hours."
     }
   }
 }

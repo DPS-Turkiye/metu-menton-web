@@ -32,7 +32,7 @@ function dutyOf(duty: readonly DutyRange[], day: Weekday): Minutes[] {
       to: minutesOfDay(end),
     }))
     .sort((left, right) => left.from - right.from);
-  // Ranges that touch count as one, so an offered range may run across them.
+  // Ranges that touch count as one, so a suggested or new offer may run across them.
   const joined: Minutes[] = [];
   for (const range of ranges) {
     const last = joined.at(-1);
@@ -42,24 +42,9 @@ function dutyOf(duty: readonly DutyRange[], day: Weekday): Minutes[] {
   return joined;
 }
 
-/** Whether an offered range lies inside the person's work hours that day; an unfinished range is not judged. */
-export function isInsideDuty(
-  duty: readonly DutyRange[],
-  range: Pick<OfferedRange, "dayOfWeek" | "startTime" | "endTime">,
-) {
-  if (!range.startTime || !range.endTime) return true;
-  const from = minutesOfDay(range.startTime);
-  const to = minutesOfDay(range.endTime);
-  return dutyOf(duty, range.dayOfWeek).some(
-    (work) => from >= work.from && to <= work.to,
-  );
-}
-
-export function outsideDuty<T extends OfferedRange>(
-  duty: readonly DutyRange[],
-  ranges: readonly T[],
-) {
-  return ranges.filter((range) => !isInsideDuty(duty, range));
+/** The days the person works, in week order: the duty days they chose on their İŞKUR form. */
+export function dutyDays(duty: readonly DutyRange[]): Weekday[] {
+  return WEEKDAY_ORDER.filter((day) => dutyMinutes(duty, day) > 0);
 }
 
 /** Weekdays always show; a weekend day only when there is work or an offer on it. */

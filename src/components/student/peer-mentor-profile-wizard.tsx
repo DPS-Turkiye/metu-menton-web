@@ -13,6 +13,7 @@ import { InlineAlert } from "@/components/ia/inline-alert";
 import { StatusTone } from "@/components/ia/status-badge";
 import { StepPills } from "@/components/ia/step-pills";
 import { CATEGORY_ART, ISKUR_FIELD_CLASS } from "@/components/student/iskur-ui";
+import { PeerDutyDays } from "@/components/student/peer-duty-days";
 import { PeerMentorDocumentsStep } from "@/components/student/peer-mentor-documents-step";
 import { PeerMentorHoursEditor } from "@/components/student/peer-mentor-hours-editor";
 import { PeerMentorPreview } from "@/components/student/peer-mentor-preview";
@@ -122,6 +123,10 @@ export function PeerMentorProfileWizard() {
             ) : null}
             {step === PeerMentorWizardStep.Links ? (
               <DocumentsStep wizard={wizard} />
+            ) : null}
+            {step === PeerMentorWizardStep.Availability &&
+            !wizard.dutyHours.isLoading ? (
+              <PeerDutyDays hours={wizard.dutyHours} />
             ) : null}
             {step === PeerMentorWizardStep.Availability &&
             !wizard.dutyHours.isLoading &&
@@ -757,11 +762,7 @@ function PublishCheck({ wizard }: { wizard: Wizard }) {
       : []),
     {
       ok: hasHours,
-      text: !hasHours
-        ? t("hoursMissing")
-        : wizard.dutyHours.duty.length > 0
-          ? t("hoursInside")
-          : t("hours"),
+      text: !hasHours ? t("hoursMissing") : t("hours"),
     },
   ];
   return (

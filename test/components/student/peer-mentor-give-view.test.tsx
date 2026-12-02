@@ -644,6 +644,7 @@ describe("PeerMentorGiveView", () => {
 
   it("shows the weekly hours editor on tab=availability", async () => {
     vi.mocked(getPeerMentorProfile).mockResolvedValue(publishedProfile());
+    vi.mocked(getIskurOnboarding).mockResolvedValue(onboarding());
     search = new URLSearchParams("tab=availability");
     renderWithQueryClient(<PeerMentorGiveView />);
 
@@ -653,6 +654,36 @@ describe("PeerMentorGiveView", () => {
     expect(
       await within(panel).findByRole("button", { name: "Kaydet" }),
     ).toBeVisible();
+    // An intern who has not sent the İŞKUR form has no duty days yet, and is told so.
+    expect(
+      within(panel).getByText(
+        "Kaydedilmiş görev günün yok. Görev günlerini İŞKUR formunda seçip gönderdiğinde burada görünür.",
+      ),
+    ).toBeVisible();
+    expect(
+      within(panel).getByRole("link", { name: "Formu aç" }),
+    ).toHaveAttribute("href", "/iskur/onboarding");
+  });
+
+  it.each([
+    ["a peer mentor who is not an intern", false],
+    ["an intern whose form cannot be read", true],
+  ])("names no duty days for %s", async (_, intern) => {
+    vi.mocked(fetchInstitutionRecord).mockResolvedValue(record(intern));
+    vi.mocked(getIskurOnboarding).mockRejectedValue(
+      new ClientApiError("Sunucu hatası", 500),
+    );
+    vi.mocked(getPeerMentorProfile).mockResolvedValue(publishedProfile());
+    search = new URLSearchParams("tab=availability");
+    renderWithQueryClient(<PeerMentorGiveView />);
+
+    const panel = await screen.findByRole("tabpanel", {
+      name: "Müsaitlik ve kapasite",
+    });
+    expect(
+      await within(panel).findByRole("button", { name: "Kaydet" }),
+    ).toBeVisible();
+    expect(within(panel).queryByText(/görev gün/i)).not.toBeInTheDocument();
   });
 
   describe("Müsaitlik ve kapasite for an intern", () => {
@@ -699,6 +730,9 @@ describe("PeerMentorGiveView", () => {
       expect(
         await screen.findByText("Görev 4 sa · mentorluk 2 sa"),
       ).toBeVisible();
+      expect(
+        screen.getByText("Görev günlerin: Pazartesi ve Çarşamba"),
+      ).toBeVisible();
       // Saved hours win over the suggestion from the work hours.
       expect(
         screen.queryByText("Görev saatlerinden önerildi"),
@@ -707,7 +741,9 @@ describe("PeerMentorGiveView", () => {
       const summary = screen.getByRole("region", { name: "Haftalık özet" });
       expect(within(summary).getByText("2 sa")).toBeVisible();
       expect(
-        await within(summary).findByText(/Mentorluk hedefin/),
+        await within(summary).findByText(
+          "Önerilen haftalık mentorluk süresi 6 sa. Bu bir öneri, zorunlu değil; kalan süre hazırlık, rapor ve takip için ayrılır.",
+        ),
       ).toBeVisible();
 
       await user.click(
@@ -782,7 +818,7 @@ describe("PeerMentorGiveView", () => {
       ).toBeVisible();
       expect(
         screen.getByText(
-          "Haftalık 6 sa mentorluk hedefin görev günlerine bölündü. Uygunsa böyle kaydet ya da saatleri değiştir.",
+          "Önerilen haftalık 6 sa mentorluk süresi görev günlerine bölündü. Uygunsa böyle kaydet ya da saatleri değiştir.",
         ),
       ).toBeVisible();
       expect(screen.getAllByText("Görev 4 sa · mentorluk 3 sa")).toHaveLength(
@@ -854,24 +890,28 @@ describe("PeerMentorGiveView", () => {
       );
     });
 
-    it("says how to add hours, and adds them from an empty work day's bar too", async () => {
+    it("says how to add hours, and adds them from an empty day's bar too", async () => {
       const user = userEvent.setup();
       renderWithQueryClient(<PeerMentorGiveView />);
 
       expect(
         await screen.findByText(
-          "Mentorluğa açık saat eklemek için bir görev gününün çizelgesine tıkla ya da “+ Ekle”ye bas.",
+          "Mentorluğa açık saat eklemek için bir günün çizelgesine tıkla ya da “+ Ekle”ye bas.",
         ),
       ).toBeVisible();
-      // Only Wednesday is a work day without hours, so only its bar adds.
-      await user.click(screen.getByTitle("Saat eklemek için tıkla"));
+      // Monday has hours already; the other four weekdays' bars add, Wednesday's from its work hours.
+      const bars = screen.getAllByTitle("Saat eklemek için tıkla");
+      expect(bars).toHaveLength(4);
+      const wednesday = bars[1];
+      if (!wednesday) throw new Error("Wednesday bar missing");
+      await user.click(wednesday);
       expect(screen.getAllByText("Görev 4 sa · mentorluk 2 sa")).toHaveLength(
         2,
       );
       expect(screen.getByLabelText("Çarşamba 1. aralık başlangıç")).toHaveValue(
         "09:00",
       );
-      expect(screen.queryByTitle("Saat eklemek için tıkla")).toBeNull();
+      expect(screen.getAllByTitle("Saat eklemek için tıkla")).toHaveLength(3);
     });
 
     it("labels the edit button with a word, not only a pencil", async () => {
@@ -889,7 +929,7 @@ describe("PeerMentorGiveView", () => {
       );
     });
 
-    it("refuses hours outside the work hours", async () => {
+    it("saves hours past the work hours and on a day without work", async () => {
       const user = userEvent.setup();
       renderWithQueryClient(<PeerMentorGiveView />);
 
@@ -901,16 +941,26 @@ describe("PeerMentorGiveView", () => {
       const end = screen.getByLabelText("Pazartesi 1. aralık bitiş");
       await user.clear(end);
       await user.type(end, "15:00");
-      expect(
-        screen.getByText("12:00–15:00 görev saatlerinin dışında."),
-      ).toBeVisible();
+      // An hour past the work hours counts in the week's total like any other.
+      const summary = screen.getByRole("region", { name: "Haftalık özet" });
+      expect(within(summary).getByText("3 sa")).toBeVisible();
+      await user.click(
+        screen.getByRole("button", { name: "Cuma için saat ekle" }),
+      );
+      expect(screen.getByText(/^Görev günü değil · mentorluk/)).toBeVisible();
       await user.click(screen.getByRole("button", { name: "Kaydet" }));
-      expect(
-        await screen.findByText(
-          "Mentorluk saatlerin görev saatlerinin içinde olmalı: Pazartesi.",
-        ),
-      ).toBeVisible();
-      expect(updateAvailabilitySettings).not.toHaveBeenCalled();
+      await waitFor(() =>
+        expect(
+          vi.mocked(updateAvailabilitySettings).mock.calls[0]?.[0].rules,
+        ).toEqual([
+          expect.objectContaining({
+            dayOfWeek: Weekday.Monday,
+            startTime: "12:00",
+            endTime: "15:00",
+          }),
+          expect.objectContaining({ dayOfWeek: Weekday.Friday }),
+        ]),
+      );
     });
   });
 

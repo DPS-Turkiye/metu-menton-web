@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { useInstitutionRecord } from "@/hooks/use-institution-record";
@@ -10,10 +9,9 @@ import { useStudentAppointmentsQuery } from "@/hooks/use-student-appointments";
 import { getIskurOnboarding } from "@/lib/client/iskur-onboarding";
 import { getIskurWeek } from "@/lib/client/iskur-weeks";
 import { iskurWeekQueryKey } from "@/lib/iskur-weeks";
-import type { AvailabilityDraft } from "@/lib/mentor-availability";
 import {
   busyRanges,
-  isInsideDuty,
+  dutyDays,
   suggestedOffers,
   type DutyRange,
 } from "@/lib/mentor-duty-hours";
@@ -22,12 +20,11 @@ const NO_DUTY: DutyRange[] = [];
 const NO_SUGGESTION: ReturnType<typeof suggestedOffers> = [];
 
 /**
- * An İŞKUR intern's work hours and weekly mentoring target, which their mentoring hours must fit in (Figma 6.8). Empty
- * for a mentor who is not an intern, or one whose work hours are not known yet: they offer any hours they like.
+ * An İŞKUR intern's work hours and recommended weekly mentoring time (Figma 6.8). They guide the mentoring hours but
+ * never limit them: a peer mentor may offer any day and time. Empty for a mentor who is not an intern, or one whose
+ * work hours are not known yet.
  */
 export function useMentorDutyHours() {
-  const t = useTranslations("iaIskur.hours");
-  const tDay = useTranslations("options.weekday");
   const institution = useInstitutionRecord();
   const intern = institution.data?.iskurParticipant ?? false;
   const onboarding = useQuery({
@@ -38,6 +35,9 @@ export function useMentorDutyHours() {
   });
   const form = onboarding.data?.form;
   const duty = form?.submittedAt ? form.schedule : NO_DUTY;
+  // A form cached from another account in this tab must not stand for a non-intern's days.
+  const known = intern && onboarding.isSuccess;
+  const days = useMemo(() => (known ? dutyDays(duty) : null), [known, duty]);
   const week = useQuery({
     queryKey: iskurWeekQueryKey(null),
     queryFn: () => getIskurWeek(null),
@@ -67,18 +67,15 @@ export function useMentorDutyHours() {
       week.isLoading ||
       (duty.length > 0 && appointments.isLoading),
     duty,
+    /**
+     * The days of the week the intern works, from their sent İŞKUR form; empty until it is sent. Null when not known:
+     * for someone who is not an intern, or when the form could not be read (never shown as "none saved").
+     */
+    days,
     /** The week's mentoring minutes; null while the intern's split is not known. */
     mentoringMinutes,
     /** Mentoring hours proposed from the free work hours, for someone who has saved none yet. */
     suggestion,
-    /** Why these hours cannot be saved: one lies outside the work hours. */
-    check: (draft: AvailabilityDraft) => {
-      if (duty.length === 0) return null;
-      const outside = draft.ranges.find((range) => !isInsideDuty(duty, range));
-      return outside
-        ? t("outsideError", { day: tDay(outside.dayOfWeek) })
-        : null;
-    },
   };
 }
 

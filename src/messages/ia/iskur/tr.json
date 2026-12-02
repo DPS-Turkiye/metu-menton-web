@@ -401,7 +401,6 @@
         "documents": "Zorunlu belgeler yüklendi",
         "documentsMissing": "{missing} zorunlu belge eksik",
         "hours": "Haftalık saatler eklendi",
-        "hoursInside": "Müsaitlik görev saatlerinle uyumlu",
         "hoursMissing": "Haftalık saat eklemedin; öğrenciler randevu alamaz",
         "note": "Profilin yayınlanınca öğrenciler seni keşfedebilir. Doğrulama için yüklediğin belgeler önizlemede görünmez."
       }
@@ -668,16 +667,19 @@
     "loading": "Yükleniyor…",
     "legend": {
       "duty": "Görev saatin",
-      "open": "Mentorluğa açık",
-      "conflict": "Çakışma"
+      "open": "Mentorluğa açık"
     },
     "span": "{start} – {end} arası gösteriliyor",
-    "intro": "Mentorluk görüşmeleri İŞKUR görev saatlerinin içinde yapılır. Görev saatlerin otomatik getirildi.",
+    "intro": "Görev saatlerin otomatik getirildi ve çizelgede gri görünür. Mentorluk saatlerin görev saatlerinin dışına taşabilir ya da görev günü olmayan bir güne düşebilir; görev saatlerin yalnızca rehberdir.",
+    "dutyDays": {
+      "saved": "Görev günlerin: {days}",
+      "none": "Kaydedilmiş görev günün yok. Görev günlerini İŞKUR formunda seçip gönderdiğinde burada görünür.",
+      "open": "Formu aç"
+    },
     "notDuty": "Görev günü değil",
     "dutyOnly": "Görev {work} · mentorluk yok",
     "dutyAndOpen": "Görev {work} · mentorluk {open}",
-    "outside": "{start}–{end} görev saatlerinin dışında.",
-    "outsideError": "Mentorluk saatlerin görev saatlerinin içinde olmalı: {day}.",
+    "notDutyAndOpen": "Görev günü değil · mentorluk {open}",
     "editDay": "{day} saatlerini düzenle",
     "addDay": "{day} için saat ekle",
     "add": "Ekle",
@@ -694,7 +696,7 @@
     "summary": {
       "title": "Haftalık özet",
       "open": "görüşmeye açık",
-      "target": "Mentorluk hedefin {target}: kalan süre hazırlık, rapor ve takip için ayrılır.",
+      "target": "Önerilen haftalık mentorluk süresi {target}. Bu bir öneri, zorunlu değil; kalan süre hazırlık, rapor ve takip için ayrılır.",
       "length": "Görüşme süresi",
       "minutes": "{minutes} dk",
       "limit": "Aktif mentee üst sınırı",
@@ -704,12 +706,12 @@
       "suggested": "Önerilen en fazla 3",
       "limitHint": "Kapasite dolunca keşifte “Şu an yeni mentee almıyor” görünür ve yeni talep gelmez."
     },
-    "hint": "Mentorluğa açık saat eklemek için bir görev gününün çizelgesine tıkla ya da “+ Ekle”ye bas.",
+    "hint": "Mentorluğa açık saat eklemek için bir günün çizelgesine tıkla ya da “+ Ekle”ye bas.",
     "edit": "Düzenle",
     "barAdd": "Saat eklemek için tıkla",
     "suggested": {
       "title": "Görev saatlerinden önerildi",
-      "body": "Haftalık {target} mentorluk hedefin görev günlerine bölündü. Uygunsa böyle kaydet ya da saatleri değiştir."
+      "body": "Önerilen haftalık {target} mentorluk süresi görev günlerine bölündü. Uygunsa böyle kaydet ya da saatleri değiştir."
     }
   }
 }
