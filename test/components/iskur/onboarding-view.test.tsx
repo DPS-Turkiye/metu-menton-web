@@ -144,8 +144,17 @@ describe("IskurOnboardingView", () => {
       screen.getByText(/^Teknokent'in görsel iletişimi/),
     ).toBeInTheDocument();
     expect(screen.queryByText("Video ve podcast üretimi")).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Örnek işleri gör" }));
+    const toggles = screen.getAllByRole("button", {
+      name: "Örnek işleri gör",
+    });
+    expect(toggles).toHaveLength(2);
+    const [creativeExamples, impactExamples] = toggles;
+    if (!creativeExamples || !impactExamples) throw new Error("no toggles");
+    await user.click(creativeExamples);
     expect(screen.getByText("Video ve podcast üretimi")).toBeInTheDocument();
+    expect(screen.queryByText("Sponsor ve paydaş iletişimi")).toBeNull();
+    await user.click(impactExamples);
+    expect(screen.getByText("Sponsor ve paydaş iletişimi")).toBeInTheDocument();
     expect(
       screen.getByRole("checkbox", { name: /Kreatif ve Dijital Üretim/ }),
     ).toBeChecked();
