@@ -1,6 +1,6 @@
 import type {
-  IskurFinalizeInput,
   IskurPlacementInput,
+  IskurScopeInput,
   IskurTeamInput,
   IskurUnitInput,
   IskurWorkspace,
@@ -112,11 +112,23 @@ export async function unplaceIskurIntern(programId: string, userId: string) {
 
 export async function finalizeIskurPlacements(
   programId: string,
-  input: IskurFinalizeInput,
+  input: IskurScopeInput,
 ) {
   return requireSuccess(
     await backendHttp.post<IskurWorkspace>(
       `${base(programId)}/placements/finalize`,
+      input,
+    ),
+  );
+}
+
+export async function announceIskurTeams(
+  programId: string,
+  input: IskurScopeInput,
+) {
+  return requireSuccess(
+    await backendHttp.post<IskurWorkspace>(
+      `${base(programId)}/placements/announce`,
       input,
     ),
   );
