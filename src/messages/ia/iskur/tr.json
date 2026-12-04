@@ -510,7 +510,7 @@
       "note": "{name} kabul edince mentorluk başlar.",
       "slots": {
         "label": "İlk görüşme saati",
-        "hint": "Mentorun boş saatlerinden birini seç. Talebin açıkken bu saati başkası seçemez; kabul edilirse Randevularım'a eklenir.",
+        "hint": "Mentorun boş saatlerinden birini seç. Bu saat 48 saat boyunca senin için ayrılır; mentor bu sürede kabul ederse Randevularım'a eklenir.",
         "pickDay": "Gün seç",
         "dayTimes": "{day} saatleri",
         "slot": "{time} · {minutes} dk",

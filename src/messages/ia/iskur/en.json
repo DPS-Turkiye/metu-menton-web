@@ -510,7 +510,7 @@
       "note": "The mentoring starts when {name} accepts.",
       "slots": {
         "label": "First meeting time",
-        "hint": "Pick one of the mentor's free times. While your request is open no one else can pick it; if accepted, it is added to My appointments.",
+        "hint": "Pick one of the mentor's free times. It is kept for you for 48 hours; if the mentor accepts within that time, it is added to My appointments.",
         "pickDay": "Pick a day",
         "dayTimes": "Times on {day}",
         "slot": "{time} · {minutes} min",
