@@ -494,6 +494,10 @@ export function usePeerMentorRequestForm(
   );
   const [error, setError] = useState<string | null>(null);
   const formats = peerRequestFormats(mentor);
+  // A pick the mentor stopped offering (their place cleared while the dialog was open) shows as what is sent: online.
+  const selectedFormat = formats.includes(format)
+    ? format
+    : PeerMeetingFormat.Online;
   const slotsQuery = useQuery({
     queryKey: [...PEER_MENTOR_SLOTS_QUERY_KEY, mentor.mentorId],
     queryFn: () => getPeerMentorSlots(mentor.mentorId),
@@ -547,7 +551,7 @@ export function usePeerMentorRequestForm(
         category,
         message: text,
         slotId: slot.id,
-        format: formats.includes(format) ? format : PeerMeetingFormat.Online,
+        format: selectedFormat,
       });
     } catch (sendError) {
       setError(errorMessage(sendError, t("failed")));
@@ -572,10 +576,10 @@ export function usePeerMentorRequestForm(
       pick: pickSlot,
     },
     format: {
-      selected: format,
+      selected: selectedFormat,
       /** Online always; face to face only where the mentor names a place. */
       options: formats,
-      place: mentor.meetingPlace,
+      place: mentor.meetingPlace?.trim() ?? null,
       pick: pickFormat,
     },
     canSend: hasSlots && !noSlots,

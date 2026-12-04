@@ -114,11 +114,8 @@ describe("PeerMentorRequestDialog", () => {
       name: "Görüşme biçimi",
     });
 
-    expect(
-      within(format)
-        .getAllByRole("button")
-        .map((chip) => chip.textContent),
-    ).toEqual(["Çevrim içi"]);
+    expect(within(format).queryByRole("button")).toBeNull();
+    expect(within(format).getByText("Çevrim içi")).toBeVisible();
     expect(format).toHaveAccessibleDescription(
       `${MENTOR.fullName} yalnızca çevrim içi görüşüyor.`,
     );
@@ -169,6 +166,46 @@ describe("PeerMentorRequestDialog", () => {
     expect(
       within(sent).getByText("Yüz yüze · Kütüphane, 2. kat"),
     ).toBeVisible();
+  });
+
+  it("sends online when the mentor stops offering face to face while it is picked", async () => {
+    const user = userEvent.setup();
+    const withPlace = { ...MENTOR, meetingPlace: "Kütüphane, 2. kat" };
+    const { rerender } = renderWithQueryClient(
+      <PeerMentorRequestDialog mentor={withPlace} onClose={vi.fn()} />,
+    );
+    const dialog = screen.getByRole("dialog", {
+      name: "Mentorluk talebi gönder",
+    });
+    await user.click(
+      await within(dialog).findByRole("button", {
+        name: "Yüz yüze · Kütüphane, 2. kat",
+      }),
+    );
+
+    rerender(
+      <PeerMentorRequestDialog
+        mentor={{ ...MENTOR, meetingPlace: null }}
+        onClose={vi.fn()}
+      />,
+    );
+    const format = within(dialog).getByRole("group", {
+      name: "Görüşme biçimi",
+    });
+    expect(within(format).getByText("Çevrim içi")).toBeVisible();
+    await user.click(
+      within(dialog).getByRole("button", { name: "17:00 · 30 dk" }),
+    );
+    await user.type(within(dialog).getByLabelText("Kısa mesaj"), MESSAGE);
+    await user.click(
+      within(dialog).getByRole("button", { name: "Talebi gönder" }),
+    );
+
+    await waitFor(() =>
+      expect(createPeerMentoringRequest).toHaveBeenCalledWith(
+        expect.objectContaining({ format: PeerMeetingFormat.Online }),
+      ),
+    );
   });
 
   it("asks for a time before sending", async () => {

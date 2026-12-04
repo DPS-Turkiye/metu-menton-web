@@ -210,16 +210,22 @@ function FormatStep({
           *
         </span>
       </p>
-      <div className="flex flex-wrap gap-2">
-        {format.options.map((option) => (
-          <ToggleChip
-            key={option}
-            label={t(option, { place })}
-            pressed={format.selected === option}
-            onToggle={() => format.pick(option)}
-          />
-        ))}
-      </div>
+      {format.options.length > 1 ? (
+        <div className="flex flex-wrap gap-2">
+          {format.options.map((option) => (
+            <ToggleChip
+              key={option}
+              label={t(option, { place })}
+              pressed={format.selected === option}
+              onToggle={() => format.pick(option)}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="type-body-sm text-text-primary">
+          {t(PeerMeetingFormat.Online)}
+        </p>
+      )}
       <p id="peer-request-format-hint" className="type-caption text-text-muted">
         {hint}
       </p>

@@ -564,6 +564,21 @@ describe("StudentAppointmentsView", () => {
         place: "Kütüphane, 2. kat",
         onlineUrl: null,
       }),
+      peerAppointment({
+        id: "meeting-6",
+        requestId: "request-6",
+        status: AppointmentStatus.Cancelled,
+        category: PeerTopicCategory.AcademicDevelopment,
+        counterpart: {
+          userId: "student-5",
+          fullName: "Can Arslan",
+          title: null,
+          department: "Matematik",
+        },
+        startsAt: "2026-11-10T11:00:00.000Z",
+        endsAt: "2026-11-10T11:30:00.000Z",
+        onlineUrl: null,
+      }),
     ]);
     renderWithQueryClient(<StudentAppointmentsView />);
     await panel();
@@ -592,6 +607,14 @@ describe("StudentAppointmentsView", () => {
     ).toBeVisible();
     expect(
       within(inPerson).queryByRole("link", { name: "Bağlantıyı aç" }),
+    ).toBeNull();
+
+    // A called-off online session promises no link.
+    await userEvent.click(screen.getByRole("button", { name: /C\. Arslan/ }));
+    expect(
+      screen.queryByText(
+        "Çevrim içi · bağlantı görüşmeden önce burada görünür",
+      ),
     ).toBeNull();
   });
 

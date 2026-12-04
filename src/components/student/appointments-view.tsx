@@ -49,7 +49,7 @@ import {
   type AppointmentTime,
 } from "@/interfaces/appointment";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
-import { currentTime } from "@/lib/appointments";
+import { currentTime, isUpcoming } from "@/lib/appointments";
 import { monthName } from "@/lib/calendar";
 import { canWithdrawPeerRequestAppointment } from "@/lib/peer-mentoring";
 import { appointmentProfileHref } from "@/lib/peer-profile-links";
@@ -614,7 +614,7 @@ function AppointmentDetail({
           {when(appointment)}
         </p>
       )}
-      {appointment.place ? (
+      {appointment.place && appointment.format !== PeerMeetingFormat.Online ? (
         <p className="flex items-center gap-2 type-body-sm break-words text-text-secondary">
           <MapPin
             aria-hidden
@@ -626,7 +626,8 @@ function AppointmentDetail({
             : appointment.place}
         </p>
       ) : null}
-      {appointment.format === PeerMeetingFormat.Online ? (
+      {appointment.format === PeerMeetingFormat.Online &&
+      isUpcoming(appointment, new Date()) ? (
         // TEST UI: placeholder until the design team's screen; replace when it arrives.
         <OnlineLine url={httpUrlOrNull(appointment.onlineUrl)} />
       ) : null}
