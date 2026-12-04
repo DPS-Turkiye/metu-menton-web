@@ -8,9 +8,14 @@ import { ChatBubble, ChatComposer } from "@/components/common/chat-thread";
 import { ModalDialog } from "@/components/common/modal-dialog";
 import { ToggleSwitch } from "@/components/common/toggle-switch";
 import {
+  StudentAnnouncementGroup,
+  StudentAnnouncementPane,
+} from "@/components/student/student-announcements";
+import {
   useIskurMessages,
   type IskurMessagesScreen,
 } from "@/hooks/use-iskur-channels";
+import type { MyAnnouncements } from "@/hooks/use-program-announcements";
 import {
   IskurChannelKind,
   type IskurChannel,
@@ -25,23 +30,34 @@ import {
   needsAcknowledgement,
   ODTU_THREAD_ACCENT,
 } from "@/lib/iskur-channels";
+import { shownAnnouncementThread } from "@/lib/program-announcements";
 import { initials } from "@/lib/utils";
 
-/** 6.1 Mesajlar: the intern's (or a coordinator's) channels, the open one, and the notification toggles. */
+/**
+ * 6.1 Mesajlar: the intern's (or a coordinator's) channels, the open one, and the notification toggles. A student's
+ * program announcements (`announcements`) sit above the channels as a read-only Duyurular group.
+ */
 export function IskurMessagesView({
   programId = null,
   linkedChannelId,
   framed = false,
+  announcements,
 }: {
   programId?: string | null;
   linkedChannelId: string | null;
   /** Inside a coordinator's program frame, which brings its own padding and title. */
   framed?: boolean;
+  announcements?: MyAnnouncements;
 }) {
   const t = useTranslations("iskurChannels");
   const screen = useIskurMessages(programId, linkedChannelId);
+  const hasChannels = screen.groups.length > 0;
+  const threads = announcements?.threads ?? [];
+  const shownThread = announcements
+    ? shownAnnouncementThread(announcements, hasChannels)
+    : null;
   const empty =
-    !screen.isLoading && !screen.error && screen.groups.length === 0;
+    !screen.isLoading && !screen.error && !hasChannels && !threads.length;
 
   return (
     <div
@@ -67,17 +83,25 @@ export function IskurMessagesView({
           {t("noChannels")}
         </p>
       ) : null}
-      {screen.groups.length > 0 ? (
+      {hasChannels || threads.length > 0 ? (
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)_300px]">
-          <ChannelList screen={screen} />
-          {screen.active ? (
+          <ChannelList
+            screen={screen}
+            announcements={announcements}
+            shownProgramId={shownThread?.programId ?? null}
+          />
+          {shownThread ? (
+            <StudentAnnouncementPane thread={shownThread} />
+          ) : screen.active ? (
             <ChannelPane screen={screen} channel={screen.active} />
           ) : null}
-          <div className="flex flex-col gap-6 lg:col-start-2 xl:col-start-auto">
-            {/* For interns; the coordinators who run the channels know how they work. */}
-            {framed ? null : <HowChannelsWork />}
-            <NotificationCard screen={screen} />
-          </div>
+          {hasChannels ? (
+            <div className="flex flex-col gap-6 lg:col-start-2 xl:col-start-auto">
+              {/* For interns; the coordinators who run the channels know how they work. */}
+              {framed ? null : <HowChannelsWork />}
+              <NotificationCard screen={screen} />
+            </div>
+          ) : null}
         </div>
       ) : null}
       <ReceiptsDialog screen={screen} />
@@ -85,13 +109,33 @@ export function IskurMessagesView({
   );
 }
 
-function ChannelList({ screen }: { screen: IskurMessagesScreen }) {
+function ChannelList({
+  screen,
+  announcements,
+  shownProgramId,
+}: {
+  screen: IskurMessagesScreen;
+  announcements: MyAnnouncements | undefined;
+  /** The Duyurular thread on screen; while one is, no channel is. */
+  shownProgramId: string | null;
+}) {
   const t = useTranslations("iskurChannels");
+  const selectChannel = (channelId: string) => {
+    announcements?.close();
+    screen.select(channelId);
+  };
   return (
     <nav
       aria-label={t("listLabel")}
       className="flex flex-col gap-1 rounded-2xl border border-border-subtle bg-background-surface p-3"
     >
+      {announcements ? (
+        <StudentAnnouncementGroup
+          threads={announcements.threads}
+          openProgramId={shownProgramId}
+          onSelect={announcements.open}
+        />
+      ) : null}
       {screen.groups.map((group) => (
         <section key={group.kind} aria-label={t(`group.${group.kind}`)}>
           <h2 className="px-3 pb-1 pt-2.5 type-overline text-text-muted">
@@ -99,13 +143,14 @@ function ChannelList({ screen }: { screen: IskurMessagesScreen }) {
           </h2>
           <ul>
             {group.channels.map((channel) => {
-              const selected = channel.id === screen.active?.id;
+              const selected =
+                !shownProgramId && channel.id === screen.active?.id;
               return (
                 <li key={channel.id}>
                   <button
                     type="button"
                     aria-current={selected ? "true" : undefined}
-                    onClick={() => screen.select(channel.id)}
+                    onClick={() => selectChannel(channel.id)}
                     className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left type-label ${selected ? "bg-brand-odtu-bg" : "hover:bg-background-subtle"}`}
                   >
                     <span aria-hidden className="text-text-muted">

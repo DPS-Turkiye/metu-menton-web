@@ -1867,14 +1867,24 @@
     "label": "Announcements",
     "title": "Announcements",
     "threadName": "{program} — Announcements",
-    "audience": "{teams, plural, one {# team} other {# teams}} · {mentors, plural, one {# mentor} other {# mentors}}",
+    "audience": "{students, plural, one {# student} other {# students}} · {mentors, plural, one {# mentor} other {# mentors}}",
     "none": "No announcements yet",
     "empty": "No announcements yet.",
     "authorFallback": "Coordinator",
     "inputLabel": "Announcement",
-    "placeholder": "Write an announcement to every team and mentor in the program…",
+    "placeholder": "Write an announcement to every student and mentor in the program…",
     "send": "Announce",
     "readOnly": "Announcements are read-only. Use the Program conversation to write to the coordinator."
+  },
+  "studentAnnouncements": {
+    "group": "Program announcements",
+    "threadName": "{program} — Announcements",
+    "subtitle": "Program announcements · only coordinators post",
+    "readOnly": "Read-only",
+    "empty": "No announcements yet.",
+    "authorFallback": "Coordinator",
+    "coordinatorTag": "Coordinator",
+    "locked": "🔒 Your program's coordinators post these announcements; replies aren't possible."
   },
   "notes": {
     "breadcrumb": "Breadcrumb",
@@ -3955,7 +3965,9 @@
       "cancel": "Cancel",
       "opening": "Opening…",
       "open": "Open the conversation"
-    }
+    },
+    "iskurAnnouncements": "This is an İŞKUR program: its announcements are posted in the Genel Duyurular channel, so its students read them all in one place.",
+    "openIskurChannels": "Go to Genel Duyurular"
   },
   "proposalPanel": {
     "reminded": "Reminded",

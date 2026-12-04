@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { StudentAnnouncementMenuRows } from "@/components/student/student-announcements";
 import { useIskurChannelMenu } from "@/hooks/use-iskur-channels";
+import { useMyAnnouncements } from "@/hooks/use-program-announcements";
 import {
   channelHref,
   channelMark,
@@ -14,10 +16,11 @@ import {
 } from "@/lib/iskur-channels";
 import { TourAnchor } from "@/types/product-tour";
 
-/** The header's Mesajlar icon and panel (5.1); shown only to someone with İŞKUR channels. */
+/** The header's Mesajlar icon and panel (5.1); shown to someone with İŞKUR channels or program announcements. */
 export function IskurMessagesMenu() {
   const t = useTranslations("iskurChannels");
   const menu = useIskurChannelMenu();
+  const announcements = useMyAnnouncements();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -47,7 +50,7 @@ export function IskurMessagesMenu() {
     };
   }, [open]);
 
-  if (!menu.hasChannels) return null;
+  if (!menu.hasChannels && !announcements.threads.length) return null;
   return (
     <div ref={rootRef} className="relative">
       <button
@@ -85,6 +88,10 @@ export function IskurMessagesMenu() {
             {t("title")}
           </p>
           <ul>
+            <StudentAnnouncementMenuRows
+              threads={announcements.threads}
+              onNavigate={() => setOpen(false)}
+            />
             {menu.channels.map((channel) => (
               <li key={channel.id} className="border-t border-border-subtle">
                 <Link

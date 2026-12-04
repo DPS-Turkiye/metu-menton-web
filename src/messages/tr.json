@@ -1869,14 +1869,24 @@
     "label": "Duyurular",
     "title": "Duyurular",
     "threadName": "{program} — Duyuru",
-    "audience": "{teams} takım · {mentors} mentor",
+    "audience": "{students} öğrenci · {mentors} mentor",
     "none": "Henüz duyuru yok",
     "empty": "Henüz duyuru yok.",
     "authorFallback": "Koordinatör",
     "inputLabel": "Duyuru",
-    "placeholder": "Programdaki tüm takımlara ve mentorlara duyuru yaz…",
+    "placeholder": "Programdaki tüm öğrencilere ve mentorlara duyuru yaz…",
     "send": "Duyur",
     "readOnly": "Duyurular yalnızca okunur. Koordinatöre yazmak için Program konuşmasını kullan."
+  },
+  "studentAnnouncements": {
+    "group": "Program duyuruları",
+    "threadName": "{program} — Duyuru",
+    "subtitle": "Program duyuruları · yalnızca koordinatörler paylaşır",
+    "readOnly": "Salt okunur",
+    "empty": "Henüz duyuru yok.",
+    "authorFallback": "Koordinatör",
+    "coordinatorTag": "Koordinatör",
+    "locked": "🔒 Bu duyuruları programının koordinatörleri paylaşır; yanıt yazılamaz."
   },
   "notes": {
     "breadcrumb": "Sayfa konumu",
@@ -3957,7 +3967,9 @@
       "cancel": "Vazgeç",
       "opening": "Açılıyor…",
       "open": "Konuşmayı aç"
-    }
+    },
+    "iskurAnnouncements": "Bu bir İŞKUR programı: duyuruları Genel Duyurular kanalında paylaşılır, böylece öğrenciler hepsini tek yerde okur.",
+    "openIskurChannels": "Genel Duyurular'a git"
   },
   "proposalPanel": {
     "reminded": "Hatırlatıldı",

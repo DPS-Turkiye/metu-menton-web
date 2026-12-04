@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CoordinatorMessagesView } from "@/components/coordinator/messages-view";
 import { CoordinatorConversationCounterpart } from "@/interfaces/coordinator-conversation";
 import {
+  ProgramFeature,
   ProgramMentorInvitedBy,
   ProgramMentorStatus,
 } from "@/interfaces/program";
@@ -263,9 +264,9 @@ describe("CoordinatorMessagesView", () => {
       await screen.findByRole("button", { name: /METU Stars 2026 — Duyuru/ }),
     );
 
-    expect(screen.getAllByText("42 takım · 28 mentor").length).toBeGreaterThan(
-      0,
-    );
+    expect(
+      screen.getAllByText("42 öğrenci · 28 mentor").length,
+    ).toBeGreaterThan(0);
     await user.type(
       screen.getByLabelText("Duyuru"),
       "Demo Day 12 Ekim'de yapılacak",
@@ -276,6 +277,32 @@ describe("CoordinatorMessagesView", () => {
       "program-1",
       "Demo Day 12 Ekim'de yapılacak",
     );
+  });
+
+  it("sends an İŞKUR program's announcements to its Genel Duyurular instead of posting here", async () => {
+    vi.mocked(getCoordinatorPrograms).mockResolvedValue([
+      coordinatorProgram({
+        features: [ProgramFeature.PeerMentoring, ProgramFeature.Iskur],
+      }),
+    ]);
+    const user = userEvent.setup();
+    renderWithQueryClient(<CoordinatorMessagesView link={noLink} />);
+
+    await user.click(await screen.findByRole("button", { name: "Duyurular" }));
+    await user.click(
+      await screen.findByRole("button", { name: /METU Stars 2026 — Duyuru/ }),
+    );
+
+    expect(screen.queryByLabelText("Duyuru")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Duyur" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Bu bir İŞKUR programı: duyuruları Genel Duyurular/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Genel Duyurular'a git" }),
+    ).toHaveAttribute("href", "/coordinator/programs/program-1/iskur/messages");
   });
 
   it("shows a mentor's photo, and none for a team, which is not a person", async () => {

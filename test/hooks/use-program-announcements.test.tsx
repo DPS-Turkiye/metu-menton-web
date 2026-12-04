@@ -7,6 +7,7 @@ import {
   useCoordinatorAnnouncements,
   useMyAnnouncements,
 } from "@/hooks/use-program-announcements";
+import { ProgramFeature } from "@/interfaces/program";
 import {
   getMyAnnouncements,
   getProgramAnnouncements,
@@ -49,6 +50,48 @@ describe("program announcement hooks", () => {
     expect(result.current.active?.programName).toBe("METU Stars 2026");
     act(() => result.current.close());
     expect(result.current.active).toBeNull();
+  });
+
+  it("opens the program a link names, and follows a new link", async () => {
+    vi.mocked(getMyAnnouncements).mockResolvedValue([
+      programAnnouncement(),
+      programAnnouncement({
+        id: "b1",
+        programId: "program-2",
+        programName: "2026 Yaz",
+      }),
+    ]);
+    const { result, rerender } = renderHook(
+      ({ link }: { link: string | null }) => useMyAnnouncements(link),
+      { wrapper, initialProps: { link: "program-2" } },
+    );
+    await waitFor(() => expect(result.current.threads).toHaveLength(2));
+    expect(result.current.active?.programName).toBe("2026 Yaz");
+
+    rerender({ link: "program-1" });
+    expect(result.current.active?.programName).toBe("METU Stars 2026");
+  });
+
+  it("has no composer for an İŞKUR program, which posts in Genel Duyurular", async () => {
+    const { result } = renderHook(
+      () =>
+        useCoordinatorAnnouncements([
+          { ...programs[0]!, features: [ProgramFeature.Iskur] },
+        ]),
+      { wrapper },
+    );
+    await waitFor(() =>
+      expect(result.current.threads[0]?.latest ?? null).not.toBeNull(),
+    );
+
+    act(() => result.current.open("program-1"));
+    act(() => result.current.setDraft("Duyuru"));
+    expect(result.current.channelsHref).toBe(
+      "/coordinator/programs/program-1/iskur/messages",
+    );
+    expect(result.current.canSend).toBe(false);
+    act(() => result.current.send());
+    expect(postProgramAnnouncement).not.toHaveBeenCalled();
   });
 
   it("posts the trimmed draft to the open program and clears it", async () => {

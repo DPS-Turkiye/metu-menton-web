@@ -13,7 +13,8 @@ export function programAnnouncement(
     authorName: "Elif Demir",
     body: "Ürün-Pazar Uyumu Atölyesi bugün 16:00'da",
     createdAt: "2026-09-27T09:00:00Z",
-    teamCount: 42,
+    teamCount: 0,
+    studentCount: 42,
     mentorCount: 28,
     ...overrides,
   };
