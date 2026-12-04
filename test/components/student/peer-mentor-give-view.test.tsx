@@ -181,6 +181,8 @@ function received(
       status === MentorshipRequestStatus.Accepted
         ? "2026-11-09T09:00:00Z"
         : null,
+    // Wed 25 Nov 2099, 16:00 in Turkey.
+    proposedStartsAt: "2099-11-25T13:00:00Z",
   };
 }
 
@@ -455,6 +457,11 @@ describe("PeerMentorGiveView", () => {
       name: "Ayşe Yılmaz",
     });
     expect(within(card).getByText("Kariyer ve Staj")).toBeVisible();
+    expect(
+      within(card).getByText(
+        "İlk görüşme önerisi: Çar 25 Kas · 16:00 (müsaitliğinden)",
+      ),
+    ).toBeVisible();
     expect(within(panel).getByText("1 · en yeniden eskiye")).toBeVisible();
     expect(
       screen.getByRole("tab", { name: "Mentorluk Talepleri · 1" }),
@@ -569,6 +576,8 @@ describe("PeerMentorGiveView", () => {
     expect(
       within(active).queryByRole("button", { name: "Kabul Et" }),
     ).not.toBeInTheDocument();
+    // Once accepted, the picked time is the meeting, so it isn't shown as a proposal.
+    expect(within(active).queryByText(/İlk görüşme önerisi/)).toBeNull();
   });
 
   it("says since when a mentee has been with them and when they meet next, and leads to the requests", async () => {
@@ -578,6 +587,7 @@ describe("PeerMentorGiveView", () => {
       {
         ...received("r2", MentorshipRequestStatus.Accepted),
         acceptedAt: "2026-11-03T10:00:00Z",
+        proposedStartsAt: null,
       },
     ]);
     vi.mocked(getStudentAppointments).mockResolvedValue([

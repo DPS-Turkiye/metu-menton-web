@@ -21,6 +21,7 @@ import {
   type PeerExperienceCard,
   type PeerMentorCard,
   type PeerMentorFilter,
+  type PeerMentoringRequest,
   type PeerTopicCategory,
   type PeerTopicLevels,
 } from "@/interfaces/peer-mentoring";
@@ -28,8 +29,8 @@ import type { ProfileCompletionCategory } from "@/interfaces/student-profile-com
 import { TrainingState } from "@/interfaces/training";
 import { currentTime, isUpcoming } from "@/lib/appointments";
 import { toTimeInput } from "@/lib/mentor-availability";
-import { toTurkishWallClock } from "@/lib/turkey-time";
-import { foldTurkish } from "@/lib/utils";
+import { formatTurkishTime, toTurkishWallClock } from "@/lib/turkey-time";
+import { foldTurkish, formatWeekdayDayMonth } from "@/lib/utils";
 import {
   ExperienceCardProblem,
   IskurHomeMode,
@@ -93,6 +94,22 @@ export function peerMentoringSide(value: string | null): AppointmentSide {
 
 export const PEER_REQUEST_MESSAGE_MIN = 20;
 export const PEER_REQUEST_MESSAGE_MAX = 1000;
+/** Days of the mentor's free times shown at first in the request dialog; the rest open with "Diğer günler". */
+export const PEER_REQUEST_SLOT_DAYS = 6;
+
+/** The first-meeting time an open request holds; once answered, the meeting (or nothing) takes its place. */
+export function heldProposedTime(
+  request: Pick<PeerMentoringRequest, "status" | "proposedStartsAt">,
+) {
+  return OPEN_PEER_REQUEST_STATUSES.includes(request.status)
+    ? request.proposedStartsAt
+    : null;
+}
+
+/** "Çar 18 Kas · 17:00": a picked first-meeting time in Turkey time (Figma 4.3b, 4.4, 7.1). */
+export function formatProposedTime(startsAt: string, locale = "tr") {
+  return `${formatWeekdayDayMonth(startsAt, locale)} · ${formatTurkishTime(startsAt, locale)}`;
+}
 
 /**
  * The Mentorluk Ver side a student sees. The badge is the source of truth (MENTOR in a session cookie can lag behind

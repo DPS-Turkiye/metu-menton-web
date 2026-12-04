@@ -119,7 +119,8 @@
         "capacity": "My capacity is full",
         "cancel": "Cancel",
         "confirm": "Decline and tell them"
-      }
+      },
+      "proposed": "Proposed first meeting: {time} (from your free times)"
     },
     "mentees": {
       "empty": "You haven't accepted a request yet.",
@@ -506,7 +507,19 @@
       "sending": "Sending…",
       "failed": "The request couldn't be sent.",
       "role": "Peer mentor",
-      "note": "The mentoring starts when {name} accepts."
+      "note": "The mentoring starts when {name} accepts.",
+      "slots": {
+        "label": "First meeting time",
+        "hint": "Pick one of the mentor's free times. While your request is open no one else can pick it; if accepted, it is added to My appointments.",
+        "pickDay": "Pick a day",
+        "dayTimes": "Times on {day}",
+        "slot": "{time} · {minutes} min",
+        "moreDays": "Other days ({count})",
+        "loading": "Loading free times…",
+        "loadError": "The free times couldn't be loaded. Try again in a moment.",
+        "none": "{name} has no free time open right now. You can send a request once they open some, or look at another mentor.",
+        "required": "Pick a meeting time."
+      }
     },
     "sent": {
       "title": "Your request was sent",
@@ -514,11 +527,12 @@
       "nextTitle": "What happens next?",
       "next": {
         "answer": "You'll get a notification when {name} answers.",
-        "accepted": "If they accept, your mentorship starts and you plan the meetings together.",
+        "accepted": "If they accept, the time you picked is added to My appointments.",
         "declined": "If they decline, you can send a request to another mentor."
       },
       "close": "Close",
-      "goToMine": "Go to Mentorships I receive"
+      "goToMine": "Go to Mentorships I receive",
+      "proposed": "First meeting"
     },
     "withdraw": {
       "title": "Withdraw this request?",
@@ -558,7 +572,8 @@
       "withdraw": "Withdraw request",
       "pendingTitle": "Pending request",
       "closedTitle": "Past",
-      "active": "Active"
+      "active": "Active",
+      "proposed": "Proposed first meeting: {time}"
     },
     "match": {
       "entry": {

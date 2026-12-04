@@ -6,7 +6,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 
@@ -33,11 +33,13 @@ import {
   getPeerMentorCounts,
   getPeerMentoringRequests,
   getPeerMentors,
+  getPeerMentorSlots,
 } from "@/lib/client/peer-mentoring";
 import {
   getProfileCompletionCategories,
   getStudentProfileCompletion,
 } from "@/lib/client/student-profile-completion";
+import { slotsByDay } from "@/lib/mentor-availability-days";
 import {
   canWithdrawPeerRequest,
   chosenSubtopics,
@@ -51,6 +53,7 @@ import {
   PEER_MENTORING_SIDE_PARAM,
   PEER_REQUEST_MESSAGE_MAX,
   PEER_REQUEST_MESSAGE_MIN,
+  PEER_REQUEST_SLOT_DAYS,
   PEER_TAKE_TAB_PARAM,
   peerMentoringSide,
   peerRequestAvailability,
@@ -72,6 +75,8 @@ import {
 
 export const PEER_MENTORS_QUERY_KEY = ["peer-mentors"] as const;
 export const PEER_MENTOR_QUERY_KEY = ["peer-mentor"] as const;
+/** A mentor's free times for a request; a sent or withdrawn request holds or frees one. */
+export const PEER_MENTOR_SLOTS_QUERY_KEY = ["peer-mentor-slots"] as const;
 export const PEER_MENTOR_COUNTS_QUERY_KEY = ["peer-mentor-counts"] as const;
 export const PEER_MENTORING_REQUESTS_QUERY_KEY = [
   "peer-mentoring",
@@ -379,6 +384,7 @@ function invalidatePeerRequests(queryClient: QueryClient) {
       PEER_MENTORING_REQUESTS_QUERY_KEY,
       PEER_MENTOR_QUERY_KEY,
       PEER_MENTORS_QUERY_KEY,
+      PEER_MENTOR_SLOTS_QUERY_KEY,
     ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   );
 }
@@ -469,6 +475,7 @@ export function usePeerMentorRequestForm(
   answers: PeerMatchAnswers | null = null,
 ) {
   const t = useTranslations("iaIskur.take.dialog");
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const [category, setCategory] = useState<PeerTopicCategory | null>(
     mentor.categories.find((item) => item === answers?.topic) ??
@@ -476,23 +483,55 @@ export function usePeerMentorRequestForm(
       null,
   );
   const [message, setMessage] = useState("");
+  const [slotId, setSlotId] = useState<string | null>(null);
+  const [dayKey, setDayKey] = useState<string | null>(null);
+  const [allDays, setAllDays] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const slotsQuery = useQuery({
+    queryKey: [...PEER_MENTOR_SLOTS_QUERY_KEY, mentor.mentorId],
+    queryFn: () => getPeerMentorSlots(mentor.mentorId),
+  });
+  const days = useMemo(
+    () => slotsByDay(slotsQuery.data ?? [], locale),
+    [slotsQuery.data, locale],
+  );
   const send = useMutation({
     mutationFn: (input: CreatePeerMentoringRequestInput) =>
       createPeerMentoringRequest(input),
     onSuccess: () => invalidatePeerRequests(queryClient),
+    // Someone else may have just taken the time: show what is still free.
+    onError: () =>
+      queryClient.invalidateQueries({
+        queryKey: [...PEER_MENTOR_SLOTS_QUERY_KEY, mentor.mentorId],
+      }),
   });
+
+  const visibleDays = allDays ? days : days.slice(0, PEER_REQUEST_SLOT_DAYS);
+  const day = days.find((item) => item.key === dayKey) ?? days[0] ?? null;
+  // A time that is gone after a refresh is no longer picked.
+  const slot =
+    days.flatMap((item) => item.slots).find((item) => item.id === slotId) ??
+    null;
+  const noSlots = slotsQuery.isSuccess && days.length === 0;
 
   const changeMessage = (value: string) => {
     setError(null);
     setMessage(value);
   };
+  const pickSlot = (id: string) => {
+    setError(null);
+    setSlotId(id);
+  };
 
   const submit = async () => {
-    if (send.isPending) return;
+    if (send.isPending || noSlots) return;
     const text = message.trim();
     if (text.length < PEER_REQUEST_MESSAGE_MIN) {
       setError(t("messageTooShort", { min: PEER_REQUEST_MESSAGE_MIN }));
+      return;
+    }
+    if (!slot) {
+      setError(t("slots.required"));
       return;
     }
     if (!category) return;
@@ -501,6 +540,7 @@ export function usePeerMentorRequestForm(
         mentorId: mentor.mentorId,
         category,
         message: text,
+        slotId: slot.id,
       });
     } catch (sendError) {
       setError(errorMessage(sendError, t("failed")));
@@ -515,6 +555,21 @@ export function usePeerMentorRequestForm(
     messageLength: message.trim().length,
     minLength: PEER_REQUEST_MESSAGE_MIN,
     maxLength: PEER_REQUEST_MESSAGE_MAX,
+    slots: {
+      isLoading: slotsQuery.isLoading,
+      loadError: slotsQuery.error,
+      /** The mentor has no free time to pick, so the request can't be sent. */
+      none: noSlots,
+      days: visibleDays,
+      /** Days left out until "Diğer günler" is pressed. */
+      hiddenDays: days.length - visibleDays.length,
+      showAllDays: () => setAllDays(true),
+      day,
+      pickDay: setDayKey,
+      selected: slot,
+      pick: pickSlot,
+    },
+    canSend: slotsQuery.isSuccess && !noSlots,
     error,
     isSending: send.isPending,
     submit,

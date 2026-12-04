@@ -22,6 +22,7 @@ import {
   addPeerMentoringRequestFixture,
   peerMentorDetailFixture,
   peerMentoringRequestsFixture,
+  peerMentorSlotsFixture,
   resetPeerMentoringFixtures,
 } from "@test/fixtures/peer-mentoring";
 import { personPhotosIn, photoPathOf } from "@test/fixtures/person-photo";
@@ -42,6 +43,7 @@ vi.mock("@/lib/client/peer-mentoring", () => ({
   createPeerMentoringRequest: vi.fn(async (input) =>
     structuredClone(addPeerMentoringRequestFixture(input)),
   ),
+  getPeerMentorSlots: vi.fn(async () => peerMentorSlotsFixture()),
 }));
 vi.mock("@/lib/client/peer-mentor-documents", async (importOriginal) => ({
   ...(await importOriginal<
@@ -301,6 +303,9 @@ describe("PeerMentorPublicProfile", () => {
       ", staj başvurusunda CV'mi birlikte gözden geçirebilir miyiz?",
     );
     await user.click(
+      await within(dialog).findByRole("button", { name: "17:30 · 30 dk" }),
+    );
+    await user.click(
       within(dialog).getByRole("button", { name: "Talebi gönder" }),
     );
 
@@ -309,6 +314,7 @@ describe("PeerMentorPublicProfile", () => {
     expect(within(sent).getByText("Onay Bekliyor")).toBeVisible();
     expect(sent.contains(document.activeElement)).toBe(true);
     expect(within(sent).getByText("Teknik ve Dijital Beceriler")).toBeVisible();
+    expect(within(sent).getByText("Çar 18 Kas · 17:30")).toBeVisible();
     expect(
       within(sent).getByRole("region", { name: "Sonra ne olur?" }),
     ).toHaveTextContent("Deniz Kaya yanıt verdiğinde bildirim alırsın.");

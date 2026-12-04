@@ -1,3 +1,4 @@
+import type { MentorAvailabilitySlot } from "@/interfaces/mentor";
 import type {
   CreatePeerMentoringRequestInput,
   PeerCategoryCount,
@@ -117,6 +118,17 @@ export async function getPeerMentoringRequests(): Promise<
   return requireSuccess(
     await backendHttp.get<PeerMentoringRequest[]>(
       "/api/peer-mentoring/requests",
+    ),
+  );
+}
+
+/** The free times a student may pick for a first meeting with one of their program's peer mentors. */
+export async function getPeerMentorSlots(
+  mentorId: string,
+): Promise<MentorAvailabilitySlot[]> {
+  return requireSuccess(
+    await backendHttp.get<MentorAvailabilitySlot[]>(
+      `/api/peer-mentoring/mentors/${encodeURIComponent(mentorId)}/slots`,
     ),
   );
 }
