@@ -119,7 +119,8 @@
         "capacity": "Kapasitem dolu",
         "cancel": "Vazgeç",
         "confirm": "Reddet ve bildir"
-      }
+      },
+      "proposed": "İlk görüşme önerisi: {time} (müsaitliğinden)"
     },
     "mentees": {
       "empty": "Henüz kabul ettiğin bir talep yok.",
@@ -506,7 +507,16 @@
       "sending": "Gönderiliyor…",
       "failed": "Talep gönderilemedi.",
       "role": "Akran mentor",
-      "note": "{name} kabul edince mentorluk başlar."
+      "note": "{name} kabul edince mentorluk başlar.",
+      "slots": {
+        "label": "İlk görüşme saati",
+        "hint": "Mentorun boş saatlerinden birini seç. Bu saat 48 saat boyunca senin için ayrılır; mentor bu sürede kabul ederse Randevularım'a eklenir.",
+        "picked": "Seçtiğin saat: {time}",
+        "loading": "Boş saatler yükleniyor…",
+        "loadError": "Boş saatler yüklenemedi. Biraz sonra yeniden dene.",
+        "none": "{name} şu an boş saat açmamış. Saat açtığında talep gönderebilirsin; dilersen başka bir mentora bak.",
+        "required": "Bir görüşme saati seç."
+      }
     },
     "sent": {
       "title": "Talebin iletildi",
@@ -514,11 +524,12 @@
       "nextTitle": "Sonra ne olur?",
       "next": {
         "answer": "{name} yanıt verdiğinde bildirim alırsın.",
-        "accepted": "Kabul ederse mentorluğunuz başlar; görüşmeleri birlikte planlarsınız.",
+        "accepted": "Kabul ederse seçtiğin saat Randevularım'a eklenir.",
         "declined": "Reddederse başka bir mentora talep gönderebilirsin."
       },
       "close": "Kapat",
-      "goToMine": "Aldığım mentorluklara git"
+      "goToMine": "Aldığım mentorluklara git",
+      "proposed": "İlk görüşme"
     },
     "withdraw": {
       "title": "Talebi geri çekmek istiyor musun?",
@@ -558,7 +569,8 @@
       "withdraw": "Talebi geri çek",
       "pendingTitle": "Bekleyen talep",
       "closedTitle": "Geçmiş",
-      "active": "Aktif"
+      "active": "Aktif",
+      "proposed": "İlk görüşme önerisi: {time}"
     },
     "match": {
       "entry": {

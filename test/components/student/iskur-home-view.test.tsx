@@ -124,6 +124,7 @@ function received(
     status,
     createdAt: "2026-11-08T17:52:00Z",
     acceptedAt: null,
+    proposedStartsAt: null,
   };
 }
 

@@ -163,13 +163,22 @@ export type PeerMentoringRequest = {
   createdAt: string;
   /** When the mentor accepted: the mentorship's start; null until then. */
   acceptedAt: string | null;
+  /**
+   * The first meeting's time the student picked when sending; held while the request is open and booked when the
+   * mentor accepts. Null on requests sent before a time was required.
+   */
+  proposedStartsAt: string | null;
 };
 
-/** `POST /api/peer-mentoring/requests`; the message is 20–1000 characters. */
+/**
+ * `POST /api/peer-mentoring/requests`; the message is 20–1000 characters and `slotId` one of the mentor's free slots
+ * (`GET /api/peer-mentoring/mentors/{id}/slots`).
+ */
 export type CreatePeerMentoringRequestInput = {
   mentorId: string;
   category: PeerTopicCategory;
   message: string;
+  slotId: string;
 };
 
 /**

@@ -20,7 +20,9 @@ import {
   experienceCardProblem,
   experienceProblemField,
   filterableCategories,
+  formatProposedTime,
   formatYearMonth,
+  heldProposedTime,
   hoursByDays,
   iskurBadgePending,
   iskurHomeMode,
@@ -82,6 +84,37 @@ describe("canWithdrawPeerRequest", () => {
       MentorshipRequestStatus.MoreInfoRequested,
       MentorshipRequestStatus.Pending,
     ]);
+  });
+});
+
+describe("heldProposedTime", () => {
+  it("shows the picked time only while the request is open", () => {
+    const at = "2099-11-18T14:00:00Z";
+    const shown = Object.values(MentorshipRequestStatus).filter(
+      (status) => heldProposedTime({ status, proposedStartsAt: at }) === at,
+    );
+    expect(shown).toEqual([
+      MentorshipRequestStatus.CounterProposed,
+      MentorshipRequestStatus.MoreInfoRequested,
+      MentorshipRequestStatus.Pending,
+    ]);
+    expect(
+      heldProposedTime({
+        status: MentorshipRequestStatus.Pending,
+        proposedStartsAt: null,
+      }),
+    ).toBeNull();
+  });
+});
+
+describe("formatProposedTime", () => {
+  it("writes the weekday, day, month and Turkey time", () => {
+    expect(formatProposedTime("2099-11-18T14:00:00Z")).toBe(
+      "Çar 18 Kas · 17:00",
+    );
+    expect(formatProposedTime("2099-11-18T14:00:00Z", "en")).toBe(
+      "Wed Nov 18 · 05:00 PM",
+    );
   });
 });
 

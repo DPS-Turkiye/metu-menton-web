@@ -70,6 +70,35 @@ describe("SlotDayTimePicker", () => {
     expect(onPick).toHaveBeenCalledWith("thu-late");
   });
 
+  it("keeps a time pressed when given the picked one, and acts at once without it", () => {
+    const { rerender } = render(
+      <SlotDayTimePicker slots={slots} disabled={false} onPick={vi.fn()} />,
+    );
+    const wednesday = screen.getByRole("button", {
+      name: new RegExp(slotTimeLabel("2026-10-07T10:00:00")),
+    });
+    expect(wednesday).not.toHaveAttribute("aria-pressed");
+
+    rerender(
+      <SlotDayTimePicker
+        slots={slots}
+        disabled={false}
+        onPick={vi.fn()}
+        selectedId={null}
+      />,
+    );
+    expect(wednesday).toHaveAttribute("aria-pressed", "false");
+    rerender(
+      <SlotDayTimePicker
+        slots={slots}
+        disabled={false}
+        onPick={vi.fn()}
+        selectedId="wed"
+      />,
+    );
+    expect(wednesday).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("shows nothing when the mentor has no free slot", () => {
     const { container } = render(
       <SlotDayTimePicker
