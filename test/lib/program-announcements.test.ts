@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { announcementThreads } from "@/lib/program-announcements";
+import { ProgramFeature } from "@/interfaces/program";
+import {
+  announcementThreads,
+  iskurChannelsHref,
+  shownAnnouncementThread,
+  studentAnnouncementsHref,
+} from "@/lib/program-announcements";
 import { expectLength } from "@test/fixtures/list-assertions";
 import { programAnnouncement } from "@test/fixtures/program-announcements";
 
@@ -26,5 +32,39 @@ describe("program announcement helpers", () => {
       "a3",
       "a1",
     ]);
+  });
+
+  it("links a student to a program's Duyurular and a coordinator to İŞKUR's Genel Duyurular", () => {
+    expect(studentAnnouncementsHref("a b")).toBe(
+      "/student/messages?announcements=a%20b",
+    );
+    expect(
+      iskurChannelsHref({
+        id: "p1",
+        features: [ProgramFeature.PeerMentoring, ProgramFeature.Iskur],
+      }),
+    ).toBe("/coordinator/programs/p1/iskur/messages");
+    expect(
+      iskurChannelsHref({ id: "p1", features: [ProgramFeature.PeerMentoring] }),
+    ).toBeNull();
+    expect(iskurChannelsHref({ id: "p1" })).toBeNull();
+  });
+
+  it("shows the opened thread, else the first one only to a student without channels", () => {
+    const threads = announcementThreads([
+      programAnnouncement({ programId: "p1" }),
+      programAnnouncement({ id: "b", programId: "p2" }),
+    ]);
+    const [first, second] = threads;
+    expect(shownAnnouncementThread({ threads, active: second! }, true)).toBe(
+      second,
+    );
+    expect(shownAnnouncementThread({ threads, active: null }, false)).toBe(
+      first,
+    );
+    expect(shownAnnouncementThread({ threads, active: null }, true)).toBeNull();
+    expect(
+      shownAnnouncementThread({ threads: [], active: null }, false),
+    ).toBeNull();
   });
 });

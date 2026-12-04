@@ -208,6 +208,7 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
         subtitle: latest
           ? tAnnouncements("audience", {
               teams: latest.teamCount,
+              students: latest.studentCount,
               mentors: latest.mentorCount,
             })
           : tAnnouncements("none"),

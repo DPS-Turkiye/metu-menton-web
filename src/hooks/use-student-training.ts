@@ -33,6 +33,8 @@ export function useStudentTraining() {
   const [started, setStarted] = useState(false);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [result, setResult] = useState<TrainingAttemptResult | null>(null);
+  // "Tamamladım" cannot be taken back, so it first asks whether the video and the test are really done.
+  const [confirmingPrism, setConfirmingPrism] = useState(false);
   const store = (next: StudentTraining) =>
     queryClient.setQueryData(STUDENT_TRAINING_QUERY_KEY, next);
 
@@ -75,7 +77,14 @@ export function useStudentTraining() {
     prismLinkPending:
       training.data?.state === TrainingState.PrismRetake &&
       httpUrlOrNull(training.data.prismUrl) === null,
+    confirmingPrism,
+    askPrismCompleted: () => {
+      prismDone.reset();
+      setConfirmingPrism(true);
+    },
+    cancelPrismCompleted: () => setConfirmingPrism(false),
     markPrismCompleted: () => {
+      setConfirmingPrism(false);
       if (!prismDone.isPending) prismDone.mutate();
     },
     isMarkingPrism: prismDone.isPending,

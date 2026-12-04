@@ -8,13 +8,14 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { ModalDialog } from "@/components/common/modal-dialog";
 import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
 import { ToggleChip } from "@/components/ia/filter-chip";
 import { InlineAlert } from "@/components/ia/inline-alert";
 import { StatusTone } from "@/components/ia/status-badge";
+import { SlotDayTimePicker } from "@/components/mentor-request/slot-day-time-picker";
 import { InitialsAvatar } from "@/components/student/ia/ui";
 import { RequestStatusBadge } from "@/components/student/iskur-ui";
 import { usePeerMentorRequestForm } from "@/hooks/use-peer-mentoring";
@@ -22,7 +23,10 @@ import type {
   PeerMentorCard,
   PeerMentoringRequest,
 } from "@/interfaces/peer-mentoring";
-import { PEER_MENTORSHIPS_HREF } from "@/lib/peer-mentoring";
+import {
+  formatProposedTime,
+  PEER_MENTORSHIPS_HREF,
+} from "@/lib/peer-mentoring";
 import type { PeerMatchAnswers } from "@/types/iskur-student";
 
 const panelClassName =
@@ -32,8 +36,8 @@ const fieldClass =
   "w-full rounded-input border border-border-control bg-background-surface px-4 type-body text-text-primary placeholder:text-text-placeholder focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-border-selected";
 
 /**
- * "Mentorluk talebi gönder": one of the mentor's categories and a short message; once sent, "Talebin iletildi" with
- * what happens next (Figma 4.3, 4.3b).
+ * "Mentorluk talebi gönder": one of the mentor's categories, a short message and one of their free times for the
+ * first meeting; once sent, "Talebin iletildi" with that time and what happens next (Figma 4.3, 4.3b).
  */
 export function PeerMentorRequestDialog({
   mentor,
@@ -151,6 +155,7 @@ export function PeerMentorRequestDialog({
             max: form.maxLength,
           })}
         </p>
+        <SlotStep form={form} mentorName={mentor.fullName} />
         {form.error ? (
           <InlineAlert tone={StatusTone.Error} title={form.error} />
         ) : null}
@@ -161,12 +166,75 @@ export function PeerMentorRequestDialog({
           <Button variant={ButtonVariant.Ghost} onClick={onClose}>
             {t("cancel")}
           </Button>
-          <Button type="submit" disabled={form.isSending}>
+          <Button type="submit" disabled={form.isSending || !form.canSend}>
             {form.isSending ? t("sending") : t("send")}
           </Button>
         </div>
       </form>
     </ModalDialog>
+  );
+}
+
+type RequestForm = ReturnType<typeof usePeerMentorRequestForm>;
+
+/** The third step: a day, then one of that day's free times (Figma 4.3 "İlk görüşme için saat öner"). */
+function SlotStep({
+  form,
+  mentorName,
+}: {
+  form: RequestForm;
+  mentorName: string;
+}) {
+  const t = useTranslations("iaIskur.take.dialog.slots");
+  const locale = useLocale();
+  const { slots } = form;
+
+  return (
+    <div
+      role="group"
+      aria-labelledby="peer-request-slot"
+      aria-describedby="peer-request-slot-hint"
+      className="flex flex-col gap-2"
+    >
+      <p id="peer-request-slot" className="type-label text-text-primary">
+        {t("label")}{" "}
+        <span aria-hidden className="text-text-accent">
+          *
+        </span>
+      </p>
+      {slots.isLoading ? (
+        <p role="status" className="type-body-sm text-text-muted">
+          {t("loading")}
+        </p>
+      ) : slots.loadError ? (
+        <InlineAlert tone={StatusTone.Error} title={t("loadError")} />
+      ) : slots.none ? (
+        // TEST UI: placeholder until the design team's screen; replace when it arrives.
+        <InlineAlert
+          tone={StatusTone.Warning}
+          title={t("none", { name: mentorName })}
+        />
+      ) : (
+        <>
+          <SlotDayTimePicker
+            slots={slots.list}
+            disabled={form.isSending}
+            onPick={slots.pick}
+            selectedId={slots.selected?.id ?? null}
+          />
+          <p aria-live="polite" className="type-body-sm text-text-primary">
+            {slots.selected
+              ? t("picked", {
+                  time: formatProposedTime(slots.selected.startsAt, locale),
+                })
+              : null}
+          </p>
+        </>
+      )}
+      <p id="peer-request-slot-hint" className="type-caption text-text-muted">
+        {t("hint")}
+      </p>
+    </div>
   );
 }
 
@@ -181,6 +249,7 @@ function RequestSent({
 }) {
   const t = useTranslations("iaIskur.take.sent");
   const tTopic = useTranslations("peerTopics");
+  const locale = useLocale();
   const next = [
     { icon: Bell, text: t("next.answer", { name: mentor.fullName }) },
     { icon: CalendarDays, text: t("next.accepted") },
@@ -197,11 +266,23 @@ function RequestSent({
         </h2>
         <RequestStatusBadge status={request.status} />
       </div>
-      <dl className="flex items-center justify-between gap-4 rounded-2xl bg-background-subtle px-4 py-3">
-        <dt className="type-body-sm text-text-secondary">{t("topic")}</dt>
-        <dd className="type-body-sm text-text-primary">
-          {tTopic(request.category)}
-        </dd>
+      <dl className="flex flex-col gap-2 rounded-2xl bg-background-subtle px-4 py-3">
+        <div className="flex items-center justify-between gap-4">
+          <dt className="type-body-sm text-text-secondary">{t("topic")}</dt>
+          <dd className="type-body-sm text-text-primary">
+            {tTopic(request.category)}
+          </dd>
+        </div>
+        {request.proposedStartsAt ? (
+          <div className="flex items-center justify-between gap-4">
+            <dt className="type-body-sm text-text-secondary">
+              {t("proposed")}
+            </dt>
+            <dd className="type-body-sm text-text-primary">
+              {formatProposedTime(request.proposedStartsAt, locale)}
+            </dd>
+          </div>
+        ) : null}
       </dl>
       <section aria-labelledby="peer-request-next" className="space-y-3">
         <h3 id="peer-request-next" className="type-label text-text-primary">

@@ -16,6 +16,7 @@ import {
   TabPanel,
   UnderlineTabs,
 } from "@/components/student/iskur-ui";
+import { PeerDutyDays } from "@/components/student/peer-duty-days";
 import { PeerMenteesTab } from "@/components/student/peer-mentees-tab";
 import { PeerMentorHoursEditor } from "@/components/student/peer-mentor-hours-editor";
 import { PeerMentorProfileTab } from "@/components/student/peer-mentor-profile-tab";
@@ -410,7 +411,6 @@ function AvailabilityPanel() {
   const tHours = useTranslations("iaIskur.hours");
   const hours = useMentorDutyHours();
   const availability = useAvailabilitySettingsForm(() => undefined, {
-    check: hours.check,
     suggestion: hours.suggestion,
   });
   const save = (
@@ -421,7 +421,7 @@ function AvailabilityPanel() {
       {availability.isSaving ? t("saving") : t("save")}
     </Button>
   );
-  // Until the work hours are known, neither editor: the plain one would not check them.
+  // Until the work hours are known, neither editor: the plain one would not show them.
   if (hours.isLoading) {
     return (
       <p role="status" className="type-body-sm text-text-muted">
@@ -432,6 +432,7 @@ function AvailabilityPanel() {
   if (hours.duty.length === 0) {
     return (
       <div className="flex flex-col gap-6">
+        <PeerDutyDays hours={hours} />
         <WeeklyAvailabilityEditor editor={availability} />
         <div>{save}</div>
       </div>
@@ -440,6 +441,7 @@ function AvailabilityPanel() {
   return (
     <div className="flex flex-col gap-6">
       <p className="type-body text-text-secondary">{tHours("intro")}</p>
+      <PeerDutyDays hours={hours} />
       <PeerMentorHoursEditor editor={availability} hours={hours} />
       <div>{save}</div>
     </div>

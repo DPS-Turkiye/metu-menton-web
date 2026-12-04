@@ -33,6 +33,7 @@ import {
   getPeerMentorCounts,
   getPeerMentoringRequests,
   getPeerMentors,
+  getPeerMentorSlots,
 } from "@/lib/client/peer-mentoring";
 import {
   getProfileCompletionCategories,
@@ -72,6 +73,8 @@ import {
 
 export const PEER_MENTORS_QUERY_KEY = ["peer-mentors"] as const;
 export const PEER_MENTOR_QUERY_KEY = ["peer-mentor"] as const;
+/** A mentor's free times for a request; a sent or withdrawn request holds or frees one. */
+export const PEER_MENTOR_SLOTS_QUERY_KEY = ["peer-mentor-slots"] as const;
 export const PEER_MENTOR_COUNTS_QUERY_KEY = ["peer-mentor-counts"] as const;
 export const PEER_MENTORING_REQUESTS_QUERY_KEY = [
   "peer-mentoring",
@@ -379,6 +382,7 @@ function invalidatePeerRequests(queryClient: QueryClient) {
       PEER_MENTORING_REQUESTS_QUERY_KEY,
       PEER_MENTOR_QUERY_KEY,
       PEER_MENTORS_QUERY_KEY,
+      PEER_MENTOR_SLOTS_QUERY_KEY,
     ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   );
 }
@@ -476,23 +480,48 @@ export function usePeerMentorRequestForm(
       null,
   );
   const [message, setMessage] = useState("");
+  const [slotId, setSlotId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const slotsQuery = useQuery({
+    queryKey: [...PEER_MENTOR_SLOTS_QUERY_KEY, mentor.mentorId],
+    queryFn: () => getPeerMentorSlots(mentor.mentorId),
+  });
   const send = useMutation({
     mutationFn: (input: CreatePeerMentoringRequestInput) =>
       createPeerMentoringRequest(input),
     onSuccess: () => invalidatePeerRequests(queryClient),
+    // Someone else may have just taken the time: show what is still free.
+    onError: () =>
+      queryClient.invalidateQueries({
+        queryKey: [...PEER_MENTOR_SLOTS_QUERY_KEY, mentor.mentorId],
+      }),
   });
+
+  // A failed background refetch keeps the times already shown.
+  const hasSlots = slotsQuery.data !== undefined;
+  const freeSlots = slotsQuery.data ?? [];
+  // A time that is gone after a refresh is no longer picked.
+  const slot = freeSlots.find((item) => item.id === slotId) ?? null;
+  const noSlots = hasSlots && freeSlots.length === 0;
 
   const changeMessage = (value: string) => {
     setError(null);
     setMessage(value);
   };
+  const pickSlot = (id: string) => {
+    setError(null);
+    setSlotId(id);
+  };
 
   const submit = async () => {
-    if (send.isPending) return;
+    if (send.isPending || noSlots) return;
     const text = message.trim();
     if (text.length < PEER_REQUEST_MESSAGE_MIN) {
       setError(t("messageTooShort", { min: PEER_REQUEST_MESSAGE_MIN }));
+      return;
+    }
+    if (!slot) {
+      setError(t("slots.required"));
       return;
     }
     if (!category) return;
@@ -501,6 +530,7 @@ export function usePeerMentorRequestForm(
         mentorId: mentor.mentorId,
         category,
         message: text,
+        slotId: slot.id,
       });
     } catch (sendError) {
       setError(errorMessage(sendError, t("failed")));
@@ -515,6 +545,16 @@ export function usePeerMentorRequestForm(
     messageLength: message.trim().length,
     minLength: PEER_REQUEST_MESSAGE_MIN,
     maxLength: PEER_REQUEST_MESSAGE_MAX,
+    slots: {
+      isLoading: slotsQuery.isLoading,
+      loadError: hasSlots ? null : slotsQuery.error,
+      /** The mentor has no free time to pick, so the request can't be sent. */
+      none: noSlots,
+      list: freeSlots,
+      selected: slot,
+      pick: pickSlot,
+    },
+    canSend: hasSlots && !noSlots,
     error,
     isSending: send.isPending,
     submit,

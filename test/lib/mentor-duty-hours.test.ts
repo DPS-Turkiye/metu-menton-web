@@ -6,9 +6,9 @@ import {
   busyRanges,
   chartPlace,
   chartSpan,
+  dutyDays,
   dutyMinutes,
   firstOffer,
-  isInsideDuty,
   offeredMinutes,
   spanLabel,
   suggestedOffers,
@@ -30,15 +30,13 @@ const offer = (dayOfWeek: Weekday, startTime: string, endTime: string) => ({
 });
 
 describe("mentor duty hours", () => {
-  it("keeps mentoring inside one day's work hours, across ranges that touch", () => {
-    const inside = (day: Weekday, start: string, end: string) =>
-      isInsideDuty(duty, offer(day, start, end));
-    expect(inside(Weekday.Monday, "12:00", "14:00")).toBe(true);
-    expect(inside(Weekday.Monday, "13:00", "14:30")).toBe(false);
-    expect(inside(Weekday.Wednesday, "12:00", "15:00")).toBe(false);
-    expect(inside(Weekday.Thursday, "12:00", "15:00")).toBe(true);
-    expect(inside(Weekday.Friday, "10:00", "11:00")).toBe(false);
-    expect(inside(Weekday.Friday, "", "11:00")).toBe(true);
+  it("names the work days in week order, once each", () => {
+    expect(dutyDays(duty)).toEqual([
+      Weekday.Monday,
+      Weekday.Wednesday,
+      Weekday.Thursday,
+    ]);
+    expect(dutyDays([])).toEqual([]);
   });
 
   it("adds up the work and offered time", () => {
@@ -162,7 +160,6 @@ describe("mentor duty hours", () => {
         offered(Weekday.Tuesday, "09:00", "10:00"),
         offered(Weekday.Tuesday, "13:00", "15:00"),
       ]);
-      expect(offers.every((range) => isInsideDuty(short, range))).toBe(true);
       expect(offeredMinutes(offers)).toBe(240);
     });
 

@@ -1869,14 +1869,24 @@
     "label": "Duyurular",
     "title": "Duyurular",
     "threadName": "{program} — Duyuru",
-    "audience": "{teams} takım · {mentors} mentor",
+    "audience": "{teams, plural, =0 {{students} öğrenci} other {# takım}} · {mentors} mentor",
     "none": "Henüz duyuru yok",
     "empty": "Henüz duyuru yok.",
     "authorFallback": "Koordinatör",
     "inputLabel": "Duyuru",
-    "placeholder": "Programdaki tüm takımlara ve mentorlara duyuru yaz…",
+    "placeholder": "Programdaki tüm öğrencilere ve mentorlara duyuru yaz…",
     "send": "Duyur",
     "readOnly": "Duyurular yalnızca okunur. Koordinatöre yazmak için Program konuşmasını kullan."
+  },
+  "studentAnnouncements": {
+    "group": "Program duyuruları",
+    "threadName": "{program} — Duyuru",
+    "subtitle": "Program duyuruları · yalnızca koordinatörler paylaşır",
+    "readOnly": "Salt okunur",
+    "empty": "Henüz duyuru yok.",
+    "authorFallback": "Koordinatör",
+    "coordinatorTag": "Koordinatör",
+    "locked": "🔒 Bu duyuruları programının koordinatörleri paylaşır; yanıt yazılamaz."
   },
   "notes": {
     "breadcrumb": "Sayfa konumu",
@@ -3957,7 +3967,9 @@
       "cancel": "Vazgeç",
       "opening": "Açılıyor…",
       "open": "Konuşmayı aç"
-    }
+    },
+    "iskurAnnouncements": "Bu bir İŞKUR programı: duyuruları Genel Duyurular kanalında paylaşılır, böylece öğrenciler hepsini tek yerde okur.",
+    "openIskurChannels": "Genel Duyurular'a git"
   },
   "proposalPanel": {
     "reminded": "Hatırlatıldı",
@@ -6116,6 +6128,10 @@
     "prismMarkDone": "Prism eğitimini tamamladım",
     "prismMarking": "Kaydediliyor…",
     "prismMarkFailed": "Kaydedilemedi, tekrar dene.",
+    "prismConfirmTitle": "Prism eğitimini bitirdin mi?",
+    "prismConfirmBody": "Bu düğmeye videoyu sonuna kadar izleyip testi Prism'de tamamladıktan sonra bas. Bastığında koordinatörün seni değerlendirme bekleyenler arasında görür; bu bildirimi geri alamazsın.",
+    "prismConfirmYes": "Evet, tamamladım",
+    "prismConfirmCancel": "Henüz değil",
     "prismPendingTitle": "Sonucun değerlendiriliyor",
     "prismPendingBody": "Koordinatörün Prism sonucunu inceleyip karar verecek. Bu sırada bir şey yapman gerekmiyor.",
     "prismPendingSince": "Tamamladığını bildirdin: {date}",

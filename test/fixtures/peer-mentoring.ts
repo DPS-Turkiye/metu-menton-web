@@ -1,5 +1,5 @@
 import { BadgeCode, BadgeKind } from "@/interfaces/badges";
-import { Weekday } from "@/interfaces/mentor";
+import { Weekday, type MentorAvailabilitySlot } from "@/interfaces/mentor";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import {
   PeerExperienceKind,
@@ -126,6 +126,7 @@ const INITIAL_REQUESTS: PeerMentoringRequest[] = [
     status: MentorshipRequestStatus.Pending,
     createdAt: "2026-11-06T10:15:00+03:00",
     acceptedAt: null,
+    proposedStartsAt: null,
   },
 ];
 
@@ -227,6 +228,35 @@ export function peerMentoringRequestsFixture() {
   return requests;
 }
 
+/**
+ * A mentor's free times: Wed 18 Nov 2099 at 17:00 and 17:30 and Fri 20 Nov 2099 at 16:00 (Turkey time), 30 min each.
+ * A request sent for one of them carries its start.
+ */
+export const PEER_MENTOR_SLOTS_FIXTURE: readonly MentorAvailabilitySlot[] = [
+  {
+    id: "fixture-slot-1",
+    startsAt: "2099-11-18T14:00:00Z",
+    durationMinutes: 30,
+    booked: false,
+  },
+  {
+    id: "fixture-slot-2",
+    startsAt: "2099-11-18T14:30:00Z",
+    durationMinutes: 30,
+    booked: false,
+  },
+  {
+    id: "fixture-slot-3",
+    startsAt: "2099-11-20T13:00:00Z",
+    durationMinutes: 30,
+    booked: false,
+  },
+];
+
+export function peerMentorSlotsFixture(): MentorAvailabilitySlot[] {
+  return structuredClone([...PEER_MENTOR_SLOTS_FIXTURE]);
+}
+
 export function addPeerMentoringRequestFixture(
   input: CreatePeerMentoringRequestInput,
 ): PeerMentoringRequest {
@@ -247,6 +277,9 @@ export function addPeerMentoringRequestFixture(
     status: MentorshipRequestStatus.Pending,
     createdAt: new Date().toISOString(),
     acceptedAt: null,
+    proposedStartsAt:
+      PEER_MENTOR_SLOTS_FIXTURE.find((slot) => slot.id === input.slotId)
+        ?.startsAt ?? null,
   };
   requests = [request, ...requests];
   return request;
@@ -272,6 +305,7 @@ export function receivedPeerRequest(
     status,
     createdAt: "2026-11-18T09:30:00Z",
     acceptedAt: null,
+    proposedStartsAt: null,
   };
 }
 
