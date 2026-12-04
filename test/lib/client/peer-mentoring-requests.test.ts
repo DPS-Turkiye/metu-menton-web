@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { UserRole } from "@/interfaces/session";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
@@ -36,6 +37,7 @@ const request = {
   category: PeerTopicCategory.CareerInternship,
   message: "Staj başvurusu için yardım",
   slotId: "slot-1",
+  format: PeerMeetingFormat.InPerson,
 };
 const profile = {
   categories: [PeerTopicCategory.TechnicalDigital],
@@ -47,6 +49,7 @@ const profile = {
   linkedinUrl: "",
   levels: {},
   experiences: [],
+  meetingPlace: "Kütüphane, 2. kat",
 };
 
 const draftBody = {

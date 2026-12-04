@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PeerMentorRequestDialog } from "@/components/student/peer-mentor-request-dialog";
 import { PEER_MENTOR_SLOTS_QUERY_KEY } from "@/hooks/use-peer-mentoring";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { ClientApiError } from "@/lib/client/api";
 import {
   createPeerMentoringRequest,
@@ -93,16 +94,81 @@ describe("PeerMentorRequestDialog", () => {
         category: MENTOR.categories[0],
         message: MESSAGE,
         slotId: "fixture-slot-3",
+        format: PeerMeetingFormat.Online,
       }),
     );
     const sent = await screen.findByRole("dialog", {
       name: "Talebin iletildi",
     });
     expect(within(sent).getByText("İlk görüşme")).toBeVisible();
+    expect(within(sent).getByText("Çevrim içi")).toBeVisible();
     expect(within(sent).getByText("Cum 20 Kas · 16:00")).toBeVisible();
     expect(
       within(sent).getByRole("region", { name: "Sonra ne olur?" }),
     ).toHaveTextContent("Kabul ederse seçtiğin saat Randevularım'a eklenir.");
+  });
+
+  it("offers online only when the mentor names no place to meet", async () => {
+    const dialog = renderDialog();
+    const format = await within(dialog).findByRole("group", {
+      name: "Görüşme biçimi",
+    });
+
+    expect(
+      within(format)
+        .getAllByRole("button")
+        .map((chip) => chip.textContent),
+    ).toEqual(["Çevrim içi"]);
+    expect(format).toHaveAccessibleDescription(
+      `${MENTOR.fullName} yalnızca çevrim içi görüşüyor.`,
+    );
+  });
+
+  it("sends face to face at the mentor's place when picked", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(
+      <PeerMentorRequestDialog
+        mentor={{ ...MENTOR, meetingPlace: "Kütüphane, 2. kat" }}
+        onClose={vi.fn()}
+      />,
+    );
+    const dialog = screen.getByRole("dialog", {
+      name: "Mentorluk talebi gönder",
+    });
+    const format = await within(dialog).findByRole("group", {
+      name: "Görüşme biçimi",
+    });
+    const inPerson = within(format).getByRole("button", {
+      name: "Yüz yüze · Kütüphane, 2. kat",
+    });
+    expect(
+      within(format).getByRole("button", { name: "Çevrim içi" }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(inPerson);
+    expect(inPerson).toHaveAttribute("aria-pressed", "true");
+    expect(format).toHaveAccessibleDescription(
+      "Görüşme Kütüphane, 2. kat konumunda yüz yüze olur.",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "17:00 · 30 dk" }),
+    );
+    await user.type(within(dialog).getByLabelText("Kısa mesaj"), MESSAGE);
+    await user.click(
+      within(dialog).getByRole("button", { name: "Talebi gönder" }),
+    );
+
+    await waitFor(() =>
+      expect(createPeerMentoringRequest).toHaveBeenCalledWith(
+        expect.objectContaining({ format: PeerMeetingFormat.InPerson }),
+      ),
+    );
+    const sent = await screen.findByRole("dialog", {
+      name: "Talebin iletildi",
+    });
+    expect(
+      within(sent).getByText("Yüz yüze · Kütüphane, 2. kat"),
+    ).toBeVisible();
   });
 
   it("asks for a time before sending", async () => {

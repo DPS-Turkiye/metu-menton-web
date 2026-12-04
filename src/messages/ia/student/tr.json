@@ -115,7 +115,13 @@
       "proposed": "Önerilen: {time}",
       "asked": "Talep ettiğin: {time}",
       "notSetYet": "Kabul edene kadar randevu kesinleşmez.",
-      "openDay": "Günü aç"
+      "openDay": "Günü aç",
+      "format": {
+        "online": "Çevrim içi",
+        "openLink": "Bağlantıyı aç",
+        "linkSoon": "Çevrim içi · bağlantı görüşmeden önce burada görünür",
+        "inPerson": "Yüz yüze · {place}"
+      }
     },
     "colors": {
       "title": "Renkler",
@@ -136,7 +142,11 @@
       "awaitingYou": "Yanıtını bekliyor",
       "awaitingThem": "Yanıt bekleniyor"
     },
-    "statusHint": "Onay Bekliyor: henüz yanıt yok. Alternatif Saat: sen kabul edene kadar randevu kesinleşmez. Onaylandı: iki tarafın takviminde görünür."
+    "statusHint": "Onay Bekliyor: henüz yanıt yok. Alternatif Saat: sen kabul edene kadar randevu kesinleşmez. Onaylandı: iki tarafın takviminde görünür.",
+    "format": {
+      "ONLINE": "çevrim içi",
+      "IN_PERSON": "yüz yüze"
+    }
   },
   "officeHours": {
     "list": {

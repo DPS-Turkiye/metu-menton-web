@@ -14,6 +14,7 @@ import {
   PeerTopicCategory,
   PeerTopicLevel,
 } from "@/interfaces/peer-mentoring";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import type { ProfileCompletionCategory } from "@/interfaces/student-profile-completion";
 import { TrainingState } from "@/interfaces/training";
 import { PROFILE_COMPLETION_CATEGORIES } from "@/lib/client/fixtures/student-profile-completion";
@@ -46,6 +47,7 @@ import {
   peerMentoringSide,
   peerMentorProfileHref,
   peerRequestAvailability,
+  peerRequestFormats,
   peerTakeTab,
   splitPeerRequests,
   splitRecommended,
@@ -110,6 +112,21 @@ describe("heldProposedTime", () => {
         proposedStartsAt: null,
       }),
     ).toBeNull();
+  });
+});
+
+describe("peerRequestFormats", () => {
+  it("offers online always and face to face only when the mentor named a place", () => {
+    expect(peerRequestFormats({ meetingPlace: null })).toEqual([
+      PeerMeetingFormat.Online,
+    ]);
+    expect(peerRequestFormats({ meetingPlace: "  " })).toEqual([
+      PeerMeetingFormat.Online,
+    ]);
+    expect(peerRequestFormats({ meetingPlace: "Kütüphane" })).toEqual([
+      PeerMeetingFormat.Online,
+      PeerMeetingFormat.InPerson,
+    ]);
   });
 });
 

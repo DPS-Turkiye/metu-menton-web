@@ -120,7 +120,11 @@
         "cancel": "Vazgeç",
         "confirm": "Reddet ve bildir"
       },
-      "proposed": "İlk görüşme önerisi: {time} (müsaitliğinden)"
+      "proposed": "İlk görüşme önerisi: {time} (müsaitliğinden)",
+      "format": {
+        "ONLINE": "Görüşme biçimi: Çevrim içi",
+        "IN_PERSON": "Görüşme biçimi: Yüz yüze"
+      }
     },
     "mentees": {
       "empty": "Henüz kabul ettiğin bir talep yok.",
@@ -424,7 +428,13 @@
     "draftSaveFailed": "Taslak kaydedilemedi.",
     "draftSavedAt": "Taslak kaydedildi · {time}",
     "savingDraft": "Kaydediliyor…",
-    "discardDraft": "Taslağı sil"
+    "discardDraft": "Taslağı sil",
+    "place": {
+      "title": "Yüz yüze görüşme",
+      "label": "Yüz yüze görüştüğün yer (isteğe bağlı)",
+      "placeholder": "Örn. Kütüphane, 2. kat çalışma alanı",
+      "hint": "Bir yer yazarsan öğrenciler talep gönderirken yüz yüze görüşmeyi de seçebilir. Boş bırakırsan yalnızca çevrim içi görüşme seçilebilir."
+    }
   },
   "take": {
     "title": "Akran Mentörlüğü",
@@ -516,6 +526,14 @@
         "loadError": "Boş saatler yüklenemedi. Biraz sonra yeniden dene.",
         "none": "{name} şu an boş saat açmamış. Saat açtığında talep gönderebilirsin; dilersen başka bir mentora bak.",
         "required": "Bir görüşme saati seç."
+      },
+      "format": {
+        "label": "Görüşme biçimi",
+        "ONLINE": "Çevrim içi",
+        "IN_PERSON": "Yüz yüze · {place}",
+        "onlineHint": "Çevrim içi seçersen bağlantı, onaydan sonra Randevularım'da görünür.",
+        "inPersonHint": "Görüşme {place} konumunda yüz yüze olur.",
+        "onlineOnly": "{name} yalnızca çevrim içi görüşüyor."
       }
     },
     "sent": {

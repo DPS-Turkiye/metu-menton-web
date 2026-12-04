@@ -98,6 +98,7 @@ function toAppointment(request: OfficeHoursStudentRequest): Appointment {
     endsAt: time.endsAt,
     place: request.place,
     onlineUrl: request.onlineLink,
+    format: null,
     alternative: request.proposedTimes[0] ?? null,
     alternatives: request.proposedTimes,
     rejectReason: request.cancellation?.reason ?? request.rejectionReason,

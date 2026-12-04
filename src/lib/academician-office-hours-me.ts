@@ -113,6 +113,7 @@ export function toAcademicianAppointment(
     endsAt: meeting.endsAt,
     place: meeting.place,
     onlineUrl: meeting.onlineLink,
+    format: null,
     alternative: null,
     rejectReason: null,
     courseName: meeting.courseName,

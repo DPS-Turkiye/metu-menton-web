@@ -115,7 +115,13 @@
       "proposed": "Proposed: {time}",
       "asked": "You asked for: {time}",
       "notSetYet": "The appointment isn't set until you accept.",
-      "openDay": "Open the day"
+      "openDay": "Open the day",
+      "format": {
+        "online": "Online",
+        "openLink": "Open the link",
+        "linkSoon": "Online · the link shows here before the meeting",
+        "inPerson": "In person · {place}"
+      }
     },
     "colors": {
       "title": "Colours",
@@ -136,7 +142,11 @@
       "awaitingYou": "Waiting for your answer",
       "awaitingThem": "Waiting for an answer"
     },
-    "statusHint": "Awaiting approval: no answer yet. Alternative time: not set until you accept. Approved: on both calendars."
+    "statusHint": "Awaiting approval: no answer yet. Alternative time: not set until you accept. Approved: on both calendars.",
+    "format": {
+      "ONLINE": "online",
+      "IN_PERSON": "in person"
+    }
   },
   "officeHours": {
     "list": {

@@ -26,6 +26,7 @@ import {
   type PeerTopicCategory,
   type WithdrawablePeerRequest,
 } from "@/interfaces/peer-mentoring";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { ToastTone } from "@/interfaces/toast";
 import { PROFILE_COMPLETION_CATEGORIES } from "@/lib/client/fixtures/student-profile-completion";
 import { withdrawMentorRequest } from "@/lib/client/mentor-requests";
@@ -57,6 +58,7 @@ import {
   PEER_TAKE_TAB_PARAM,
   peerMentoringSide,
   peerRequestAvailability,
+  peerRequestFormats,
   peerTakeTab,
   sharedInterests,
   splitPeerRequests,
@@ -487,7 +489,11 @@ export function usePeerMentorRequestForm(
   );
   const [message, setMessage] = useState("");
   const [slotId, setSlotId] = useState<string | null>(null);
+  const [format, setFormat] = useState<PeerMeetingFormat>(
+    PeerMeetingFormat.Online,
+  );
   const [error, setError] = useState<string | null>(null);
+  const formats = peerRequestFormats(mentor);
   const slotsQuery = useQuery({
     queryKey: [...PEER_MENTOR_SLOTS_QUERY_KEY, mentor.mentorId],
     queryFn: () => getPeerMentorSlots(mentor.mentorId),
@@ -518,6 +524,10 @@ export function usePeerMentorRequestForm(
     setError(null);
     setSlotId(id);
   };
+  const pickFormat = (value: PeerMeetingFormat) => {
+    setError(null);
+    setFormat(value);
+  };
 
   const submit = async () => {
     if (send.isPending || noSlots) return;
@@ -537,6 +547,7 @@ export function usePeerMentorRequestForm(
         category,
         message: text,
         slotId: slot.id,
+        format: formats.includes(format) ? format : PeerMeetingFormat.Online,
       });
     } catch (sendError) {
       setError(errorMessage(sendError, t("failed")));
@@ -559,6 +570,13 @@ export function usePeerMentorRequestForm(
       list: freeSlots,
       selected: slot,
       pick: pickSlot,
+    },
+    format: {
+      selected: format,
+      /** Online always; face to face only where the mentor names a place. */
+      options: formats,
+      place: mentor.meetingPlace,
+      pick: pickFormat,
     },
     canSend: hasSlots && !noSlots,
     error,

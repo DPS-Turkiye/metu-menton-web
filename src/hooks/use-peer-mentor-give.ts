@@ -72,6 +72,7 @@ import {
   PEER_ERASMUS_MAX,
   PEER_HELP_WITH_MAX,
   PEER_HELP_WITH_MIN,
+  PEER_MEETING_PLACE_MAX,
   PEER_MENTOR_GIVE_HREF,
   PEER_MENTOR_TRAINING_HREF,
   PEER_PROFILE_TEXT_MAX,
@@ -365,6 +366,8 @@ type WizardDraft = {
   linkedinUrl: string;
   levels: PeerTopicLevels;
   experiences: Keyed<PeerExperienceCard>[];
+  /** Null until typed when a saved draft (which doesn't keep it) reopens: publishing then keeps the saved place. */
+  meetingPlace: string | null;
 };
 
 const EMPTY_DRAFT: WizardDraft = {
@@ -377,6 +380,7 @@ const EMPTY_DRAFT: WizardDraft = {
   linkedinUrl: "",
   levels: {},
   experiences: [],
+  meetingPlace: "",
 };
 
 /** A new peer mentor starts with no weekly hours, three mentees and 30-minute sessions. */
@@ -406,6 +410,7 @@ function toDraft(profile: PeerMentorProfile): WizardDraft {
     linkedinUrl: profile.linkedinUrl ?? "",
     levels: profile.levels,
     experiences: withKeys(profile.experiences),
+    meetingPlace: profile.meetingPlace ?? "",
   };
 }
 
@@ -422,6 +427,7 @@ export function toPeerMentorProfileInput(
     linkedinUrl: webAddress(draft.linkedinUrl),
     levels: levelsFor(draft.levels, draft.topics),
     experiences: withoutKeys(draft.experiences),
+    meetingPlace: draft.meetingPlace?.trim() ?? null,
   };
 }
 
@@ -508,6 +514,7 @@ function fromProfileDraft(saved: PeerMentorProfileDraft): WizardDraft {
           : [],
       ),
     ),
+    meetingPlace: null,
   };
 }
 
@@ -742,6 +749,10 @@ export function usePeerMentorWizard() {
     erasmusMax: PEER_ERASMUS_MAX,
     previewHelpWith: draft.helpWith.trim(),
     previewLinkedin: webAddress(draft.linkedinUrl),
+    meetingPlace: draft.meetingPlace ?? existing?.meetingPlace ?? "",
+    meetingPlaceMax: PEER_MEETING_PLACE_MAX,
+    setMeetingPlace: (value: string) =>
+      change((current) => ({ ...current, meetingPlace: value })),
     isFirst: step === PeerMentorWizardStep.Categories,
     isLast: step === PeerMentorWizardStep.Preview,
     toggleTopic: (id: PeerTopicCategory) =>

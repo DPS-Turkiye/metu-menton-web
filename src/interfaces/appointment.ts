@@ -1,4 +1,5 @@
 import type { PeerTopicCategory } from "@/interfaces/peer-mentoring";
+import type { PeerMeetingFormat } from "@/interfaces/peer-reports";
 
 /**
  * One appointment as both ODTÜ workspaces list it: a peer-mentoring session or an Office Hours
@@ -52,6 +53,8 @@ export type Appointment = AppointmentTime & {
   counterpart: AppointmentCounterpart;
   place: string | null;
   onlineUrl: string | null;
+  /** Online or face to face, when the session names one (peer sessions since the choice existed); null otherwise. */
+  format: PeerMeetingFormat | null;
   /** Set while the status is AlternativeProposed: the time the other side offered instead. */
   alternative: AppointmentTime | null;
   /** Office Hours: every time the academician offered (up to three); `alternative` is the first of them. */

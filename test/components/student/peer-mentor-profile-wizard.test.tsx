@@ -157,6 +157,7 @@ describe("PeerMentorProfileWizard", () => {
       acceptingRequests: true,
       levels: {},
       experiences: [],
+      meetingPlace: null,
     });
     const user = userEvent.setup();
     renderWithQueryClient(<PeerMentorProfileWizard />);
@@ -199,6 +200,7 @@ describe("PeerMentorProfileWizard", () => {
       acceptingRequests: true,
       levels: {},
       experiences: [],
+      meetingPlace: null,
     });
     const user = userEvent.setup();
     renderWithQueryClient(<PeerMentorProfileWizard />);
@@ -328,6 +330,13 @@ describe("PeerMentorProfileWizard", () => {
     expect(screen.getByText("HAFTALIK UYGUNLUK")).toBeVisible();
     expect(screen.queryByText("UYGUN OLMADIĞIN TARİHLER")).toBeNull();
     await user.click(screen.getByRole("switch", { name: "Salı uygun" }));
+    const place = screen.getByLabelText(
+      "Yüz yüze görüştüğün yer (isteğe bağlı)",
+    );
+    expect(place).toHaveAccessibleDescription(
+      /yalnızca çevrim içi görüşme seçilebilir/,
+    );
+    await user.type(place, "  Kütüphane, 2. kat ");
     await next();
 
     expect(
@@ -372,6 +381,7 @@ describe("PeerMentorProfileWizard", () => {
           summary: null,
         },
       ],
+      meetingPlace: "Kütüphane, 2. kat",
     });
     expect(
       vi.mocked(updateAvailabilitySettings).mock.calls[0]?.[0],
@@ -417,6 +427,7 @@ describe("PeerMentorProfileWizard", () => {
           summary: null,
         },
       ],
+      meetingPlace: null,
     });
     renderWithQueryClient(<PeerMentorProfileWizard />);
     const next = () =>
@@ -675,6 +686,7 @@ describe("PeerMentorProfileWizard", () => {
           summary: null,
         },
       ],
+      meetingPlace: null,
     });
     renderWithQueryClient(<PeerMentorProfileWizard />);
     const next = () =>
@@ -705,6 +717,49 @@ describe("PeerMentorProfileWizard", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("brings back the saved meeting place on the hours step, which a draft does not keep", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getPeerMentorProfile).mockResolvedValue({
+      categories: [PeerTopicCategory.International],
+      subTopics: [],
+      strongCourses: [],
+      projects: [],
+      erasmus: "TU Delft",
+      helpWith: "Erasmus başvurusu konusunda yardımcı olurum.",
+      linkedinUrl: null,
+      department: "Endüstri Mühendisliği",
+      classYear: 4,
+      menteeCapacity: 3,
+      acceptingRequests: true,
+      levels: {},
+      experiences: [],
+      meetingPlace: "Kütüphane, 2. kat",
+    });
+    vi.mocked(getPeerMentorDraft).mockResolvedValue({
+      draft: {
+        step: "availability",
+        categories: [PeerTopicCategory.International],
+        subTopics: null,
+        strongCourses: null,
+        projects: null,
+        erasmus: "TU Delft",
+        helpWith: "Erasmus başvurusu konusunda yardımcı olurum.",
+        linkedinUrl: null,
+        levels: null,
+        experiences: null,
+      },
+      updatedAt: "2026-11-12T08:05:00Z",
+    });
+    renderWithQueryClient(<PeerMentorProfileWizard />);
+
+    const place = await screen.findByLabelText(
+      "Yüz yüze görüştüğün yer (isteğe bağlı)",
+    );
+    expect(place).toHaveValue("Kütüphane, 2. kat");
+    await user.clear(place);
+    expect(place).toHaveValue("");
+  });
+
   it("opens with the published answers when editing", async () => {
     vi.mocked(getPeerMentorProfile).mockResolvedValue({
       categories: [PeerTopicCategory.International],
@@ -720,6 +775,7 @@ describe("PeerMentorProfileWizard", () => {
       acceptingRequests: true,
       levels: {},
       experiences: [],
+      meetingPlace: null,
     });
     renderWithQueryClient(<PeerMentorProfileWizard />);
 

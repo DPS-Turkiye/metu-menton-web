@@ -58,6 +58,7 @@ export function addSampleOfficeHoursRequest(
     ...input.slot,
     place: academician.place,
     onlineUrl: null,
+    format: null,
     alternative: null,
     rejectReason: null,
   };

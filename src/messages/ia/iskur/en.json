@@ -120,7 +120,11 @@
         "cancel": "Cancel",
         "confirm": "Decline and tell them"
       },
-      "proposed": "Proposed first meeting: {time} (from your free times)"
+      "proposed": "Proposed first meeting: {time} (from your free times)",
+      "format": {
+        "ONLINE": "Meeting format: Online",
+        "IN_PERSON": "Meeting format: In person"
+      }
     },
     "mentees": {
       "empty": "You haven't accepted a request yet.",
@@ -424,7 +428,13 @@
     "draftSaveFailed": "The draft couldn't be saved.",
     "draftSavedAt": "Draft saved · {time}",
     "savingDraft": "Saving…",
-    "discardDraft": "Delete draft"
+    "discardDraft": "Delete draft",
+    "place": {
+      "title": "Meeting in person",
+      "label": "Where you meet in person (optional)",
+      "placeholder": "e.g. Library, 2nd floor study area",
+      "hint": "If you name a place, students can also pick an in-person meeting when they send a request. Left empty, only online meetings can be picked."
+    }
   },
   "take": {
     "title": "Peer mentoring",
@@ -516,6 +526,14 @@
         "loadError": "The free times couldn't be loaded. Try again in a moment.",
         "none": "{name} has no free time open right now. You can send a request once they open some, or look at another mentor.",
         "required": "Pick a meeting time."
+      },
+      "format": {
+        "label": "Meeting format",
+        "ONLINE": "Online",
+        "IN_PERSON": "In person · {place}",
+        "onlineHint": "If you pick online, the link shows in My appointments once the mentor accepts.",
+        "inPersonHint": "You meet in person at {place}.",
+        "onlineOnly": "{name} meets online only."
       }
     },
     "sent": {

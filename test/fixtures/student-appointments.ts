@@ -5,6 +5,7 @@ import {
   type Appointment,
 } from "@/interfaces/appointment";
 import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 
 /** A booked peer session as the backend lists it; override what the test is about. */
 export function peerAppointment(
@@ -28,6 +29,7 @@ export function peerAppointment(
     endsAt: "2026-11-12T08:45:00.000Z",
     place: null,
     onlineUrl: "https://meet.google.com/abc-defg-hij",
+    format: PeerMeetingFormat.Online,
     alternative: null,
     rejectReason: null,
     ...overrides,
