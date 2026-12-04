@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { AppointmentSide, AppointmentStatus } from "@/interfaces/appointment";
+import {
+  AppointmentKind,
+  AppointmentSide,
+  AppointmentStatus,
+} from "@/interfaces/appointment";
 import { BadgeCode, BadgeStatus } from "@/interfaces/badges";
 import { Weekday } from "@/interfaces/mentor";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
@@ -26,6 +30,7 @@ import {
   hoursByDays,
   iskurBadgePending,
   iskurHomeMode,
+  isPeerRequestAppointment,
   latestGateAward,
   levelsFor,
   matchesPeerSearch,
@@ -707,6 +712,30 @@ describe("experience cards", () => {
   });
 });
 
+describe("isPeerRequestAppointment", () => {
+  it("is a pending peer appointment only: a sent request at its held time", () => {
+    const peer = AppointmentKind.PeerMentoring;
+    expect(
+      isPeerRequestAppointment({
+        kind: peer,
+        status: AppointmentStatus.Pending,
+      }),
+    ).toBe(true);
+    expect(
+      isPeerRequestAppointment({
+        kind: peer,
+        status: AppointmentStatus.Confirmed,
+      }),
+    ).toBe(false);
+    expect(
+      isPeerRequestAppointment({
+        kind: AppointmentKind.OfficeHours,
+        status: AppointmentStatus.Pending,
+      }),
+    ).toBe(false);
+  });
+});
+
 describe("nextSessionsByRequest", () => {
   const now = new Date("2026-11-09T09:00:00.000Z");
   const session = (
@@ -714,6 +743,7 @@ describe("nextSessionsByRequest", () => {
     startsAt: string,
     status = AppointmentStatus.Confirmed,
   ) => ({
+    kind: AppointmentKind.PeerMentoring,
     requestId,
     status,
     startsAt,
@@ -739,6 +769,15 @@ describe("nextSessionsByRequest", () => {
       now,
     );
     expect(next.size).toBe(0);
+  });
+
+  it("skips a sent request's held time: it is not a meeting yet", () => {
+    const held = session(
+      "r6",
+      "2026-11-10T09:00:00.000Z",
+      AppointmentStatus.Pending,
+    );
+    expect(nextSessionsByRequest([held], now).size).toBe(0);
   });
 
   it("keeps a request whose asked-for time passed while the proposed time is still ahead", () => {

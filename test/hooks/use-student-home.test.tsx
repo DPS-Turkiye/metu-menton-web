@@ -7,7 +7,7 @@ import {
   STUDENT_PROFILE_COMPLETION_HREF,
   useStudentHome,
 } from "@/hooks/use-student-home";
-import { AppointmentStatus } from "@/interfaces/appointment";
+import { AppointmentKind, AppointmentStatus } from "@/interfaces/appointment";
 import { fetchInstitutionRecord } from "@/lib/client/institution";
 import {
   getPeerMentoringRequests,
@@ -55,9 +55,20 @@ const confirmed = peerAppointment({
 });
 const pending = peerAppointment({
   id: "pending",
+  requestId: null,
+  kind: AppointmentKind.OfficeHours,
+  category: null,
   status: AppointmentStatus.Pending,
   startsAt: "2026-11-13T08:00:00.000Z",
   endsAt: "2026-11-13T08:30:00.000Z",
+});
+/** A sent peer request at its held time: Ana Sayfa lists it with the peer requests, not as an appointment. */
+const sentPeerRequest = peerAppointment({
+  id: "request-1",
+  status: AppointmentStatus.Pending,
+  startsAt: "2026-11-11T08:00:00.000Z",
+  endsAt: "2026-11-11T08:45:00.000Z",
+  onlineUrl: null,
 });
 
 beforeEach(() => {
@@ -68,7 +79,7 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({
       profileCompleted: false,
-      appointments: [pending, confirmed],
+      appointments: [sentPeerRequest, pending, confirmed],
     });
   vi.mocked(fetchInstitutionRecord)
     .mockReset()
@@ -114,6 +125,7 @@ describe("useStudentHome", () => {
 
     expect(result.current.next?.id).toBe(confirmed.id);
     expect(result.current.confirmedCount).toBe(1);
+    // The sent peer request is counted once, among the peer requests.
     expect(result.current.awaiting.map((item) => item.id)).toEqual(["pending"]);
     expect(result.current.requestCount).toBe(2);
   });

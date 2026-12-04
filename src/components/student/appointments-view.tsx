@@ -30,6 +30,7 @@ import {
   OfficeHoursWithdrawAction,
 } from "@/components/student/ia/office-hours-alternative-actions";
 import { OfficeHoursCancelAction } from "@/components/student/ia/office-hours-cancel-action";
+import { PeerRequestWithdrawAction } from "@/components/student/ia/peer-request-withdraw-action";
 import {
   AppointmentStatusBadge,
   InitialsAvatar,
@@ -48,6 +49,7 @@ import {
 } from "@/interfaces/appointment";
 import { currentTime } from "@/lib/appointments";
 import { monthName } from "@/lib/calendar";
+import { isPeerRequestAppointment } from "@/lib/peer-mentoring";
 import { appointmentProfileHref } from "@/lib/peer-profile-links";
 import { titledName } from "@/lib/profile-completion";
 import {
@@ -93,7 +95,10 @@ function tabAfterKey(current: AppointmentsTab, key: string) {
 
 type RenderActions = ((appointment: Appointment) => ReactNode) | undefined;
 
-/** The card's buttons: Office Hours' own answer to a proposed time or its cancel, then whatever an edition adds. */
+/**
+ * The card's buttons: Office Hours' own answer to a proposed time or its cancel, withdrawing a sent request, then
+ * whatever an edition adds.
+ */
 function actionsFor(
   appointment: Appointment,
   renderActions: RenderActions,
@@ -107,6 +112,8 @@ function actionsFor(
   ) : null;
   const withdraw = canWithdrawOfficeHours(appointment) ? (
     <OfficeHoursWithdrawAction appointment={appointment} />
+  ) : isPeerRequestAppointment(appointment) ? (
+    <PeerRequestWithdrawAction appointment={appointment} />
   ) : null;
   const own =
     answer || cancel || withdraw ? (

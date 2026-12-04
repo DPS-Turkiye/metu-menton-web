@@ -93,6 +93,7 @@
       "proposed": "Proposed"
     },
     "rejectReason": "Reason: {reason}",
+    "peerRequest": "Mentoring request · first meeting suggested for {time} · {topic}",
     "counterpartMessage": "The academician's message: {message}",
     "calendar": {
       "today": "Today",

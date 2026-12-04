@@ -1,7 +1,12 @@
 import type { ComponentProps } from "react";
 
 import type { StatusChip } from "@/components/admin/admin-ui";
-import { AppointmentSide, type Appointment } from "@/interfaces/appointment";
+import {
+  AppointmentKind,
+  AppointmentSide,
+  AppointmentStatus,
+  type Appointment,
+} from "@/interfaces/appointment";
 import {
   BadgeCode,
   BadgeStatus,
@@ -24,6 +29,7 @@ import {
   type PeerMentoringRequest,
   type PeerTopicCategory,
   type PeerTopicLevels,
+  type WithdrawablePeerRequest,
 } from "@/interfaces/peer-mentoring";
 import type { ProfileCompletionCategory } from "@/interfaces/student-profile-completion";
 import { TrainingState } from "@/interfaces/training";
@@ -602,19 +608,47 @@ export function experienceProblemField(
 }
 
 /**
+ * A peer request the student sent that still holds its picked time: Randevularım lists it at that time until the
+ * mentor answers, the student withdraws it, or the hold runs out (Figma 3.6). It is a request, not a meeting.
+ */
+export function isPeerRequestAppointment(
+  appointment: Pick<Appointment, "kind" | "status">,
+) {
+  return (
+    appointment.kind === AppointmentKind.PeerMentoring &&
+    appointment.status === AppointmentStatus.Pending
+  );
+}
+
+/** The request behind a Randevularım row, as withdrawing it needs it. */
+export function withdrawablePeerRequest(
+  appointment: Pick<Appointment, "id" | "requestId" | "counterpart">,
+): WithdrawablePeerRequest {
+  return {
+    id: appointment.requestId ?? appointment.id,
+    mentor: { fullName: appointment.counterpart.fullName },
+  };
+}
+
+/**
  * Each peer request's next meeting: the earliest one still to come (not refused, called off or over). A cancelled or
- * past meeting is never "Sıradaki görüşme". A meeting with another time proposed counts at that time, as Randevularım
- * sorts it.
+ * past meeting is never "Sıradaki görüşme", and a request's held time is not a meeting yet. A meeting with another
+ * time proposed counts at that time, as Randevularım sorts it.
  */
 export function nextSessionsByRequest<
   T extends Pick<
     Appointment,
-    "requestId" | "status" | "startsAt" | "endsAt" | "alternative"
+    "kind" | "requestId" | "status" | "startsAt" | "endsAt" | "alternative"
   >,
 >(appointments: readonly T[], now: Date): Map<string, T> {
   const next = new Map<string, T>();
   for (const item of appointments) {
-    if (!item.requestId || !isUpcoming(item, now)) continue;
+    if (
+      !item.requestId ||
+      isPeerRequestAppointment(item) ||
+      !isUpcoming(item, now)
+    )
+      continue;
     const current = next.get(item.requestId);
     if (
       !current ||

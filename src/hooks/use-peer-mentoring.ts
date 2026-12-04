@@ -11,6 +11,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 
 import { usePeerRequestSessions } from "@/hooks/use-peer-session-booking";
+import { STUDENT_APPOINTMENTS_QUERY_KEY } from "@/hooks/use-student-appointments";
 import {
   PROFILE_COMPLETION_CATEGORIES_QUERY_KEY,
   PROFILE_COMPLETION_QUERY_KEY,
@@ -23,6 +24,7 @@ import {
   type PeerMentoringRequest,
   type PeerMentorMatch,
   type PeerTopicCategory,
+  type WithdrawablePeerRequest,
 } from "@/interfaces/peer-mentoring";
 import { ToastTone } from "@/interfaces/toast";
 import { PROFILE_COMPLETION_CATEGORIES } from "@/lib/client/fixtures/student-profile-completion";
@@ -375,7 +377,10 @@ export function usePeerMentorshipCount() {
   return usePeerMentoringRequests().data?.length;
 }
 
-/** The mentor's places and free slots change with every request sent or withdrawn. */
+/**
+ * The mentor's places and free slots change with every request sent or withdrawn, and so does Randevularım, which
+ * lists a sent request at its held time.
+ */
 function invalidatePeerRequests(queryClient: QueryClient) {
   return Promise.all(
     [
@@ -383,6 +388,7 @@ function invalidatePeerRequests(queryClient: QueryClient) {
       PEER_MENTOR_QUERY_KEY,
       PEER_MENTORS_QUERY_KEY,
       PEER_MENTOR_SLOTS_QUERY_KEY,
+      STUDENT_APPOINTMENTS_QUERY_KEY,
     ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   );
 }
@@ -392,7 +398,7 @@ export function usePeerRequestWithdrawal() {
   const t = useTranslations("iaIskur.take.withdraw");
   const { showToast } = useToast();
   const queryClient = useQueryClient();
-  const [pending, setPending] = useState<PeerMentoringRequest | null>(null);
+  const [pending, setPending] = useState<WithdrawablePeerRequest | null>(null);
   const [error, setError] = useState<string | null>(null);
   const withdraw = useMutation({
     mutationFn: (id: string) => withdrawMentorRequest(id),
@@ -420,7 +426,7 @@ export function usePeerRequestWithdrawal() {
     canWithdraw: canWithdrawPeerRequest,
     /** The request whose confirmation is open. */
     pending,
-    ask: (request: PeerMentoringRequest) => {
+    ask: (request: WithdrawablePeerRequest) => {
       setError(null);
       setPending(request);
     },

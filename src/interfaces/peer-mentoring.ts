@@ -153,6 +153,11 @@ export type PeerMenteeProfile = AdviseeProfile & {
  * A peer-mentoring request (`GET /api/peer-mentoring/requests?as=MENTEE|MENTOR`): people only,
  * never a team (the student's hidden personal team is not shown).
  */
+/** What withdrawing a sent request needs: its id, and the mentor's name for the confirmation. */
+export type WithdrawablePeerRequest = Pick<PeerMentoringRequest, "id"> & {
+  mentor: Pick<PeerMentoringPerson, "fullName">;
+};
+
 export type PeerMentoringRequest = {
   id: string;
   mentor: PeerMentoringPerson;
