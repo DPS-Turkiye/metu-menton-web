@@ -383,4 +383,17 @@ describe("useMobileChat for a Duyurular thread", () => {
     expect(result.current.header?.subtitle).toBe("42 students · 28 mentors");
     expect(result.current.closedNote).toMatch(/Announcements are read-only/);
   });
+
+  it("counts teams instead of students for a program with teams", async () => {
+    vi.mocked(getMyAnnouncements).mockResolvedValue([
+      programAnnouncement({ teamCount: 3, studentCount: 0 }),
+    ]);
+    const { result } = renderHook(
+      () => useMobileChat(MobileConversationKind.Announcement, "program-1"),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.header).not.toBeNull());
+    expect(result.current.header?.subtitle).toBe("3 takım · 28 mentor");
+  });
 });

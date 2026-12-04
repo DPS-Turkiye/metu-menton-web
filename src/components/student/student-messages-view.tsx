@@ -11,7 +11,7 @@ export function StudentMessagesView({
   linkedChannelId: string | null;
   linkedProgramId: string | null;
 }) {
-  const announcements = useMyAnnouncements(linkedProgramId);
+  const announcements = useMyAnnouncements(linkedProgramId, linkedChannelId);
   return (
     <IskurMessagesView
       linkedChannelId={linkedChannelId}

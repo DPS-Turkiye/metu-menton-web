@@ -1869,7 +1869,7 @@
     "label": "Duyurular",
     "title": "Duyurular",
     "threadName": "{program} — Duyuru",
-    "audience": "{students} öğrenci · {mentors} mentor",
+    "audience": "{teams, plural, =0 {{students} öğrenci} other {# takım}} · {mentors} mentor",
     "none": "Henüz duyuru yok",
     "empty": "Henüz duyuru yok.",
     "authorFallback": "Koordinatör",

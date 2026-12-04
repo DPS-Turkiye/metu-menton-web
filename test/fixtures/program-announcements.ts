@@ -28,6 +28,7 @@ export function myAnnouncementsStub(
     isLoading: false,
     openProgramId: null,
     active: null,
+    covering: false,
     open: vi.fn(),
     close: vi.fn(),
     ...overrides,

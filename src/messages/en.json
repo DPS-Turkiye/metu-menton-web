@@ -1867,7 +1867,7 @@
     "label": "Announcements",
     "title": "Announcements",
     "threadName": "{program} — Announcements",
-    "audience": "{students, plural, one {# student} other {# students}} · {mentors, plural, one {# mentor} other {# mentors}}",
+    "audience": "{teams, plural, =0 {{students, plural, one {# student} other {# students}}} one {# team} other {# teams}} · {mentors, plural, one {# mentor} other {# mentors}}",
     "none": "No announcements yet",
     "empty": "No announcements yet.",
     "authorFallback": "Coordinator",

@@ -74,11 +74,13 @@ export function useIskurChannelMenu() {
 /**
  * The Mesajlar screen (6.1): the channel list, the open channel with its older pages, the composer, "Okudum", the
  * coordinators' receipts and the Bildirimler toggles. `programId` narrows a coordinator to one program;
- * `linkedChannelId` is the channel a notification links to (`?channel=`).
+ * `linkedChannelId` is the channel a notification links to (`?channel=`). While `channelHidden` (a program
+ * announcement is on screen instead), the active channel is neither loaded nor marked read.
  */
 export function useIskurMessages(
   programId: string | null,
   linkedChannelId: string | null,
+  channelHidden = false,
 ) {
   const queryClient = useQueryClient();
   const [requestedId, setRequestedId] = useState(linkedChannelId);
@@ -116,7 +118,7 @@ export function useIskurMessages(
   const page = useQuery({
     queryKey: iskurMessagesQueryKey(activeId),
     queryFn: () => getIskurMessages(activeId ?? ""),
-    enabled: Boolean(activeId),
+    enabled: Boolean(activeId) && !channelHidden,
     ...polling(live ? POLL_INTERVAL.background : POLL_INTERVAL.chat),
   });
 
@@ -169,13 +171,14 @@ export function useIskurMessages(
   const { mutate: markChannelRead } = markRead;
   const markedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!activeId || unread === 0 || !page.dataUpdatedAt) return;
+    if (channelHidden || !activeId || unread === 0 || !page.dataUpdatedAt)
+      return;
     if (document.visibilityState !== "visible") return;
     const key = `${activeId}:${page.dataUpdatedAt}`;
     if (markedFor.current === key) return;
     markedFor.current = key;
     markChannelRead(activeId);
-  }, [activeId, unread, page.dataUpdatedAt, markChannelRead]);
+  }, [channelHidden, activeId, unread, page.dataUpdatedAt, markChannelRead]);
 
   const loadOlder = useMutation({
     mutationFn: ({

@@ -133,6 +133,34 @@ describe("StudentMessagesView", () => {
     expect(screen.getByText("Ekipten merhaba")).toBeInTheDocument();
   });
 
+  it("neither loads nor marks read the channel behind an open announcement, and a channel link brings it back", async () => {
+    vi.mocked(getIskurChannels).mockResolvedValue({
+      channels: [iskurChannel({ unreadCount: 2 })],
+      totalUnread: 2,
+    });
+    const { rerender } = renderWithQueryClient(
+      <StudentMessagesView linkedChannelId={null} linkedProgramId="fall" />,
+    );
+
+    expect(
+      await screen.findByRole("region", { name: "2026 Güz — Duyuru" }),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(getIskurChannels).toHaveBeenCalled());
+    expect(getIskurMessages).not.toHaveBeenCalled();
+    expect(markIskurChannelRead).not.toHaveBeenCalled();
+
+    rerender(
+      <StudentMessagesView linkedChannelId={team.id} linkedProgramId={null} />,
+    );
+    expect(await screen.findByText("Ekipten merhaba")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "2026 Güz — Duyuru" }),
+    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(markIskurChannelRead).toHaveBeenCalledWith(team.id),
+    );
+  });
+
   it("says nothing about channels while the announcements still load", async () => {
     vi.mocked(getMyAnnouncements).mockReturnValue(new Promise(() => {}));
     renderWithQueryClient(

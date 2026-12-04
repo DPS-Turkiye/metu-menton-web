@@ -22,6 +22,7 @@ function useAudienceLabel() {
   return (announcement: ProgramAnnouncement | null) =>
     announcement
       ? t("audience", {
+          teams: announcement.teamCount,
           students: announcement.studentCount,
           mentors: announcement.mentorCount,
         })

@@ -50,7 +50,12 @@ export function IskurMessagesView({
   announcements?: MyAnnouncements;
 }) {
   const t = useTranslations("iskurChannels");
-  const screen = useIskurMessages(programId, linkedChannelId);
+  // An announcement the student opened hides the channel, which then must not be read (or marked read) behind it.
+  const screen = useIskurMessages(
+    programId,
+    linkedChannelId,
+    announcements?.covering ?? false,
+  );
   const hasChannels = screen.groups.length > 0;
   const threads = announcements?.threads ?? [];
   // While the channels load, no thread is picked for them, so the pane does not jump when they arrive.

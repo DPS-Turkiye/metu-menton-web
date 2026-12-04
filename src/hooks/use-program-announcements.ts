@@ -26,16 +26,22 @@ export const ANNOUNCEMENTS_QUERY_KEY = ["program-announcements"] as const;
 
 /**
  * A student's, team member's or mentor's read-only "Duyurular" threads, one per program. `linkedProgramId` opens that
- * program's thread (a notification's `?announcements=`).
+ * program's thread (a notification's `?announcements=`); a new `linkedChannelId` (`?channel=`) closes it for the
+ * channel.
  */
-export function useMyAnnouncements(linkedProgramId: string | null = null) {
+export function useMyAnnouncements(
+  linkedProgramId: string | null = null,
+  linkedChannelId: string | null = null,
+) {
   const [openProgramId, setOpenProgramId] = useState<string | null>(
     linkedProgramId,
   );
-  // A new link (another notification) opens its program's thread, like `?channel=` does for channels.
-  const [syncedLink, setSyncedLink] = useState(linkedProgramId);
-  if (syncedLink !== linkedProgramId) {
-    setSyncedLink(linkedProgramId);
+  // A new link (another notification) opens its program's thread, or for a channel link none, like `?channel=`
+  // does for channels.
+  const link = `${linkedProgramId ?? ""}|${linkedChannelId ?? ""}`;
+  const [syncedLink, setSyncedLink] = useState(link);
+  if (syncedLink !== link) {
+    setSyncedLink(link);
     setOpenProgramId(linkedProgramId);
   }
   const query = useQuery({
@@ -44,12 +50,15 @@ export function useMyAnnouncements(linkedProgramId: string | null = null) {
     ...polling(POLL_INTERVAL.background),
   });
   const threads = announcementThreads(query.data ?? []);
+  const active =
+    threads.find((thread) => thread.programId === openProgramId) ?? null;
   return {
     threads,
     isLoading: query.isLoading,
     openProgramId,
-    active:
-      threads.find((thread) => thread.programId === openProgramId) ?? null,
+    active,
+    /** A thread is on screen, or a linked one is still loading: whatever it covers stays unread. */
+    covering: Boolean(openProgramId) && (query.isLoading || Boolean(active)),
     open: setOpenProgramId,
     close: () => setOpenProgramId(null),
   };
