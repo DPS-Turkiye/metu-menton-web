@@ -511,12 +511,7 @@
       "slots": {
         "label": "İlk görüşme saati",
         "hint": "Mentorun boş saatlerinden birini seç. Bu saat 48 saat boyunca senin için ayrılır; mentor bu sürede kabul ederse Randevularım'a eklenir.",
-        "pickDay": "Gün seç",
-        "dayTimes": "{day} saatleri",
-        "slot": "{time} · {minutes} dk",
         "picked": "Seçtiğin saat: {time}",
-        "moreDays": "Diğer günler ({count})",
-        "fewerDays": "Daha az gün",
         "loading": "Boş saatler yükleniyor…",
         "loadError": "Boş saatler yüklenemedi. Biraz sonra yeniden dene.",
         "none": "{name} şu an boş saat açmamış. Saat açtığında talep gönderebilirsin; dilersen başka bir mentora bak.",

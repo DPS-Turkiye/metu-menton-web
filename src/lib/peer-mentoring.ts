@@ -94,9 +94,6 @@ export function peerMentoringSide(value: string | null): AppointmentSide {
 
 export const PEER_REQUEST_MESSAGE_MIN = 20;
 export const PEER_REQUEST_MESSAGE_MAX = 1000;
-/** Days of the mentor's free times shown at first in the request dialog; the rest open with "Diğer günler". */
-export const PEER_REQUEST_SLOT_DAYS = 6;
-
 /** The first-meeting time an open request holds; once answered, the meeting (or nothing) takes its place. */
 export function heldProposedTime(
   request: Pick<PeerMentoringRequest, "status" | "proposedStartsAt">,

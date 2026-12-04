@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PeerMentorRequestDialog } from "@/components/student/peer-mentor-request-dialog";
 import { PEER_MENTOR_SLOTS_QUERY_KEY } from "@/hooks/use-peer-mentoring";
-import type { MentorAvailabilitySlot } from "@/interfaces/mentor";
 import { ClientApiError } from "@/lib/client/api";
 import {
   createPeerMentoringRequest,
@@ -48,16 +47,6 @@ function renderDialogWithClient() {
     queryClient,
     dialog: screen.getByRole("dialog", { name: "Mentorluk talebi gönder" }),
   };
-}
-
-/** One free 30-minute time at 10:00 (Turkey time) on each of `count` days from 2 Nov 2099. */
-function slotsOnDays(count: number): MentorAvailabilitySlot[] {
-  return Array.from({ length: count }, (_, day) => ({
-    id: `day-${day}`,
-    startsAt: `2099-11-${String(day + 2).padStart(2, "0")}T07:00:00Z`,
-    durationMinutes: 30,
-    booked: false,
-  }));
 }
 
 describe("PeerMentorRequestDialog", () => {
@@ -164,26 +153,6 @@ describe("PeerMentorRequestDialog", () => {
     expect(
       within(dialog).getByRole("button", { name: "Talebi gönder" }),
     ).toBeDisabled();
-  });
-
-  it("shows six days at first and the rest under Diğer günler", async () => {
-    vi.mocked(getPeerMentorSlots).mockResolvedValueOnce(slotsOnDays(8));
-    const user = userEvent.setup();
-    const dialog = renderDialog();
-
-    const days = await within(dialog).findByRole("group", { name: "Gün seç" });
-    // Six days and the "Diğer günler" button.
-    expect(within(days).getAllByRole("button")).toHaveLength(7);
-    const more = within(days).getByRole("button", { name: "Diğer günler (2)" });
-    expect(more).toHaveAttribute("aria-expanded", "false");
-    await user.click(more);
-    // The same button stays, so focus isn't lost, and folds the days back.
-    expect(within(days).getAllByRole("button")).toHaveLength(9);
-    expect(more).toHaveFocus();
-    expect(more).toHaveTextContent("Daha az gün");
-    expect(more).toHaveAttribute("aria-expanded", "true");
-    await user.click(more);
-    expect(within(days).getAllByRole("button")).toHaveLength(7);
   });
 
   it("shows why a time just taken by someone else failed and reloads the free times", async () => {

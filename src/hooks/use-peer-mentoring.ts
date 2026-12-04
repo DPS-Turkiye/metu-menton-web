@@ -6,7 +6,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 
@@ -39,7 +39,6 @@ import {
   getProfileCompletionCategories,
   getStudentProfileCompletion,
 } from "@/lib/client/student-profile-completion";
-import { slotsByDay } from "@/lib/mentor-availability-days";
 import {
   canWithdrawPeerRequest,
   chosenSubtopics,
@@ -53,7 +52,6 @@ import {
   PEER_MENTORING_SIDE_PARAM,
   PEER_REQUEST_MESSAGE_MAX,
   PEER_REQUEST_MESSAGE_MIN,
-  PEER_REQUEST_SLOT_DAYS,
   PEER_TAKE_TAB_PARAM,
   peerMentoringSide,
   peerRequestAvailability,
@@ -475,7 +473,6 @@ export function usePeerMentorRequestForm(
   answers: PeerMatchAnswers | null = null,
 ) {
   const t = useTranslations("iaIskur.take.dialog");
-  const locale = useLocale();
   const queryClient = useQueryClient();
   const [category, setCategory] = useState<PeerTopicCategory | null>(
     mentor.categories.find((item) => item === answers?.topic) ??
@@ -484,17 +481,11 @@ export function usePeerMentorRequestForm(
   );
   const [message, setMessage] = useState("");
   const [slotId, setSlotId] = useState<string | null>(null);
-  const [dayKey, setDayKey] = useState<string | null>(null);
-  const [allDays, setAllDays] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const slotsQuery = useQuery({
     queryKey: [...PEER_MENTOR_SLOTS_QUERY_KEY, mentor.mentorId],
     queryFn: () => getPeerMentorSlots(mentor.mentorId),
   });
-  const days = useMemo(
-    () => slotsByDay(slotsQuery.data ?? [], locale),
-    [slotsQuery.data, locale],
-  );
   const send = useMutation({
     mutationFn: (input: CreatePeerMentoringRequestInput) =>
       createPeerMentoringRequest(input),
@@ -508,13 +499,10 @@ export function usePeerMentorRequestForm(
 
   // A failed background refetch keeps the times already shown.
   const hasSlots = slotsQuery.data !== undefined;
-  const visibleDays = allDays ? days : days.slice(0, PEER_REQUEST_SLOT_DAYS);
-  const day = days.find((item) => item.key === dayKey) ?? days[0] ?? null;
+  const freeSlots = slotsQuery.data ?? [];
   // A time that is gone after a refresh is no longer picked.
-  const slot =
-    days.flatMap((item) => item.slots).find((item) => item.id === slotId) ??
-    null;
-  const noSlots = hasSlots && days.length === 0;
+  const slot = freeSlots.find((item) => item.id === slotId) ?? null;
+  const noSlots = hasSlots && freeSlots.length === 0;
 
   const changeMessage = (value: string) => {
     setError(null);
@@ -562,13 +550,7 @@ export function usePeerMentorRequestForm(
       loadError: hasSlots ? null : slotsQuery.error,
       /** The mentor has no free time to pick, so the request can't be sent. */
       none: noSlots,
-      days: visibleDays,
-      /** Days beyond the first few, shown with "Diğer günler". */
-      moreDays: Math.max(0, days.length - PEER_REQUEST_SLOT_DAYS),
-      allDaysShown: allDays,
-      toggleAllDays: () => setAllDays((shown) => !shown),
-      day,
-      pickDay: setDayKey,
+      list: freeSlots,
       selected: slot,
       pick: pickSlot,
     },

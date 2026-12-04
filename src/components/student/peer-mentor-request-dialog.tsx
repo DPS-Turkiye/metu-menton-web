@@ -15,6 +15,7 @@ import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
 import { ToggleChip } from "@/components/ia/filter-chip";
 import { InlineAlert } from "@/components/ia/inline-alert";
 import { StatusTone } from "@/components/ia/status-badge";
+import { SlotDayTimePicker } from "@/components/mentor-request/slot-day-time-picker";
 import { InitialsAvatar } from "@/components/student/ia/ui";
 import { RequestStatusBadge } from "@/components/student/iskur-ui";
 import { usePeerMentorRequestForm } from "@/hooks/use-peer-mentoring";
@@ -22,7 +23,6 @@ import type {
   PeerMentorCard,
   PeerMentoringRequest,
 } from "@/interfaces/peer-mentoring";
-import { slotTimeLabel } from "@/lib/mentor-availability-days";
 import {
   formatProposedTime,
   PEER_MENTORSHIPS_HREF,
@@ -216,51 +216,12 @@ function SlotStep({
         />
       ) : (
         <>
-          <div
-            role="group"
-            aria-label={t("pickDay")}
-            className="flex flex-wrap gap-2"
-          >
-            {slots.days.map((day) => (
-              <ToggleChip
-                key={day.key}
-                label={day.label}
-                pressed={slots.day?.key === day.key}
-                onToggle={() => slots.pickDay(day.key)}
-              />
-            ))}
-            {slots.moreDays > 0 ? (
-              <Button
-                variant={ButtonVariant.Ghost}
-                size={ButtonSize.Small}
-                aria-expanded={slots.allDaysShown}
-                onClick={slots.toggleAllDays}
-              >
-                {slots.allDaysShown
-                  ? t("fewerDays")
-                  : t("moreDays", { count: slots.moreDays })}
-              </Button>
-            ) : null}
-          </div>
-          {slots.day ? (
-            <div
-              role="group"
-              aria-label={t("dayTimes", { day: slots.day.label })}
-              className="flex flex-wrap gap-2"
-            >
-              {slots.day.slots.map((slot) => (
-                <ToggleChip
-                  key={slot.id}
-                  label={t("slot", {
-                    time: slotTimeLabel(slot.startsAt, locale),
-                    minutes: slot.durationMinutes,
-                  })}
-                  pressed={slots.selected?.id === slot.id}
-                  onToggle={() => slots.pick(slot.id)}
-                />
-              ))}
-            </div>
-          ) : null}
+          <SlotDayTimePicker
+            slots={slots.list}
+            disabled={form.isSending}
+            onPick={slots.pick}
+            selectedId={slots.selected?.id ?? null}
+          />
           <p aria-live="polite" className="type-body-sm text-text-primary">
             {slots.selected
               ? t("picked", {
