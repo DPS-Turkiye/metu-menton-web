@@ -506,13 +506,15 @@ export function usePeerMentorRequestForm(
       }),
   });
 
+  // A failed background refetch keeps the times already shown.
+  const hasSlots = slotsQuery.data !== undefined;
   const visibleDays = allDays ? days : days.slice(0, PEER_REQUEST_SLOT_DAYS);
   const day = days.find((item) => item.key === dayKey) ?? days[0] ?? null;
   // A time that is gone after a refresh is no longer picked.
   const slot =
     days.flatMap((item) => item.slots).find((item) => item.id === slotId) ??
     null;
-  const noSlots = slotsQuery.isSuccess && days.length === 0;
+  const noSlots = hasSlots && days.length === 0;
 
   const changeMessage = (value: string) => {
     setError(null);
@@ -557,19 +559,20 @@ export function usePeerMentorRequestForm(
     maxLength: PEER_REQUEST_MESSAGE_MAX,
     slots: {
       isLoading: slotsQuery.isLoading,
-      loadError: slotsQuery.error,
+      loadError: hasSlots ? null : slotsQuery.error,
       /** The mentor has no free time to pick, so the request can't be sent. */
       none: noSlots,
       days: visibleDays,
-      /** Days left out until "Diğer günler" is pressed. */
-      hiddenDays: days.length - visibleDays.length,
-      showAllDays: () => setAllDays(true),
+      /** Days beyond the first few, shown with "Diğer günler". */
+      moreDays: Math.max(0, days.length - PEER_REQUEST_SLOT_DAYS),
+      allDaysShown: allDays,
+      toggleAllDays: () => setAllDays((shown) => !shown),
       day,
       pickDay: setDayKey,
       selected: slot,
       pick: pickSlot,
     },
-    canSend: slotsQuery.isSuccess && !noSlots,
+    canSend: hasSlots && !noSlots,
     error,
     isSending: send.isPending,
     submit,

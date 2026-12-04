@@ -229,13 +229,16 @@ function SlotStep({
                 onToggle={() => slots.pickDay(day.key)}
               />
             ))}
-            {slots.hiddenDays > 0 ? (
+            {slots.moreDays > 0 ? (
               <Button
                 variant={ButtonVariant.Ghost}
                 size={ButtonSize.Small}
-                onClick={slots.showAllDays}
+                aria-expanded={slots.allDaysShown}
+                onClick={slots.toggleAllDays}
               >
-                {t("moreDays", { count: slots.hiddenDays })}
+                {slots.allDaysShown
+                  ? t("fewerDays")
+                  : t("moreDays", { count: slots.moreDays })}
               </Button>
             ) : null}
           </div>
@@ -258,6 +261,13 @@ function SlotStep({
               ))}
             </div>
           ) : null}
+          <p aria-live="polite" className="type-body-sm text-text-primary">
+            {slots.selected
+              ? t("picked", {
+                  time: formatProposedTime(slots.selected.startsAt, locale),
+                })
+              : null}
+          </p>
         </>
       )}
       <p id="peer-request-slot-hint" className="type-caption text-text-muted">

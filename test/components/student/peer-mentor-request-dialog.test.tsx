@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PeerMentorRequestDialog } from "@/components/student/peer-mentor-request-dialog";
+import { PEER_MENTOR_SLOTS_QUERY_KEY } from "@/hooks/use-peer-mentoring";
 import type { MentorAvailabilitySlot } from "@/interfaces/mentor";
 import { ClientApiError } from "@/lib/client/api";
 import {
@@ -36,10 +37,17 @@ beforeEach(() => {
 });
 
 function renderDialog() {
-  renderWithQueryClient(
+  return renderDialogWithClient().dialog;
+}
+
+function renderDialogWithClient() {
+  const { queryClient } = renderWithQueryClient(
     <PeerMentorRequestDialog mentor={MENTOR} onClose={vi.fn()} />,
   );
-  return screen.getByRole("dialog", { name: "Mentorluk talebi gönder" });
+  return {
+    queryClient,
+    dialog: screen.getByRole("dialog", { name: "Mentorluk talebi gönder" }),
+  };
 }
 
 /** One free 30-minute time at 10:00 (Turkey time) on each of `count` days from 2 Nov 2099. */
@@ -79,6 +87,11 @@ describe("PeerMentorRequestDialog", () => {
     const four = within(friday).getByRole("button", { name: "16:00 · 30 dk" });
     await user.click(four);
     expect(four).toHaveAttribute("aria-pressed", "true");
+    // The pick stays in sight while another day's times are open.
+    await user.click(within(days).getByRole("button", { name: "18 Çar" }));
+    expect(
+      within(dialog).getByText("Seçtiğin saat: Cum 20 Kas · 16:00"),
+    ).toBeVisible();
 
     await user.type(within(dialog).getByLabelText("Kısa mesaj"), MESSAGE);
     await user.click(
@@ -161,13 +174,16 @@ describe("PeerMentorRequestDialog", () => {
     const days = await within(dialog).findByRole("group", { name: "Gün seç" });
     // Six days and the "Diğer günler" button.
     expect(within(days).getAllByRole("button")).toHaveLength(7);
-    await user.click(
-      within(days).getByRole("button", { name: "Diğer günler (2)" }),
-    );
-    expect(within(days).getAllByRole("button")).toHaveLength(8);
-    expect(
-      within(days).queryByRole("button", { name: /^Diğer günler/ }),
-    ).toBeNull();
+    const more = within(days).getByRole("button", { name: "Diğer günler (2)" });
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    await user.click(more);
+    // The same button stays, so focus isn't lost, and folds the days back.
+    expect(within(days).getAllByRole("button")).toHaveLength(9);
+    expect(more).toHaveFocus();
+    expect(more).toHaveTextContent("Daha az gün");
+    expect(more).toHaveAttribute("aria-expanded", "true");
+    await user.click(more);
+    expect(within(days).getAllByRole("button")).toHaveLength(7);
   });
 
   it("shows why a time just taken by someone else failed and reloads the free times", async () => {
@@ -203,5 +219,41 @@ describe("PeerMentorRequestDialog", () => {
     expect(
       within(dialog).getByRole("button", { name: "17:30 · 30 dk" }),
     ).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("keeps the times it has when a reload of them fails", async () => {
+    vi.mocked(createPeerMentoringRequest).mockRejectedValueOnce(
+      new ClientApiError("Talep gönderilemedi.", 500),
+    );
+    const user = userEvent.setup();
+    const { dialog, queryClient } = renderDialogWithClient();
+    await user.click(
+      await within(dialog).findByRole("button", { name: "17:00 · 30 dk" }),
+    );
+    await user.type(within(dialog).getByLabelText("Kısa mesaj"), MESSAGE);
+    vi.mocked(getPeerMentorSlots).mockRejectedValueOnce(new Error("down"));
+    await user.click(
+      within(dialog).getByRole("button", { name: "Talebi gönder" }),
+    );
+
+    await waitFor(() =>
+      expect(
+        queryClient.getQueryState([
+          ...PEER_MENTOR_SLOTS_QUERY_KEY,
+          MENTOR.mentorId,
+        ])?.status,
+      ).toBe("error"),
+    );
+    expect(
+      within(dialog).getByRole("button", { name: "17:00 · 30 dk" }),
+    ).toBeVisible();
+    expect(
+      within(dialog).queryByText(
+        "Boş saatler yüklenemedi. Biraz sonra yeniden dene.",
+      ),
+    ).toBeNull();
+    expect(
+      within(dialog).getByRole("button", { name: "Talebi gönder" }),
+    ).toBeEnabled();
   });
 });
