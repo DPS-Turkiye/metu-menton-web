@@ -11,6 +11,7 @@ import {
 } from "@/components/student/iskur-ui";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import type { PeerMentoringRequest } from "@/interfaces/peer-mentoring";
+import { formatProposedTime, heldProposedTime } from "@/lib/peer-mentoring";
 import { requestMenteeHref } from "@/lib/peer-profile-links";
 import { formatDateTime, initials } from "@/lib/utils";
 
@@ -29,6 +30,7 @@ export function PeerRequestCard({
   const tTopic = useTranslations("peerTopics");
   const locale = useLocale();
   const date = formatDateTime(request.createdAt, locale);
+  const proposed = heldProposedTime(request);
   return (
     <article
       aria-label={request.mentee.fullName}
@@ -65,6 +67,11 @@ export function PeerRequestCard({
       <p className="type-body break-words text-text-secondary">
         {t("quote", { message: request.message })}
       </p>
+      {proposed ? (
+        <p className="type-body-sm text-text-secondary">
+          {t("proposed", { time: formatProposedTime(proposed, locale) })}
+        </p>
+      ) : null}
       {children}
     </article>
   );

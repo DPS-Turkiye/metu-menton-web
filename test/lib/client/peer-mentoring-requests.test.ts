@@ -7,6 +7,7 @@ import {
   createPeerMentoringRequest,
   deletePeerMentorDraft,
   getPeerCategories,
+  getPeerMatches,
   getPeerMentee,
   getPeerMentor,
   getPeerMentorCounts,
@@ -14,6 +15,7 @@ import {
   getPeerMentoringRequests,
   getPeerMentorProfile,
   getPeerMentors,
+  getPeerMentorSlots,
   getReceivedPeerRequests,
   savePeerMentorDraft,
   savePeerMentorIntake,
@@ -33,6 +35,7 @@ const request = {
   mentorId: "peer-1",
   category: PeerTopicCategory.CareerInternship,
   message: "Staj başvurusu için yardım",
+  slotId: "slot-1",
 };
 const profile = {
   categories: [PeerTopicCategory.TechnicalDigital],
@@ -127,10 +130,36 @@ const calls: ClientCall[] = [
     ],
   },
   {
+    title: "getPeerMatches sends the topic, sub-topics and hurry only",
+    call: () =>
+      getPeerMatches({
+        topic: PeerTopicCategory.CareerInternship,
+        subTopics: ["fixture-cv", "excel"],
+        thisWeek: true,
+      }),
+    method: "get",
+    args: [
+      "/api/peer-mentoring/match",
+      {
+        params: {
+          category: PeerTopicCategory.CareerInternship,
+          subTopics: "fixture-cv,excel",
+          thisWeek: true,
+        },
+      },
+    ],
+  },
+  {
     title: "getPeerMentor reads one mentor by id",
     call: () => getPeerMentor("8c5f0f0e-6a3e-4c55-9d2d-2a7c7b1f0a11"),
     method: "get",
     args: ["/api/peer-mentoring/mentors/8c5f0f0e-6a3e-4c55-9d2d-2a7c7b1f0a11"],
+  },
+  {
+    title: "getPeerMentorSlots reads one mentor's free times",
+    call: () => getPeerMentorSlots("peer 1"),
+    method: "get",
+    args: ["/api/peer-mentoring/mentors/peer%201/slots"],
   },
   {
     title: "getPeerMentorCounts reads the mentors per category",

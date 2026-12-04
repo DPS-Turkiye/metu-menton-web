@@ -71,14 +71,43 @@ export function iskurUnitText(name: string): IskurUnitText | null {
   return UNIT_TEXTS[name.trim()] ?? null;
 }
 
-/** The design names example work for this unit only (Figma 5.3b). */
-export const ISKUR_UNIT_WITH_EXAMPLES = IskurUnitText.Creative;
-export const ISKUR_UNIT_EXAMPLES = [
-  "social",
-  "video",
-  "posters",
-  "web",
-] as const;
+/**
+ * Example work per unit. Figma 5.3b names it for Kreatif only; the others were written from each unit's text, teams
+ * and Figma 03 skills (2 Dec), because the handbook lists none.
+ */
+const ISKUR_UNIT_EXAMPLES = {
+  [IskurUnitText.Creative]: [
+    "creative.social",
+    "creative.video",
+    "creative.posters",
+    "creative.web",
+  ],
+  [IskurUnitText.Venture]: [
+    "venture.ecosystem",
+    "venture.programs",
+    "venture.market",
+    "venture.reports",
+  ],
+  [IskurUnitText.Community]: [
+    "community.sports",
+    "community.culture",
+    "community.clubs",
+    "community.outreach",
+  ],
+  [IskurUnitText.Impact]: [
+    "impact.sustainability",
+    "impact.events",
+    "impact.sponsors",
+    "impact.projects",
+  ],
+} as const;
+
+/** The message keys under `exampleItems` for a unit's example work; none for a renamed unit. */
+export function iskurUnitExamples(
+  text: IskurUnitText | null,
+): readonly (typeof ISKUR_UNIT_EXAMPLES)[IskurUnitText][number][] {
+  return text ? ISKUR_UNIT_EXAMPLES[text] : [];
+}
 
 /** Each leadership answer, as the backend and Figma 04's counter allow. */
 export const ISKUR_ANSWER_MAX = 500;

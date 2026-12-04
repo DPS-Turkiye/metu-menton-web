@@ -1,6 +1,6 @@
 import type {
-  IskurFinalizeInput,
   IskurPerson,
+  IskurScopeInput,
   IskurTeam,
   IskurTeamRole,
   IskurUnit,
@@ -12,8 +12,18 @@ export enum IskurDialogKind {
   Unit = "UNIT",
   Team = "TEAM",
   Finalize = "FINALIZE",
+  Announce = "ANNOUNCE",
   DeleteUnit = "DELETE_UNIT",
   DeleteTeam = "DELETE_TEAM",
+}
+
+/** Who an announcement would tell. */
+export interface IskurAnnouncementAudience {
+  count: number;
+  /** Told about another team before: they hear that theirs changed. */
+  changed: number;
+  /** Members whose message would name no leader. */
+  withoutLeader: string[];
 }
 
 export type IskurDialog =
@@ -22,10 +32,18 @@ export type IskurDialog =
   | { kind: IskurDialogKind.Team; unitId: string; team: IskurTeam | null }
   | {
       kind: IskurDialogKind.Finalize;
-      scope: IskurFinalizeInput;
+      scope: IskurScopeInput;
       /** The team or unit's name; null for the whole program. */
       name: string | null;
       count: number;
+    }
+  | {
+      kind: IskurDialogKind.Announce;
+      scope: IskurScopeInput;
+      /** The team or unit's name; null for the whole program. */
+      name: string | null;
+      audience: IskurAnnouncementAudience;
+      mailOn: boolean;
     }
   | { kind: IskurDialogKind.DeleteUnit; unit: IskurUnit }
   | { kind: IskurDialogKind.DeleteTeam; team: IskurTeam };

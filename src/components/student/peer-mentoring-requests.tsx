@@ -27,7 +27,12 @@ import {
 import type { Appointment } from "@/interfaces/appointment";
 import type { PeerMentoringRequest } from "@/interfaces/peer-mentoring";
 import { currentTime } from "@/lib/appointments";
-import { mentorshipSince, peerMentorProfileHref } from "@/lib/peer-mentoring";
+import {
+  formatProposedTime,
+  heldProposedTime,
+  mentorshipSince,
+  peerMentorProfileHref,
+} from "@/lib/peer-mentoring";
 import { peerMentorHref } from "@/lib/peer-profile-links";
 import { formatTurkishTime } from "@/lib/turkey-time";
 import { formatDateTime, formatWeekdayDayMonth, initials } from "@/lib/utils";
@@ -222,6 +227,7 @@ function RequestSummary({ request }: { request: PeerMentoringRequest }) {
   const t = useTranslations("iaIskur.take.mine");
   const tTopic = useTranslations("peerTopics");
   const locale = useLocale();
+  const proposed = heldProposedTime(request);
   return (
     <div className="flex min-w-0 flex-1 basis-56 items-center gap-4">
       <ProfilePictureLink
@@ -241,6 +247,11 @@ function RequestSummary({ request }: { request: PeerMentoringRequest }) {
           {tTopic(request.category)} ·{" "}
           {t("sentAt", { date: formatDateTime(request.createdAt, locale) })}
         </p>
+        {proposed ? (
+          <p className="type-body-sm text-text-secondary">
+            {t("proposed", { time: formatProposedTime(proposed, locale) })}
+          </p>
+        ) : null}
       </div>
     </div>
   );

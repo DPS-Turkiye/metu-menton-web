@@ -142,7 +142,18 @@ export function CoordinatorMessagesView({ link }: { link: MessagesDeepLink }) {
               thread={messages.announcements.active}
               accent={ANNOUNCEMENT_ACCENT}
               className="flex-1"
-              composer={messages.announcements}
+              composer={
+                messages.announcements.channelsHref
+                  ? undefined
+                  : messages.announcements
+              }
+              footer={
+                messages.announcements.channelsHref ? (
+                  <IskurChannelNotice
+                    href={messages.announcements.channelsHref}
+                  />
+                ) : undefined
+              }
             />
           ) : messages.open ? (
             <>
@@ -577,6 +588,24 @@ function NewMessageDialog({
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+/** An İŞKUR program announces in Genel Duyurular, so its interns read every announcement in one place. */
+function IskurChannelNotice({ href }: { href: string }) {
+  const t = useTranslations("coordinatorMessages");
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eef0f2] px-6 py-4">
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      <p className="text-[12.5px] text-[#676e78]">{t("iskurAnnouncements")}</p>
+      <Link
+        href={href}
+        className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#22262b] hover:underline"
+      >
+        {t("openIskurChannels")}
+        <ArrowRight aria-hidden className="size-4" />
+      </Link>
     </div>
   );
 }

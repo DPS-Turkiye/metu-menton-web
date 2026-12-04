@@ -17,9 +17,11 @@ import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import {
   PeerExperienceKind,
   PeerMentorGateState,
+  PeerTopicLevel,
   type PeerExperienceCard,
   type PeerMentorCard,
   type PeerMentorFilter,
+  type PeerMentoringRequest,
   type PeerTopicCategory,
   type PeerTopicLevels,
 } from "@/interfaces/peer-mentoring";
@@ -27,7 +29,8 @@ import type { ProfileCompletionCategory } from "@/interfaces/student-profile-com
 import { TrainingState } from "@/interfaces/training";
 import { currentTime, isUpcoming } from "@/lib/appointments";
 import { toTimeInput } from "@/lib/mentor-availability";
-import { toTurkishWallClock } from "@/lib/turkey-time";
+import { formatTurkishTime, toTurkishWallClock } from "@/lib/turkey-time";
+import { foldTurkish, formatWeekdayDayMonth } from "@/lib/utils";
 import {
   ExperienceCardProblem,
   IskurHomeMode,
@@ -36,6 +39,7 @@ import {
   PeerRequestAvailability,
   PeerTakeTab,
   type ExperienceCardForm,
+  type PeerTopicNames,
 } from "@/types/iskur-student";
 
 type Tone = ComponentProps<typeof StatusChip>["tone"];
@@ -90,6 +94,19 @@ export function peerMentoringSide(value: string | null): AppointmentSide {
 
 export const PEER_REQUEST_MESSAGE_MIN = 20;
 export const PEER_REQUEST_MESSAGE_MAX = 1000;
+/** The first-meeting time an open request holds; once answered, the meeting (or nothing) takes its place. */
+export function heldProposedTime(
+  request: Pick<PeerMentoringRequest, "status" | "proposedStartsAt">,
+) {
+  return OPEN_PEER_REQUEST_STATUSES.includes(request.status)
+    ? request.proposedStartsAt
+    : null;
+}
+
+/** "Çar 18 Kas · 17:00": a picked first-meeting time in Turkey time (Figma 4.3b, 4.4, 7.1). */
+export function formatProposedTime(startsAt: string, locale = "tr") {
+  return `${formatWeekdayDayMonth(startsAt, locale)} · ${formatTurkishTime(startsAt, locale)}`;
+}
 
 /**
  * The Mentorluk Ver side a student sees. The badge is the source of truth (MENTOR in a session cookie can lag behind
@@ -299,23 +316,61 @@ export function chosenSubtopics(
 export const RECOMMENDED_PEER_MENTOR_COUNT = 3;
 
 /**
- * Keşfet: the first mentors with a "Neden önerildi?" reason (the backend already ranks them) are recommended; everyone
- * else is listed under "Mentor ara". While the student filters, everything is a search result.
+ * Keşfet: the mentors with a "Neden önerildi?" reason who share most interests with the student, then those free this
+ * week, are recommended; ties keep the backend's order. Everyone else is listed under "Tüm mentorlar". While the
+ * student filters, everything is a search result.
  */
-export function splitRecommended<T extends { mentorId: string }>(
+export function splitRecommended<
+  T extends { mentorId: string; availableThisWeek: boolean },
+>(
   mentors: readonly T[],
   hasReason: (mentor: T) => boolean,
+  sharedCount: (mentor: T) => number,
   filtered: boolean,
 ): { recommended: T[]; others: T[] } {
   if (filtered) return { recommended: [], others: [...mentors] };
   const recommended = mentors
     .filter(hasReason)
+    .toSorted(
+      (left, right) =>
+        sharedCount(right) - sharedCount(left) ||
+        Number(right.availableThisWeek) - Number(left.availableThisWeek),
+    )
     .slice(0, RECOMMENDED_PEER_MENTOR_COUNT);
   const picked = new Set(recommended.map((mentor) => mentor.mentorId));
   return {
     recommended,
     others: mentors.filter((mentor) => !picked.has(mentor.mentorId)),
   };
+}
+
+/**
+ * Keşfet's search: the mentor's name, department or help text, or the name of a topic on their card or of one of its
+ * sub-topics, in either language. A sub-topic of a topic the program turned off is not searched.
+ */
+export function matchesPeerSearch(
+  mentor: Pick<
+    PeerMentorCard,
+    "fullName" | "department" | "helpWith" | "categories" | "subTopics"
+  >,
+  query: string,
+  names: PeerTopicNames,
+  catalogue: readonly ProfileCompletionCategory[],
+) {
+  const needle = foldTurkish(query.trim());
+  if (!needle) return true;
+  const shownSubTopics = catalogue
+    .filter((item) => mentor.categories.includes(item.id))
+    .flatMap((item) => item.subtopics.map((sub) => sub.id))
+    .filter((id) => mentor.subTopics.includes(id));
+  return [
+    mentor.fullName,
+    mentor.department ?? "",
+    mentor.helpWith,
+    ...[...mentor.categories, ...shownSubTopics].flatMap(
+      (id) => names[id] ?? [],
+    ),
+  ].some((text) => foldTurkish(text).includes(needle));
 }
 
 /** Whether a listed mentor's "Akran Mentoru" badge (the training, done and verified) shows on their profile. */
@@ -394,20 +449,12 @@ export function filterableCategories(
 
 type CatalogueSubTopic = ProfileCompletionCategory["subtopics"][number];
 
-/** The sub-topics a filter can offer: the chosen category's, or every listed category's, each once. */
+/** The sub-topics a filter can offer: the chosen category's; none until a category is chosen. */
 export function subTopicOptions(
   catalogue: readonly ProfileCompletionCategory[],
   category: PeerTopicCategory | null,
 ): CatalogueSubTopic[] {
-  const seen = new Set<string>();
-  return catalogue
-    .filter((item) => category === null || item.id === category)
-    .flatMap((item) => item.subtopics)
-    .filter((sub) => {
-      if (seen.has(sub.id)) return false;
-      seen.add(sub.id);
-      return true;
-    });
+  return catalogue.find((item) => item.id === category)?.subtopics ?? [];
 }
 
 /** Each sub-topic id the mentor offers, with its catalogue entry when there is one (older free text has none). */
@@ -446,6 +493,13 @@ export function mentorshipSince(
   const month = MONTH_KEYS[date.getMonth()];
   return month ? { day: date.getDate(), month } : null;
 }
+
+/** Each level's name under `iaIskur.wizard.level`. */
+export const PEER_LEVEL_KEY = {
+  [PeerTopicLevel.Basic]: "basic",
+  [PeerTopicLevel.Intermediate]: "intermediate",
+  [PeerTopicLevel.Advanced]: "advanced",
+} as const satisfies Record<PeerTopicLevel, string>;
 
 /** A month as the backend takes it ("2025-07"). */
 export const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;

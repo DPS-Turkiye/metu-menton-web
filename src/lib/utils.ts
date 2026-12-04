@@ -223,3 +223,11 @@ export function isAdminArea(pathname: string | null) {
 
 /** A yyyy-mm-dd day, the way the report and calendar endpoints take it. */
 export const ISO_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Text to compare or search by: people type Turkish words with or without the dotless letters ("BILGISAYARLI" for
+ * "Bilgisayarlı"), so the four i's count as one letter.
+ */
+export function foldTurkish(text: string) {
+  return text.toLocaleLowerCase("tr").replaceAll("ı", "i");
+}

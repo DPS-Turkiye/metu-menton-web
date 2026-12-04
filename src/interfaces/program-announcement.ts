@@ -6,8 +6,9 @@ export type ProgramAnnouncement = {
   authorName: string | null;
   body: string;
   createdAt: string;
-  /** Who the program's announcements reach today. */
+  /** Who the program's announcements reach today; students only in an ODTÜ program without İŞKUR. */
   teamCount: number;
+  studentCount: number;
   mentorCount: number;
 };
 

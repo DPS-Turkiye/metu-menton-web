@@ -1,5 +1,5 @@
 import { BadgeCode, BadgeKind } from "@/interfaces/badges";
-import { Weekday } from "@/interfaces/mentor";
+import { Weekday, type MentorAvailabilitySlot } from "@/interfaces/mentor";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import {
   PeerExperienceKind,
@@ -22,6 +22,13 @@ const STUDENT: PeerMentoringPerson = {
   department: "Bilgisayar Mühendisliği",
 };
 
+export const PEER_MENTOR_SUBTOPICS: Record<string, string[]> = {
+  "fixture-peer-1": ["fixture-cv", "fixture-code"],
+  "fixture-peer-2": ["fixture-exchange"],
+  "fixture-peer-3": ["fixture-project"],
+  "fixture-peer-4": ["fixture-clubs", "fixture-time"],
+};
+
 export const PEER_MENTORS_FIXTURE: PeerMentorCard[] = [
   {
     mentorId: "fixture-peer-1",
@@ -32,6 +39,7 @@ export const PEER_MENTORS_FIXTURE: PeerMentorCard[] = [
       PeerTopicCategory.CareerInternship,
       PeerTopicCategory.TechnicalDigital,
     ],
+    subTopics: PEER_MENTOR_SUBTOPICS["fixture-peer-1"] ?? [],
     helpWith:
       "Yazılım stajı başvuruları, CV ve teknik mülakatlara hazırlık konusunda yardımcı olabilirim.",
     recommendationReasons: ["Bu derste güçlü: CENG 242", "Aynı bölüm"],
@@ -56,6 +64,7 @@ export const PEER_MENTORS_FIXTURE: PeerMentorCard[] = [
       PeerTopicCategory.International,
       PeerTopicCategory.AcademicDevelopment,
     ],
+    subTopics: PEER_MENTOR_SUBTOPICS["fixture-peer-2"] ?? [],
     helpWith:
       "Erasmus başvurusu, ders denkliği ve yurt dışında bir dönem geçirmek üzerine konuşabiliriz.",
     recommendationReasons: ["Yurt dışı deneyimi var"],
@@ -73,6 +82,7 @@ export const PEER_MENTORS_FIXTURE: PeerMentorCard[] = [
       PeerTopicCategory.Entrepreneurship,
       PeerTopicCategory.ResearchAcademicCareer,
     ],
+    subTopics: PEER_MENTOR_SUBTOPICS["fixture-peer-3"] ?? [],
     helpWith:
       "Bir proje fikrini prototipe çevirmek ve lisans araştırma projelerine katılmak konusunda deneyimimi paylaşırım.",
     recommendationReasons: ["Benzer bir projede çalıştı"],
@@ -90,6 +100,7 @@ export const PEER_MENTORS_FIXTURE: PeerMentorCard[] = [
       PeerTopicCategory.CampusLife,
       PeerTopicCategory.PersonalProfessional,
     ],
+    subTopics: PEER_MENTOR_SUBTOPICS["fixture-peer-4"] ?? [],
     helpWith:
       "Kampüse uyum, zaman yönetimi ve kulüplerde sorumluluk almak konusunda yanındayım.",
     recommendationReasons: [],
@@ -115,6 +126,7 @@ const INITIAL_REQUESTS: PeerMentoringRequest[] = [
     status: MentorshipRequestStatus.Pending,
     createdAt: "2026-11-06T10:15:00+03:00",
     acceptedAt: null,
+    proposedStartsAt: null,
   },
 ];
 
@@ -122,13 +134,6 @@ let requests: PeerMentoringRequest[] = structuredClone(INITIAL_REQUESTS);
 let nextRequest = 1;
 
 /** The catalogue sub-topics each fixture mentor offers (ids from the profile-completion catalogue). */
-export const PEER_MENTOR_SUBTOPICS: Record<string, string[]> = {
-  "fixture-peer-1": ["fixture-cv", "fixture-code"],
-  "fixture-peer-2": ["fixture-exchange"],
-  "fixture-peer-3": ["fixture-project"],
-  "fixture-peer-4": ["fixture-clubs", "fixture-time"],
-};
-
 export function peerMentorsFixture({
   category,
   query,
@@ -223,6 +228,35 @@ export function peerMentoringRequestsFixture() {
   return requests;
 }
 
+/**
+ * A mentor's free times: Wed 18 Nov 2099 at 17:00 and 17:30 and Fri 20 Nov 2099 at 16:00 (Turkey time), 30 min each.
+ * A request sent for one of them carries its start.
+ */
+export const PEER_MENTOR_SLOTS_FIXTURE: readonly MentorAvailabilitySlot[] = [
+  {
+    id: "fixture-slot-1",
+    startsAt: "2099-11-18T14:00:00Z",
+    durationMinutes: 30,
+    booked: false,
+  },
+  {
+    id: "fixture-slot-2",
+    startsAt: "2099-11-18T14:30:00Z",
+    durationMinutes: 30,
+    booked: false,
+  },
+  {
+    id: "fixture-slot-3",
+    startsAt: "2099-11-20T13:00:00Z",
+    durationMinutes: 30,
+    booked: false,
+  },
+];
+
+export function peerMentorSlotsFixture(): MentorAvailabilitySlot[] {
+  return structuredClone([...PEER_MENTOR_SLOTS_FIXTURE]);
+}
+
 export function addPeerMentoringRequestFixture(
   input: CreatePeerMentoringRequestInput,
 ): PeerMentoringRequest {
@@ -243,6 +277,9 @@ export function addPeerMentoringRequestFixture(
     status: MentorshipRequestStatus.Pending,
     createdAt: new Date().toISOString(),
     acceptedAt: null,
+    proposedStartsAt:
+      PEER_MENTOR_SLOTS_FIXTURE.find((slot) => slot.id === input.slotId)
+        ?.startsAt ?? null,
   };
   requests = [request, ...requests];
   return request;
@@ -268,6 +305,7 @@ export function receivedPeerRequest(
     status,
     createdAt: "2026-11-18T09:30:00Z",
     acceptedAt: null,
+    proposedStartsAt: null,
   };
 }
 

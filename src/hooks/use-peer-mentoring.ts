@@ -16,13 +16,16 @@ import {
   PROFILE_COMPLETION_QUERY_KEY,
 } from "@/hooks/use-student-profile-completion";
 import { AppointmentSide } from "@/interfaces/appointment";
-import type {
-  CreatePeerMentoringRequestInput,
-  PeerMentorCard,
-  PeerMentoringRequest,
-  PeerTopicCategory,
+import {
+  PeerTopicLevel,
+  type CreatePeerMentoringRequestInput,
+  type PeerMentorCard,
+  type PeerMentoringRequest,
+  type PeerMentorMatch,
+  type PeerTopicCategory,
 } from "@/interfaces/peer-mentoring";
 import { ToastTone } from "@/interfaces/toast";
+import { PROFILE_COMPLETION_CATEGORIES } from "@/lib/client/fixtures/student-profile-completion";
 import { withdrawMentorRequest } from "@/lib/client/mentor-requests";
 import {
   createPeerMentoringRequest,
@@ -30,6 +33,7 @@ import {
   getPeerMentorCounts,
   getPeerMentoringRequests,
   getPeerMentors,
+  getPeerMentorSlots,
 } from "@/lib/client/peer-mentoring";
 import {
   getProfileCompletionCategories,
@@ -37,11 +41,14 @@ import {
 } from "@/lib/client/student-profile-completion";
 import {
   canWithdrawPeerRequest,
+  chosenSubtopics,
   CLOSED_PEER_REQUEST_STATUSES,
   filterableCategories,
   hasPeerMentorBadge,
+  matchesPeerSearch,
   offeredSubTopics,
   OPEN_PEER_REQUEST_STATUSES,
+  PEER_LEVEL_KEY,
   PEER_MENTORING_SIDE_PARAM,
   PEER_REQUEST_MESSAGE_MAX,
   PEER_REQUEST_MESSAGE_MIN,
@@ -57,10 +64,17 @@ import {
 } from "@/lib/peer-mentoring";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
-import { PeerRequestAvailability, PeerTakeTab } from "@/types/iskur-student";
+import {
+  PeerRequestAvailability,
+  PeerTakeTab,
+  type PeerMatchAnswers,
+  type PeerTopicNames,
+} from "@/types/iskur-student";
 
 export const PEER_MENTORS_QUERY_KEY = ["peer-mentors"] as const;
 export const PEER_MENTOR_QUERY_KEY = ["peer-mentor"] as const;
+/** A mentor's free times for a request; a sent or withdrawn request holds or frees one. */
+export const PEER_MENTOR_SLOTS_QUERY_KEY = ["peer-mentor-slots"] as const;
 export const PEER_MENTOR_COUNTS_QUERY_KEY = ["peer-mentor-counts"] as const;
 export const PEER_MENTORING_REQUESTS_QUERY_KEY = [
   "peer-mentoring",
@@ -139,6 +153,9 @@ function usePeerMentorContext() {
     [requests.data],
   );
   return {
+    /** How many of the student's interests the mentor covers. */
+    sharedCountOf: (mentor: PeerMentorCard) =>
+      sharedInterests(mentor.categories, interests).length,
     reasonsOf: (mentor: PeerMentorCard) => {
       const shared = sharedInterests(mentor.categories, interests);
       return [
@@ -161,28 +178,48 @@ function usePeerMentorContext() {
   };
 }
 
+/** The catalogue names of sub-topic ids; an id the catalogue no longer has is left out. */
+function useSubTopicNames() {
+  const tSubTopic = useTranslations("studentProfileCompletion.subtopics");
+  return (ids: readonly string[]) =>
+    chosenSubtopics(PROFILE_COMPLETION_CATEGORIES, ids)
+      .map((sub) => tSubTopic(sub.labelKey))
+      .join(", ");
+}
+
+/** "Neden önerildi" after "Bana uygun mentoru bul": the facts the list is ordered by, in that order. */
+export function usePeerMatchReasons() {
+  const t = useTranslations("iaIskur.take.match.reasons");
+  const tTopic = useTranslations("peerTopics");
+  const tLevel = useTranslations("iaIskur.wizard.level");
+  const namesOf = useSubTopicNames();
+  return (answers: PeerMatchAnswers, match: PeerMentorMatch): string[] => {
+    const names = namesOf(match.subTopics);
+    return [
+      names
+        ? t("subTopics", { topics: names })
+        : t("topic", { topic: tTopic(answers.topic) }),
+      // A basic level is no reason to suggest someone.
+      ...(match.level && match.level !== PeerTopicLevel.Basic
+        ? [t("level", { level: tLevel(PEER_LEVEL_KEY[match.level]) })]
+        : []),
+      ...match.mentor.recommendationReasons,
+    ];
+  };
+}
+
 /** Keşfet: the active categories with their mentor counts, the recommended mentors, and the filtered list. */
-export function usePeerMentorDirectory() {
+export function usePeerMentorDirectory(topicNames: PeerTopicNames) {
   const [category, setCategoryState] = useState<PeerTopicCategory | null>(null);
   const [subTopic, setSubTopic] = useState<string | null>(null);
   const [availableThisWeek, setAvailableThisWeek] = useState(false);
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query.trim());
+  const filters = { category, subTopic, availableThisWeek };
   const mentors = useQuery({
-    queryKey: [
-      ...PEER_MENTORS_QUERY_KEY,
-      category,
-      deferredQuery,
-      subTopic,
-      availableThisWeek,
-    ],
-    queryFn: () =>
-      getPeerMentors({
-        category,
-        query: deferredQuery,
-        subTopic,
-        availableThisWeek,
-      }),
+    queryKey: [...PEER_MENTORS_QUERY_KEY, filters],
+    // The text is searched here: only the web knows the topics' names.
+    queryFn: () => getPeerMentors({ ...filters, query: "" }),
   });
   const catalogue = useQuery({
     queryKey: PROFILE_COMPLETION_CATEGORIES_QUERY_KEY,
@@ -198,23 +235,20 @@ export function usePeerMentorDirectory() {
     deferredQuery !== "" ||
     subTopic != null ||
     availableThisWeek;
+  const listed = mentors.data?.filter((mentor) =>
+    matchesPeerSearch(mentor, deferredQuery, topicNames, catalogue.data ?? []),
+  );
   const split = splitRecommended(
-    mentors.data ?? [],
+    listed ?? [],
     (mentor) => context.reasonsOf(mentor).length > 0,
+    context.sharedCountOf,
     filtered,
   );
 
-  /** A sub-topic outside the newly chosen category no longer applies. */
+  /** Each category has its own sub-topics, so another one's no longer applies. */
   const setCategory = (next: PeerTopicCategory | null) => {
     setCategoryState(next);
-    if (
-      subTopic != null &&
-      !subTopicOptions(catalogue.data ?? [], next).some(
-        (option) => option.id === subTopic,
-      )
-    ) {
-      setSubTopic(null);
-    }
+    setSubTopic(null);
   };
 
   /** How many mentors offer the category; undefined until the counts load. */
@@ -238,7 +272,15 @@ export function usePeerMentorDirectory() {
     toggleAvailableThisWeek: () => setAvailableThisWeek((current) => !current),
     query,
     setQuery,
+    clear: () => {
+      setCategory(null);
+      setAvailableThisWeek(false);
+      setQuery("");
+    },
+    /** Something is chosen or typed, so there is something to clear. */
+    clearable: filtered || query !== "",
     mentors,
+    listed,
     filtered,
     recommended: split.recommended,
     others: split.others,
@@ -246,8 +288,14 @@ export function usePeerMentorDirectory() {
   };
 }
 
-/** One peer mentor's profile page; null when the student's directory doesn't list them. */
-export function usePeerMentor(mentorId: string) {
+/**
+ * One peer mentor's profile page; null when the student's directory doesn't list them. Opened from "Bana uygun mentoru
+ * bul", it gives the same reasons as the results.
+ */
+export function usePeerMentor(
+  mentorId: string,
+  answers: PeerMatchAnswers | null = null,
+) {
   const detail = useQuery({
     queryKey: [...PEER_MENTOR_QUERY_KEY, mentorId],
     queryFn: () => getPeerMentor(mentorId),
@@ -257,6 +305,7 @@ export function usePeerMentor(mentorId: string) {
     queryFn: getProfileCompletionCategories,
   });
   const context = usePeerMentorContext();
+  const matchReasonsOf = usePeerMatchReasons();
   const [requesting, setRequesting] = useState(false);
   const mentor = detail.data ?? null;
   const availability = mentor ? context.availabilityOf(mentor) : null;
@@ -272,7 +321,17 @@ export function usePeerMentor(mentorId: string) {
       ? offeredSubTopics(catalogue.data ?? [], mentor.subTopics)
       : [],
     weeklyHours: mentor ? weeklyHours(mentor.weeklyHours) : [],
-    reasons: mentor ? context.reasonsOf(mentor) : [],
+    reasons: !mentor
+      ? []
+      : answers && mentor.categories.includes(answers.topic)
+        ? matchReasonsOf(answers, {
+            mentor,
+            subTopics: answers.subTopics.filter((id) =>
+              mentor.subTopics.includes(id),
+            ),
+            level: mentor.levels[answers.topic] ?? null,
+          })
+        : context.reasonsOf(mentor),
     badgeVerified: mentor ? hasPeerMentorBadge(mentor.badges) : false,
     availability,
     /** The mentor takes nobody now; a request of the student's own is said on the button instead. */
@@ -323,6 +382,7 @@ function invalidatePeerRequests(queryClient: QueryClient) {
       PEER_MENTORING_REQUESTS_QUERY_KEY,
       PEER_MENTOR_QUERY_KEY,
       PEER_MENTORS_QUERY_KEY,
+      PEER_MENTOR_SLOTS_QUERY_KEY,
     ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   );
 }
@@ -406,32 +466,62 @@ export function useMyPeerMentorships() {
 
 /**
  * The "Talep gönder" dialog: one of the mentor's categories and a short message. Once sent, the dialog shows the
- * request it created ("Talebin iletildi") instead of the form.
+ * request it created ("Talebin iletildi") instead of the form. The topic asked in "Bana uygun mentoru bul" is picked.
  */
-export function usePeerMentorRequestForm(mentor: PeerMentorCard) {
+export function usePeerMentorRequestForm(
+  mentor: PeerMentorCard,
+  answers: PeerMatchAnswers | null = null,
+) {
   const t = useTranslations("iaIskur.take.dialog");
   const queryClient = useQueryClient();
   const [category, setCategory] = useState<PeerTopicCategory | null>(
-    mentor.categories[0] ?? null,
+    mentor.categories.find((item) => item === answers?.topic) ??
+      mentor.categories[0] ??
+      null,
   );
   const [message, setMessage] = useState("");
+  const [slotId, setSlotId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const slotsQuery = useQuery({
+    queryKey: [...PEER_MENTOR_SLOTS_QUERY_KEY, mentor.mentorId],
+    queryFn: () => getPeerMentorSlots(mentor.mentorId),
+  });
   const send = useMutation({
     mutationFn: (input: CreatePeerMentoringRequestInput) =>
       createPeerMentoringRequest(input),
     onSuccess: () => invalidatePeerRequests(queryClient),
+    // Someone else may have just taken the time: show what is still free.
+    onError: () =>
+      queryClient.invalidateQueries({
+        queryKey: [...PEER_MENTOR_SLOTS_QUERY_KEY, mentor.mentorId],
+      }),
   });
+
+  // A failed background refetch keeps the times already shown.
+  const hasSlots = slotsQuery.data !== undefined;
+  const freeSlots = slotsQuery.data ?? [];
+  // A time that is gone after a refresh is no longer picked.
+  const slot = freeSlots.find((item) => item.id === slotId) ?? null;
+  const noSlots = hasSlots && freeSlots.length === 0;
 
   const changeMessage = (value: string) => {
     setError(null);
     setMessage(value);
   };
+  const pickSlot = (id: string) => {
+    setError(null);
+    setSlotId(id);
+  };
 
   const submit = async () => {
-    if (send.isPending) return;
+    if (send.isPending || noSlots) return;
     const text = message.trim();
     if (text.length < PEER_REQUEST_MESSAGE_MIN) {
       setError(t("messageTooShort", { min: PEER_REQUEST_MESSAGE_MIN }));
+      return;
+    }
+    if (!slot) {
+      setError(t("slots.required"));
       return;
     }
     if (!category) return;
@@ -440,6 +530,7 @@ export function usePeerMentorRequestForm(mentor: PeerMentorCard) {
         mentorId: mentor.mentorId,
         category,
         message: text,
+        slotId: slot.id,
       });
     } catch (sendError) {
       setError(errorMessage(sendError, t("failed")));
@@ -454,6 +545,16 @@ export function usePeerMentorRequestForm(mentor: PeerMentorCard) {
     messageLength: message.trim().length,
     minLength: PEER_REQUEST_MESSAGE_MIN,
     maxLength: PEER_REQUEST_MESSAGE_MAX,
+    slots: {
+      isLoading: slotsQuery.isLoading,
+      loadError: hasSlots ? null : slotsQuery.error,
+      /** The mentor has no free time to pick, so the request can't be sent. */
+      none: noSlots,
+      list: freeSlots,
+      selected: slot,
+      pick: pickSlot,
+    },
+    canSend: hasSlots && !noSlots,
     error,
     isSending: send.isPending,
     submit,

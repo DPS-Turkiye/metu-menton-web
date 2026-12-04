@@ -54,6 +54,8 @@ function request(
       status === MentorshipRequestStatus.Accepted
         ? "2026-11-03T12:00:00+03:00"
         : null,
+    // Sat 14 Nov 2099, 13:00 in Turkey.
+    proposedStartsAt: "2099-11-14T10:00:00Z",
   };
 }
 
@@ -174,6 +176,9 @@ describe("Mentorluk Al › Aldığım mentorluklar", () => {
     const pending = itemAt(within(waiting).getAllByRole("listitem"), 0);
     expect(pending).toHaveTextContent("Deniz Ak");
     expect(pending).toHaveTextContent("Onay Bekliyor");
+    expect(pending).toHaveTextContent(
+      "İlk görüşme önerisi: Cmt 14 Kas · 13:00",
+    );
     expect(within(pending).getAllByRole("button")).toHaveLength(1);
     expect(
       within(pending).getByRole("button", {
@@ -183,6 +188,7 @@ describe("Mentorluk Al › Aldığım mentorluklar", () => {
     const past = screen.getByRole("region", { name: "Geçmiş" });
     const declined = itemAt(within(past).getAllByRole("listitem"), 0);
     expect(declined).toHaveTextContent("Reddedildi");
+    expect(declined).not.toHaveTextContent("İlk görüşme önerisi");
     expect(
       within(declined).queryByRole("button", { name: /Talebi geri çek/ }),
     ).toBeNull();

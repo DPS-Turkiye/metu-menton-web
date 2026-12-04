@@ -301,26 +301,22 @@ test.describe("Akran", () => {
     await peerMentoring(page, "Mentorluk Ver");
     const request = page.getByRole("article", { name: Persona.AyseYilmaz });
     await expect(request).toContainText(REQUEST_MESSAGE);
+    await expect(request).toContainText("İlk görüşme önerisi:");
     await request.getByRole("button", { name: "Kabul Et" }).click();
     await expect(page.getByText("Talebi kabul ettin.")).toBeVisible();
   });
 
-  test("Ayşe books one of Mehmet's hours, and the meeting is in both Randevularım", async ({
+  test("the time Ayşe picked is the meeting, in both Randevularım", async ({
     page,
   }) => {
     await signInAs(page, Persona.AyseYilmaz);
     await peerMentoring(page, "Mentorluk Al");
     await page.getByRole("tab", { name: /^Aldığım mentorluklar/ }).click();
-    await page.getByRole("button", { name: "Görüşme planla" }).first().click();
-
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toContainText(`${Persona.MehmetKaya} ile randevu al`);
-    await dialog
-      .getByRole("group", { name: /saatleri$/ })
-      .getByRole("button")
-      .first()
-      .click();
-    await expect(page.getByText("Randevun oluşturuldu.")).toBeVisible();
+    const mentorship = page.getByRole("article", { name: Persona.MehmetKaya });
+    await expect(mentorship).toContainText("Sıradaki görüşme");
+    await expect(
+      mentorship.getByRole("button", { name: "Görüşme planla" }),
+    ).toHaveCount(0);
 
     await expect(
       await upcomingAppointment(page, Persona.MehmetKaya),
@@ -798,8 +794,14 @@ async function sendRequestToMehmet(page: Page) {
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: CATEGORY }).click();
   await dialog.getByLabel("Kısa mesaj").fill(REQUEST_MESSAGE);
+  // The first meeting's time is required: the first free time of the first day.
+  await dialog
+    .getByRole("group", { name: /saatleri$/ })
+    .getByRole("button")
+    .first()
+    .click();
   await dialog.getByRole("button", { name: "Talebi gönder" }).click();
   await expect(
     page.getByRole("dialog", { name: "Talebin iletildi" }),
-  ).toBeVisible();
+  ).toContainText("İlk görüşme");
 }

@@ -1867,14 +1867,24 @@
     "label": "Announcements",
     "title": "Announcements",
     "threadName": "{program} — Announcements",
-    "audience": "{teams, plural, one {# team} other {# teams}} · {mentors, plural, one {# mentor} other {# mentors}}",
+    "audience": "{teams, plural, =0 {{students, plural, one {# student} other {# students}}} one {# team} other {# teams}} · {mentors, plural, one {# mentor} other {# mentors}}",
     "none": "No announcements yet",
     "empty": "No announcements yet.",
     "authorFallback": "Coordinator",
     "inputLabel": "Announcement",
-    "placeholder": "Write an announcement to every team and mentor in the program…",
+    "placeholder": "Write an announcement to every student and mentor in the program…",
     "send": "Announce",
     "readOnly": "Announcements are read-only. Use the Program conversation to write to the coordinator."
+  },
+  "studentAnnouncements": {
+    "group": "Program announcements",
+    "threadName": "{program} — Announcements",
+    "subtitle": "Program announcements · only coordinators post",
+    "readOnly": "Read-only",
+    "empty": "No announcements yet.",
+    "authorFallback": "Coordinator",
+    "coordinatorTag": "Coordinator",
+    "locked": "🔒 Your program's coordinators post these announcements; replies aren't possible."
   },
   "notes": {
     "breadcrumb": "Breadcrumb",
@@ -3955,7 +3965,9 @@
       "cancel": "Cancel",
       "opening": "Opening…",
       "open": "Open the conversation"
-    }
+    },
+    "iskurAnnouncements": "This is an İŞKUR program: its announcements are posted in the Genel Duyurular channel, so its students read them all in one place.",
+    "openIskurChannels": "Go to Genel Duyurular"
   },
   "proposalPanel": {
     "reminded": "Reminded",
@@ -6114,6 +6126,10 @@
     "prismMarkDone": "I completed the Prism training",
     "prismMarking": "Saving…",
     "prismMarkFailed": "Could not save; try again.",
+    "prismConfirmTitle": "Have you finished the Prism training?",
+    "prismConfirmBody": "Press this after you have watched the whole video and completed the test on Prism. Your coordinator then sees you among those waiting for a decision; you cannot take this back.",
+    "prismConfirmYes": "Yes, I completed it",
+    "prismConfirmCancel": "Not yet",
     "prismPendingTitle": "Your result is being reviewed",
     "prismPendingBody": "Your coordinator reviews your Prism result and decides. You do not need to do anything meanwhile.",
     "prismPendingSince": "You said you completed it: {date}",
@@ -7351,6 +7367,28 @@
     "deleteTeamTitle": "Delete the team {name}",
     "deleteBody": "It is deleted only when nobody is placed in it.",
     "confirmFinalize": "Finalize",
+    "announceAll": "Announce teams",
+    "announceUnit": "Announce unit",
+    "announceTeam": "Announce",
+    "announceTitle": "{name} · announce the team",
+    "announceAllTitle": "Announce all teams",
+    "announceBody": "{count, plural, =0 {Nobody to tell: everyone here knows their team.} one {# student will be told their team and leader by notification and e-mail.} other {# students will be told their team and leader by notification and e-mail.}}",
+    "announceBodyMailOff": "{count, plural, =0 {Nobody to tell: everyone here knows their team.} one {# student will be told their team and leader by notification only. E-mail is off; turning it on later does not e-mail this announcement.} other {# students will be told their team and leader by notification only. E-mail is off; turning it on later does not e-mail this announcement.}}",
+    "announceChanged": "{count, plural, one {# student was told about another team before and will hear that their team changed.} other {# students were told about another team before and will hear that their team changed.}}",
+    "announceWithoutLeader": "{count, plural, one {# member has no leader chosen, so their message names none. Choosing one later does not announce again.} other {# members have no leader chosen, so their message names none. Choosing one later does not announce again.}}",
+    "announceIrreversible": "An announcement cannot be taken back.",
+    "confirmAnnounce": "Announce",
+    "announceDue": "{count, plural, =0 {Nobody is waiting to be told} one {# student has not been told their team} other {# students have not been told their team}}",
+    "announceMailWaiting": "{count, plural, one {# e-mail waiting} other {# e-mails waiting}}",
+    "announceMailFailed": "{count, plural, one {# e-mail could not be sent} other {# e-mails could not be sent}}",
+    "announceMailOff": "E-mail is off, an announcement is a notification only",
+    "announcement": {
+      "NOT_TOLD": "Not announced",
+      "TEAM_CHANGED": "New team not announced",
+      "TOLD": "Announced",
+      "NOT_AN_INTERN": "Not in the program"
+    },
+    "announcementMailFailed": "E-mail not sent",
     "confirmDelete": "Delete",
     "supportPool": "Support activity pool",
     "badgePending": "Badge pending",
@@ -7774,10 +7812,30 @@
       },
       "examples": "Example work",
       "exampleItems": {
-        "social": "Social media content",
-        "video": "Video and podcast production",
-        "posters": "Poster and presentation design",
-        "web": "Website and UX improvement ideas"
+        "creative": {
+          "social": "Social media content",
+          "video": "Video and podcast production",
+          "posters": "Poster and presentation design",
+          "web": "Website and UX improvement ideas"
+        },
+        "venture": {
+          "ecosystem": "Startup ecosystem research",
+          "programs": "Support for Teknokent programs",
+          "market": "Market and competitor analysis",
+          "reports": "Reports and presentations"
+        },
+        "community": {
+          "sports": "Sports and healthy living events",
+          "culture": "Culture and arts events",
+          "clubs": "Partnerships with campus clubs",
+          "outreach": "Event announcements and turnout tracking"
+        },
+        "impact": {
+          "sustainability": "Sustainability and social benefit projects",
+          "events": "Event planning and organization",
+          "sponsors": "Sponsor and stakeholder communication",
+          "projects": "Project planning and tracking"
+        }
       },
       "showExamples": "See example work",
       "hideExamples": "Hide example work"

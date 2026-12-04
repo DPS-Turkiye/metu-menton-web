@@ -119,7 +119,8 @@
         "capacity": "Kapasitem dolu",
         "cancel": "Vazgeç",
         "confirm": "Reddet ve bildir"
-      }
+      },
+      "proposed": "İlk görüşme önerisi: {time} (müsaitliğinden)"
     },
     "mentees": {
       "empty": "Henüz kabul ettiğin bir talep yok.",
@@ -401,7 +402,6 @@
         "documents": "Zorunlu belgeler yüklendi",
         "documentsMissing": "{missing} zorunlu belge eksik",
         "hours": "Haftalık saatler eklendi",
-        "hoursInside": "Müsaitlik görev saatlerinle uyumlu",
         "hoursMissing": "Haftalık saat eklemedin; öğrenciler randevu alamaz",
         "note": "Profilin yayınlanınca öğrenciler seni keşfedebilir. Doğrulama için yüklediğin belgeler önizlemede görünmez."
       }
@@ -457,6 +457,7 @@
       "nameSuffix": ", {name}",
       "mentorCount": "{count} mentor",
       "subTopicFilter": "Alt konu",
+      "clear": "Temizle",
       "availableThisWeek": "Bu hafta boş saati olanlar",
       "mentoring": "Zaten mentorun",
       "paused": "Şu an yeni mentee almıyor",
@@ -506,7 +507,16 @@
       "sending": "Gönderiliyor…",
       "failed": "Talep gönderilemedi.",
       "role": "Akran mentor",
-      "note": "{name} kabul edince mentorluk başlar."
+      "note": "{name} kabul edince mentorluk başlar.",
+      "slots": {
+        "label": "İlk görüşme saati",
+        "hint": "Mentorun boş saatlerinden birini seç. Bu saat 48 saat boyunca senin için ayrılır; mentor bu sürede kabul ederse Randevularım'a eklenir.",
+        "picked": "Seçtiğin saat: {time}",
+        "loading": "Boş saatler yükleniyor…",
+        "loadError": "Boş saatler yüklenemedi. Biraz sonra yeniden dene.",
+        "none": "{name} şu an boş saat açmamış. Saat açtığında talep gönderebilirsin; dilersen başka bir mentora bak.",
+        "required": "Bir görüşme saati seç."
+      }
     },
     "sent": {
       "title": "Talebin iletildi",
@@ -514,11 +524,12 @@
       "nextTitle": "Sonra ne olur?",
       "next": {
         "answer": "{name} yanıt verdiğinde bildirim alırsın.",
-        "accepted": "Kabul ederse mentorluğunuz başlar; görüşmeleri birlikte planlarsınız.",
+        "accepted": "Kabul ederse seçtiğin saat Randevularım'a eklenir.",
         "declined": "Reddederse başka bir mentora talep gönderebilirsin."
       },
       "close": "Kapat",
-      "goToMine": "Aldığım mentorluklara git"
+      "goToMine": "Aldığım mentorluklara git",
+      "proposed": "İlk görüşme"
     },
     "withdraw": {
       "title": "Talebi geri çekmek istiyor musun?",
@@ -558,7 +569,63 @@
       "withdraw": "Talebi geri çek",
       "pendingTitle": "Bekleyen talep",
       "closedTitle": "Geçmiş",
-      "active": "Aktif"
+      "active": "Aktif",
+      "proposed": "İlk görüşme önerisi: {time}"
+    },
+    "match": {
+      "entry": {
+        "title": "Kime soracağını bilmiyor musun?",
+        "body": "İki kısa soruyla, sana uygun akran mentorları gösterelim.",
+        "action": "Bana uygun mentoru bul"
+      },
+      "back": "Keşfet",
+      "title": "Bana uygun mentoru bul",
+      "stepsLabel": "Mentor bulma adımları",
+      "progress": "Adım {number} / {total}",
+      "steps": {
+        "topic": "Konu",
+        "when": "Zaman"
+      },
+      "topic": {
+        "title": "Hangi konuda destek arıyorsun?",
+        "subtitle": "Bir konu seç. İstersen alt konularla daralt.",
+        "fromProfile": "Profilindeki ilgi alanlarına göre seçtik; değiştirebilirsin.",
+        "subTopics": "Alt konular (isteğe bağlı)",
+        "required": "Devam etmek için bir konu seç."
+      },
+      "when": {
+        "title": "Ne zaman görüşmek istersin?",
+        "subtitle": "“Bu hafta” dersen, önümüzdeki 7 günde boş saati olan mentorlar öne geçer.",
+        "week": "Bu hafta",
+        "any": "Acelem yok"
+      },
+      "prev": "Geri",
+      "next": "Devam",
+      "submit": "Mentorları göster",
+      "edit": "Cevapları değiştir",
+      "answers": "Cevapların",
+      "result": {
+        "title": "Sana uygun mentorlar",
+        "found": "{total} mentor bulundu",
+        "best": "Sana en uygun {shown} tanesi",
+        "order": {
+          "any": "Sıralama: seçtiğin alt konular, mentorun kendi belirttiği düzey, aynı bölüm, ardından daha az mentee ve bekleyen talebi olan.",
+          "week": "Sıralama: seçtiğin alt konular, bu hafta boş saati, mentorun kendi belirttiği düzey, aynı bölüm, ardından daha az mentee ve bekleyen talebi olan."
+        },
+        "noSubTopic": "Seçtiğin alt konuları ekleyen mentor yok. Bu konuda mentorluk yapanları gösteriyoruz.",
+        "noneFree": "Bu listedeki mentorların önümüzdeki 7 günde boş saati görünmüyor.",
+        "noneTitle": "Bu konuda şu an önerebileceğimiz mentor yok",
+        "noneBody": "Kapasitesi dolu olan, yeni talep almayan ya da zaten talep gönderdiğin mentorlar burada gösterilmez.",
+        "others": "Mentoru olan diğer konular",
+        "otherCount": "{topic} · {count} mentor",
+        "all": "Tüm mentorları gör",
+        "backToResults": "Önerilere dön"
+      },
+      "reasons": {
+        "subTopics": "Seçtiğin alt konularda yardımcı oluyor: {topics}",
+        "topic": "{topic} konusunda mentorluk yapıyor",
+        "level": "Bu konudaki düzeyi: {level} (kendi belirttiği)"
+      }
     }
   },
   "home": {
@@ -612,16 +679,19 @@
     "loading": "Yükleniyor…",
     "legend": {
       "duty": "Görev saatin",
-      "open": "Mentorluğa açık",
-      "conflict": "Çakışma"
+      "open": "Mentorluğa açık"
     },
     "span": "{start} – {end} arası gösteriliyor",
-    "intro": "Mentorluk görüşmeleri İŞKUR görev saatlerinin içinde yapılır. Görev saatlerin otomatik getirildi.",
+    "intro": "Görev saatlerin otomatik getirildi ve çizelgede gri görünür. Mentorluk saatlerin görev saatlerinin dışına taşabilir ya da görev günü olmayan bir güne düşebilir; görev saatlerin yalnızca rehberdir.",
+    "dutyDays": {
+      "saved": "Görev günlerin: {days}",
+      "none": "Kaydedilmiş görev günün yok. Görev günlerini İŞKUR formunda seçip gönderdiğinde burada görünür.",
+      "open": "Formu aç"
+    },
     "notDuty": "Görev günü değil",
     "dutyOnly": "Görev {work} · mentorluk yok",
     "dutyAndOpen": "Görev {work} · mentorluk {open}",
-    "outside": "{start}–{end} görev saatlerinin dışında.",
-    "outsideError": "Mentorluk saatlerin görev saatlerinin içinde olmalı: {day}.",
+    "notDutyAndOpen": "Görev günü değil · mentorluk {open}",
     "editDay": "{day} saatlerini düzenle",
     "addDay": "{day} için saat ekle",
     "add": "Ekle",
@@ -638,7 +708,7 @@
     "summary": {
       "title": "Haftalık özet",
       "open": "görüşmeye açık",
-      "target": "Mentorluk hedefin {target}: kalan süre hazırlık, rapor ve takip için ayrılır.",
+      "target": "Önerilen haftalık mentorluk süresi {target}. Bu bir öneri, zorunlu değil; kalan süre hazırlık, rapor ve takip için ayrılır.",
       "length": "Görüşme süresi",
       "minutes": "{minutes} dk",
       "limit": "Aktif mentee üst sınırı",
@@ -648,12 +718,12 @@
       "suggested": "Önerilen en fazla 3",
       "limitHint": "Kapasite dolunca keşifte “Şu an yeni mentee almıyor” görünür ve yeni talep gelmez."
     },
-    "hint": "Mentorluğa açık saat eklemek için bir görev gününün çizelgesine tıkla ya da “+ Ekle”ye bas.",
+    "hint": "Mentorluğa açık saat eklemek için bir günün çizelgesine tıkla ya da “+ Ekle”ye bas.",
     "edit": "Düzenle",
     "barAdd": "Saat eklemek için tıkla",
     "suggested": {
       "title": "Görev saatlerinden önerildi",
-      "body": "Haftalık {target} mentorluk hedefin görev günlerine bölündü. Uygunsa böyle kaydet ya da saatleri değiştir."
+      "body": "Önerilen haftalık {target} mentorluk süresi görev günlerine bölündü. Uygunsa böyle kaydet ya da saatleri değiştir."
     }
   }
 }

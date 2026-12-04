@@ -68,6 +68,8 @@ export type PeerMentorCard = {
   department: string | null;
   classYear: number | null;
   categories: PeerTopicCategory[];
+  /** Sub-topic ids from the interest catalogue. */
+  subTopics: string[];
   /** The mentor's own "neye yardım edebilirim" text. */
   helpWith: string;
   /** "Neden önerildi?" lines from the student matching. */
@@ -96,8 +98,6 @@ export type PeerMentorFilter = {
  * and the weekly hours. 404 for anyone the student's directory doesn't list.
  */
 export type PeerMentorDetail = PeerMentorCard & {
-  /** Sub-topic ids from the interest catalogue. */
-  subTopics: string[];
   strongCourses: string[];
   projects: string[];
   erasmus: string | null;
@@ -106,6 +106,27 @@ export type PeerMentorDetail = PeerMentorCard & {
   weeklyHours: MentorAvailabilityRule[];
   levels: PeerTopicLevels;
   experiences: PeerExperienceCard[];
+};
+
+/** A mentor found for a topic, with what their public profile says about it. */
+export type PeerMentorMatch = {
+  mentor: PeerMentorCard;
+  /** The asked sub-topics this mentor offers. */
+  subTopics: string[];
+  /** The level the mentor gave themselves in the topic. */
+  level: PeerTopicLevel | null;
+};
+
+/**
+ * "Bana uygun mentoru bul" (`GET /api/peer-mentoring/match`): the best few of the student's program, best first,
+ * without the mentors a request would not go through to.
+ */
+export type PeerMentorMatches = {
+  /** How many match in all; `mentors` holds only the best of them. */
+  total: number;
+  mentors: PeerMentorMatch[];
+  /** The other topics with a mentor this student could ask now. */
+  otherTopics: PeerCategoryCount[];
 };
 
 /** How many of the program's peer mentors offer an active category (`GET /api/peer-mentoring/mentor-counts`). */
@@ -142,13 +163,22 @@ export type PeerMentoringRequest = {
   createdAt: string;
   /** When the mentor accepted: the mentorship's start; null until then. */
   acceptedAt: string | null;
+  /**
+   * The first meeting's time the student picked when sending; held while the request is open and booked when the
+   * mentor accepts. Null on requests sent before a time was required.
+   */
+  proposedStartsAt: string | null;
 };
 
-/** `POST /api/peer-mentoring/requests`; the message is 20–1000 characters. */
+/**
+ * `POST /api/peer-mentoring/requests`; the message is 20–1000 characters and `slotId` one of the mentor's free slots
+ * (`GET /api/peer-mentoring/mentors/{id}/slots`).
+ */
 export type CreatePeerMentoringRequestInput = {
   mentorId: string;
   category: PeerTopicCategory;
   message: string;
+  slotId: string;
 };
 
 /**

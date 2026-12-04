@@ -18,29 +18,36 @@ import {
   type PeerMentorCard,
 } from "@/interfaces/peer-mentoring";
 import { isEnumValue } from "@/lib/enum";
+import { PEER_MATCH_HREF } from "@/lib/peer-match";
 import {
   hasPeerMentorBadge,
   peerMentorProfileHref,
 } from "@/lib/peer-mentoring";
 import { peerMentorHref } from "@/lib/peer-profile-links";
 import { initials } from "@/lib/utils";
-import { PeerRequestAvailability } from "@/types/iskur-student";
+import {
+  PeerRequestAvailability,
+  type PeerTopicNames,
+} from "@/types/iskur-student";
 import { TourAnchor } from "@/types/product-tour";
 
 /** Mentorluk al › Keşfet (Figma 4.1): search and filters, the recommended mentors, then everyone. */
 export function PeerMentorDirectory({
+  topicNames,
   focusSearch = false,
   onSearchFocused,
 }: {
+  topicNames: PeerTopicNames;
   /** "Başka mentor bul" lands here: put the student in the search box. */
   focusSearch?: boolean;
   onSearchFocused?: () => void;
 }) {
   const t = useTranslations("iaIskur.take.discover");
+  const tMatch = useTranslations("iaIskur.take.match.entry");
   const tTopic = useTranslations("peerTopics");
   const tSubTopic = useTranslations("studentProfileCompletion.subtopics");
-  const directory = usePeerMentorDirectory();
-  const mentors = directory.mentors.data;
+  const directory = usePeerMentorDirectory(topicNames);
+  const mentors = directory.listed;
   const search = useRef<HTMLInputElement>(null);
   const focused = useRef(onSearchFocused);
 
@@ -56,11 +63,27 @@ export function PeerMentorDirectory({
 
   return (
     <div className="flex flex-col gap-7">
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      <section
+        aria-labelledby="peer-match-entry"
+        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-card-featured-border bg-card-featured-bg p-5"
+      >
+        <div className="min-w-0 flex-1 basis-64">
+          <h2 id="peer-match-entry" className="type-label-lg text-text-primary">
+            {tMatch("title")}
+          </h2>
+          <p className="type-body-sm text-text-secondary">{tMatch("body")}</p>
+        </div>
+        <Button href={PEER_MATCH_HREF} variant={ButtonVariant.Ghost}>
+          {tMatch("action")}
+        </Button>
+      </section>
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
       <div
         data-tour={TourAnchor.PeerMentorDirectory}
-        className="flex flex-wrap items-center gap-3"
+        className="flex flex-col gap-3"
       >
-        <label className="relative block min-w-64 flex-1 sm:max-w-[360px]">
+        <label className="relative block">
           <span className="sr-only">{t("search")}</span>
           <Search
             aria-hidden
@@ -76,41 +99,56 @@ export function PeerMentorDirectory({
             className="h-12 w-full rounded-input border border-border-control bg-background-surface pr-4 pl-11 type-body text-text-primary placeholder:text-text-placeholder focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-border-selected"
           />
         </label>
-        <ChipSelect
-          label={t("categoryFilter")}
-          value={directory.category ?? ""}
-          options={[
-            { value: "", label: t("categoryFilter") },
-            ...directory.categories.map((category) => ({
-              value: category,
-              label: tTopic(category),
-            })),
-          ]}
-          onChange={(value) =>
-            directory.setCategory(
-              isEnumValue(PeerTopicCategory, value) ? value : null,
-            )
-          }
-        />
-        {directory.subTopicOptions.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-3">
           <ChipSelect
-            label={t("subTopicFilter")}
-            value={directory.subTopic ?? ""}
+            label={t("categoryFilter")}
+            value={directory.category ?? ""}
             options={[
-              { value: "", label: t("subTopicFilter") },
-              ...directory.subTopicOptions.map((sub) => ({
-                value: sub.id,
-                label: tSubTopic(sub.labelKey),
+              { value: "", label: t("categoryFilter") },
+              ...directory.categories.map((category) => ({
+                value: category,
+                label: tTopic(category),
               })),
             ]}
-            onChange={(value) => directory.setSubTopic(value || null)}
+            onChange={(value) =>
+              directory.setCategory(
+                isEnumValue(PeerTopicCategory, value) ? value : null,
+              )
+            }
           />
-        ) : null}
-        <ToggleChip
-          label={t("availableThisWeek")}
-          pressed={directory.availableThisWeek}
-          onToggle={directory.toggleAvailableThisWeek}
-        />
+          {directory.subTopicOptions.length > 0 ? (
+            <ChipSelect
+              label={t("subTopicFilter")}
+              value={directory.subTopic ?? ""}
+              options={[
+                { value: "", label: t("subTopicFilter") },
+                ...directory.subTopicOptions.map((sub) => ({
+                  value: sub.id,
+                  label: tSubTopic(sub.labelKey),
+                })),
+              ]}
+              onChange={(value) => directory.setSubTopic(value || null)}
+            />
+          ) : null}
+          <ToggleChip
+            label={t("availableThisWeek")}
+            pressed={directory.availableThisWeek}
+            onToggle={directory.toggleAvailableThisWeek}
+          />
+          {directory.clearable ? (
+            <Button
+              variant={ButtonVariant.Tertiary}
+              size={ButtonSize.Small}
+              onClick={() => {
+                directory.clear();
+                // The button goes away with the filters; the focus stays with them.
+                search.current?.focus();
+              }}
+            >
+              {t("clear")}
+            </Button>
+          ) : null}
+        </div>
       </div>
       {directory.noActiveCategories ? (
         <InlineAlert tone={StatusTone.Info}>{t("noCategories")}</InlineAlert>
@@ -197,14 +235,17 @@ export function PeerMentorDirectory({
   );
 }
 
-function RecommendedCard({
+/** A suggested mentor: who they are, "Neden önerildi", and the way to their profile. */
+export function RecommendedCard({
   mentor,
   reasons,
   availability,
+  href = peerMentorProfileHref(mentor.mentorId),
 }: {
   mentor: PeerMentorCard;
   reasons: readonly string[];
   availability: PeerRequestAvailability;
+  href?: string;
 }) {
   const t = useTranslations("iaIskur.take.discover");
   const open = availability === PeerRequestAvailability.Open;
@@ -214,7 +255,7 @@ function RecommendedCard({
       className="flex h-full flex-col gap-3.5 rounded-2xl border border-border-default bg-background-surface p-5"
     >
       <div className="flex items-center py-4 sm:px-5">
-        <MentorHeading mentor={mentor} large />
+        <MentorHeading mentor={mentor} href={href} large />
       </div>
       {hasPeerMentorBadge(mentor.badges) ? (
         <div>
@@ -228,7 +269,7 @@ function RecommendedCard({
       <div className="mt-auto flex flex-col gap-3.5">
         <AvailabilityLine mentor={mentor} availability={availability} />
         <Button
-          href={peerMentorProfileHref(mentor.mentorId)}
+          href={href}
           variant={open ? ButtonVariant.Secondary : ButtonVariant.Ghost}
           fullWidth
         >
@@ -243,18 +284,17 @@ function RecommendedCard({
 /** Avatar, name and "bölüm · sınıf". */
 function MentorHeading({
   mentor,
+  href = peerMentorHref(mentor.mentorId),
   large = false,
 }: {
   mentor: PeerMentorCard;
+  href?: string;
   large?: boolean;
 }) {
   const t = useTranslations("iaIskur.take.discover");
   return (
     <div className="flex min-w-0 flex-1 basis-56 items-center gap-4">
-      <ProfilePictureLink
-        href={peerMentorHref(mentor.mentorId)}
-        name={mentor.fullName}
-      >
+      <ProfilePictureLink href={href} name={mentor.fullName}>
         <InitialsAvatar
           personId={mentor.mentorId}
           initials={initials(mentor.fullName)}

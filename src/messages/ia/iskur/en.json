@@ -119,7 +119,8 @@
         "capacity": "My capacity is full",
         "cancel": "Cancel",
         "confirm": "Decline and tell them"
-      }
+      },
+      "proposed": "Proposed first meeting: {time} (from your free times)"
     },
     "mentees": {
       "empty": "You haven't accepted a request yet.",
@@ -401,7 +402,6 @@
         "documents": "Required documents uploaded",
         "documentsMissing": "{missing, plural, one {# required document missing} other {# required documents missing}}",
         "hours": "Weekly hours added",
-        "hoursInside": "Availability fits your work hours",
         "hoursMissing": "You added no weekly hours; students cannot book you",
         "note": "Once published, students can discover you. Documents uploaded for verification are not shown in the preview."
       }
@@ -457,6 +457,7 @@
       "nameSuffix": ", {name}",
       "mentorCount": "{count, plural, one {# mentor} other {# mentors}}",
       "subTopicFilter": "Sub-topic",
+      "clear": "Clear",
       "availableThisWeek": "Free this week",
       "mentoring": "Already your mentor",
       "paused": "Not taking new mentees right now",
@@ -506,7 +507,16 @@
       "sending": "Sending…",
       "failed": "The request couldn't be sent.",
       "role": "Peer mentor",
-      "note": "The mentoring starts when {name} accepts."
+      "note": "The mentoring starts when {name} accepts.",
+      "slots": {
+        "label": "First meeting time",
+        "hint": "Pick one of the mentor's free times. It is kept for you for 48 hours; if the mentor accepts within that time, it is added to My appointments.",
+        "picked": "Your pick: {time}",
+        "loading": "Loading free times…",
+        "loadError": "The free times couldn't be loaded. Try again in a moment.",
+        "none": "{name} has no free time open right now. You can send a request once they open some, or look at another mentor.",
+        "required": "Pick a meeting time."
+      }
     },
     "sent": {
       "title": "Your request was sent",
@@ -514,11 +524,12 @@
       "nextTitle": "What happens next?",
       "next": {
         "answer": "You'll get a notification when {name} answers.",
-        "accepted": "If they accept, your mentorship starts and you plan the meetings together.",
+        "accepted": "If they accept, the time you picked is added to My appointments.",
         "declined": "If they decline, you can send a request to another mentor."
       },
       "close": "Close",
-      "goToMine": "Go to Mentorships I receive"
+      "goToMine": "Go to Mentorships I receive",
+      "proposed": "First meeting"
     },
     "withdraw": {
       "title": "Withdraw this request?",
@@ -558,7 +569,63 @@
       "withdraw": "Withdraw request",
       "pendingTitle": "Pending request",
       "closedTitle": "Past",
-      "active": "Active"
+      "active": "Active",
+      "proposed": "Proposed first meeting: {time}"
+    },
+    "match": {
+      "entry": {
+        "title": "Not sure who to ask?",
+        "body": "Answer two short questions and we'll show the peer mentors who fit you.",
+        "action": "Find the right mentor"
+      },
+      "back": "Discover",
+      "title": "Find the right mentor",
+      "stepsLabel": "Steps to find a mentor",
+      "progress": "Step {number} of {total}",
+      "steps": {
+        "topic": "Topic",
+        "when": "Time"
+      },
+      "topic": {
+        "title": "What do you need support with?",
+        "subtitle": "Pick one topic. Narrow it down with sub-topics if you like.",
+        "fromProfile": "Picked from the interests on your profile; you can change it.",
+        "subTopics": "Sub-topics (optional)",
+        "required": "Pick a topic to continue."
+      },
+      "when": {
+        "title": "When would you like to meet?",
+        "subtitle": "With “This week”, mentors who have a free hour in the next 7 days move up.",
+        "week": "This week",
+        "any": "I'm in no hurry"
+      },
+      "prev": "Back",
+      "next": "Continue",
+      "submit": "Show mentors",
+      "edit": "Change answers",
+      "answers": "Your answers",
+      "result": {
+        "title": "Mentors who fit you",
+        "found": "{total, plural, one {# mentor found} other {# mentors found}}",
+        "best": "The {shown} that fit you best",
+        "order": {
+          "any": "Order: your sub-topics, the mentor's own stated level, same department, then whoever has fewer mentees and waiting requests.",
+          "week": "Order: your sub-topics, a free hour this week, the mentor's own stated level, same department, then whoever has fewer mentees and waiting requests."
+        },
+        "noSubTopic": "No mentor lists the sub-topics you picked. These mentors help with the topic.",
+        "noneFree": "No mentor in this list shows a free hour in the next 7 days.",
+        "noneTitle": "We have no mentor to suggest on this topic right now",
+        "noneBody": "Mentors who are full, not taking requests, or whom you have already asked are not shown here.",
+        "others": "Other topics with mentors",
+        "otherCount": "{topic} · {count, plural, one {# mentor} other {# mentors}}",
+        "all": "See all mentors",
+        "backToResults": "Back to suggestions"
+      },
+      "reasons": {
+        "subTopics": "Helps with the sub-topics you picked: {topics}",
+        "topic": "Mentors on {topic}",
+        "level": "Level in this topic: {level} (their own rating)"
+      }
     }
   },
   "home": {
@@ -612,16 +679,19 @@
     "loading": "Loading…",
     "legend": {
       "duty": "Your work hours",
-      "open": "Open for mentoring",
-      "conflict": "Conflict"
+      "open": "Open for mentoring"
     },
     "span": "Showing {start} – {end}",
-    "intro": "Mentoring meetings take place inside your İŞKUR work hours, which were filled in for you.",
+    "intro": "Your work hours were filled in for you and show in grey on the chart. Your mentoring hours may run past your work hours or fall on a day you do not work; your work hours are only a guide.",
+    "dutyDays": {
+      "saved": "Your work days: {days}",
+      "none": "You have no saved work days. Once you choose them in the İŞKUR form and send it, they show here.",
+      "open": "Open the form"
+    },
     "notDuty": "Not a work day",
     "dutyOnly": "Work {work} · no mentoring",
     "dutyAndOpen": "Work {work} · mentoring {open}",
-    "outside": "{start}–{end} is outside your work hours.",
-    "outsideError": "Your mentoring hours must be inside your work hours: {day}.",
+    "notDutyAndOpen": "Not a work day · mentoring {open}",
     "editDay": "Edit {day} hours",
     "addDay": "Add hours on {day}",
     "add": "Add",
@@ -638,7 +708,7 @@
     "summary": {
       "title": "Weekly summary",
       "open": "open for meetings",
-      "target": "Your mentoring target is {target}: the rest is for preparation, reports and follow-up.",
+      "target": "The recommended weekly mentoring time is {target}. It is a recommendation, not a requirement; the rest is for preparation, reports and follow-up.",
       "length": "Meeting length",
       "minutes": "{minutes} min",
       "limit": "Active mentee limit",
@@ -648,12 +718,12 @@
       "suggested": "Suggested: at most 3",
       "limitHint": "When it fills up, Discover says “Not taking new mentees right now” and no new request comes."
     },
-    "hint": "To open hours for mentoring, click a work day's bar or press “+ Add”.",
+    "hint": "To open hours for mentoring, click a day's bar or press “+ Add”.",
     "edit": "Edit",
     "barAdd": "Click to add hours",
     "suggested": {
       "title": "Suggested from your work hours",
-      "body": "Your weekly mentoring target of {target} is spread over your work days. Save it as it is, or change the hours."
+      "body": "The recommended {target} of weekly mentoring is spread over your work days. Save it as it is, or change the hours."
     }
   }
 }

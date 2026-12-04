@@ -14,8 +14,7 @@ import {
 import {
   ISKUR_TEAM_ROLE_OPTIONS,
   ISKUR_TEAM_ROLES_MAX,
-  ISKUR_UNIT_EXAMPLES,
-  ISKUR_UNIT_WITH_EXAMPLES,
+  iskurUnitExamples,
   iskurUnitText,
 } from "@/lib/iskur-onboarding";
 
@@ -28,7 +27,7 @@ const LEVELS = [
   IskurSkillLevel.Expert,
 ] as const;
 
-/** A unit to choose, with what it does and, where the design names some, example work to open (Figma 5.3b). */
+/** A unit to choose, with what it does and, where the design names some, example work to open. */
 function UnitCard({
   unit,
   selected,
@@ -41,7 +40,8 @@ function UnitCard({
   const t = useTranslations("iskurOnboarding.units");
   const [open, setOpen] = useState(false);
   const text = iskurUnitText(unit.name);
-  const hasExamples = text === ISKUR_UNIT_WITH_EXAMPLES;
+  const examples = iskurUnitExamples(text);
+  const hasExamples = examples.length > 0;
   return (
     <div
       className={`flex flex-col gap-2 rounded-[12px] p-4 ${
@@ -75,7 +75,7 @@ function UnitCard({
         <div className="flex flex-col gap-1.5">
           <p className="type-label-sm text-text-secondary">{t("examples")}</p>
           <ul className="flex flex-col gap-1">
-            {ISKUR_UNIT_EXAMPLES.map((example) => (
+            {examples.map((example) => (
               <li
                 key={example}
                 className="flex items-center gap-2 type-body-sm text-text-secondary"
