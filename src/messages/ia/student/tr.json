@@ -93,6 +93,7 @@
       "proposed": "Önerilen"
     },
     "rejectReason": "Gerekçe: {reason}",
+    "peerRequest": "Mentorluk talebi · ilk görüşme önerisi {time} · {topic}",
     "counterpartMessage": "Akademisyenin mesajı: {message}",
     "calendar": {
       "today": "Bugün",

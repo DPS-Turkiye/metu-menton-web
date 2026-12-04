@@ -107,6 +107,17 @@ async function upcomingAppointment(page: Page, counterpart: string) {
     .filter({ hasText: counterpart });
 }
 
+/** A sent peer request's row in Randevularım's Talepler. */
+async function pendingPeerRequest(page: Page, mentor: string) {
+  await page.goto("/student/appointments");
+  await page.getByRole("tab", { name: /^Talepler/ }).click();
+  return page
+    .getByRole("tabpanel")
+    .getByRole("listitem")
+    .filter({ hasText: mentor })
+    .filter({ hasText: "Mentorluk talebi" });
+}
+
 test.describe("Akran", () => {
   test("the admin creates the semester with its coordinator and launches it", async ({
     page,
@@ -294,6 +305,12 @@ test.describe("Akran", () => {
       .getByRole("dialog", { name: "Talebin iletildi" })
       .getByRole("button", { name: "Kapat" })
       .click();
+
+    // 3.6: while Mehmet hasn't answered, Randevularım lists the request at the time it holds.
+    const waiting = await pendingPeerRequest(page, Persona.MehmetKaya);
+    await expect(waiting).toHaveCount(1);
+    await expect(waiting).toContainText("ilk görüşme önerisi");
+    await expect(waiting).toContainText("Onay Bekliyor");
   });
 
   test("Mehmet accepts it", async ({ page }) => {
@@ -321,6 +338,10 @@ test.describe("Akran", () => {
     await expect(
       await upcomingAppointment(page, Persona.MehmetKaya),
     ).toHaveCount(1);
+    // Accepted, the request is the meeting now, so Talepler no longer lists it.
+    await expect(
+      await pendingPeerRequest(page, Persona.MehmetKaya),
+    ).toHaveCount(0);
 
     await signInAs(page, Persona.MehmetKaya);
     await expect(

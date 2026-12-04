@@ -8,6 +8,7 @@ import {
   AppointmentSide,
   AppointmentStatus,
 } from "@/interfaces/appointment";
+import { withdrawMentorRequest } from "@/lib/client/mentor-requests";
 import { getStudentAppointments } from "@/lib/client/student-appointments";
 import {
   answerOfficeHoursAlternative,
@@ -26,6 +27,9 @@ vi.mock(
 );
 vi.mock("@/lib/client/student-appointments", () => ({
   getStudentAppointments: vi.fn(),
+}));
+vi.mock("@/lib/client/mentor-requests", () => ({
+  withdrawMentorRequest: vi.fn(),
 }));
 vi.mock("@/lib/client/student-office-hours", () => ({
   answerOfficeHoursAlternative: vi.fn(),
@@ -448,6 +452,52 @@ describe("StudentAppointmentsView", () => {
       null,
     );
     expect(await screen.findByText("Talebin geri çekildi.")).toBeVisible();
+  });
+
+  it("lists a sent peer request at its held time and lets the student take it back", async () => {
+    // Cmt 14 Kas 13:00 in Turkey, as in Figma 3.6.
+    const sent = peerAppointment({
+      id: "request-1",
+      requestId: "request-1",
+      status: AppointmentStatus.Pending,
+      startsAt: "2026-11-14T10:00:00.000Z",
+      endsAt: "2026-11-14T10:30:00.000Z",
+      onlineUrl: null,
+    });
+    vi.mocked(getStudentAppointments).mockResolvedValue([sent]);
+    vi.mocked(withdrawMentorRequest)
+      .mockReset()
+      .mockResolvedValue(
+        // Only the call matters here; the screen reloads the list.
+        {} as Awaited<ReturnType<typeof withdrawMentorRequest>>,
+      );
+    renderWithQueryClient(<StudentAppointmentsView />);
+    await userEvent.click(await screen.findByRole("tab", { name: /Talepler/ }));
+
+    const theirs = screen.getByRole("region", { name: "Yanıt bekleniyor" });
+    expect(
+      within(theirs).getByText(
+        "Mentorluk talebi · ilk görüşme önerisi Cmt 14 Kas · 13:00 · Kariyer ve Staj",
+      ),
+    ).toBeVisible();
+    expect(within(theirs).getByText("Onay Bekliyor")).toBeVisible();
+
+    await userEvent.click(
+      within(theirs).getByRole("button", { name: /^Talebi geri çek/ }),
+    );
+    const dialog = screen.getByRole("dialog", {
+      name: "Talebi geri çekmek istiyor musun?",
+    });
+    expect(
+      within(dialog).getByText(/Zeynep Demir artık yanıt veremez/),
+    ).toBeVisible();
+    vi.mocked(getStudentAppointments).mockResolvedValue([]);
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Talebi geri çek" }),
+    );
+
+    expect(withdrawMentorRequest).toHaveBeenCalledWith("request-1");
+    expect(await screen.findByText("Henüz randevun yok")).toBeVisible();
   });
 
   it("says in Geçmiş which meetings were held", async () => {

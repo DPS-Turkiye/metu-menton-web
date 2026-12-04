@@ -1,7 +1,12 @@
 import type { ComponentProps } from "react";
 
 import type { StatusChip } from "@/components/admin/admin-ui";
-import { AppointmentSide, type Appointment } from "@/interfaces/appointment";
+import {
+  AppointmentKind,
+  AppointmentSide,
+  AppointmentStatus,
+  type Appointment,
+} from "@/interfaces/appointment";
 import {
   BadgeCode,
   BadgeStatus,
@@ -24,6 +29,7 @@ import {
   type PeerMentoringRequest,
   type PeerTopicCategory,
   type PeerTopicLevels,
+  type WithdrawablePeerRequest,
 } from "@/interfaces/peer-mentoring";
 import type { ProfileCompletionCategory } from "@/interfaces/student-profile-completion";
 import { TrainingState } from "@/interfaces/training";
@@ -602,19 +608,79 @@ export function experienceProblemField(
 }
 
 /**
+ * A peer request the student sent that still holds its picked time: Randevularım lists it at that time until the
+ * mentor answers, the student withdraws it, or the hold runs out (Figma 3.6). It is a request, not a meeting.
+ */
+export function isPeerRequestAppointment(
+  appointment: Pick<
+    Appointment,
+    "id" | "requestId" | "kind" | "side" | "status"
+  >,
+) {
+  return (
+    appointment.kind === AppointmentKind.PeerMentoring &&
+    appointment.status === AppointmentStatus.Pending &&
+    appointment.side === AppointmentSide.Mentee &&
+    // The backend lists it under the request's own id; a meeting has its own.
+    appointment.id === appointment.requestId
+  );
+}
+
+/** "Talebi geri çek" on a Randevularım request row, while its time is still ahead (a passed one is in Geçmiş). */
+export function canWithdrawPeerRequestAppointment(
+  appointment: Pick<
+    Appointment,
+    | "id"
+    | "requestId"
+    | "kind"
+    | "side"
+    | "status"
+    | "startsAt"
+    | "endsAt"
+    | "alternative"
+  >,
+  now: Date,
+) {
+  return isPeerRequestAppointment(appointment) && isUpcoming(appointment, now);
+}
+
+/** The request behind a Randevularım row, as withdrawing it needs it. */
+export function withdrawablePeerRequest(
+  appointment: Pick<Appointment, "id" | "counterpart">,
+): WithdrawablePeerRequest {
+  return {
+    // A request row's id is the request's (see isPeerRequestAppointment).
+    id: appointment.id,
+    mentor: { fullName: appointment.counterpart.fullName },
+  };
+}
+
+/**
  * Each peer request's next meeting: the earliest one still to come (not refused, called off or over). A cancelled or
- * past meeting is never "Sıradaki görüşme". A meeting with another time proposed counts at that time, as Randevularım
- * sorts it.
+ * past meeting is never "Sıradaki görüşme", and a request's held time is not a meeting yet. A meeting with another
+ * time proposed counts at that time, as Randevularım sorts it.
  */
 export function nextSessionsByRequest<
   T extends Pick<
     Appointment,
-    "requestId" | "status" | "startsAt" | "endsAt" | "alternative"
+    | "id"
+    | "kind"
+    | "side"
+    | "requestId"
+    | "status"
+    | "startsAt"
+    | "endsAt"
+    | "alternative"
   >,
 >(appointments: readonly T[], now: Date): Map<string, T> {
   const next = new Map<string, T>();
   for (const item of appointments) {
-    if (!item.requestId || !isUpcoming(item, now)) continue;
+    if (
+      !item.requestId ||
+      isPeerRequestAppointment(item) ||
+      !isUpcoming(item, now)
+    )
+      continue;
     const current = next.get(item.requestId);
     if (
       !current ||

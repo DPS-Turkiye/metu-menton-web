@@ -12,6 +12,7 @@ import {
 import { currentTime } from "@/lib/appointments";
 import { getPeerMentors } from "@/lib/client/peer-mentoring";
 import { getStudentHome } from "@/lib/client/student-home";
+import { isPeerRequestAppointment } from "@/lib/peer-mentoring";
 import {
   greetingName,
   nearDay,
@@ -47,8 +48,11 @@ export function useStudentHome() {
 
   // As of the last load, so a render stays pure; each refetch moves it forward.
   const now = new Date(home.dataUpdatedAt);
+  // A sent peer request is listed with the peer requests below, not a second time as an appointment.
   const appointments = summarizeAppointments(
-    home.data?.appointments ?? [],
+    (home.data?.appointments ?? []).filter(
+      (item) => !isPeerRequestAppointment(item),
+    ),
     now,
   );
   const waiting = waitingPreview(
