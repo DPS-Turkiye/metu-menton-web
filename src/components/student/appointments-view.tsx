@@ -49,7 +49,7 @@ import {
 } from "@/interfaces/appointment";
 import { currentTime } from "@/lib/appointments";
 import { monthName } from "@/lib/calendar";
-import { isPeerRequestAppointment } from "@/lib/peer-mentoring";
+import { canWithdrawPeerRequestAppointment } from "@/lib/peer-mentoring";
 import { appointmentProfileHref } from "@/lib/peer-profile-links";
 import { titledName } from "@/lib/profile-completion";
 import {
@@ -112,7 +112,7 @@ function actionsFor(
   ) : null;
   const withdraw = canWithdrawOfficeHours(appointment) ? (
     <OfficeHoursWithdrawAction appointment={appointment} />
-  ) : isPeerRequestAppointment(appointment) ? (
+  ) : canWithdrawPeerRequestAppointment(appointment, now) ? (
     <PeerRequestWithdrawAction appointment={appointment} />
   ) : null;
   const own =

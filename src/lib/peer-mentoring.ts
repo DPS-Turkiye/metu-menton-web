@@ -612,20 +612,45 @@ export function experienceProblemField(
  * mentor answers, the student withdraws it, or the hold runs out (Figma 3.6). It is a request, not a meeting.
  */
 export function isPeerRequestAppointment(
-  appointment: Pick<Appointment, "kind" | "status">,
+  appointment: Pick<
+    Appointment,
+    "id" | "requestId" | "kind" | "side" | "status"
+  >,
 ) {
   return (
     appointment.kind === AppointmentKind.PeerMentoring &&
-    appointment.status === AppointmentStatus.Pending
+    appointment.status === AppointmentStatus.Pending &&
+    appointment.side === AppointmentSide.Mentee &&
+    // The backend lists it under the request's own id; a meeting has its own.
+    appointment.id === appointment.requestId
   );
+}
+
+/** "Talebi geri çek" on a Randevularım request row, while its time is still ahead (a passed one is in Geçmiş). */
+export function canWithdrawPeerRequestAppointment(
+  appointment: Pick<
+    Appointment,
+    | "id"
+    | "requestId"
+    | "kind"
+    | "side"
+    | "status"
+    | "startsAt"
+    | "endsAt"
+    | "alternative"
+  >,
+  now: Date,
+) {
+  return isPeerRequestAppointment(appointment) && isUpcoming(appointment, now);
 }
 
 /** The request behind a Randevularım row, as withdrawing it needs it. */
 export function withdrawablePeerRequest(
-  appointment: Pick<Appointment, "id" | "requestId" | "counterpart">,
+  appointment: Pick<Appointment, "id" | "counterpart">,
 ): WithdrawablePeerRequest {
   return {
-    id: appointment.requestId ?? appointment.id,
+    // A request row's id is the request's (see isPeerRequestAppointment).
+    id: appointment.id,
     mentor: { fullName: appointment.counterpart.fullName },
   };
 }
@@ -638,7 +663,14 @@ export function withdrawablePeerRequest(
 export function nextSessionsByRequest<
   T extends Pick<
     Appointment,
-    "kind" | "requestId" | "status" | "startsAt" | "endsAt" | "alternative"
+    | "id"
+    | "kind"
+    | "side"
+    | "requestId"
+    | "status"
+    | "startsAt"
+    | "endsAt"
+    | "alternative"
   >,
 >(appointments: readonly T[], now: Date): Map<string, T> {
   const next = new Map<string, T>();

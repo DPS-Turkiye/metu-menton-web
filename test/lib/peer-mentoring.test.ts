@@ -19,6 +19,7 @@ import { TrainingState } from "@/interfaces/training";
 import { PROFILE_COMPLETION_CATEGORIES } from "@/lib/client/fixtures/student-profile-completion";
 import {
   canWithdrawPeerRequest,
+  canWithdrawPeerRequestAppointment,
   chosenSubtopics,
   EMPTY_EXPERIENCE_FORM,
   experienceCardProblem,
@@ -713,25 +714,62 @@ describe("experience cards", () => {
 });
 
 describe("isPeerRequestAppointment", () => {
-  it("is a pending peer appointment only: a sent request at its held time", () => {
-    const peer = AppointmentKind.PeerMentoring;
+  const sent = {
+    id: "request-1",
+    requestId: "request-1",
+    kind: AppointmentKind.PeerMentoring,
+    side: AppointmentSide.Mentee,
+    status: AppointmentStatus.Pending,
+  };
+
+  it("is a sent peer request at its held time: pending, as the mentee, under the request's own id", () => {
+    expect(isPeerRequestAppointment(sent)).toBe(true);
+  });
+
+  it("is not a meeting, a request on the mentor's side, another status or Office Hours", () => {
+    expect(isPeerRequestAppointment({ ...sent, id: "meeting-1" })).toBe(false);
+    expect(
+      isPeerRequestAppointment({ ...sent, side: AppointmentSide.Mentor }),
+    ).toBe(false);
     expect(
       isPeerRequestAppointment({
-        kind: peer,
-        status: AppointmentStatus.Pending,
-      }),
-    ).toBe(true);
-    expect(
-      isPeerRequestAppointment({
-        kind: peer,
+        ...sent,
         status: AppointmentStatus.Confirmed,
       }),
     ).toBe(false);
     expect(
       isPeerRequestAppointment({
+        ...sent,
         kind: AppointmentKind.OfficeHours,
-        status: AppointmentStatus.Pending,
+        requestId: null,
       }),
+    ).toBe(false);
+  });
+});
+
+describe("canWithdrawPeerRequestAppointment", () => {
+  it("offers the withdraw only while the held time is ahead", () => {
+    const row = {
+      id: "request-1",
+      requestId: "request-1",
+      kind: AppointmentKind.PeerMentoring,
+      side: AppointmentSide.Mentee,
+      status: AppointmentStatus.Pending,
+      startsAt: "2026-11-10T09:00:00.000Z",
+      endsAt: "2026-11-10T09:30:00.000Z",
+      alternative: null,
+    };
+    expect(
+      canWithdrawPeerRequestAppointment(
+        row,
+        new Date("2026-11-09T09:00:00.000Z"),
+      ),
+    ).toBe(true);
+    expect(
+      canWithdrawPeerRequestAppointment(
+        row,
+        new Date("2026-11-11T09:00:00.000Z"),
+      ),
     ).toBe(false);
   });
 });
@@ -743,7 +781,9 @@ describe("nextSessionsByRequest", () => {
     startsAt: string,
     status = AppointmentStatus.Confirmed,
   ) => ({
+    id: `meeting-${requestId ?? "none"}`,
     kind: AppointmentKind.PeerMentoring,
+    side: AppointmentSide.Mentee,
     requestId,
     status,
     startsAt,
@@ -772,11 +812,10 @@ describe("nextSessionsByRequest", () => {
   });
 
   it("skips a sent request's held time: it is not a meeting yet", () => {
-    const held = session(
-      "r6",
-      "2026-11-10T09:00:00.000Z",
-      AppointmentStatus.Pending,
-    );
+    const held = {
+      ...session("r6", "2026-11-10T09:00:00.000Z", AppointmentStatus.Pending),
+      id: "r6",
+    };
     expect(nextSessionsByRequest([held], now).size).toBe(0);
   });
 
