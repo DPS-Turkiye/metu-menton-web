@@ -422,7 +422,8 @@
       "helpWith": "This text must be at least {min} characters.",
       "link": "Enter a valid link (e.g. linkedin.com/in/yourname).",
       "experienceOpen": "Save or cancel the open experience first.",
-      "experienceStart": "Edit the experiences that have no start month."
+      "experienceStart": "Edit the experiences that have no start month.",
+      "place": "Write the place as plain text, without HTML."
     },
     "draftSaved": "Draft saved.",
     "draftSaveFailed": "The draft couldn't be saved.",

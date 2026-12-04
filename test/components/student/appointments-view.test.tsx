@@ -595,7 +595,7 @@ describe("StudentAppointmentsView", () => {
     await userEvent.click(screen.getByRole("button", { name: /Z\. Demir/ }));
     const online = screen.getByRole("region", { name: "Kariyer ve Staj" });
     expect(
-      within(online).getByRole("link", { name: "Bağlantıyı aç" }),
+      within(online).getByRole("link", { name: "Görüşmeye katıl" }),
     ).toHaveAttribute("href", "https://meet.google.com/abc-defg-hij");
 
     await userEvent.click(screen.getByRole("button", { name: /E\. Kara/ }));
@@ -606,7 +606,7 @@ describe("StudentAppointmentsView", () => {
       within(inPerson).getByText("Yüz yüze · Kütüphane, 2. kat"),
     ).toBeVisible();
     expect(
-      within(inPerson).queryByRole("link", { name: "Bağlantıyı aç" }),
+      within(inPerson).queryByRole("link", { name: "Görüşmeye katıl" }),
     ).toBeNull();
 
     // A called-off online session promises no link.

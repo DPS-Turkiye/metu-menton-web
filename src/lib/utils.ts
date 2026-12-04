@@ -182,6 +182,11 @@ export function isEmailAddress(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
+/** The backend's plain-text rule: a lone "<" ("ortalaması < 2") is fine, anything that opens a tag is not. */
+export function isPlainText(value: string) {
+  return !/<[A-Za-z/!?]/.test(value);
+}
+
 /** The address when it is a plain http(s) link, so text people typed never becomes a `javascript:` href. */
 export function httpUrlOrNull(value: string | null | undefined) {
   const trimmed = value?.trim() ?? "";

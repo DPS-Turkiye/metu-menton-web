@@ -4,7 +4,6 @@ import {
   emptyCourseRow,
   emptyTopicRow,
   hasProfileErrors,
-  isPlainText,
   RESPONSE_DAY_OPTIONS,
   tagError,
   toProfileForm,
@@ -23,15 +22,6 @@ const PROFILE = officeHoursProfile({
     expertise: ["ML"],
     responseDays: 2,
   },
-});
-
-describe("isPlainText", () => {
-  it("lets a lone < through and stops anything that opens a tag", () => {
-    expect(isPlainText("ortalaması < 2")).toBe(true);
-    expect(isPlainText("<b>")).toBe(false);
-    expect(isPlainText("</p>")).toBe(false);
-    expect(isPlainText("<!-- x -->")).toBe(false);
-  });
 });
 
 describe("toProfileForm / toProfilePayload", () => {

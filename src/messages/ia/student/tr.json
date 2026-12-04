@@ -118,7 +118,7 @@
       "openDay": "Günü aç",
       "format": {
         "online": "Çevrim içi",
-        "openLink": "Bağlantıyı aç",
+        "openLink": "Görüşmeye katıl",
         "linkSoon": "Çevrim içi · bağlantı görüşmeden önce burada görünür",
         "inPerson": "Yüz yüze · {place}"
       }

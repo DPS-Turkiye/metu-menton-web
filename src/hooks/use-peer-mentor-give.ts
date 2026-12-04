@@ -90,7 +90,12 @@ import {
   toggleInterestTopic,
   withVisibleSubtopics,
 } from "@/lib/student-interests";
-import { errorMessage, initials, typedUrlOrNull } from "@/lib/utils";
+import {
+  errorMessage,
+  initials,
+  isPlainText,
+  typedUrlOrNull,
+} from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 import {
   PeerCapacityNote,
@@ -366,7 +371,7 @@ type WizardDraft = {
   linkedinUrl: string;
   levels: PeerTopicLevels;
   experiences: Keyed<PeerExperienceCard>[];
-  /** Null until typed when a saved draft (which doesn't keep it) reopens: publishing then keeps the saved place. */
+  /** Null only for a draft saved before drafts kept the place: publishing then keeps the saved place. */
   meetingPlace: string | null;
 };
 
@@ -481,6 +486,7 @@ export function toProfileDraft(
     linkedinUrl: draft.linkedinUrl,
     levels: levelsFor(draft.levels, draft.topics),
     experiences: withoutKeys(draft.experiences),
+    meetingPlace: draft.meetingPlace,
   };
 }
 
@@ -514,7 +520,7 @@ function fromProfileDraft(saved: PeerMentorProfileDraft): WizardDraft {
           : [],
       ),
     ),
-    meetingPlace: null,
+    meetingPlace: saved.meetingPlace,
   };
 }
 
@@ -648,6 +654,13 @@ export function usePeerMentorWizard() {
       !typedUrlOrNull(draft.linkedinUrl)
     ) {
       return t("errors.link");
+    }
+    if (
+      current === PeerMentorWizardStep.Availability &&
+      draft.meetingPlace &&
+      !isPlainText(draft.meetingPlace)
+    ) {
+      return t("errors.place");
     }
     return null;
   };
@@ -797,7 +810,16 @@ export function usePeerMentorWizard() {
       setError(null);
       moveStep(-1);
     },
-    publish: () => publish.mutate(),
+    publish: () => {
+      // A draft can reopen past the hours step with a place that isn't plain text.
+      const problem = stepError(PeerMentorWizardStep.Availability);
+      if (problem) {
+        setError(problem);
+        setStep(PeerMentorWizardStep.Availability);
+        return;
+      }
+      publish.mutate();
+    },
     isPublishing: publish.isPending,
     saveDraft: () => {
       // The open card isn't part of the draft yet; saving now would drop it without a word.

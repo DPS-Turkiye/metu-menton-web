@@ -269,6 +269,8 @@ export type PeerMentorProfileDraft = {
   linkedinUrl: string | null;
   levels: PeerTopicLevels | null;
   experiences: PeerExperienceCardDraft[] | null;
+  /** Null in a draft saved before drafts kept the place, so the published place stays; "" clears it. */
+  meetingPlace: string | null;
 };
 
 export type SavedPeerMentorProfileDraft = {

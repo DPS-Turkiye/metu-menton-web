@@ -3,7 +3,12 @@ import {
   type OfficeHoursProfile,
 } from "@/interfaces/office-hours-me";
 import { withKey, withKeys } from "@/lib/keyed-list";
-import { foldTurkish, isEmailAddress, typedUrlOrNull } from "@/lib/utils";
+import {
+  foldTurkish,
+  isEmailAddress,
+  isPlainText,
+  typedUrlOrNull,
+} from "@/lib/utils";
 import {
   ProfileFormError,
   ProfileTagError,
@@ -12,11 +17,6 @@ import {
   type ProfileCourseRow,
   type ProfileTopicRow,
 } from "@/types/academician-profile";
-
-/** The backend's plain-text rule: a lone "<" ("ortalaması < 2") is fine, anything that opens a tag is not. */
-export function isPlainText(value: string) {
-  return !/<[A-Za-z/!?]/.test(value);
-}
 
 function optional(value: string) {
   return value.trim() || null;
