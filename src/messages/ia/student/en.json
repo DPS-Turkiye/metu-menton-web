@@ -118,7 +118,7 @@
       "openDay": "Open the day",
       "format": {
         "online": "Online",
-        "openLink": "Open the link",
+        "openLink": "Join the meeting",
         "linkSoon": "Online · the link shows here before the meeting",
         "inPerson": "In person · {place}"
       }

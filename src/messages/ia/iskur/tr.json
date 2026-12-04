@@ -422,7 +422,8 @@
       "helpWith": "Bu metin en az {min} karakter olmalı.",
       "link": "Geçerli bir bağlantı gir (ör. linkedin.com/in/adın).",
       "experienceOpen": "Açık deneyimi önce kaydet ya da vazgeç.",
-      "experienceStart": "Başlangıç ayı eksik deneyimleri düzenle."
+      "experienceStart": "Başlangıç ayı eksik deneyimleri düzenle.",
+      "place": "Yeri düz metin olarak yaz, HTML kullanma."
     },
     "draftSaved": "Taslak kaydedildi.",
     "draftSaveFailed": "Taslak kaydedilemedi.",

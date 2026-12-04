@@ -16,6 +16,7 @@ import { Card } from "@/components/ia/card";
 import { InlineAlert } from "@/components/ia/inline-alert";
 import { PageHeader } from "@/components/ia/page-header";
 import { StatusTone } from "@/components/ia/status-badge";
+import { MeetingJoinLink } from "@/components/meeting-join-link";
 import { ProfilePictureLink } from "@/components/people/profile-picture-link";
 import {
   AppointmentDayGrid,
@@ -646,7 +647,7 @@ function AppointmentDetail({
   );
 }
 
-/** "Çevrim içi" with the session's link once it has one (Figma 3.7b). */
+/** "Çevrim içi" with the session's link once it has one (Figma 3.7b); on a computer it opens beside the page. */
 function OnlineLine({ url }: { url: string | null }) {
   const t = useTranslations("iaStudent.appointments.calendar.format");
   return (
@@ -659,14 +660,12 @@ function OnlineLine({ url }: { url: string | null }) {
       {url ? (
         <>
           {t("online")}
-          <a
+          <MeetingJoinLink
             href={url}
-            target="_blank"
-            rel="noopener noreferrer"
             className="type-label text-text-accent underline underline-offset-2"
           >
             {t("openLink")}
-          </a>
+          </MeetingJoinLink>
         </>
       ) : (
         t("linkSoon")

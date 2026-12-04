@@ -493,6 +493,7 @@ describe("PeerMentorProfileWizard", () => {
         linkedinUrl: "",
         levels: {},
         experiences: [],
+        meetingPlace: "",
       }),
     );
     expect(
@@ -568,6 +569,7 @@ describe("PeerMentorProfileWizard", () => {
             summary: null,
           },
         ],
+        meetingPlace: null,
       },
       updatedAt: "2026-11-12T08:05:00Z",
     });
@@ -608,6 +610,7 @@ describe("PeerMentorProfileWizard", () => {
         linkedinUrl: null,
         levels: null,
         experiences: null,
+        meetingPlace: null,
       },
       updatedAt: "2026-11-12T08:05:00Z",
     });
@@ -649,6 +652,7 @@ describe("PeerMentorProfileWizard", () => {
         linkedinUrl: null,
         levels: null,
         experiences: null,
+        meetingPlace: null,
       },
       updatedAt: "2026-11-12T08:05:00Z",
     });
@@ -717,7 +721,7 @@ describe("PeerMentorProfileWizard", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("brings back the saved meeting place on the hours step, which a draft does not keep", async () => {
+  it("brings back the saved meeting place on the hours step when the draft has none", async () => {
     const user = userEvent.setup();
     vi.mocked(getPeerMentorProfile).mockResolvedValue({
       categories: [PeerTopicCategory.International],
@@ -747,6 +751,7 @@ describe("PeerMentorProfileWizard", () => {
         linkedinUrl: null,
         levels: null,
         experiences: null,
+        meetingPlace: null,
       },
       updatedAt: "2026-11-12T08:05:00Z",
     });
@@ -758,6 +763,108 @@ describe("PeerMentorProfileWizard", () => {
     expect(place).toHaveValue("Kütüphane, 2. kat");
     await user.clear(place);
     expect(place).toHaveValue("");
+  });
+
+  it("keeps the place typed into a draft, and wants it as plain text", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getPeerMentorDraft).mockResolvedValue({
+      draft: {
+        step: "availability",
+        categories: [PeerTopicCategory.International],
+        subTopics: null,
+        strongCourses: null,
+        projects: null,
+        erasmus: "TU Delft",
+        helpWith: "Erasmus başvurusu konusunda yardımcı olurum.",
+        linkedinUrl: null,
+        levels: null,
+        experiences: null,
+        meetingPlace: "Kafeterya",
+      },
+      updatedAt: "2026-11-12T08:05:00Z",
+    });
+    renderWithQueryClient(<PeerMentorProfileWizard />);
+
+    const place = await screen.findByLabelText(
+      "Yüz yüze görüştüğün yer (isteğe bağlı)",
+    );
+    expect(place).toHaveValue("Kafeterya");
+    await user.clear(place);
+    await user.type(place, "<b>Kafeterya</b>");
+    await user.click(screen.getByRole("button", { name: "Devam Et" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Yeri düz metin olarak yaz, HTML kullanma.",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Taslak olarak kaydet" }),
+    );
+    await waitFor(() =>
+      expect(vi.mocked(savePeerMentorDraft).mock.calls[0]?.[0]).toMatchObject({
+        step: "availability",
+        meetingPlace: "<b>Kafeterya</b>",
+      }),
+    );
+  });
+
+  it("keeps a place cleared in a draft cleared, and won't publish one that isn't plain text", async () => {
+    const user = userEvent.setup();
+    const published = {
+      categories: [PeerTopicCategory.International],
+      subTopics: [],
+      strongCourses: [],
+      projects: [],
+      erasmus: "TU Delft",
+      helpWith: "Erasmus başvurusu konusunda yardımcı olurum.",
+      linkedinUrl: null,
+      department: "Endüstri Mühendisliği",
+      classYear: 4,
+      menteeCapacity: 3,
+      acceptingRequests: true,
+      levels: {},
+      experiences: [],
+      meetingPlace: "Kütüphane, 2. kat",
+    };
+    const draft = (step: string, meetingPlace: string) => ({
+      draft: {
+        step,
+        categories: [PeerTopicCategory.International],
+        subTopics: null,
+        strongCourses: null,
+        projects: null,
+        erasmus: "TU Delft",
+        helpWith: "Erasmus başvurusu konusunda yardımcı olurum.",
+        linkedinUrl: null,
+        levels: null,
+        experiences: null,
+        meetingPlace,
+      },
+      updatedAt: "2026-11-12T08:05:00Z",
+    });
+    vi.mocked(getPeerMentorProfile).mockResolvedValue(published);
+    vi.mocked(getPeerMentorDraft).mockResolvedValue(draft("availability", ""));
+    const { unmount } = renderWithQueryClient(<PeerMentorProfileWizard />);
+
+    expect(
+      await screen.findByLabelText("Yüz yüze görüştüğün yer (isteğe bağlı)"),
+    ).toHaveValue("");
+    unmount();
+
+    vi.mocked(getPeerMentorDraft).mockResolvedValue(
+      draft("preview", "<b>Kafeterya</b>"),
+    );
+    renderWithQueryClient(<PeerMentorProfileWizard />);
+    await user.click(
+      await screen.findByRole("button", { name: "Profili Yayınla" }),
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Yeri düz metin olarak yaz, HTML kullanma.",
+    );
+    expect(
+      screen.getByText("Müsaitlik ve kapasite").closest("li"),
+    ).toHaveAttribute("aria-current", "step");
+    expect(savePeerMentorProfile).not.toHaveBeenCalled();
   });
 
   it("opens with the published answers when editing", async () => {

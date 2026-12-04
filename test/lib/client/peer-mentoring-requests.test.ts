@@ -63,6 +63,7 @@ const draftBody = {
   linkedinUrl: null,
   levels: null,
   experiences: null,
+  meetingPlace: null,
 };
 
 const calls: ClientCall[] = [

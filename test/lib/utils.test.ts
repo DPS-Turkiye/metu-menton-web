@@ -14,6 +14,7 @@ import {
   formatWeekdayDayMonth,
   httpUrlOrNull,
   isAdminArea,
+  isPlainText,
   isUuid,
   minutesOfDay,
   splitFullName,
@@ -227,3 +228,12 @@ describe.each(BROWSER_TIME_ZONES)(
     });
   },
 );
+
+describe("isPlainText", () => {
+  it("lets a lone < through and stops anything that opens a tag", () => {
+    expect(isPlainText("ortalaması < 2")).toBe(true);
+    expect(isPlainText("<b>")).toBe(false);
+    expect(isPlainText("</p>")).toBe(false);
+    expect(isPlainText("<!-- x -->")).toBe(false);
+  });
+});
