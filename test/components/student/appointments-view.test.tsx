@@ -8,6 +8,8 @@ import {
   AppointmentSide,
   AppointmentStatus,
 } from "@/interfaces/appointment";
+import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { withdrawMentorRequest } from "@/lib/client/mentor-requests";
 import { getStudentAppointments } from "@/lib/client/student-appointments";
 import {
@@ -477,7 +479,7 @@ describe("StudentAppointmentsView", () => {
     const theirs = screen.getByRole("region", { name: "Yanıt bekleniyor" });
     expect(
       within(theirs).getByText(
-        "Mentorluk talebi · ilk görüşme önerisi Cmt 14 Kas · 13:00 · Kariyer ve Staj",
+        "Mentorluk talebi · ilk görüşme önerisi Cmt 14 Kas · 13:00 · Kariyer ve Staj · çevrim içi",
       ),
     ).toBeVisible();
     expect(within(theirs).getByText("Onay Bekliyor")).toBeVisible();
@@ -527,6 +529,93 @@ describe("StudentAppointmentsView", () => {
     expect(
       screen.getByRole("region", { name: "Uluslararası Fırsatlar" }),
     ).toBeVisible();
+  });
+
+  it("shows how each picked session meets: the online link, or face to face at the mentor's place", async () => {
+    vi.mocked(getStudentAppointments).mockResolvedValue([
+      peerAppointment(),
+      peerAppointment({
+        id: "meeting-2",
+        requestId: "request-2",
+        category: PeerTopicCategory.International,
+        counterpart: {
+          userId: "student-3",
+          fullName: "Mert Yılmaz",
+          title: null,
+          department: "Fizik",
+        },
+        startsAt: "2026-11-11T11:00:00.000Z",
+        endsAt: "2026-11-11T11:30:00.000Z",
+        onlineUrl: null,
+      }),
+      peerAppointment({
+        id: "meeting-5",
+        requestId: "request-5",
+        category: PeerTopicCategory.CampusLife,
+        counterpart: {
+          userId: "student-4",
+          fullName: "Ece Kara",
+          title: null,
+          department: "Kimya",
+        },
+        startsAt: "2026-11-13T11:00:00.000Z",
+        endsAt: "2026-11-13T11:30:00.000Z",
+        format: PeerMeetingFormat.InPerson,
+        place: "Kütüphane, 2. kat",
+        onlineUrl: null,
+      }),
+      peerAppointment({
+        id: "meeting-6",
+        requestId: "request-6",
+        status: AppointmentStatus.Cancelled,
+        category: PeerTopicCategory.AcademicDevelopment,
+        counterpart: {
+          userId: "student-5",
+          fullName: "Can Arslan",
+          title: null,
+          department: "Matematik",
+        },
+        startsAt: "2026-11-10T11:00:00.000Z",
+        endsAt: "2026-11-10T11:30:00.000Z",
+        onlineUrl: null,
+      }),
+    ]);
+    renderWithQueryClient(<StudentAppointmentsView />);
+    await panel();
+    await userEvent.click(screen.getByRole("button", { name: "Hafta" }));
+
+    await userEvent.click(screen.getByRole("button", { name: /M\. Yılmaz/ }));
+    const soon = screen.getByRole("region", { name: "Uluslararası Fırsatlar" });
+    expect(
+      within(soon).getByText(
+        "Çevrim içi · bağlantı görüşmeden önce burada görünür",
+      ),
+    ).toBeVisible();
+
+    await userEvent.click(screen.getByRole("button", { name: /Z\. Demir/ }));
+    const online = screen.getByRole("region", { name: "Kariyer ve Staj" });
+    expect(
+      within(online).getByRole("link", { name: "Bağlantıyı aç" }),
+    ).toHaveAttribute("href", "https://meet.google.com/abc-defg-hij");
+
+    await userEvent.click(screen.getByRole("button", { name: /E\. Kara/ }));
+    const inPerson = screen.getByRole("region", {
+      name: "Üniversite ve Kampüs Yaşamı",
+    });
+    expect(
+      within(inPerson).getByText("Yüz yüze · Kütüphane, 2. kat"),
+    ).toBeVisible();
+    expect(
+      within(inPerson).queryByRole("link", { name: "Bağlantıyı aç" }),
+    ).toBeNull();
+
+    // A called-off online session promises no link.
+    await userEvent.click(screen.getByRole("button", { name: /C\. Arslan/ }));
+    expect(
+      screen.queryByText(
+        "Çevrim içi · bağlantı görüşmeden önce burada görünür",
+      ),
+    ).toBeNull();
   });
 
   it("lists every offered time in the picked request's detail", async () => {

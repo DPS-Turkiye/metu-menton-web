@@ -2,6 +2,7 @@ import type { PublicBadge } from "@/interfaces/badges";
 import type { AdviseeProfile } from "@/interfaces/institution";
 import type { MentorAvailabilityRule } from "@/interfaces/mentor";
 import type { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
+import type { PeerMeetingFormat } from "@/interfaces/peer-reports";
 
 /** The board's eight peer-mentoring categories; the coordinator decides which are active. */
 export enum PeerTopicCategory {
@@ -82,6 +83,8 @@ export type PeerMentorCard = {
   badges: PublicBadge[];
   /** A free slot in the coming seven days ("Bu hafta müsait"). */
   availableThisWeek: boolean;
+  /** Where the mentor meets face to face, so the student may pick "Yüz yüze"; null: online only. */
+  meetingPlace: string | null;
 };
 
 export type PeerMentorFilter = {
@@ -173,6 +176,8 @@ export type PeerMentoringRequest = {
    * mentor accepts. Null on requests sent before a time was required.
    */
   proposedStartsAt: string | null;
+  /** Online or face to face, as the student picked; null on requests sent before the choice existed. */
+  format: PeerMeetingFormat | null;
 };
 
 /**
@@ -184,6 +189,8 @@ export type CreatePeerMentoringRequestInput = {
   category: PeerTopicCategory;
   message: string;
   slotId: string;
+  /** Face to face only when the mentor names a place (`meetingPlace`). */
+  format: PeerMeetingFormat;
 };
 
 /**
@@ -215,6 +222,8 @@ export type PeerMentorProfile = {
   /** Levels for the categories on show. */
   levels: PeerTopicLevels;
   experiences: PeerExperienceCard[];
+  /** Where the mentor meets face to face; null when they meet online only. */
+  meetingPlace: string | null;
 };
 
 /** "Kapasitem" (`PUT /api/peer-mentoring/profile/intake`); a null capacity keeps the saved one. */
@@ -236,6 +245,8 @@ export type SavePeerMentorProfileInput = {
   levels: PeerTopicLevels;
   /** At most ten; an empty list clears the saved ones. */
   experiences: PeerExperienceCard[];
+  /** At most 200 characters; blank means online only, null keeps the saved place. */
+  meetingPlace: string | null;
 };
 
 /** An experience card being filled in, as a draft keeps it: any field may still be empty. */

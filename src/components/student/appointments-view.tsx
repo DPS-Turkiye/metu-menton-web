@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Info,
   MapPin,
+  Video,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -47,7 +48,8 @@ import {
   type Appointment,
   type AppointmentTime,
 } from "@/interfaces/appointment";
-import { currentTime } from "@/lib/appointments";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
+import { currentTime, isUpcoming } from "@/lib/appointments";
 import { monthName } from "@/lib/calendar";
 import { canWithdrawPeerRequestAppointment } from "@/lib/peer-mentoring";
 import { appointmentProfileHref } from "@/lib/peer-profile-links";
@@ -65,7 +67,7 @@ import {
   offeredTimes,
 } from "@/lib/student-office-hours";
 import { formatTurkishTime } from "@/lib/turkey-time";
-import { formatWeekdayDayMonth } from "@/lib/utils";
+import { formatWeekdayDayMonth, httpUrlOrNull } from "@/lib/utils";
 import {
   AppointmentRequestGroup,
   AppointmentsTab,
@@ -612,15 +614,22 @@ function AppointmentDetail({
           {when(appointment)}
         </p>
       )}
-      {appointment.place ? (
+      {appointment.place && appointment.format !== PeerMeetingFormat.Online ? (
         <p className="flex items-center gap-2 type-body-sm break-words text-text-secondary">
           <MapPin
             aria-hidden
             className="size-4 shrink-0 text-icon-default"
             strokeWidth={1.5}
           />
-          {appointment.place}
+          {appointment.format === PeerMeetingFormat.InPerson
+            ? t("format.inPerson", { place: appointment.place })
+            : appointment.place}
         </p>
+      ) : null}
+      {appointment.format === PeerMeetingFormat.Online &&
+      isUpcoming(appointment, new Date()) ? (
+        // TEST UI: placeholder until the design team's screen; replace when it arrives.
+        <OnlineLine url={httpUrlOrNull(appointment.onlineUrl)} />
       ) : null}
       {appointment.counterpartMessage ? (
         <p className="type-body-sm break-words text-text-secondary">
@@ -634,6 +643,35 @@ function AppointmentDetail({
       ) : null}
       {actions ? <div className="flex flex-wrap gap-3">{actions}</div> : null}
     </section>
+  );
+}
+
+/** "Çevrim içi" with the session's link once it has one (Figma 3.7b). */
+function OnlineLine({ url }: { url: string | null }) {
+  const t = useTranslations("iaStudent.appointments.calendar.format");
+  return (
+    <p className="flex flex-wrap items-center gap-2 type-body-sm text-text-secondary">
+      <Video
+        aria-hidden
+        className="size-4 shrink-0 text-icon-default"
+        strokeWidth={1.5}
+      />
+      {url ? (
+        <>
+          {t("online")}
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="type-label text-text-accent underline underline-offset-2"
+          >
+            {t("openLink")}
+          </a>
+        </>
+      ) : (
+        t("linkSoon")
+      )}
+    </p>
   );
 }
 

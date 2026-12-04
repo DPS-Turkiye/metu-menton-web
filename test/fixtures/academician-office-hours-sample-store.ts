@@ -95,6 +95,7 @@ export function answerSampleRequest(id: string, answer: OfficeHoursAnswer) {
         lateCancel: false,
         allowedActions: [OfficeHoursAppointmentAction.Cancel],
         ...answer.time,
+        format: null,
       });
       return null;
     case OfficeHoursRequestAction.Decline:

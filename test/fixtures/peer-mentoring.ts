@@ -54,6 +54,7 @@ export const PEER_MENTORS_FIXTURE: PeerMentorCard[] = [
         awardedAt: "2026-10-01T10:00:00+03:00",
       },
     ],
+    meetingPlace: null,
   },
   {
     mentorId: "fixture-peer-2",
@@ -72,6 +73,7 @@ export const PEER_MENTORS_FIXTURE: PeerMentorCard[] = [
     acceptingRequests: true,
     availableThisWeek: false,
     badges: [],
+    meetingPlace: null,
   },
   {
     mentorId: "fixture-peer-3",
@@ -90,6 +92,7 @@ export const PEER_MENTORS_FIXTURE: PeerMentorCard[] = [
     acceptingRequests: true,
     availableThisWeek: false,
     badges: [],
+    meetingPlace: null,
   },
   {
     mentorId: "fixture-peer-4",
@@ -108,6 +111,7 @@ export const PEER_MENTORS_FIXTURE: PeerMentorCard[] = [
     acceptingRequests: true,
     availableThisWeek: true,
     badges: [],
+    meetingPlace: null,
   },
 ];
 
@@ -127,6 +131,7 @@ const INITIAL_REQUESTS: PeerMentoringRequest[] = [
     createdAt: "2026-11-06T10:15:00+03:00",
     acceptedAt: null,
     proposedStartsAt: null,
+    format: null,
   },
 ];
 
@@ -280,6 +285,7 @@ export function addPeerMentoringRequestFixture(
     proposedStartsAt:
       PEER_MENTOR_SLOTS_FIXTURE.find((slot) => slot.id === input.slotId)
         ?.startsAt ?? null,
+    format: input.format,
   };
   requests = [request, ...requests];
   return request;
@@ -306,6 +312,7 @@ export function receivedPeerRequest(
     createdAt: "2026-11-18T09:30:00Z",
     acceptedAt: null,
     proposedStartsAt: null,
+    format: null,
   };
 }
 
@@ -325,5 +332,6 @@ export function peerMentorProfileFixture(): PeerMentorProfile {
     acceptingRequests: true,
     levels: {},
     experiences: [],
+    meetingPlace: null,
   };
 }

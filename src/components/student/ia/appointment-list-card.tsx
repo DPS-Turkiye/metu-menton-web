@@ -112,19 +112,23 @@ export function AppointmentRow({
       className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-6"
     >
       <Person appointment={appointment}>
-        {isPeerRequestAppointment(appointment)
-          ? t("peerRequest", {
-              time: formatProposedTime(time.startsAt, locale),
-              topic: appointment.category
-                ? tTopic(appointment.category)
-                : appointment.topic,
-            })
-          : [
-              tKind(appointment.kind),
-              formatWeekdayDayMonth(time.startsAt, locale),
-              `${formatTurkishTime(time.startsAt, locale)} – ${formatTurkishTime(time.endsAt, locale)}`,
-              subject,
-            ].join(" · ")}
+        {[
+          isPeerRequestAppointment(appointment)
+            ? t("peerRequest", {
+                time: formatProposedTime(time.startsAt, locale),
+                topic: appointment.category
+                  ? tTopic(appointment.category)
+                  : appointment.topic,
+              })
+            : [
+                tKind(appointment.kind),
+                formatWeekdayDayMonth(time.startsAt, locale),
+                `${formatTurkishTime(time.startsAt, locale)} – ${formatTurkishTime(time.endsAt, locale)}`,
+                subject,
+              ].join(" · "),
+          // "… · çevrim içi" / "… · yüz yüze", as Figma 7.2 lists them.
+          ...(appointment.format ? [t(`format.${appointment.format}`)] : []),
+        ].join(" · ")}
       </Person>
       {outcome ? (
         <AppointmentOutcomeBadge status={appointment.status} />

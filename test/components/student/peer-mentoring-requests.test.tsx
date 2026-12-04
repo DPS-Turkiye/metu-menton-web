@@ -56,6 +56,7 @@ function request(
         : null,
     // Sat 14 Nov 2099, 13:00 in Turkey.
     proposedStartsAt: "2099-11-14T10:00:00Z",
+    format: null,
   };
 }
 

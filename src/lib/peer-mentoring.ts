@@ -31,6 +31,7 @@ import {
   type PeerTopicLevels,
   type WithdrawablePeerRequest,
 } from "@/interfaces/peer-mentoring";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import type { ProfileCompletionCategory } from "@/interfaces/student-profile-completion";
 import { TrainingState } from "@/interfaces/training";
 import { currentTime, isUpcoming } from "@/lib/appointments";
@@ -107,6 +108,15 @@ export function heldProposedTime(
   return OPEN_PEER_REQUEST_STATUSES.includes(request.status)
     ? request.proposedStartsAt
     : null;
+}
+
+/** The formats a student may pick for a peer request: online always, face to face only where the mentor names a place. */
+export function peerRequestFormats(
+  mentor: Pick<PeerMentorCard, "meetingPlace">,
+): PeerMeetingFormat[] {
+  return mentor.meetingPlace?.trim()
+    ? [PeerMeetingFormat.Online, PeerMeetingFormat.InPerson]
+    : [PeerMeetingFormat.Online];
 }
 
 /** "Çar 18 Kas · 17:00": a picked first-meeting time in Turkey time (Figma 4.3b, 4.4, 7.1). */
@@ -242,6 +252,8 @@ export const PEER_HELP_WITH_MIN = 20;
 export const PEER_HELP_WITH_MAX = 2000;
 export const PEER_PROFILE_TEXT_MAX = 2000;
 export const PEER_ERASMUS_MAX = 500;
+/** The backend keeps a face-to-face place of up to 200 characters. */
+export const PEER_MEETING_PLACE_MAX = 200;
 
 /** The backend's limit on how many sub-topics a peer mentor offers (the catalogue has more). */
 export const PEER_SUBTOPICS_MAX = 20;

@@ -18,7 +18,7 @@ import {
   type PeerMentoringRequest,
   type PeerMentorProfile,
 } from "@/interfaces/peer-mentoring";
-import { PeerReportStatus } from "@/interfaces/peer-reports";
+import { PeerMeetingFormat, PeerReportStatus } from "@/interfaces/peer-reports";
 import { IdentityKind, UserRole, type AppSession } from "@/interfaces/session";
 import { TrainingState, type StudentTraining } from "@/interfaces/training";
 import { ClientApiError } from "@/lib/client/api";
@@ -183,6 +183,7 @@ function received(
         : null,
     // Wed 25 Nov 2099, 16:00 in Turkey.
     proposedStartsAt: "2099-11-25T13:00:00Z",
+    format: id === "r1" ? PeerMeetingFormat.InPerson : null,
   };
 }
 
@@ -201,6 +202,7 @@ function publishedProfile(): PeerMentorProfile {
     acceptingRequests: true,
     levels: {},
     experiences: [],
+    meetingPlace: null,
   };
 }
 
@@ -462,6 +464,7 @@ describe("PeerMentorGiveView", () => {
         "İlk görüşme önerisi: Çar 25 Kas · 16:00 (müsaitliğinden)",
       ),
     ).toBeVisible();
+    expect(within(card).getByText("Görüşme biçimi: Yüz yüze")).toBeVisible();
     expect(within(panel).getByText("1 · en yeniden eskiye")).toBeVisible();
     expect(
       screen.getByRole("tab", { name: "Mentorluk Talepleri · 1" }),
@@ -1250,6 +1253,7 @@ describe("PeerMentorGiveView", () => {
       acceptingRequests: true,
       levels: {},
       experiences: [],
+      meetingPlace: null,
     });
     vi.mocked(getAvailabilitySettings).mockResolvedValue({
       rules: [],
@@ -1280,6 +1284,7 @@ describe("PeerMentorGiveView", () => {
       acceptingRequests: true,
       levels: {},
       experiences: [],
+      meetingPlace: null,
     });
     vi.mocked(getReceivedPeerRequests).mockRejectedValue(
       new ClientApiError("Talepler okunamadı.", 500),
@@ -1309,6 +1314,7 @@ describe("PeerMentorGiveView", () => {
       acceptingRequests: true,
       levels: {},
       experiences: [],
+      meetingPlace: null,
     });
     vi.mocked(getAvailabilitySettings).mockResolvedValue({
       rules: [],

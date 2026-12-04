@@ -45,6 +45,7 @@ function request(
     createdAt: "2026-11-24T10:00:00Z",
     acceptedAt: null,
     proposedStartsAt: null,
+    format: null,
   };
 }
 
