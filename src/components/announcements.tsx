@@ -2,6 +2,7 @@
 
 import { Megaphone } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
 import type {
   AnnouncementThread,
@@ -22,6 +23,7 @@ function useAudienceLabel() {
     announcement
       ? t("audience", {
           teams: announcement.teamCount,
+          students: announcement.studentCount,
           mentors: announcement.mentorCount,
         })
       : t("none");
@@ -102,16 +104,21 @@ type Composer = {
   sendError: Error | null;
 };
 
-/** A program's announcements, oldest first like a chat. Read-only unless a composer is passed (the coordinator). */
+/**
+ * A program's announcements, oldest first like a chat. Read-only unless a composer is passed (the coordinator);
+ * `footer` replaces the read-only note.
+ */
 export function AnnouncementPane({
   thread,
   accent,
   composer,
+  footer,
   className = "",
 }: {
   thread: AnnouncementThread;
   accent: Accent;
-  composer?: Composer;
+  composer?: Composer | undefined;
+  footer?: ReactNode;
   className?: string;
 }) {
   const t = useTranslations("announcements");
@@ -190,9 +197,11 @@ export function AnnouncementPane({
           ) : null}
         </form>
       ) : (
-        <p className="border-t border-[#e4e7ea] px-6 py-3 text-[12px] text-[#858c96]">
-          {t("readOnly")}
-        </p>
+        (footer ?? (
+          <p className="border-t border-[#e4e7ea] px-6 py-3 text-[12px] text-[#858c96]">
+            {t("readOnly")}
+          </p>
+        ))
       )}
     </section>
   );
