@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -131,6 +131,21 @@ describe("StudentMessagesView", () => {
       screen.queryByRole("region", { name: "2026 Güz — Duyuru" }),
     ).not.toBeInTheDocument();
     expect(screen.getByText("Ekipten merhaba")).toBeInTheDocument();
+  });
+
+  it("says nothing about channels while the announcements still load", async () => {
+    vi.mocked(getMyAnnouncements).mockReturnValue(new Promise(() => {}));
+    renderWithQueryClient(
+      <StudentMessagesView linkedChannelId={null} linkedProgramId={null} />,
+    );
+
+    await waitFor(() => expect(getIskurChannels).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByText("Yükleniyor…")).toBeNull());
+    expect(
+      screen.queryByText(
+        "Kanalların, koordinatör seni bir ekibe yerleştirdiğinde açılır.",
+      ),
+    ).not.toBeInTheDocument();
   });
 
   it("still says when the channels open to a student with neither", async () => {

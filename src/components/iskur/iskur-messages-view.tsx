@@ -53,11 +53,16 @@ export function IskurMessagesView({
   const screen = useIskurMessages(programId, linkedChannelId);
   const hasChannels = screen.groups.length > 0;
   const threads = announcements?.threads ?? [];
+  // While the channels load, no thread is picked for them, so the pane does not jump when they arrive.
   const shownThread = announcements
-    ? shownAnnouncementThread(announcements, hasChannels)
+    ? shownAnnouncementThread(announcements, hasChannels || screen.isLoading)
     : null;
   const empty =
-    !screen.isLoading && !screen.error && !hasChannels && !threads.length;
+    !screen.isLoading &&
+    !announcements?.isLoading &&
+    !screen.error &&
+    !hasChannels &&
+    !threads.length;
 
   return (
     <div

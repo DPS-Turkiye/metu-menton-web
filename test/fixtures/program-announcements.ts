@@ -25,6 +25,7 @@ export function myAnnouncementsStub(
 ): MyAnnouncements {
   return {
     threads: [],
+    isLoading: false,
     openProgramId: null,
     active: null,
     open: vi.fn(),

@@ -46,6 +46,7 @@ export function useMyAnnouncements(linkedProgramId: string | null = null) {
   const threads = announcementThreads(query.data ?? []);
   return {
     threads,
+    isLoading: query.isLoading,
     openProgramId,
     active:
       threads.find((thread) => thread.programId === openProgramId) ?? null,
