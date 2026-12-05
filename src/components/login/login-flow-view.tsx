@@ -1,6 +1,5 @@
 "use client";
 
-import { BriefcaseBusiness, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -144,35 +143,6 @@ export function LoginFlowView({ edition }: { edition: Edition }) {
           <InlineAlert tone={StatusTone.Info} className="mt-3">
             {notice}
           </InlineAlert>
-        ) : null}
-
-        {choices.odtuStudents ? (
-          <section
-            aria-labelledby="login-after"
-            className="mt-6 flex flex-col gap-2 rounded-[12px] bg-background-subtle p-4"
-          >
-            <h2 id="login-after" className="type-caption text-text-secondary">
-              {copy("afterTitle")}
-            </h2>
-            <ul className="flex flex-col gap-2 type-body-sm text-text-secondary">
-              <li className="flex items-start gap-2">
-                <BriefcaseBusiness
-                  aria-hidden
-                  className="mt-0.5 size-4 shrink-0"
-                  strokeWidth={1.5}
-                />
-                {copy("afterIskur")}
-              </li>
-              <li className="flex items-start gap-2">
-                <UserRound
-                  aria-hidden
-                  className="mt-0.5 size-4 shrink-0"
-                  strokeWidth={1.5}
-                />
-                {copy("afterBoth")}
-              </li>
-            </ul>
-          </section>
         ) : null}
 
         {choices.signUp ? (
