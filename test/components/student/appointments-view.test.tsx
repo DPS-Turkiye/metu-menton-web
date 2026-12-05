@@ -618,6 +618,57 @@ describe("StudentAppointmentsView", () => {
     ).toBeNull();
   });
 
+  it("lets the peer mentor add the session's Meet link and either side give recording consent", async () => {
+    vi.mocked(getStudentAppointments).mockResolvedValue([
+      peerAppointment({
+        side: AppointmentSide.Mentor,
+        onlineUrl: null,
+        recording: {
+          changeable: true,
+          withinHours: true,
+          sharedRoom: false,
+          mine: false,
+          theirs: true,
+          transcriptReady: false,
+          reportReady: false,
+          missed: false,
+          expired: false,
+          stoppable: false,
+          stopped: false,
+          deletable: false,
+          deleted: false,
+        },
+      }),
+    ]);
+    renderWithQueryClient(<StudentAppointmentsView />);
+    await panel();
+    await userEvent.click(screen.getByRole("button", { name: "Hafta" }));
+
+    await userEvent.click(screen.getByRole("button", { name: /Z\. Demir/ }));
+    const detail = screen.getByRole("region", { name: "Kariyer ve Staj" });
+    expect(
+      within(detail).getByRole("textbox", { name: "Google Meet bağlantısı" }),
+    ).toBeVisible();
+    expect(
+      within(detail).getByRole("switch", {
+        name: "Bu görüşmenin kaydedilmesine onay veriyorum",
+      }),
+    ).toHaveAttribute("aria-checked", "false");
+    expect(within(detail).getByText("Zeynep Demir onay verdi.")).toBeVisible();
+  });
+
+  it("shows no Meet link field to the student and no recording where the backend sends none", async () => {
+    vi.mocked(getStudentAppointments).mockResolvedValue([peerAppointment()]);
+    renderWithQueryClient(<StudentAppointmentsView />);
+    await panel();
+    await userEvent.click(screen.getByRole("button", { name: "Hafta" }));
+
+    await userEvent.click(screen.getByRole("button", { name: /Z\. Demir/ }));
+    const detail = screen.getByRole("region", { name: "Kariyer ve Staj" });
+    expect(within(detail).queryByRole("textbox")).toBeNull();
+    expect(within(detail).queryByRole("switch")).toBeNull();
+  });
+
   it("lists every offered time in the picked request's detail", async () => {
     vi.mocked(getStudentAppointments).mockResolvedValue([
       {
