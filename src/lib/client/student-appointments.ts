@@ -1,6 +1,11 @@
-import type { Appointment } from "@/interfaces/appointment";
+import type {
+  Appointment,
+  AppointmentRecording,
+} from "@/interfaces/appointment";
+import type { MeetingAssistantShare } from "@/interfaces/meeting-note";
 import { requireSuccess } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
+import { resolveAssistantShare } from "@/lib/client/meeting-notes";
 import { getStudentOfficeHoursAppointments } from "@/lib/client/student-office-hours";
 
 /**
@@ -15,4 +20,28 @@ export async function getStudentAppointments(
     officeHoursOpen ? getStudentOfficeHoursAppointments() : [],
   ]);
   return [...requireSuccess(peer), ...officeHours];
+}
+
+/** Gives (true) or takes back (false) the caller's consent to record one of their peer sessions. */
+export async function setSessionRecordingConsent(
+  meetingId: string,
+  consent: boolean,
+): Promise<AppointmentRecording> {
+  return requireSuccess(
+    await backendHttp.put<AppointmentRecording>(
+      `/api/peer-mentoring/appointments/${encodeURIComponent(meetingId)}/recording-consent`,
+      { consent },
+    ),
+  );
+}
+
+/** A recorded peer session's transcript and AI meeting report; only its two people may read them. */
+export async function getSessionRecording(meetingId: string) {
+  return resolveAssistantShare(
+    requireSuccess(
+      await backendHttp.get<MeetingAssistantShare>(
+        `/api/peer-mentoring/appointments/${encodeURIComponent(meetingId)}/recording`,
+      ),
+    ),
+  );
 }

@@ -146,6 +146,43 @@
     "format": {
       "ONLINE": "çevrim içi",
       "IN_PERSON": "yüz yüze"
+    },
+    "meetLink": {
+      "label": "Google Meet bağlantısı",
+      "placeholder": "https://meet.google.com/abc-defg-hij",
+      "hint": "Görüşme için bir Google Meet bağlantısı oluşturup buraya yapıştır; ikiniz de buradan katılırsınız.",
+      "save": "Bağlantıyı kaydet",
+      "invalid": "Bir Google Meet bağlantısı gir (meet.google.com/…).",
+      "failed": "Bağlantı kaydedilemedi. Tekrar dene."
+    },
+    "recording": {
+      "title": "Görüşme kaydı",
+      "consent": "Kabul edersen bu çevrim içi görüşmeye bir kayıt botu katılır ve konuşulanları yazıya döker. Döküm ve ondan hazırlanan yapay zekâ raporu yalnızca ikinize açıktır ve görüşmeden 90 gün sonra silinir. Kayıt ancak ikiniz de onay verirseniz yapılır; bot katılana kadar onayını geri çekebilirsin.",
+      "toggle": "Bu görüşmenin kaydedilmesine onay veriyorum",
+      "theirsYes": "{name} onay verdi.",
+      "theirsNo": "{name} henüz onay vermedi.",
+      "both": "İkiniz de onay verdiniz: kayıt botu görüşme başlarken katılacak.",
+      "needsLink": "Kayıt botu yalnızca görüşmenin Google Meet bağlantısına katılabilir; bağlantı eklenince katılır.",
+      "recorded": "Bu görüşme kaydediliyor.",
+      "notRecorded": "Bu görüşme kaydedilmiyor.",
+      "view": "Dökümü ve raporu gör",
+      "failed": "Onayın kaydedilemedi. Tekrar dene.",
+      "screen": {
+        "back": "Randevularım",
+        "title": "Görüşme dökümü ve raporu",
+        "deletedAfter": "Bu döküm ve rapor yalnızca ikinize açıktır ve görüşmeden 90 gün sonra silinir.",
+        "loading": "Kayıt yükleniyor…",
+        "failed": "Kayıt açılamadı.",
+        "report": "Yapay zekâ raporu",
+        "noReport": "Bu görüşme için rapor yok.",
+        "transcript": "Döküm",
+        "noTranscript": "Bu görüşme için döküm yok.",
+        "topics": "Konuşulan konular",
+        "decisions": "Kararlar",
+        "actions": "Yapılacaklar",
+        "nextSteps": "Sonraki adımlar",
+        "risks": "Riskler ve engeller"
+      }
     }
   },
   "officeHours": {

@@ -40,6 +40,18 @@ export type AppointmentCounterpart = {
   department: string | null;
 };
 
+/**
+ * A peer session's recording as the viewer's side sees it. `changeable`: the viewer may give or take back consent now
+ * (before the start, until the bot joins). The bot is sent only while both `mine` and `theirs` are true.
+ */
+export type AppointmentRecording = {
+  changeable: boolean;
+  mine: boolean;
+  theirs: boolean;
+  transcriptReady: boolean;
+  reportReady: boolean;
+};
+
 export type Appointment = AppointmentTime & {
   id: string;
   /** The peer-mentoring request the session was booked on; null for Office Hours. */
@@ -71,4 +83,6 @@ export type Appointment = AppointmentTime & {
   canWithdraw?: boolean | undefined;
   /** Office Hours: whether the backend lets the student call off the booked meeting. Absent means no. */
   canCancel?: boolean | undefined;
+  /** Peer sessions: null where the session can't be recorded and nothing recorded is stored; absent for Office Hours. */
+  recording?: AppointmentRecording | null | undefined;
 };

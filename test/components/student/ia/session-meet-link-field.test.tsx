@@ -1,0 +1,67 @@
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, expect, it, vi } from "vitest";
+
+import { SessionMeetLinkField } from "@/components/student/ia/session-meet-link-field";
+import { AppointmentSide } from "@/interfaces/appointment";
+import { updateMeeting } from "@/lib/client/meetings";
+import { peerAppointment } from "@test/fixtures/student-appointments";
+import { renderWithQueryClient } from "@test/test-utils";
+
+vi.mock("@/lib/client/meetings", () => ({ updateMeeting: vi.fn() }));
+
+beforeEach(() => {
+  vi.mocked(updateMeeting).mockReset();
+});
+
+function show(onlineUrl: string | null) {
+  renderWithQueryClient(
+    <SessionMeetLinkField
+      appointment={peerAppointment({ side: AppointmentSide.Mentor, onlineUrl })}
+    />,
+  );
+  return screen.getByRole("textbox", { name: "Google Meet bağlantısı" });
+}
+
+it("saves a Google Meet link on the session", async () => {
+  const user = userEvent.setup();
+  const input = show(null);
+  const save = screen.getByRole("button", { name: "Bağlantıyı kaydet" });
+  expect(save).toBeDisabled();
+
+  await user.type(input, " meet.google.com/abc-defg-hij ");
+  await user.click(save);
+
+  await waitFor(() =>
+    expect(updateMeeting).toHaveBeenCalledWith("meeting-1", {
+      meetLink: "meet.google.com/abc-defg-hij",
+    }),
+  );
+});
+
+it("refuses a link that isn't a Google Meet one before sending it", async () => {
+  const user = userEvent.setup();
+  const input = show(null);
+
+  await user.type(input, "https://zoom.us/j/123");
+  await user.click(screen.getByRole("button", { name: "Bağlantıyı kaydet" }));
+
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Bir Google Meet bağlantısı gir",
+  );
+  expect(input).toHaveAttribute("aria-invalid", "true");
+  expect(updateMeeting).not.toHaveBeenCalled();
+});
+
+it("clears a saved link, and shows the backend's answer when it fails", async () => {
+  const user = userEvent.setup();
+  vi.mocked(updateMeeting).mockRejectedValue(new Error("Kaydedilemedi"));
+  const input = show("https://meet.google.com/abc-defg-hij");
+  expect(input).toHaveValue("https://meet.google.com/abc-defg-hij");
+
+  await user.clear(input);
+  await user.click(screen.getByRole("button", { name: "Bağlantıyı kaydet" }));
+
+  expect(updateMeeting).toHaveBeenCalledWith("meeting-1", { meetLink: "" });
+  expect(await screen.findByRole("alert")).toHaveTextContent("Kaydedilemedi");
+});

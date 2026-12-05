@@ -33,6 +33,8 @@ import {
 } from "@/components/student/ia/office-hours-alternative-actions";
 import { OfficeHoursCancelAction } from "@/components/student/ia/office-hours-cancel-action";
 import { PeerRequestWithdrawAction } from "@/components/student/ia/peer-request-withdraw-action";
+import { SessionMeetLinkField } from "@/components/student/ia/session-meet-link-field";
+import { SessionRecordingCard } from "@/components/student/ia/session-recording-card";
 import {
   AppointmentStatusBadge,
   InitialsAvatar,
@@ -55,6 +57,7 @@ import { monthName } from "@/lib/calendar";
 import { canWithdrawPeerRequestAppointment } from "@/lib/peer-mentoring";
 import { appointmentProfileHref } from "@/lib/peer-profile-links";
 import { titledName } from "@/lib/profile-completion";
+import { canSetSessionLink } from "@/lib/session-recording";
 import {
   appointmentPersonId,
   calendarTitle,
@@ -631,6 +634,16 @@ function AppointmentDetail({
       isUpcoming(appointment, new Date()) ? (
         // TEST UI: placeholder until the design team's screen; replace when it arrives.
         <OnlineLine url={httpUrlOrNull(appointment.onlineUrl)} />
+      ) : null}
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {canSetSessionLink(appointment, new Date()) ? (
+        <SessionMeetLinkField appointment={appointment} />
+      ) : null}
+      {appointment.recording ? (
+        <SessionRecordingCard
+          appointment={appointment}
+          recording={appointment.recording}
+        />
       ) : null}
       {appointment.counterpartMessage ? (
         <p className="type-body-sm break-words text-text-secondary">

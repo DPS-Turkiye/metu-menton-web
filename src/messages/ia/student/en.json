@@ -146,6 +146,43 @@
     "format": {
       "ONLINE": "online",
       "IN_PERSON": "in person"
+    },
+    "meetLink": {
+      "label": "Google Meet link",
+      "placeholder": "https://meet.google.com/abc-defg-hij",
+      "hint": "Create a Google Meet link for the session and paste it here; you both join from here.",
+      "save": "Save the link",
+      "invalid": "Enter a Google Meet link (meet.google.com/…).",
+      "failed": "The link couldn't be saved. Try again."
+    },
+    "recording": {
+      "title": "Session recording",
+      "consent": "If you agree, a recording bot joins this online session and writes down what is said. The transcript and the AI report made from it are open to the two of you only and are deleted 90 days after the session. It is recorded only if you both agree; you can take your consent back until the bot joins.",
+      "toggle": "I agree to this session being recorded",
+      "theirsYes": "{name} has agreed.",
+      "theirsNo": "{name} hasn't agreed yet.",
+      "both": "You have both agreed: the recording bot joins as the session starts.",
+      "needsLink": "The recording bot can only join the session's Google Meet link; it joins once a link is added.",
+      "recorded": "This session is being recorded.",
+      "notRecorded": "This session isn't recorded.",
+      "view": "See the transcript and report",
+      "failed": "Your consent couldn't be saved. Try again.",
+      "screen": {
+        "back": "My appointments",
+        "title": "Session transcript and report",
+        "deletedAfter": "This transcript and report are open to the two of you only and are deleted 90 days after the session.",
+        "loading": "Loading the recording…",
+        "failed": "The recording couldn't be opened.",
+        "report": "AI report",
+        "noReport": "There is no report for this session.",
+        "transcript": "Transcript",
+        "noTranscript": "There is no transcript for this session.",
+        "topics": "Topics discussed",
+        "decisions": "Decisions",
+        "actions": "To do",
+        "nextSteps": "Next steps",
+        "risks": "Risks and blockers"
+      }
     }
   },
   "officeHours": {
