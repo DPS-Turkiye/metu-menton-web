@@ -1,5 +1,10 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
+import type {
+  ButtonHTMLAttributes,
+  ComponentProps,
+  ReactNode,
+  Ref,
+} from "react";
 
 export enum ButtonVariant {
   /** The one main action of a screen; red in the ODTÜ theme, ink elsewhere. */
@@ -59,6 +64,8 @@ type NativeButtonProps = ButtonLook &
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof ButtonLook | "type"> & {
     href?: undefined;
     type?: "button" | "submit" | undefined;
+    /** For moving focus back to the button (React 19 passes `ref` as a prop). */
+    ref?: Ref<HTMLButtonElement> | undefined;
   };
 
 /** A link: every `<a>` attribute passes through. `disabled` renders it as a disabled button instead. */
