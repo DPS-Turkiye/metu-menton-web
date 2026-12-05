@@ -148,6 +148,22 @@ describe("parseSessionRecording", () => {
     });
   });
 
+  it("never gives two lines the same id", () => {
+    const parsed = parseSessionRecording({
+      ...share,
+      transcript: [
+        { id: "line-1", speaker: "Ada", text: "Bir", at: "" },
+        { speaker: "Ada", text: "İki", at: "" },
+      ],
+      report: null,
+    });
+
+    expect(parsed.transcript?.map((line) => line.id)).toEqual([
+      "line-1",
+      "line-1-1",
+    ]);
+  });
+
   it("leaves an absent transcript or report absent, and drops one that isn't the right shape", () => {
     expect(
       parseSessionRecording({ ...share, transcript: null, report: null }),

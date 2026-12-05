@@ -67,8 +67,10 @@ const transcriptSchema = z
     return lines.flatMap((line, position): TranscriptLine[] => {
       if (!line?.text.trim()) return [];
       // Each line is a list key, so a missing or repeated id gets one of its own.
-      const id =
-        line.id && !seen.has(line.id) ? line.id : `line-${String(position)}`;
+      let id = line.id;
+      for (let extra = 0; !id || seen.has(id); extra += 1) {
+        id = `line-${String(position)}${extra ? `-${String(extra)}` : ""}`;
+      }
       seen.add(id);
       return [{ ...line, id }];
     });
