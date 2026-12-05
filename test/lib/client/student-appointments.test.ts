@@ -3,9 +3,11 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { AppointmentKind } from "@/interfaces/appointment";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
+  deleteSessionRecording,
   getSessionRecording,
   getStudentAppointments,
   setSessionRecordingConsent,
+  stopSessionRecording,
 } from "@/lib/client/student-appointments";
 import { getStudentHome } from "@/lib/client/student-home";
 import { getStudentOfficeHoursAppointments } from "@/lib/client/student-office-hours";
@@ -101,6 +103,10 @@ it("sends the caller's recording consent for one session", async () => {
     reportReady: false,
     missed: false,
     expired: false,
+    stoppable: false,
+    stopped: false,
+    deletable: false,
+    deleted: false,
   };
   vi.mocked(backendHttp.put).mockResolvedValue({
     status: 200,
@@ -113,6 +119,21 @@ it("sends the caller's recording consent for one session", async () => {
   expect(backendHttp.put).toHaveBeenCalledWith(
     "/api/peer-mentoring/appointments/meeting-1/recording-consent",
     { consent: true },
+  );
+});
+
+it("stops the recording bot and deletes the recording of one session", async () => {
+  vi.mocked(backendHttp.post).mockResolvedValue({ status: 200, data: {} });
+  vi.mocked(backendHttp.delete).mockResolvedValue({ status: 200, data: {} });
+
+  await stopSessionRecording("meeting 1");
+  await deleteSessionRecording("meeting 1");
+
+  expect(backendHttp.post).toHaveBeenCalledWith(
+    "/api/peer-mentoring/appointments/meeting%201/recording/stop",
+  );
+  expect(backendHttp.delete).toHaveBeenCalledWith(
+    "/api/peer-mentoring/appointments/meeting%201/recording",
   );
 });
 

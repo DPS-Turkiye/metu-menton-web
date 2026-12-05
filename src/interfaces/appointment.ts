@@ -59,6 +59,14 @@ export type AppointmentRecording = {
   missed: boolean;
   /** The retention period is over, so anything recorded has been deleted. */
   expired: boolean;
+  /** The bot is in the room, and either person may send it out. */
+  stoppable: boolean;
+  /** One of the two stopped the bot; what it heard until then is kept. */
+  stopped: boolean;
+  /** Either person may delete the recording. */
+  deletable: boolean;
+  /** One of the two deleted the recording, so nothing of it is shown. */
+  deleted: boolean;
 };
 
 export type Appointment = AppointmentTime & {

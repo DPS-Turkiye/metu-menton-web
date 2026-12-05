@@ -78,6 +78,10 @@ it("knows when a transcript or report is stored", () => {
     reportReady: false,
     missed: false,
     expired: false,
+    stoppable: false,
+    stopped: false,
+    deletable: false,
+    deleted: false,
   };
   expect(hasSessionRecording(peerAppointment())).toBe(false);
   expect(hasSessionRecording(peerAppointment({ recording }))).toBe(false);

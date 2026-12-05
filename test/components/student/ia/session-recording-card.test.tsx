@@ -4,12 +4,18 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import { SessionRecordingCard } from "@/components/student/ia/session-recording-card";
 import type { AppointmentRecording } from "@/interfaces/appointment";
-import { setSessionRecordingConsent } from "@/lib/client/student-appointments";
+import {
+  deleteSessionRecording,
+  setSessionRecordingConsent,
+  stopSessionRecording,
+} from "@/lib/client/student-appointments";
 import { peerAppointment } from "@test/fixtures/student-appointments";
 import { renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/student-appointments", () => ({
   setSessionRecordingConsent: vi.fn(),
+  stopSessionRecording: vi.fn(),
+  deleteSessionRecording: vi.fn(),
 }));
 
 const OPEN: AppointmentRecording = {
@@ -22,9 +28,15 @@ const OPEN: AppointmentRecording = {
   reportReady: false,
   missed: false,
   expired: false,
+  stoppable: false,
+  stopped: false,
+  deletable: false,
+  deleted: false,
 };
 
 beforeEach(() => {
+  vi.mocked(stopSessionRecording).mockReset();
+  vi.mocked(deleteSessionRecording).mockReset();
   vi.mocked(setSessionRecordingConsent)
     .mockReset()
     .mockResolvedValue({ ...OPEN, mine: true });
@@ -107,6 +119,10 @@ it("once consent is fixed, says whether it is recorded and opens a stored record
     reportReady: true,
     missed: false,
     expired: false,
+    stoppable: false,
+    stopped: false,
+    deletable: false,
+    deleted: false,
   });
 
   expect(screen.queryByRole("switch")).not.toBeInTheDocument();
@@ -174,10 +190,78 @@ it("after the retention period says the recording was deleted, not missed", () =
     theirs: true,
     missed: false,
     expired: true,
+    stoppable: false,
+    stopped: false,
+    deletable: false,
+    deleted: false,
   });
 
   expect(
     screen.getByText(/saklama süresi \(90 gün\) dolduğu için silindi/),
   ).toBeInTheDocument();
   expect(screen.queryByText(/katılamadı/)).not.toBeInTheDocument();
+});
+
+const LIVE: AppointmentRecording = {
+  ...OPEN,
+  changeable: false,
+  mine: true,
+  theirs: true,
+  stoppable: true,
+  deletable: true,
+};
+
+it("either person stops the bot during the session", async () => {
+  const user = userEvent.setup();
+  vi.mocked(stopSessionRecording).mockResolvedValue({ ...LIVE, stopped: true });
+  show(LIVE);
+
+  await user.click(screen.getByRole("button", { name: "Kaydı durdur" }));
+
+  await waitFor(() =>
+    expect(stopSessionRecording).toHaveBeenCalledWith("meeting-1"),
+  );
+});
+
+it("deletes the recording only after asking once more", async () => {
+  const user = userEvent.setup();
+  vi.mocked(deleteSessionRecording).mockResolvedValue({
+    ...LIVE,
+    deleted: true,
+  });
+  show({ ...LIVE, stoppable: false });
+
+  await user.click(screen.getByRole("button", { name: "Kaydı sil" }));
+  expect(deleteSessionRecording).not.toHaveBeenCalled();
+  expect(screen.getByText(/ikiniz için de silinecek/)).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Vazgeç" }));
+  expect(
+    screen.queryByText(/ikiniz için de silinecek/),
+  ).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "Kaydı sil" }));
+  await user.click(screen.getByRole("button", { name: "Evet, sil" }));
+
+  await waitFor(() =>
+    expect(deleteSessionRecording).toHaveBeenCalledWith("meeting-1"),
+  );
+});
+
+it("shows the other person that the recording was stopped or deleted, without its contents", () => {
+  show({ ...LIVE, stoppable: false, stopped: true, deletable: false });
+  expect(screen.getByText(/görüşme sırasında durduruldu/)).toBeInTheDocument();
+});
+
+it("a deleted recording says so and offers nothing to open", () => {
+  show({
+    ...LIVE,
+    stoppable: false,
+    deletable: false,
+    deleted: true,
+    transcriptReady: false,
+  });
+
+  expect(screen.getByText("Bu görüşmenin kaydı silindi.")).toBeInTheDocument();
+  expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });

@@ -633,6 +633,10 @@ describe("StudentAppointmentsView", () => {
           reportReady: false,
           missed: false,
           expired: false,
+          stoppable: false,
+          stopped: false,
+          deletable: false,
+          deleted: false,
         },
       }),
     ]);

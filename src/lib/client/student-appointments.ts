@@ -37,6 +37,28 @@ export async function setSessionRecordingConsent(
 }
 
 /** A recorded peer session's transcript and AI meeting report; only its two people may read them. */
+/** Sends the recording bot out of the session at once; what it heard until then is kept. */
+export async function stopSessionRecording(
+  meetingId: string,
+): Promise<AppointmentRecording> {
+  return requireSuccess(
+    await backendHttp.post<AppointmentRecording>(
+      `/api/peer-mentoring/appointments/${encodeURIComponent(meetingId)}/recording/stop`,
+    ),
+  );
+}
+
+/** Deletes the session's recording for both people. */
+export async function deleteSessionRecording(
+  meetingId: string,
+): Promise<AppointmentRecording> {
+  return requireSuccess(
+    await backendHttp.delete<AppointmentRecording>(
+      `/api/peer-mentoring/appointments/${encodeURIComponent(meetingId)}/recording`,
+    ),
+  );
+}
+
 export async function getSessionRecording(meetingId: string) {
   return parseSessionRecording(
     await resolveAssistantShare(

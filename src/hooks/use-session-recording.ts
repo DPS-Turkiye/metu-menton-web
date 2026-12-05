@@ -8,8 +8,10 @@ import { STUDENT_APPOINTMENTS_QUERY_KEY } from "@/hooks/use-student-appointments
 import type { Appointment } from "@/interfaces/appointment";
 import { updateMeeting } from "@/lib/client/meetings";
 import {
+  deleteSessionRecording,
   getSessionRecording,
   setSessionRecordingConsent,
+  stopSessionRecording,
 } from "@/lib/client/student-appointments";
 import { isGoogleMeetLink } from "@/lib/session-recording";
 import { errorMessage } from "@/lib/utils";
@@ -38,6 +40,58 @@ export function useSessionRecordingConsent(meetingId: string) {
       });
     },
     isSaving: consent.isPending,
+    error,
+  };
+}
+
+/** Stopping the bot during the session and deleting the recording; deleting asks once more first. */
+export function useSessionRecordingActions(meetingId: string) {
+  const t = useTranslations("iaStudent.appointments.recording");
+  const queryClient = useQueryClient();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: STUDENT_APPOINTMENTS_QUERY_KEY,
+      }),
+      queryClient.invalidateQueries({
+        queryKey: [...SESSION_RECORDING_QUERY_KEY, meetingId],
+      }),
+    ]);
+  const stop = useMutation({
+    mutationFn: () => stopSessionRecording(meetingId),
+    onSuccess: refresh,
+  });
+  const remove = useMutation({
+    mutationFn: () => deleteSessionRecording(meetingId),
+    onSuccess: refresh,
+  });
+  const busy = stop.isPending || remove.isPending;
+  return {
+    stop: () => {
+      if (busy) return;
+      setError(null);
+      stop.mutate(undefined, {
+        onError: (failure) => setError(errorMessage(failure, t("stopFailed"))),
+      });
+    },
+    askToDelete: () => {
+      setError(null);
+      setConfirmingDelete(true);
+    },
+    cancelDelete: () => setConfirmingDelete(false),
+    confirmDelete: () => {
+      if (busy) return;
+      setError(null);
+      remove.mutate(undefined, {
+        onSuccess: () => setConfirmingDelete(false),
+        onError: (failure) =>
+          setError(errorMessage(failure, t("deleteFailed"))),
+      });
+    },
+    confirmingDelete,
+    busy,
     error,
   };
 }

@@ -5,7 +5,10 @@ import { useTranslations } from "next-intl";
 
 import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
 import { Toggle } from "@/components/ia/toggle";
-import { useSessionRecordingConsent } from "@/hooks/use-session-recording";
+import {
+  useSessionRecordingActions,
+  useSessionRecordingConsent,
+} from "@/hooks/use-session-recording";
 import type {
   Appointment,
   AppointmentRecording,
@@ -28,6 +31,7 @@ export function SessionRecordingCard({
 }) {
   const t = useTranslations("iaStudent.appointments.recording");
   const consent = useSessionRecordingConsent(appointment.id);
+  const actions = useSessionRecordingActions(appointment.id);
   const name = appointment.counterpart.fullName;
   const both = recording.mine && recording.theirs;
   const canAgree = recording.withinHours && !recording.sharedRoom;
@@ -65,15 +69,69 @@ export function SessionRecordingCard({
         </>
       ) : (
         <p className="type-body-sm text-text-secondary">
-          {recording.expired
-            ? t("expired")
-            : recording.missed
-              ? t("missed")
-              : both
-                ? t("recorded")
-                : t("notRecorded")}
+          {recording.deleted
+            ? t("deleted")
+            : recording.expired
+              ? t("expired")
+              : recording.stopped
+                ? t("stopped")
+                : recording.missed
+                  ? t("missed")
+                  : both
+                    ? t("recorded")
+                    : t("notRecorded")}
         </p>
       )}
+      {recording.stoppable ? (
+        <Button
+          variant={ButtonVariant.Secondary}
+          size={ButtonSize.Small}
+          className="w-fit"
+          disabled={actions.busy}
+          onClick={actions.stop}
+        >
+          {t("stop")}
+        </Button>
+      ) : null}
+      {recording.deletable && !actions.confirmingDelete ? (
+        <Button
+          variant={ButtonVariant.Ghost}
+          size={ButtonSize.Small}
+          className="w-fit"
+          onClick={actions.askToDelete}
+        >
+          {t("delete")}
+        </Button>
+      ) : null}
+      {recording.deletable && actions.confirmingDelete ? (
+        <div className="flex flex-col gap-2">
+          <p className="type-body-sm text-text-secondary">
+            {t("deleteConfirm")}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant={ButtonVariant.Primary}
+              size={ButtonSize.Small}
+              disabled={actions.busy}
+              onClick={actions.confirmDelete}
+            >
+              {t("deleteYes")}
+            </Button>
+            <Button
+              variant={ButtonVariant.Ghost}
+              size={ButtonSize.Small}
+              onClick={actions.cancelDelete}
+            >
+              {t("deleteNo")}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+      {actions.error ? (
+        <p role="alert" className="type-body-sm text-status-error-text">
+          {actions.error}
+        </p>
+      ) : null}
       {consent.error ? (
         <p role="alert" className="type-body-sm text-status-error-text">
           {consent.error}
