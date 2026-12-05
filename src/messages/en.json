@@ -8021,9 +8021,16 @@
     },
     "changesSent": "Your changes are sent.",
     "profileCard": {
-      "title": "My İŞKUR form",
-      "body": "You can edit your form until your coordinator places you in a team.",
-      "action": "View my form"
+      "form": {
+        "title": "My İŞKUR form",
+        "body": "You can edit your form until your coordinator places you in a team.",
+        "action": "View my form"
+      },
+      "hours": {
+        "title": "My work hours",
+        "body": "If your İŞKUR hours change, update your work hours here; the weekly total stays the same.",
+        "action": "Change my hours"
+      }
     },
     "badgeCard": {
       "status": "Badge pending",
@@ -8593,5 +8600,34 @@
     "title": "This mentor's profile isn't open to you",
     "body": "This mentor isn't in any of your programs, or their profile isn't published yet.",
     "back": "Back to the Mentor Pool"
+  },
+  "iskurHours": {
+    "title": "My work hours",
+    "intro": "When your İŞKUR working hours change, update your Hocam hours here too.",
+    "loading": "Loading your hours…",
+    "loadFailed": "Your hours could not be loaded.",
+    "retry": "Try again",
+    "notPlaced": "You are not placed in a team yet; you can change your hours in your placement form.",
+    "openForm": "Open my form",
+    "scheduleTitle": "Spread your hours over calendar days",
+    "scheduleIntro": "Your weekly duty time is {days} day equivalents ({hours} h). You can change the days and times; the total must stay the same.",
+    "totalOk": "Total {done} / {target} h ✓",
+    "totalOff": "Total {done} / {target} h: you can save once the total matches.",
+    "notice": "When you save, your coordinator is told your previous and new hours.",
+    "save": "Save my hours",
+    "saving": "Saving…",
+    "reset": "Cancel",
+    "saved": "Your hours are updated; your coordinator has been told.",
+    "saveFailed": "Your hours could not be saved.",
+    "dayCount": {
+      "title": "Days a week",
+      "current": "You work {days} day equivalents a week now.",
+      "intro": "The number of days changes your mentoring time and your İŞKUR terms, so your coordinator decides. Pick the number you want and we pass it on.",
+      "pick": "Days you want",
+      "send": "Send to my coordinator",
+      "sending": "Sending…",
+      "sent": "Your request was sent to your coordinator.",
+      "failed": "Your request could not be sent."
+    }
   }
 }

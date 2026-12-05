@@ -15,7 +15,7 @@ import type {
   IskurSkillLevel,
   IskurTeamRolePreference,
 } from "@/interfaces/iskur-onboarding";
-import { WEEKDAY_ORDER, type Weekday } from "@/interfaces/mentor";
+import type { Weekday } from "@/interfaces/mentor";
 import { ToastTone } from "@/interfaces/toast";
 import { ClientApiError } from "@/lib/client/api";
 import {
@@ -27,11 +27,11 @@ import {
 } from "@/lib/client/iskur-onboarding";
 import {
   askedSkillGroups,
+  canAddRange,
   dayMinutes,
   hasOverlap,
   ISKUR_FORM_STEPS,
   ISKUR_ONBOARDING_LATER_COOKIE,
-  ISKUR_RANGES_PER_DAY_MAX,
   ISKUR_TEAM_ROLES_MAX,
   iskurDocumentProblem,
   leadershipEligibility,
@@ -45,8 +45,14 @@ import {
   scheduleMinutes,
   stepComplete,
   targetMinutes,
+  unscheduledDays,
+  withDay,
+  withEmptyRange,
+  withoutDay,
+  withoutRange,
+  withRangeChange,
 } from "@/lib/iskur-onboarding";
-import { withKey, withKeys } from "@/lib/keyed-list";
+import { withKeys } from "@/lib/keyed-list";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 import {
@@ -57,8 +63,6 @@ import {
 
 export const iskurOnboardingQueryKey = ["iskur-onboarding"] as const;
 
-/** A new day starts as one full work day; the intern splits or trims it. */
-const NEW_DAY_RANGE = { start: "09:00", end: "16:30" } as const;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
 
@@ -288,51 +292,31 @@ export function useIskurOnboarding() {
     scheduleMatches: scheduleMatches(form?.weeklyDays ?? null, rows),
     scheduleOverlaps: hasOverlap(rows),
     scheduledDays: scheduledDays(rows),
-    unscheduledDays: WEEKDAY_ORDER.filter(
-      (day) => !rows.some((row) => row.day === day),
-    ),
+    unscheduledDays: unscheduledDays(rows),
     dayMinutes: (day: Weekday) => dayMinutes(rows, day),
     rangeMinutesOf: rangeMinutes,
     rowsOf: (day: Weekday) => rows.filter((row) => row.day === day),
-    canAddRange: (day: Weekday) =>
-      rows.filter((row) => row.day === day).length < ISKUR_RANGES_PER_DAY_MAX,
+    canAddRange: (day: Weekday) => canAddRange(rows, day),
     setWeeklyDays: (weeklyDays: number) =>
       editForm((current) => ({ ...current, weeklyDays })),
     addDay: (day: Weekday) =>
-      edit((current) =>
-        current.rows.some((row) => row.day === day)
-          ? current
-          : {
-              ...current,
-              rows: [...current.rows, withKey({ day, ...NEW_DAY_RANGE })],
-            },
-      ),
+      edit((current) => ({ ...current, rows: withDay(current.rows, day) })),
     removeDay: (day: Weekday) =>
+      edit((current) => ({ ...current, rows: withoutDay(current.rows, day) })),
+    addRange: (day: Weekday) =>
       edit((current) => ({
         ...current,
-        rows: current.rows.filter((row) => row.day !== day),
+        rows: withEmptyRange(current.rows, day),
       })),
-    addRange: (day: Weekday) =>
-      edit((current) =>
-        current.rows.filter((row) => row.day === day).length >=
-        ISKUR_RANGES_PER_DAY_MAX
-          ? current
-          : {
-              ...current,
-              rows: [...current.rows, withKey({ day, start: "", end: "" })],
-            },
-      ),
     updateRange: (key: string, patch: { start?: string; end?: string }) =>
       edit((current) => ({
         ...current,
-        rows: current.rows.map((row) =>
-          row.key === key ? { ...row, ...patch } : row,
-        ),
+        rows: withRangeChange(current.rows, key, patch),
       })),
     removeRange: (key: string) =>
       edit((current) => ({
         ...current,
-        rows: current.rows.filter((row) => row.key !== key),
+        rows: withoutRange(current.rows, key),
       })),
     remainingDays: remainingIskurDays(
       form?.priorIskurDays ?? null,
