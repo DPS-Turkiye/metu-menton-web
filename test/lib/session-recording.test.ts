@@ -71,11 +71,13 @@ it("knows when a transcript or report is stored", () => {
   const recording = {
     changeable: false,
     withinHours: true,
+    sharedRoom: false,
     mine: true,
     theirs: true,
     transcriptReady: false,
     reportReady: false,
     missed: false,
+    expired: false,
   };
   expect(hasSessionRecording(peerAppointment())).toBe(false);
   expect(hasSessionRecording(peerAppointment({ recording }))).toBe(false);

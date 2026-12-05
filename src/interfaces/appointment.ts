@@ -49,12 +49,16 @@ export type AppointmentRecording = {
   changeable: boolean;
   /** The session falls inside the recording bot's hours, so it can be recorded at all. */
   withinHours: boolean;
+  /** Another meeting near its time uses the same Meet link, so it can't be recorded until it has its own. */
+  sharedRoom: boolean;
   mine: boolean;
   theirs: boolean;
   transcriptReady: boolean;
   reportReady: boolean;
   /** Both agreed, the session is over and no transcript came: the bot couldn't join or record it. */
   missed: boolean;
+  /** The retention period is over, so anything recorded has been deleted. */
+  expired: boolean;
 };
 
 export type Appointment = AppointmentTime & {

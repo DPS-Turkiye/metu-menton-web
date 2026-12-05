@@ -30,14 +30,15 @@ export function SessionRecordingCard({
   const consent = useSessionRecordingConsent(appointment.id);
   const name = appointment.counterpart.fullName;
   const both = recording.mine && recording.theirs;
+  const canAgree = recording.withinHours && !recording.sharedRoom;
   return (
     <div className="flex flex-col gap-3 rounded-xl bg-background-subtle px-3.5 py-3">
       <p className="type-label text-text-primary">{t("title")}</p>
       {recording.changeable ? (
         <>
           <p className="type-body-sm text-text-secondary">{t("consent")}</p>
-          {/* Outside the bot's hours nothing can be agreed to, but a consent given earlier can still be taken back. */}
-          {recording.withinHours || recording.mine ? (
+          {/* Where nothing can be agreed to, a consent given earlier can still be taken back. */}
+          {canAgree || recording.mine ? (
             <Toggle
               label={t("toggle")}
               checked={recording.mine}
@@ -47,12 +48,15 @@ export function SessionRecordingCard({
           {recording.withinHours ? null : (
             <p className="type-body-sm text-text-muted">{t("outsideHours")}</p>
           )}
+          {recording.sharedRoom ? (
+            <p className="type-body-sm text-text-muted">{t("sharedRoom")}</p>
+          ) : null}
           <p className="type-body-sm text-text-secondary">
             {recording.theirs
               ? t("theirsYes", { name })
               : t("theirsNo", { name })}
           </p>
-          {both && recording.withinHours ? (
+          {both && canAgree ? (
             <p className="type-body-sm text-text-primary">{t("both")}</p>
           ) : null}
           {appointment.onlineUrl ? null : (
@@ -61,11 +65,13 @@ export function SessionRecordingCard({
         </>
       ) : (
         <p className="type-body-sm text-text-secondary">
-          {recording.missed
-            ? t("missed")
-            : both
-              ? t("recorded")
-              : t("notRecorded")}
+          {recording.expired
+            ? t("expired")
+            : recording.missed
+              ? t("missed")
+              : both
+                ? t("recorded")
+                : t("notRecorded")}
         </p>
       )}
       {consent.error ? (

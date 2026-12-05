@@ -164,9 +164,11 @@
       "both": "You have both agreed: the recording bot joins as the session starts.",
       "needsLink": "The recording bot can only join the session's Google Meet link; it joins once a link is added.",
       "outsideHours": "The recording bot doesn't run at this session's time, so this session can't be recorded.",
+      "sharedRoom": "This Google Meet link is also used by another meeting close to this one. So that other meetings don't end up in the recording, this session needs a link of its own.",
       "recorded": "This session is being recorded.",
       "notRecorded": "This session isn't recorded.",
       "missed": "The recording bot couldn't join this session, so it wasn't recorded.",
+      "expired": "This session's recording was deleted because its retention period (90 days) is over.",
       "view": "See the transcript and report",
       "failed": "Your consent couldn't be saved. Try again.",
       "screen": {

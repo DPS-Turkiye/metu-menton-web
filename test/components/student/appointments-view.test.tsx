@@ -626,11 +626,13 @@ describe("StudentAppointmentsView", () => {
         recording: {
           changeable: true,
           withinHours: true,
+          sharedRoom: false,
           mine: false,
           theirs: true,
           transcriptReady: false,
           reportReady: false,
           missed: false,
+          expired: false,
         },
       }),
     ]);

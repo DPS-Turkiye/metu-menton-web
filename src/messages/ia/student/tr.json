@@ -164,9 +164,11 @@
       "both": "İkiniz de onay verdiniz: kayıt botu görüşme başlarken katılacak.",
       "needsLink": "Kayıt botu yalnızca görüşmenin Google Meet bağlantısına katılabilir; bağlantı eklenince katılır.",
       "outsideHours": "Kayıt botu bu görüşmenin saatinde çalışmıyor, bu yüzden bu görüşme kaydedilemez.",
+      "sharedRoom": "Bu Google Meet bağlantısı yakın saatteki başka bir görüşmede de kullanılıyor. Başka görüşmeler kayda girmesin diye bu görüşme için ayrı bir bağlantı gerekiyor.",
       "recorded": "Bu görüşme kaydediliyor.",
       "notRecorded": "Bu görüşme kaydedilmiyor.",
       "missed": "Kayıt botu bu görüşmeye katılamadı; görüşme kaydedilmedi.",
+      "expired": "Bu görüşmenin kaydı, saklama süresi (90 gün) dolduğu için silindi.",
       "view": "Dökümü ve raporu gör",
       "failed": "Onayın kaydedilemedi. Tekrar dene.",
       "screen": {

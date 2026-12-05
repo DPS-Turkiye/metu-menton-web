@@ -15,11 +15,13 @@ vi.mock("@/lib/client/student-appointments", () => ({
 const OPEN: AppointmentRecording = {
   changeable: true,
   withinHours: true,
+  sharedRoom: false,
   mine: false,
   theirs: false,
   transcriptReady: false,
   reportReady: false,
   missed: false,
+  expired: false,
 };
 
 beforeEach(() => {
@@ -98,11 +100,13 @@ it("once consent is fixed, says whether it is recorded and opens a stored record
   show({
     changeable: false,
     withinHours: true,
+    sharedRoom: false,
     mine: true,
     theirs: true,
     transcriptReady: true,
     reportReady: true,
     missed: false,
+    expired: false,
   });
 
   expect(screen.queryByRole("switch")).not.toBeInTheDocument();
@@ -151,4 +155,29 @@ it("says when the bot couldn't join a session both agreed to record", () => {
   expect(
     screen.queryByText("Bu görüşme kaydediliyor."),
   ).not.toBeInTheDocument();
+});
+
+it("a session whose Meet link another meeting nearby uses offers no consent and says why", () => {
+  show({ ...OPEN, sharedRoom: true });
+
+  expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+  expect(
+    screen.getByText(/başka bir görüşmede de kullanılıyor/),
+  ).toBeInTheDocument();
+});
+
+it("after the retention period says the recording was deleted, not missed", () => {
+  show({
+    ...OPEN,
+    changeable: false,
+    mine: true,
+    theirs: true,
+    missed: false,
+    expired: true,
+  });
+
+  expect(
+    screen.getByText(/saklama süresi \(90 gün\) dolduğu için silindi/),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/katılamadı/)).not.toBeInTheDocument();
 });
