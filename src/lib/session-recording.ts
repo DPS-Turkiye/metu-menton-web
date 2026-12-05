@@ -1,15 +1,19 @@
+import { z } from "zod";
+
 import {
   AppointmentKind,
   AppointmentSide,
   AppointmentStatus,
   type Appointment,
 } from "@/interfaces/appointment";
+import type { MeetingAssistantShare } from "@/interfaces/meeting-note";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
+import type { ReceivedMeetingReport, TranscriptLine } from "@/types/assistant";
 
 const MEET_LINK =
-  /^(?:https:\/\/)?meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}(?:[/?#].*)?$/i;
+  /^(?:(?:https:\/\/)?meet\.google\.com\/)?[a-z]{3}-[a-z]{4}-[a-z]{3}\/?(?:[?#].*)?$/i;
 
-/** A Google Meet link, the only kind the recording bot can join; the backend checks it too. */
+/** A Google Meet link or bare code, the only kind the recording bot can join; the backend checks it too. */
 export function isGoogleMeetLink(value: string) {
   return MEET_LINK.test(value.trim());
 }
@@ -35,4 +39,87 @@ export function hasSessionRecording(appointment: Appointment) {
   const recording = appointment.recording;
   if (!recording) return false;
   return recording.transcriptReady || recording.reportReady;
+}
+
+const text = z.string().catch("");
+const optionalText = z.string().nullable().catch(null);
+const textList = z
+  .array(z.unknown())
+  .transform((items) =>
+    items.filter(
+      (item): item is string =>
+        typeof item === "string" && item.trim().length > 0,
+    ),
+  )
+  .nullable()
+  .catch(null);
+
+const transcriptSchema = z
+  .array(
+    z
+      .object({ id: text, speaker: text, text, at: text })
+      .nullable()
+      .catch(null),
+  )
+  .catch([])
+  .transform((lines) => {
+    const seen = new Set<string>();
+    return lines.flatMap((line, position): TranscriptLine[] => {
+      if (!line?.text.trim()) return [];
+      // Each line is a list key, so a missing or repeated id gets one of its own.
+      const id =
+        line.id && !seen.has(line.id) ? line.id : `line-${String(position)}`;
+      seen.add(id);
+      return [{ ...line, id }];
+    });
+  });
+
+const reportSchema = z
+  .object({
+    title: text,
+    meetingDate: optionalText,
+    topic: optionalText,
+    summary: text,
+    topicsDiscussed: textList,
+    decisions: textList,
+    actionItems: z
+      .array(
+        z
+          .object({ task: text, owner: optionalText, due: optionalText })
+          .nullable()
+          .catch(null),
+      )
+      .transform((items) =>
+        items.flatMap((item) => (item?.task.trim() ? [item] : [])),
+      )
+      .nullable()
+      .catch(null),
+    risksOrBlockers: textList,
+    nextSteps: textList,
+    model: text,
+  })
+  .nullable()
+  .catch(null);
+
+/**
+ * The stored transcript and report as the screen can show them. They come from storage or an AI provider, so a
+ * missing or mistyped field becomes empty instead of breaking the page.
+ */
+export function parseSessionRecording(
+  share: Omit<MeetingAssistantShare, "transcript" | "report"> & {
+    transcript: unknown;
+    report: unknown;
+  },
+): Omit<MeetingAssistantShare, "transcript" | "report"> & {
+  transcript: TranscriptLine[] | null;
+  report: ReceivedMeetingReport | null;
+} {
+  return {
+    ...share,
+    transcript:
+      share.transcript == null
+        ? null
+        : transcriptSchema.parse(share.transcript),
+    report: share.report == null ? null : reportSchema.parse(share.report),
+  };
 }

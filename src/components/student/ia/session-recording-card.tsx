@@ -36,18 +36,23 @@ export function SessionRecordingCard({
       {recording.changeable ? (
         <>
           <p className="type-body-sm text-text-secondary">{t("consent")}</p>
-          <Toggle
-            label={t("toggle")}
-            checked={recording.mine}
-            disabled={consent.isSaving}
-            onChange={consent.setConsent}
-          />
+          {/* Outside the bot's hours nothing can be agreed to, but a consent given earlier can still be taken back. */}
+          {recording.withinHours || recording.mine ? (
+            <Toggle
+              label={t("toggle")}
+              checked={recording.mine}
+              onChange={consent.setConsent}
+            />
+          ) : null}
+          {recording.withinHours ? null : (
+            <p className="type-body-sm text-text-muted">{t("outsideHours")}</p>
+          )}
           <p className="type-body-sm text-text-secondary">
             {recording.theirs
               ? t("theirsYes", { name })
               : t("theirsNo", { name })}
           </p>
-          {both ? (
+          {both && recording.withinHours ? (
             <p className="type-body-sm text-text-primary">{t("both")}</p>
           ) : null}
           {appointment.onlineUrl ? null : (
@@ -56,7 +61,11 @@ export function SessionRecordingCard({
         </>
       ) : (
         <p className="type-body-sm text-text-secondary">
-          {both ? t("recorded") : t("notRecorded")}
+          {recording.missed
+            ? t("missed")
+            : both
+              ? t("recorded")
+              : t("notRecorded")}
         </p>
       )}
       {consent.error ? (

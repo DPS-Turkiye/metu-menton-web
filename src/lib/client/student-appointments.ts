@@ -7,6 +7,7 @@ import { requireSuccess } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
 import { resolveAssistantShare } from "@/lib/client/meeting-notes";
 import { getStudentOfficeHoursAppointments } from "@/lib/client/student-office-hours";
+import { parseSessionRecording } from "@/lib/session-recording";
 
 /**
  * The peer-mentoring sessions booked on the student's requests, as mentee and as mentor, plus the Office Hours
@@ -37,10 +38,12 @@ export async function setSessionRecordingConsent(
 
 /** A recorded peer session's transcript and AI meeting report; only its two people may read them. */
 export async function getSessionRecording(meetingId: string) {
-  return resolveAssistantShare(
-    requireSuccess(
-      await backendHttp.get<MeetingAssistantShare>(
-        `/api/peer-mentoring/appointments/${encodeURIComponent(meetingId)}/recording`,
+  return parseSessionRecording(
+    await resolveAssistantShare(
+      requireSuccess(
+        await backendHttp.get<MeetingAssistantShare>(
+          `/api/peer-mentoring/appointments/${encodeURIComponent(meetingId)}/recording`,
+        ),
       ),
     ),
   );

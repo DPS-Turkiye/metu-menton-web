@@ -6,6 +6,7 @@ import {
   canSetSessionLink,
   hasSessionRecording,
   isGoogleMeetLink,
+  parseSessionRecording,
   sessionRecordingHref,
 } from "@/lib/session-recording";
 import { peerAppointment } from "@test/fixtures/student-appointments";
@@ -17,6 +18,8 @@ describe("isGoogleMeetLink", () => {
     "https://meet.google.com/abc-defg-hij",
     " meet.google.com/abc-defg-hij ",
     "https://meet.google.com/abc-defg-hij?authuser=0",
+    "https://meet.google.com/abc-defg-hij/",
+    "abc-defg-hij",
   ])("takes %s", (link) => {
     expect(isGoogleMeetLink(link)).toBe(true);
   });
@@ -26,6 +29,7 @@ describe("isGoogleMeetLink", () => {
     "https://meet.google.com/abc",
     "https://meet.google.com.evil.test/abc-defg-hij",
     "http://meet.google.com/abc-defg-hij",
+    "https://meet.google.com/abc-defg-hij/extra",
     "",
   ])("refuses %s", (link) => {
     expect(isGoogleMeetLink(link)).toBe(false);
@@ -66,10 +70,12 @@ describe("canSetSessionLink", () => {
 it("knows when a transcript or report is stored", () => {
   const recording = {
     changeable: false,
+    withinHours: true,
     mine: true,
     theirs: true,
     transcriptReady: false,
     reportReady: false,
+    missed: false,
   };
   expect(hasSessionRecording(peerAppointment())).toBe(false);
   expect(hasSessionRecording(peerAppointment({ recording }))).toBe(false);
@@ -78,4 +84,76 @@ it("knows when a transcript or report is stored", () => {
       peerAppointment({ recording: { ...recording, reportReady: true } }),
     ),
   ).toBe(true);
+});
+
+describe("parseSessionRecording", () => {
+  const share = {
+    meetingId: "meeting-1",
+    transcriptPublishedAt: null,
+    reportPublishedAt: null,
+  };
+
+  it("keeps a well-formed transcript and report", () => {
+    const parsed = parseSessionRecording({
+      ...share,
+      transcript: [{ id: "a", speaker: "Ada", text: "Merhaba", at: "00:01" }],
+      report: {
+        title: "Görüşme",
+        meetingDate: null,
+        topic: null,
+        summary: "Özet",
+        topicsDiscussed: ["Staj"],
+        decisions: [],
+        actionItems: [{ task: "CV gönder", owner: "Ada", due: null }],
+        risksOrBlockers: null,
+        nextSteps: ["Tekrar buluş"],
+        model: "m",
+      },
+    });
+
+    expect(parsed.transcript).toEqual([
+      { id: "a", speaker: "Ada", text: "Merhaba", at: "00:01" },
+    ]);
+    expect(parsed.report?.summary).toBe("Özet");
+    expect(parsed.report?.actionItems).toEqual([
+      { task: "CV gönder", owner: "Ada", due: null },
+    ]);
+  });
+
+  it("turns mistyped or missing fields into empty ones instead of failing", () => {
+    const parsed = parseSessionRecording({
+      ...share,
+      transcript: [
+        { id: "a", speaker: 3, text: "Bir" },
+        { id: "a", speaker: "Ada", text: "İki", at: "" },
+        { speaker: "Ada", text: "   " },
+        "not a line",
+      ],
+      report: {
+        summary: 42,
+        topicsDiscussed: ["Staj", 7, ""],
+        actionItems: [{ task: "" }, { task: "Ara", owner: 1 }],
+      },
+    });
+
+    expect(parsed.transcript).toEqual([
+      { id: "a", speaker: "", text: "Bir", at: "" },
+      { id: "line-1", speaker: "Ada", text: "İki", at: "" },
+    ]);
+    expect(parsed.report).toMatchObject({
+      summary: "",
+      topicsDiscussed: ["Staj"],
+      decisions: null,
+      actionItems: [{ task: "Ara", owner: null, due: null }],
+    });
+  });
+
+  it("leaves an absent transcript or report absent, and drops one that isn't the right shape", () => {
+    expect(
+      parseSessionRecording({ ...share, transcript: null, report: null }),
+    ).toMatchObject({ transcript: null, report: null });
+    expect(
+      parseSessionRecording({ ...share, transcript: "text", report: [] }),
+    ).toMatchObject({ transcript: [], report: null });
+  });
 });

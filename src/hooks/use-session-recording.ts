@@ -86,5 +86,7 @@ export function useSessionRecording(meetingId: string) {
   return useQuery({
     queryKey: [...SESSION_RECORDING_QUERY_KEY, meetingId],
     queryFn: () => getSessionRecording(meetingId),
+    // A 404 (not the viewer's session) or a deleted recording won't appear on a retry.
+    retry: false,
   });
 }

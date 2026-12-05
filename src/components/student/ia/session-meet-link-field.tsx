@@ -17,6 +17,7 @@ export function SessionMeetLinkField({
   const t = useTranslations("iaStudent.appointments.meetLink");
   const meetLink = useSessionMeetLink(appointment);
   const hintId = `meet-link-hint-${appointment.id}`;
+  const errorId = `meet-link-error-${appointment.id}`;
   return (
     <form
       // The browser's own URL check would refuse a link typed without "https://", which the Meet check accepts.
@@ -35,7 +36,7 @@ export function SessionMeetLinkField({
           className={ISKUR_FIELD_CLASS}
           value={meetLink.link}
           placeholder={t("placeholder")}
-          aria-describedby={hintId}
+          aria-describedby={meetLink.error ? `${hintId} ${errorId}` : hintId}
           aria-invalid={meetLink.error ? true : undefined}
           onChange={(event) => meetLink.setLink(event.target.value)}
         />
@@ -44,7 +45,11 @@ export function SessionMeetLinkField({
         {t("hint")}
       </p>
       {meetLink.error ? (
-        <p role="alert" className="type-body-sm text-status-error-text">
+        <p
+          id={errorId}
+          role="alert"
+          className="type-body-sm text-status-error-text"
+        >
           {meetLink.error}
         </p>
       ) : null}

@@ -522,7 +522,9 @@ function CalendarView({
             <DayList appointments={appointments} />
           ) : appointments.selected ? (
             <AppointmentDetail
+              key={appointments.selected.id}
               appointment={appointments.selected}
+              now={appointments.now}
               actions={actionsFor(
                 appointments.selected,
                 renderActions,
@@ -546,9 +548,11 @@ const SIDE_CARD =
 
 function AppointmentDetail({
   appointment,
+  now,
   actions,
 }: {
   appointment: Appointment;
+  now: Date;
   actions: ReactNode;
 }) {
   const t = useTranslations("iaStudent.appointments.calendar");
@@ -636,8 +640,12 @@ function AppointmentDetail({
         <OnlineLine url={httpUrlOrNull(appointment.onlineUrl)} />
       ) : null}
       {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
-      {canSetSessionLink(appointment, new Date()) ? (
-        <SessionMeetLinkField appointment={appointment} />
+      {canSetSessionLink(appointment, now) ? (
+        // Keyed on the saved link, so the field shows it again after the backend rewrites it in Meet's own form.
+        <SessionMeetLinkField
+          key={`${appointment.id}:${appointment.onlineUrl ?? ""}`}
+          appointment={appointment}
+        />
       ) : null}
       {appointment.recording ? (
         <SessionRecordingCard

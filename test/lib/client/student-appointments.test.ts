@@ -93,10 +93,12 @@ it("asks Ana Sayfa's appointments without Office Hours while it is coming soon",
 it("sends the caller's recording consent for one session", async () => {
   const recording = {
     changeable: true,
+    withinHours: true,
     mine: true,
     theirs: false,
     transcriptReady: false,
     reportReady: false,
+    missed: false,
   };
   vi.mocked(backendHttp.put).mockResolvedValue({
     status: 200,

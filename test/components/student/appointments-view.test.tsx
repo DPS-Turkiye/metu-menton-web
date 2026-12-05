@@ -625,10 +625,12 @@ describe("StudentAppointmentsView", () => {
         onlineUrl: null,
         recording: {
           changeable: true,
+          withinHours: true,
           mine: false,
           theirs: true,
           transcriptReady: false,
           reportReady: false,
+          missed: false,
         },
       }),
     ]);

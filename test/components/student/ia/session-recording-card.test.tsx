@@ -14,10 +14,12 @@ vi.mock("@/lib/client/student-appointments", () => ({
 
 const OPEN: AppointmentRecording = {
   changeable: true,
+  withinHours: true,
   mine: false,
   theirs: false,
   transcriptReady: false,
   reportReady: false,
+  missed: false,
 };
 
 beforeEach(() => {
@@ -40,6 +42,7 @@ it("shows the consent text and sends the viewer's consent when switched on", asy
   show(OPEN);
 
   expect(screen.getByText(/bir kayıt botu katılır/)).toBeInTheDocument();
+  expect(screen.getByText(/dış bir yapay zekâ hizmetine/)).toBeInTheDocument();
   expect(
     screen.getByText("Zeynep Demir henüz onay vermedi."),
   ).toBeInTheDocument();
@@ -94,10 +97,12 @@ it("says the bot needs the session's Meet link while there is none", () => {
 it("once consent is fixed, says whether it is recorded and opens a stored recording", () => {
   show({
     changeable: false,
+    withinHours: true,
     mine: true,
     theirs: true,
     transcriptReady: true,
     reportReady: true,
+    missed: false,
   });
 
   expect(screen.queryByRole("switch")).not.toBeInTheDocument();
@@ -112,4 +117,38 @@ it("a session that won't be recorded says so, without a link", () => {
 
   expect(screen.getByText("Bu görüşme kaydedilmiyor.")).toBeInTheDocument();
   expect(screen.queryByRole("link")).not.toBeInTheDocument();
+});
+
+it("outside the bot's hours offers no consent to give", () => {
+  show({ ...OPEN, withinHours: false });
+
+  expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+  expect(
+    screen.getByText(/Kayıt botu bu görüşmenin saatinde çalışmıyor/),
+  ).toBeInTheDocument();
+});
+
+it("outside the bot's hours a consent given earlier can still be taken back", async () => {
+  const user = userEvent.setup();
+  show({ ...OPEN, withinHours: false, mine: true, theirs: true });
+
+  expect(screen.queryByText(/İkiniz de onay verdiniz/)).not.toBeInTheDocument();
+  await user.click(screen.getByRole("switch"));
+
+  await waitFor(() =>
+    expect(setSessionRecordingConsent).toHaveBeenCalledWith("meeting-1", false),
+  );
+});
+
+it("says when the bot couldn't join a session both agreed to record", () => {
+  show({ ...OPEN, changeable: false, mine: true, theirs: true, missed: true });
+
+  expect(
+    screen.getByText(
+      "Kayıt botu bu görüşmeye katılamadı; görüşme kaydedilmedi.",
+    ),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText("Bu görüşme kaydediliyor."),
+  ).not.toBeInTheDocument();
 });

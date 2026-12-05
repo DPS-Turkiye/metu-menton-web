@@ -50,6 +50,9 @@ it("refuses a link that isn't a Google Meet one before sending it", async () => 
     "Bir Google Meet bağlantısı gir",
   );
   expect(input).toHaveAttribute("aria-invalid", "true");
+  expect(input).toHaveAccessibleDescription(
+    expect.stringContaining("Bir Google Meet bağlantısı gir"),
+  );
   expect(updateMeeting).not.toHaveBeenCalled();
 });
 

@@ -45,11 +45,16 @@ export type AppointmentCounterpart = {
  * (before the start, until the bot joins). The bot is sent only while both `mine` and `theirs` are true.
  */
 export type AppointmentRecording = {
+  /** The viewer may give or take back consent now: before the start, until the bot joins. */
   changeable: boolean;
+  /** The session falls inside the recording bot's hours, so it can be recorded at all. */
+  withinHours: boolean;
   mine: boolean;
   theirs: boolean;
   transcriptReady: boolean;
   reportReady: boolean;
+  /** Both agreed, the session is over and no transcript came: the bot couldn't join or record it. */
+  missed: boolean;
 };
 
 export type Appointment = AppointmentTime & {
