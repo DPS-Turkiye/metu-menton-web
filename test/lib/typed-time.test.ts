@@ -13,6 +13,9 @@ describe("maskTypedTime", () => {
     ["930", "9:30"],
     ["10000", "10:00"],
     ["1a0:3b0", "10:30"],
+    ["2400", "24:00"],
+    ["2500", "25:00"],
+    ["245", "2:45"],
   ])("shows %j as %j", (typed, shown) => {
     expect(maskTypedTime(typed)).toBe(shown);
   });

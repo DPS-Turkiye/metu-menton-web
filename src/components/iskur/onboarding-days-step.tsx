@@ -208,7 +208,7 @@ function DayTable({ wizard }: { wizard: Wizard }) {
                   <TimeField
                     value={row.start}
                     onChange={(start) => wizard.updateRange(row.key, { start })}
-                    label={t("start", { day: dayName })}
+                    label={t("start", { day: dayName, range: index + 1 })}
                     placeholder={t("timePlaceholder")}
                     className={fieldClass}
                   />
@@ -218,14 +218,17 @@ function DayTable({ wizard }: { wizard: Wizard }) {
                   <TimeField
                     value={row.end}
                     onChange={(end) => wizard.updateRange(row.key, { end })}
-                    label={t("end", { day: dayName })}
+                    label={t("end", { day: dayName, range: index + 1 })}
                     placeholder={t("timePlaceholder")}
                     className={fieldClass}
                   />
                   {index > 0 ? (
                     <button
                       type="button"
-                      aria-label={t("removeRange", { day: dayName })}
+                      aria-label={t("removeRange", {
+                        day: dayName,
+                        range: index + 1,
+                      })}
                       onClick={() => wizard.removeRange(row.key)}
                       className="grid size-8 place-items-center rounded-[8px] text-text-muted hover:text-text-primary focus-visible:outline-2 focus-visible:outline-border-selected"
                     >

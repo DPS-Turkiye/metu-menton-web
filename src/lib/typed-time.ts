@@ -4,12 +4,16 @@ const LAST_HOUR = 23;
 
 /**
  * What a 24-hour time field shows while it is typed: digits only, with the colon put in for the reader. "1000" reads
- * "10:00"; "930" reads "9:30", since 93 is no hour.
+ * "10:00"; "930" reads "9:30", since 93 is no hour. Four digits always keep a two-digit hour, so "2400" stays "24:00"
+ * (no time) instead of losing a digit and reading 2:40.
  */
 export function maskTypedTime(text: string): string {
   const digits = text.replace(/\D/g, "").slice(0, MAX_DIGITS);
   if (digits.length <= 2) return digits;
-  const hourDigits = Number(digits.slice(0, 2)) <= LAST_HOUR ? 2 : 1;
+  const hourDigits =
+    digits.length === MAX_DIGITS || Number(digits.slice(0, 2)) <= LAST_HOUR
+      ? 2
+      : 1;
   return `${digits.slice(0, hourDigits)}:${digits.slice(hourDigits, hourDigits + 2)}`;
 }
 
