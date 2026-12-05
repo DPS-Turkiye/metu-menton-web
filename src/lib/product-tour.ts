@@ -545,13 +545,3 @@ export const TOUR_ILLUSTRATIONS: Readonly<Record<TourRole, Illustration>> = {
     height: 190,
   },
 };
-
-/** A box grown by `by` px on every side (the halo around the highlight). */
-export function grow(box: Box, by: number): Box {
-  return {
-    top: box.top - by,
-    left: box.left - by,
-    width: box.width + by * 2,
-    height: box.height + by * 2,
-  };
-}

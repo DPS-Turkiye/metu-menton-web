@@ -96,10 +96,18 @@ describe("profile completion wizard", () => {
     // The first step has nothing to go back to.
     expect(screen.queryByRole("button", { name: "Geri" })).toBeNull();
     expect(screen.getByText("AY")).toBeVisible();
-    // The size limit comes from PROFILE_PHOTO_MAX_BYTES, not the copy.
+    // The photo sits beside the greeting, before the record, not in a card of its own.
     expect(
-      screen.getByText("JPG, PNG veya WebP · en fazla 5 MB"),
-    ).toBeVisible();
+      screen.queryByRole("region", { name: "Profil fotoğrafı" }),
+    ).toBeNull();
+    expect(
+      screen.getByText("AY").compareDocumentPosition(record) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // The size limit comes from PROFILE_PHOTO_MAX_BYTES, not the copy.
+    expect(screen.getByLabelText("Fotoğraf Yükle")).toHaveAccessibleDescription(
+      "Fotoğraf opsiyonel · JPG, PNG veya WebP, en fazla 5 MB",
+    );
   });
 
   it("walks the three steps and saves the choices with a trimmed goal", async () => {
