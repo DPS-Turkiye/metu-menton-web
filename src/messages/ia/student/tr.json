@@ -172,6 +172,7 @@
       "stopped": "Kayıt botu görüşme sırasında durduruldu; o ana kadar kaydedilenler saklanıyor.",
       "deleted": "Bu görüşmenin kaydı silindi.",
       "view": "Dökümü ve raporu gör",
+      "inRoom": "Kayıt botu görüşmede. Bağlantıyı veya saati değiştirmek için kaydı durdurun ya da görüşmenin bitmesini bekleyin.",
       "stop": "Kaydı durdur",
       "stopFailed": "Kayıt durdurulamadı. Tekrar dene.",
       "delete": "Kaydı sil",

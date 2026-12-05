@@ -216,6 +216,9 @@ it("either person stops the bot during the session", async () => {
   vi.mocked(stopSessionRecording).mockResolvedValue({ ...LIVE, stopped: true });
   show(LIVE);
 
+  expect(
+    screen.getByText(/Bağlantıyı veya saati değiştirmek için kaydı durdurun/),
+  ).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Kaydı durdur" }));
 
   await waitFor(() =>

@@ -83,6 +83,9 @@ export function SessionRecordingCard({
         </p>
       )}
       {recording.stoppable ? (
+        <p className="type-body-sm text-text-muted">{t("inRoom")}</p>
+      ) : null}
+      {recording.stoppable ? (
         <Button
           variant={ButtonVariant.Secondary}
           size={ButtonSize.Small}

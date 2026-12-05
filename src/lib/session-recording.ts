@@ -30,7 +30,9 @@ export function canSetSessionLink(appointment: Appointment, now: Date) {
     appointment.side === AppointmentSide.Mentor &&
     appointment.format === PeerMeetingFormat.Online &&
     appointment.status === AppointmentStatus.Confirmed &&
-    Date.parse(appointment.startsAt) > now.getTime()
+    Date.parse(appointment.startsAt) > now.getTime() &&
+    // The bot stays in the room it joined, so the link waits until it is stopped; the recording card says why.
+    !appointment.recording?.stoppable
   );
 }
 

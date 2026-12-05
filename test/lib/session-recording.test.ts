@@ -65,6 +65,34 @@ describe("canSetSessionLink", () => {
     ).toBe(false);
     expect(canSetSessionLink(mine, new Date(mine.startsAt))).toBe(false);
   });
+
+  it("not while the recording bot is in the room", () => {
+    const recording = {
+      changeable: false,
+      withinHours: true,
+      sharedRoom: false,
+      mine: true,
+      theirs: true,
+      transcriptReady: false,
+      reportReady: false,
+      missed: false,
+      expired: false,
+      stoppable: true,
+      stopped: false,
+      deletable: true,
+      deleted: false,
+    };
+    expect(canSetSessionLink({ ...mine, recording }, BEFORE)).toBe(false);
+    expect(
+      canSetSessionLink(
+        {
+          ...mine,
+          recording: { ...recording, stoppable: false, stopped: true },
+        },
+        BEFORE,
+      ),
+    ).toBe(true);
+  });
 });
 
 it("knows when a transcript or report is stored", () => {

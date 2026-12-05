@@ -172,6 +172,7 @@
       "stopped": "The recording bot was stopped during the session; what it recorded until then is kept.",
       "deleted": "This session's recording was deleted.",
       "view": "See the transcript and report",
+      "inRoom": "The recording bot is in the session. Stop the recording or wait until the session ends to change the link or the time.",
       "stop": "Stop recording",
       "stopFailed": "The recording couldn't be stopped. Try again.",
       "delete": "Delete recording",
