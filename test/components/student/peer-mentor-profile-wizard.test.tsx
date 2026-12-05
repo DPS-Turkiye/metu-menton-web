@@ -799,10 +799,20 @@ describe("PeerMentorProfileWizard", () => {
     await user.click(
       screen.getByRole("button", { name: "Taslak olarak kaydet" }),
     );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Yeri düz metin olarak yaz, HTML kullanma.",
+    );
+    expect(savePeerMentorDraft).not.toHaveBeenCalled();
+
+    await user.clear(place);
+    await user.type(place, "Kafeterya, giriş katı");
+    await user.click(
+      screen.getByRole("button", { name: "Taslak olarak kaydet" }),
+    );
     await waitFor(() =>
       expect(vi.mocked(savePeerMentorDraft).mock.calls[0]?.[0]).toMatchObject({
         step: "availability",
-        meetingPlace: "<b>Kafeterya</b>",
+        meetingPlace: "Kafeterya, giriş katı",
       }),
     );
   });
@@ -865,6 +875,38 @@ describe("PeerMentorProfileWizard", () => {
       screen.getByText("Müsaitlik ve kapasite").closest("li"),
     ).toHaveAttribute("aria-current", "step");
     expect(savePeerMentorProfile).not.toHaveBeenCalled();
+  });
+
+  it("won't save a reopened draft whose place isn't plain text, and shows the step that holds it", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getPeerMentorDraft).mockResolvedValue({
+      draft: {
+        step: "preview",
+        categories: [PeerTopicCategory.International],
+        subTopics: null,
+        strongCourses: null,
+        projects: null,
+        erasmus: "TU Delft",
+        helpWith: "Erasmus başvurusu konusunda yardımcı olurum.",
+        linkedinUrl: null,
+        levels: null,
+        experiences: null,
+        meetingPlace: "<b>Kafeterya</b>",
+      },
+      updatedAt: "2026-11-12T08:05:00Z",
+    });
+    renderWithQueryClient(<PeerMentorProfileWizard />);
+    await user.click(
+      await screen.findByRole("button", { name: "Taslak olarak kaydet" }),
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Yeri düz metin olarak yaz, HTML kullanma.",
+    );
+    expect(
+      screen.getByText("Müsaitlik ve kapasite").closest("li"),
+    ).toHaveAttribute("aria-current", "step");
+    expect(savePeerMentorDraft).not.toHaveBeenCalled();
   });
 
   it("opens with the published answers when editing", async () => {

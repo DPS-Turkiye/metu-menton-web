@@ -827,6 +827,13 @@ export function usePeerMentorWizard() {
         setError(t("errors.experienceOpen"));
         return;
       }
+      // The server refuses a draft whose place isn't plain text, so say why on the step that holds it.
+      const problem = stepError(PeerMentorWizardStep.Availability);
+      if (problem) {
+        setError(problem);
+        setStep(PeerMentorWizardStep.Availability);
+        return;
+      }
       setError(null);
       saveDraft.mutate(toProfileDraft(draft, step));
     },
