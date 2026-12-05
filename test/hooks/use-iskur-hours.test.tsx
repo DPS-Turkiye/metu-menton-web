@@ -121,6 +121,27 @@ describe("useIskurHours", () => {
     expect(result.current.overlaps).toBe(true);
   });
 
+  it("keeps an edit made while the save is on its way", async () => {
+    let finish: (value: IskurOnboarding) => void = () => undefined;
+    vi.mocked(changeIskurSchedule).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { result } = await renderLoaded();
+    act(() => result.current.removeDay(Weekday.Thursday));
+    act(() => result.current.addDay(Weekday.Friday));
+    act(() => result.current.save());
+    await waitFor(() => expect(result.current.saving).toBe(true));
+    const [friday] = result.current.rowsOf(Weekday.Friday);
+    act(() => result.current.updateRange(friday!.key, { start: "09:30" }));
+
+    act(() => finish(placed()));
+    await waitFor(() => expect(result.current.saving).toBe(false));
+    expect(result.current.changed).toBe(true);
+    expect(result.current.rowsOf(Weekday.Friday)[0]?.start).toBe("09:30");
+  });
+
   it("tells the intern when the hours could not be saved", async () => {
     vi.mocked(changeIskurSchedule).mockRejectedValue(
       new Error("Kayıt başarısız"),

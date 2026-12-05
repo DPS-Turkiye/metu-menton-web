@@ -73,9 +73,10 @@ export function useIskurHours() {
   const save = useMutation({
     mutationFn: (next: IskurRangeRow[]) =>
       changeIskurSchedule(withoutKeys(next)),
-    onSuccess: (next) => {
+    onSuccess: (next, sent) => {
       queryClient.setQueryData(iskurOnboardingQueryKey, next);
-      setEdits(null);
+      // An edit made while the save was on its way stays on screen, still to be saved.
+      setEdits((current) => (current === sent ? null : current));
       showToast({ message: t("saved"), tone: ToastTone.Success });
     },
     onError: failed(t("saveFailed")),
