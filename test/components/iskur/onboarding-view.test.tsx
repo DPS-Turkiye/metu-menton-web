@@ -130,16 +130,22 @@ describe("IskurOnboardingView", () => {
       within(monday).getByRole("button", { name: "Aralık ekle" }),
     );
     expect(
-      within(monday).getAllByLabelText("Pazartesi başlangıç saati"),
-    ).toHaveLength(2);
+      within(monday).getByLabelText("Pazartesi 2. aralık başlangıç saati"),
+    ).toBeInTheDocument();
+    expect(
+      within(monday).getByLabelText("Pazartesi 2. aralık bitiş saati"),
+    ).toBeInTheDocument();
     await user.click(
       within(monday).getByRole("button", {
-        name: "Pazartesi aralığını kaldır",
+        name: "Pazartesi 2. aralığını kaldır",
       }),
     );
     expect(
-      within(monday).getAllByLabelText("Pazartesi başlangıç saati"),
-    ).toHaveLength(1);
+      within(monday).queryByLabelText("Pazartesi 2. aralık başlangıç saati"),
+    ).not.toBeInTheDocument();
+    expect(
+      within(monday).getByLabelText("Pazartesi başlangıç saati"),
+    ).toBeInTheDocument();
     await user.type(
       screen.getByLabelText(
         "Daha önce İŞKUR programlarında kullandığın gün sayısı",

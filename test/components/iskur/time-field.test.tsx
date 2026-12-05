@@ -49,6 +49,17 @@ describe("TimeField", () => {
     expect(onReport).toHaveBeenLastCalledWith("17:45");
   });
 
+  it("does not turn a mistyped 24:00 into 02:40", async () => {
+    const onReport = vi.fn();
+    const user = userEvent.setup();
+    render(<Harness initial="" onReport={onReport} />);
+    const field = screen.getByLabelText("Başlangıç");
+
+    await user.type(field, "2400");
+    expect(field).toHaveValue("24:00");
+    expect(onReport).toHaveBeenLastCalledWith("");
+  });
+
   it("keeps a half-typed time on screen, and takes a value set from outside", async () => {
     const user = userEvent.setup();
     render(<Harness initial="09:00" onReport={vi.fn()} />);
