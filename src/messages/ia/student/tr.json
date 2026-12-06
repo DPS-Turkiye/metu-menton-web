@@ -15,7 +15,8 @@
       "labelDay": {
         "today": "Sıradaki randevun · bugün",
         "tomorrow": "Sıradaki randevun · yarın"
-      }
+      },
+      "length": "{minutes} dk"
     },
     "quick": {
       "label": "Hızlı işlemler",
