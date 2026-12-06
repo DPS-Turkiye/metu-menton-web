@@ -40,6 +40,7 @@ export function PeerSessionCancelAction({
             time: `${formatWeekdayDayMonth(appointment.startsAt, locale)} ${formatTurkishTime(appointment.startsAt, locale)}`,
           })}
           confirmLabel={t("confirm")}
+          confirmingLabel={t("confirming")}
           form={cancel}
         />
       ) : null}

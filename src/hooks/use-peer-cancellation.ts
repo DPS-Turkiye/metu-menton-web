@@ -53,6 +53,8 @@ function invalidateAfterCancel(queryClient: QueryClient) {
 function usePeerCancelForm<T>(
   namespace: "iaIskur.cancel.mentoring" | "iaIskur.cancel.session",
   cancel: (target: T, reason: string | null) => Promise<unknown>,
+  /** Also toast a refusal: a card whose refetch drops it takes its dialog, and the inline error, with it. */
+  toastErrors = false,
 ) {
   const t = useTranslations(namespace);
   const { showToast } = useToast();
@@ -82,7 +84,9 @@ function usePeerCancelForm<T>(
       showToast({ message: t("done"), tone: ToastTone.Success });
       close();
     } catch (cancelError) {
-      setError(errorMessage(cancelError, t("failed")));
+      const message = errorMessage(cancelError, t("failed"));
+      setError(message);
+      if (toastErrors) showToast({ message, tone: ToastTone.Error });
     }
   };
 
@@ -127,6 +131,7 @@ export function usePeerSessionCancel() {
   const form = usePeerCancelForm<Appointment>(
     "iaIskur.cancel.session",
     (appointment, reason) => cancelPeerSession(appointment.id, reason),
+    true,
   );
   return {
     ...form,

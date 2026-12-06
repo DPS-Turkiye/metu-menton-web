@@ -149,6 +149,7 @@ export function PeerMentoringRequests({
           title={tEnd("title")}
           body={tEnd("body", { name: ending.mentor.fullName })}
           confirmLabel={tEnd("confirm")}
+          confirmingLabel={tEnd("confirming")}
           form={end}
         />
       ) : null}

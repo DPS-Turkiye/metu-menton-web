@@ -18,6 +18,7 @@ export function PeerCancelDialog({
   title,
   body,
   confirmLabel,
+  confirmingLabel,
   form,
 }: {
   /** Unique on the page; the title and the reason field are named after it. */
@@ -25,6 +26,8 @@ export function PeerCancelDialog({
   title: string;
   body: string;
   confirmLabel: string;
+  /** Shown on the confirm button while the cancel is on its way. */
+  confirmingLabel: string;
   form: PeerCancelForm;
 }) {
   const t = useTranslations("iaIskur.cancel");
@@ -76,7 +79,7 @@ export function PeerCancelDialog({
             {t("keep")}
           </Button>
           <Button type="submit" disabled={form.isCancelling}>
-            {form.isCancelling ? t("confirming") : confirmLabel}
+            {form.isCancelling ? confirmingLabel : confirmLabel}
           </Button>
         </div>
       </form>

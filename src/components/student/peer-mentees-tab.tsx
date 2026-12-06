@@ -143,6 +143,7 @@ export function PeerMenteesTab({ view }: { view: PeerGivePublished }) {
           title={tEnd("title")}
           body={tEnd("body", { name: end.target.mentee.fullName })}
           confirmLabel={tEnd("confirm")}
+          confirmingLabel={tEnd("confirming")}
           form={end}
         />
       ) : null}

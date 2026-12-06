@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -413,6 +413,32 @@ describe("StudentAppointmentsView", () => {
         "Bu görüşme artık iptal edilemez.",
       );
       expect(screen.getByRole("dialog")).toBeVisible();
+    });
+
+    it("still says why when the refusal's refetch drops the card, and its dialog with it", async () => {
+      vi.mocked(cancelPeerSession).mockRejectedValue(
+        new Error("Bu görüşme artık iptal edilemez."),
+      );
+      await userEvent.click(await cancelButton());
+      // The other student cancelled it first: the list read after the refusal shows it under Geçmiş.
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        { ...session, status: AppointmentStatus.Cancelled },
+      ]);
+      await userEvent.click(
+        within(screen.getByRole("dialog")).getByRole("button", {
+          name: "Görüşmeyi iptal et",
+        }),
+      );
+
+      expect(
+        await screen.findByText("Bu görüşme artık iptal edilemez."),
+      ).toBeVisible();
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+      expect(
+        screen.getByText("Bu görüşme artık iptal edilemez."),
+      ).toBeVisible();
     });
 
     it("says the session has started instead of asking, when it started after the list was drawn", async () => {
