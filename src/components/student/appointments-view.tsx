@@ -128,7 +128,12 @@ function actionsFor(
   const own =
     join || answer || cancel || withdraw ? (
       <>
-        {join ? <JoinMeetingButton join={join} /> : null}
+        {join ? (
+          <JoinMeetingButton
+            join={join}
+            name={appointment.counterpart.fullName}
+          />
+        ) : null}
         {answer}
         {withdraw}
         {cancel}
