@@ -199,7 +199,8 @@
       }
     },
     "join": {
-      "action": "Görüşmeye katıl"
+      "action": "Görüşmeye katıl",
+      "actionWith": "{name} ile görüşmeye katıl"
     }
   },
   "officeHours": {

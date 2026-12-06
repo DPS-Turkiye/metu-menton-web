@@ -199,7 +199,8 @@
       }
     },
     "join": {
-      "action": "Join the meeting"
+      "action": "Join the meeting",
+      "actionWith": "Join the meeting with {name}"
     }
   },
   "officeHours": {

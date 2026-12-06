@@ -9,10 +9,13 @@ import { httpUrlOrNull } from "@/lib/utils";
 export function MeetingJoinLink({
   href,
   className,
+  ariaLabel,
   children,
 }: {
   href: string;
   className: string;
+  /** A fuller name when the visible text alone doesn't say which meeting it opens. */
+  ariaLabel?: string | undefined;
   children: ReactNode;
 }) {
   const join = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -28,6 +31,7 @@ export function MeetingJoinLink({
       href={href}
       target="_blank"
       rel="noreferrer"
+      aria-label={ariaLabel}
       onClick={join}
       className={className}
     >

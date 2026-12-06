@@ -16,11 +16,19 @@ import type { AppointmentJoin } from "@/lib/appointment-join";
  * "Görüşmeye katıl" of a session with a link: an outline button until shortly before the start, then the
  * highlighted main action until the end. On a computer the meeting opens beside the page.
  */
-export function JoinMeetingButton({ join }: { join: AppointmentJoin }) {
+export function JoinMeetingButton({
+  join,
+  name,
+}: {
+  join: AppointmentJoin;
+  /** Who the session is with: every row has a join button, so each one says whose meeting it opens. */
+  name: string;
+}) {
   const t = useTranslations("iaStudent.appointments.join");
   return (
     <MeetingJoinLink
       href={join.href}
+      ariaLabel={t("actionWith", { name })}
       className={buttonClasses(
         join.live ? ButtonVariant.Primary : ButtonVariant.Ghost,
         ButtonSize.Small,
