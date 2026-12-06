@@ -8,6 +8,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { PEER_REPORTS_QUERY_KEY } from "@/hooks/peer-report-queries";
 import { RECEIVED_PEER_REQUESTS_QUERY_KEY } from "@/hooks/use-peer-mentor-give";
 import {
   PEER_MENTOR_QUERY_KEY,
@@ -32,8 +33,8 @@ import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 
 /**
- * Both sides' requests and appointments, the home page's next session and the mentor's free places and slots all
- * change when a mentoring ends or a session is called off.
+ * Both sides' requests and appointments, the home page's next session, the mentor's free places and slots, and the
+ * meetings their report cards count all change when a mentoring ends or a session is called off.
  */
 function invalidateAfterCancel(queryClient: QueryClient) {
   return Promise.all(
@@ -45,6 +46,7 @@ function invalidateAfterCancel(queryClient: QueryClient) {
       PEER_MENTOR_QUERY_KEY,
       PEER_MENTORS_QUERY_KEY,
       PEER_MENTOR_SLOTS_QUERY_KEY,
+      PEER_REPORTS_QUERY_KEY,
     ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   );
 }

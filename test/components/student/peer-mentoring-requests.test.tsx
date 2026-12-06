@@ -305,7 +305,7 @@ describe("Mentorluk Al › Aldığım mentorluklar", () => {
     expect(getStudentAppointments).toHaveBeenCalledTimes(2);
   });
 
-  it("sends no reason when none is written, and keeps the confirmation open with the refusal", async () => {
+  it("sends no reason when only spaces are written, and keeps the confirmation open with the refusal", async () => {
     vi.mocked(cancelPeerMentoring).mockRejectedValueOnce(
       new ClientApiError("Bu mentorluk artık aktif değil.", 400),
     );
@@ -317,6 +317,10 @@ describe("Mentorluk Al › Aldığım mentorluklar", () => {
       }),
     );
     const dialog = screen.getByRole("dialog");
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Sebep (isteğe bağlı)" }),
+      "   ",
+    );
     await user.click(
       within(dialog).getByRole("button", { name: "Mentorluğu sonlandır" }),
     );
