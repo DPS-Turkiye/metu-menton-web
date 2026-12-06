@@ -15,7 +15,8 @@
       "labelDay": {
         "today": "Sıradaki randevun · bugün",
         "tomorrow": "Sıradaki randevun · yarın"
-      }
+      },
+      "length": "{minutes} dk"
     },
     "quick": {
       "label": "Hızlı işlemler",
@@ -118,7 +119,6 @@
       "openDay": "Günü aç",
       "format": {
         "online": "Çevrim içi",
-        "openLink": "Görüşmeye katıl",
         "linkSoon": "Çevrim içi · bağlantı görüşmeden önce burada görünür",
         "inPerson": "Yüz yüze · {place}"
       }
@@ -197,6 +197,10 @@
         "nextSteps": "Sonraki adımlar",
         "risks": "Riskler ve engeller"
       }
+    },
+    "join": {
+      "action": "Görüşmeye katıl",
+      "actionWith": "{name} ile görüşmeye katıl"
     }
   },
   "officeHours": {

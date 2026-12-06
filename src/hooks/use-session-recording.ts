@@ -1,10 +1,16 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { STUDENT_APPOINTMENTS_QUERY_KEY } from "@/hooks/use-student-appointments";
+import { STUDENT_HOME_QUERY_KEY } from "@/hooks/use-student-home";
 import type { Appointment } from "@/interfaces/appointment";
 import { updateMeeting } from "@/lib/client/meetings";
 import {
@@ -18,6 +24,14 @@ import { errorMessage } from "@/lib/utils";
 
 const SESSION_RECORDING_QUERY_KEY = ["session-recording"] as const;
 
+/** Randevularım and the home's next-session card read the same appointments, so both reload. */
+function reloadAppointments(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: STUDENT_APPOINTMENTS_QUERY_KEY }),
+    queryClient.invalidateQueries({ queryKey: STUDENT_HOME_QUERY_KEY }),
+  ]);
+}
+
 /** The viewer's consent to record a peer session; the appointments reload with the new state. */
 export function useSessionRecordingConsent(meetingId: string) {
   const t = useTranslations("iaStudent.appointments.recording");
@@ -26,10 +40,7 @@ export function useSessionRecordingConsent(meetingId: string) {
   const consent = useMutation({
     mutationFn: (agree: boolean) =>
       setSessionRecordingConsent(meetingId, agree),
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: STUDENT_APPOINTMENTS_QUERY_KEY,
-      }),
+    onSuccess: () => reloadAppointments(queryClient),
   });
   return {
     setConsent: (agree: boolean) => {
@@ -52,9 +63,7 @@ export function useSessionRecordingActions(meetingId: string) {
   const [error, setError] = useState<string | null>(null);
   const refresh = () =>
     Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: STUDENT_APPOINTMENTS_QUERY_KEY,
-      }),
+      reloadAppointments(queryClient),
       queryClient.invalidateQueries({
         queryKey: [...SESSION_RECORDING_QUERY_KEY, meetingId],
       }),
@@ -105,10 +114,7 @@ export function useSessionMeetLink(appointment: Appointment) {
   const save = useMutation({
     mutationFn: (meetLink: string) =>
       updateMeeting(appointment.id, { meetLink }),
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: STUDENT_APPOINTMENTS_QUERY_KEY,
-      }),
+    onSuccess: () => reloadAppointments(queryClient),
   });
   const trimmed = link.trim();
   return {
