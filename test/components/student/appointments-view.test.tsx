@@ -708,6 +708,8 @@ describe("StudentAppointmentsView", () => {
           stopped: false,
           deletable: false,
           deleted: false,
+          transcriptRetrying: false,
+          transcriptFailed: false,
         },
       }),
     ]);

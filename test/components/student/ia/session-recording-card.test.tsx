@@ -32,6 +32,8 @@ const OPEN: AppointmentRecording = {
   stopped: false,
   deletable: false,
   deleted: false,
+  transcriptRetrying: false,
+  transcriptFailed: false,
 };
 
 beforeEach(() => {
@@ -138,6 +140,8 @@ it("once consent is fixed, says whether it is recorded and opens a stored record
     stopped: false,
     deletable: false,
     deleted: false,
+    transcriptRetrying: false,
+    transcriptFailed: false,
   });
 
   expect(screen.queryByRole("switch")).not.toBeInTheDocument();
@@ -175,6 +179,29 @@ it("outside the bot's hours a consent given earlier can still be taken back", as
   );
 });
 
+it("says when the transcript is still being fetched, and when that was given up", () => {
+  const ended = { ...OPEN, changeable: false, mine: true, theirs: true };
+  const { unmount } = show({ ...ended, transcriptRetrying: true });
+  expect(
+    screen.getByText(
+      "Görüşmenin dökümü henüz alınamadı; birkaç gün boyunca yeniden denenecek.",
+    ),
+  ).toBeInTheDocument();
+  unmount();
+
+  show({ ...ended, transcriptFailed: true });
+  expect(
+    screen.getByText(
+      "Görüşmenin dökümü alınamadı, bu yüzden bu görüşmenin dökümü ve raporu yok.",
+    ),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText(
+      "Kayıt botu bu görüşmeye katılamadı; görüşme kaydedilmedi.",
+    ),
+  ).not.toBeInTheDocument();
+});
+
 it("says when the bot couldn't join a session both agreed to record", () => {
   show({ ...OPEN, changeable: false, mine: true, theirs: true, missed: true });
 
@@ -209,6 +236,8 @@ it("after the retention period says the recording was deleted, not missed", () =
     stopped: false,
     deletable: false,
     deleted: false,
+    transcriptRetrying: false,
+    transcriptFailed: false,
   });
 
   expect(
