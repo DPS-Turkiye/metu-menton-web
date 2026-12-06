@@ -1441,7 +1441,8 @@
       "DECLINED": "Uygun Değil",
       "MORE_INFO_REQUESTED": "Ek Bilgi İstendi",
       "PENDING": "Yanıt Bekleniyor",
-      "WITHDRAWN": "Geri Çekildi"
+      "WITHDRAWN": "Geri Çekildi",
+      "CANCELLED": "Sonlandırıldı"
     },
     "short": {
       "ACCEPTED": "Kabul edildi",
@@ -1449,7 +1450,8 @@
       "DECLINED": "Uygun değil",
       "MORE_INFO_REQUESTED": "Ek bilgi istendi",
       "PENDING": "Yanıt bekleniyor",
-      "WITHDRAWN": "Geri çekildi"
+      "WITHDRAWN": "Geri çekildi",
+      "CANCELLED": "Sonlandırıldı"
     },
     "long": {
       "ACCEPTED": "Kabul edildi",
@@ -1457,7 +1459,8 @@
       "DECLINED": "Mentör uygun değil",
       "MORE_INFO_REQUESTED": "Mentör ek bilgi istedi",
       "PENDING": "Mentörün yanıtı bekleniyor",
-      "WITHDRAWN": "Geri çekildi"
+      "WITHDRAWN": "Geri çekildi",
+      "CANCELLED": "Sonlandırıldı"
     }
   },
   "requestSent": {
@@ -3147,7 +3150,8 @@
         "ACCEPTED": "Kabul edildi",
         "DECLINED": "Reddedildi",
         "MORE_INFO_REQUESTED": "Ek bilgi istendi",
-        "WITHDRAWN": "Geri çekildi"
+        "WITHDRAWN": "Geri çekildi",
+        "CANCELLED": "Sonlandırıldı"
       }
     }
   },

@@ -11,6 +11,7 @@ import {
 import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { withdrawMentorRequest } from "@/lib/client/mentor-requests";
+import { cancelPeerSession } from "@/lib/client/peer-mentoring";
 import { getStudentAppointments } from "@/lib/client/student-appointments";
 import {
   answerOfficeHoursAlternative,
@@ -32,6 +33,10 @@ vi.mock("@/lib/client/student-appointments", () => ({
 }));
 vi.mock("@/lib/client/mentor-requests", () => ({
   withdrawMentorRequest: vi.fn(),
+}));
+vi.mock("@/lib/client/peer-mentoring", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/client/peer-mentoring")>()),
+  cancelPeerSession: vi.fn(),
 }));
 vi.mock("@/lib/client/student-office-hours", () => ({
   answerOfficeHoursAlternative: vi.fn(),
@@ -330,6 +335,110 @@ describe("StudentAppointmentsView", () => {
 
       expect(
         within(card).queryByRole("button", { name: "Randevuyu iptal et" }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("cancelling a booked peer session", () => {
+    // Tue 10 Nov 2026, 14:00 in Turkey; the student is the mentee.
+    const session = peerAppointment({
+      startsAt: "2026-11-10T11:00:00.000Z",
+      endsAt: "2026-11-10T11:45:00.000Z",
+    });
+
+    beforeEach(() => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([session]);
+      vi.mocked(cancelPeerSession).mockReset().mockResolvedValue();
+    });
+
+    async function cancelButton() {
+      renderWithQueryClient(<StudentAppointmentsView />);
+      const card = within(await panel()).getByRole("article");
+      return within(card).getByRole("button", {
+        name: "Randevuyu iptal et, Zeynep Demir",
+      });
+    }
+
+    it("asks first, then cancels the session with the reason and reloads the list", async () => {
+      await userEvent.click(await cancelButton());
+      const dialog = screen.getByRole("dialog", {
+        name: "Görüşmeyi iptal etmek istiyor musun?",
+      });
+      expect(dialog).toHaveTextContent(
+        "Zeynep Demir ile Sal 10 Kas 14:00 görüşmen iptal edilir; mentorluk devam eder.",
+      );
+
+      await userEvent.type(
+        within(dialog).getByRole("textbox", { name: "Sebep (isteğe bağlı)" }),
+        "  Sınavım\nçakıştı  ",
+      );
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Görüşmeyi iptal et" }),
+      );
+
+      expect(cancelPeerSession).toHaveBeenCalledWith(
+        "meeting-1",
+        "Sınavım\nçakıştı",
+      );
+      expect(await screen.findByText("Görüşme iptal edildi.")).toBeVisible();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(getStudentAppointments).toHaveBeenCalledTimes(2);
+    });
+
+    it("offers it to the peer mentor too", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        { ...session, side: AppointmentSide.Mentor },
+      ]);
+      await userEvent.click(await cancelButton());
+      await userEvent.click(
+        within(screen.getByRole("dialog")).getByRole("button", {
+          name: "Görüşmeyi iptal et",
+        }),
+      );
+
+      expect(cancelPeerSession).toHaveBeenCalledWith("meeting-1", null);
+    });
+
+    it("keeps the dialog open with the reason the backend gave", async () => {
+      vi.mocked(cancelPeerSession).mockRejectedValue(
+        new Error("Bu görüşme artık iptal edilemez."),
+      );
+      await userEvent.click(await cancelButton());
+      const dialog = screen.getByRole("dialog");
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Görüşmeyi iptal et" }),
+      );
+
+      expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+        "Bu görüşme artık iptal edilemez.",
+      );
+      expect(screen.getByRole("dialog")).toBeVisible();
+    });
+
+    it("says the session has started instead of asking, when it started after the list was drawn", async () => {
+      const button = await cancelButton();
+      vi.setSystemTime(new Date("2026-11-10T11:01:00.000Z"));
+      await userEvent.click(button);
+
+      expect(
+        await screen.findByText("Görüşme başladı; artık iptal edilemez."),
+      ).toBeVisible();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(cancelPeerSession).not.toHaveBeenCalled();
+    });
+
+    it("offers no cancel once the session has started", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        {
+          ...session,
+          startsAt: "2026-11-09T08:45:00.000Z",
+          endsAt: "2026-11-09T09:30:00.000Z",
+        },
+      ]);
+      renderWithQueryClient(<StudentAppointmentsView />);
+      const started = within(await panel()).getByRole("article");
+      expect(
+        within(started).queryByRole("button", { name: /Randevuyu iptal et/ }),
       ).not.toBeInTheDocument();
     });
   });

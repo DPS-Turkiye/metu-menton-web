@@ -1439,7 +1439,8 @@
       "DECLINED": "Not available",
       "MORE_INFO_REQUESTED": "More info requested",
       "PENDING": "Awaiting reply",
-      "WITHDRAWN": "Withdrawn"
+      "WITHDRAWN": "Withdrawn",
+      "CANCELLED": "Ended"
     },
     "short": {
       "ACCEPTED": "Accepted",
@@ -1447,7 +1448,8 @@
       "DECLINED": "Not available",
       "MORE_INFO_REQUESTED": "More info requested",
       "PENDING": "Awaiting reply",
-      "WITHDRAWN": "Withdrawn"
+      "WITHDRAWN": "Withdrawn",
+      "CANCELLED": "Ended"
     },
     "long": {
       "ACCEPTED": "Accepted",
@@ -1455,7 +1457,8 @@
       "DECLINED": "The mentor isn't available",
       "MORE_INFO_REQUESTED": "The mentor asked for more info",
       "PENDING": "Waiting for the mentor's reply",
-      "WITHDRAWN": "Withdrawn"
+      "WITHDRAWN": "Withdrawn",
+      "CANCELLED": "Ended"
     }
   },
   "requestSent": {
@@ -3145,7 +3148,8 @@
         "ACCEPTED": "Accepted",
         "DECLINED": "Declined",
         "MORE_INFO_REQUESTED": "More info requested",
-        "WITHDRAWN": "Withdrawn"
+        "WITHDRAWN": "Withdrawn",
+        "CANCELLED": "Ended"
       }
     }
   },

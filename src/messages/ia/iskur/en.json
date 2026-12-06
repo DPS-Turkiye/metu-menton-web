@@ -5,7 +5,8 @@
     "COUNTER_PROPOSED": "New proposal",
     "ACCEPTED": "Accepted",
     "DECLINED": "Declined",
-    "WITHDRAWN": "Withdrawn"
+    "WITHDRAWN": "Withdrawn",
+    "CANCELLED": "Ended"
   },
   "give": {
     "loading": "Loading…",
@@ -743,6 +744,29 @@
     "suggested": {
       "title": "Suggested from your work hours",
       "body": "The recommended {target} of weekly mentoring is spread over your work days. Save it as it is, or change the hours."
+    }
+  },
+  "cancel": {
+    "reasonLabel": "Reason (optional)",
+    "reasonPlaceholder": "A short note for the other person",
+    "keep": "Keep it",
+    "confirming": "Cancelling…",
+    "mentoring": {
+      "button": "End mentoring",
+      "title": "End this mentoring?",
+      "body": "Your mentoring with {name} ends and your planned sessions are cancelled. Past sessions and their reports stay. {name} is told in the app and by e-mail.",
+      "confirm": "End mentoring",
+      "done": "The mentoring has ended.",
+      "failed": "The mentoring could not be ended. Try again."
+    },
+    "session": {
+      "button": "Cancel appointment",
+      "title": "Cancel this session?",
+      "body": "Your session with {name} on {time} is cancelled; the mentoring goes on. {name} is told in the app and by e-mail.",
+      "confirm": "Cancel session",
+      "done": "The session was cancelled.",
+      "failed": "The session could not be cancelled. Try again.",
+      "started": "The session has started, so it can no longer be cancelled."
     }
   }
 }

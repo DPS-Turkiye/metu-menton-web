@@ -32,6 +32,7 @@ import {
 } from "@/lib/client/mentor-profile";
 import { decideMentorRequest } from "@/lib/client/mentor-requests";
 import {
+  cancelPeerMentoring,
   getPeerMentorProfile,
   getReceivedPeerRequests,
   savePeerMentorIntake,
@@ -84,6 +85,7 @@ vi.mock("@/lib/client/institution", () => ({
   fetchInstitutionAdvisees: vi.fn(),
 }));
 vi.mock("@/lib/client/peer-mentoring", () => ({
+  cancelPeerMentoring: vi.fn(),
   getPeerMentorProfile: vi.fn(),
   getReceivedPeerRequests: vi.fn(),
   savePeerMentorIntake: vi.fn(),
@@ -184,6 +186,7 @@ function received(
     // Wed 25 Nov 2099, 16:00 in Turkey.
     proposedStartsAt: "2099-11-25T13:00:00Z",
     format: id === "r1" ? PeerMeetingFormat.InPerson : null,
+    cancellation: null,
   };
 }
 
@@ -581,6 +584,42 @@ describe("PeerMentorGiveView", () => {
     ).not.toBeInTheDocument();
     // Once accepted, the picked time is the meeting, so it isn't shown as a proposal.
     expect(within(active).queryByText(/İlk görüşme önerisi/)).toBeNull();
+  });
+
+  it("lets the mentor end a mentoring after confirming, with the reason the mentee will read", async () => {
+    search = new URLSearchParams("tab=mentees");
+    vi.mocked(getPeerMentorProfile).mockResolvedValue(publishedProfile());
+    vi.mocked(getReceivedPeerRequests).mockResolvedValue([
+      received("r2", MentorshipRequestStatus.Accepted),
+    ]);
+    vi.mocked(cancelPeerMentoring).mockResolvedValue(
+      received("r2", MentorshipRequestStatus.Cancelled),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<PeerMentorGiveView />);
+
+    const mentee = await screen.findByRole("article", { name: "Mehmet Kaya" });
+    await user.click(
+      within(mentee).getByRole("button", {
+        name: "Mentorluğu sonlandır, Mehmet Kaya",
+      }),
+    );
+    const dialog = screen.getByRole("dialog", {
+      name: "Mentorluğu sonlandırmak istiyor musun?",
+    });
+    expect(dialog).toHaveTextContent("Mehmet Kaya ile mentorluğun sona erer");
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Sebep (isteğe bağlı)" }),
+      "Kapasitem doldu",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Mentorluğu sonlandır" }),
+    );
+
+    expect(cancelPeerMentoring).toHaveBeenCalledWith("r2", "Kapasitem doldu");
+    expect(await screen.findByText("Mentorluk sonlandırıldı.")).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(getReceivedPeerRequests).toHaveBeenCalledTimes(2);
   });
 
   it("says since when a mentee has been with them and when they meet next, and leads to the requests", async () => {

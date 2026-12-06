@@ -59,6 +59,7 @@ export const PEER_REQUEST_STATUS_TONE: Record<MentorshipRequestStatus, Tone> = {
   [MentorshipRequestStatus.Accepted]: "green",
   [MentorshipRequestStatus.Declined]: "red",
   [MentorshipRequestStatus.Withdrawn]: "neutral",
+  [MentorshipRequestStatus.Cancelled]: "neutral",
 };
 
 /** A mentee may not send a second request to a mentor while one is still open. */
@@ -396,9 +397,13 @@ export function hasPeerMentorBadge(badges: readonly PublicBadge[]) {
   return badges.some((badge) => badge.code === BadgeCode.PeerMentor);
 }
 
-/** A request that ended without a mentorship; Mentorluklarım offers "Başka Mentor Bul" on it. */
+/** A request that ended without a mentorship, or a mentorship that was ended; Mentorluklarım offers "Başka Mentor Bul" on it. */
 export const CLOSED_PEER_REQUEST_STATUSES: readonly MentorshipRequestStatus[] =
-  [MentorshipRequestStatus.Declined, MentorshipRequestStatus.Withdrawn];
+  [
+    MentorshipRequestStatus.Declined,
+    MentorshipRequestStatus.Withdrawn,
+    MentorshipRequestStatus.Cancelled,
+  ];
 
 /** Mentorluklarım: accepted requests are the active mentorships; the rest are "Taleplerim". */
 export function splitPeerRequests<
@@ -635,6 +640,30 @@ export function isPeerRequestAppointment(
     appointment.side === AppointmentSide.Mentee &&
     // The backend lists it under the request's own id; a meeting has its own.
     appointment.id === appointment.requestId
+  );
+}
+
+/** The backend keeps up to this many characters of the reason given for ending a mentoring or cancelling a session. */
+export const PEER_CANCEL_REASON_MAX = 500;
+
+/**
+ * "Randevuyu iptal et" on a booked peer session that has not started; either student may. The backend checks again,
+ * so a session that started in the meantime is refused there.
+ */
+export function canCancelPeerSession(
+  appointment: Pick<
+    Appointment,
+    "id" | "requestId" | "kind" | "status" | "startsAt"
+  >,
+  now: Date,
+) {
+  return (
+    appointment.kind === AppointmentKind.PeerMentoring &&
+    appointment.status === AppointmentStatus.Confirmed &&
+    appointment.requestId !== null &&
+    // A request row carries the request's own id (see isPeerRequestAppointment); a session has its own.
+    appointment.id !== appointment.requestId &&
+    Date.parse(appointment.startsAt) > now.getTime()
   );
 }
 
