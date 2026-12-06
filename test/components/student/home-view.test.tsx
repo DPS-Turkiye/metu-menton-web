@@ -127,7 +127,9 @@ describe("StudentHomeView", () => {
     expect(
       within(card).getByText("Akran Mentörlüğü · 45 dk · çevrim içi"),
     ).toBeVisible();
-    const join = within(card).getByRole("link", { name: "Görüşmeye katıl" });
+    const join = within(card).getByRole("link", {
+      name: "Zeynep Demir ile görüşmeye katıl",
+    });
     expect(join).toHaveAttribute(
       "href",
       "https://meet.google.com/abc-defg-hij",
@@ -143,7 +145,7 @@ describe("StudentHomeView", () => {
     renderWithQueryClient(<StudentHomeView />);
     expect(screen.getByRole("link", { name: "Görüşmeyi Gör" })).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "Görüşmeye katıl" }).className,
+      screen.getByRole("link", { name: /görüşmeye katıl/i }).className,
     ).toContain("bg-action-primary-bg");
   });
 
@@ -183,7 +185,7 @@ describe("StudentHomeView", () => {
       }),
     ).toBeVisible();
     expect(
-      within(card).queryByRole("link", { name: "Görüşmeye katıl" }),
+      within(card).queryByRole("link", { name: /görüşmeye katıl/i }),
     ).toBeNull();
   });
 

@@ -252,7 +252,12 @@ function NextAppointment({
         </p>
         <div className="ml-auto flex flex-wrap gap-2">
           {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
-          {home.nextJoin ? <JoinMeetingButton join={home.nextJoin} /> : null}
+          {home.nextJoin ? (
+            <JoinMeetingButton
+              join={home.nextJoin}
+              name={counterpart.fullName}
+            />
+          ) : null}
           <Button
             href={APPOINTMENTS_HREF}
             variant={ButtonVariant.Secondary}
