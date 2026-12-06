@@ -67,6 +67,10 @@ export type AppointmentRecording = {
   deletable: boolean;
   /** One of the two deleted the recording, so nothing of it is shown. */
   deleted: boolean;
+  /** The provider couldn't hand the transcript over yet; it is asked for again over the next days. */
+  transcriptRetrying: boolean;
+  /** Asking for the transcript was given up, about five days after the session. */
+  transcriptFailed: boolean;
 };
 
 export type Appointment = AppointmentTime & {

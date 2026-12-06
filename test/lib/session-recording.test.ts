@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { AppointmentSide, AppointmentStatus } from "@/interfaces/appointment";
+import {
+  AppointmentSide,
+  AppointmentStatus,
+  type AppointmentRecording,
+} from "@/interfaces/appointment";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import {
   canSetSessionLink,
   hasSessionRecording,
   isGoogleMeetLink,
   parseSessionRecording,
+  recordingStatusKey,
   sessionRecordingHref,
 } from "@/lib/session-recording";
 import { peerAppointment } from "@test/fixtures/student-appointments";
@@ -81,6 +86,8 @@ describe("canSetSessionLink", () => {
       stopped: false,
       deletable: true,
       deleted: false,
+      transcriptRetrying: false,
+      transcriptFailed: false,
     };
     expect(canSetSessionLink({ ...mine, recording }, BEFORE)).toBe(false);
     expect(
@@ -110,6 +117,8 @@ it("knows when a transcript or report is stored", () => {
     stopped: false,
     deletable: false,
     deleted: false,
+    transcriptRetrying: false,
+    transcriptFailed: false,
   };
   expect(hasSessionRecording(peerAppointment())).toBe(false);
   expect(hasSessionRecording(peerAppointment({ recording }))).toBe(false);
@@ -118,6 +127,48 @@ it("knows when a transcript or report is stored", () => {
       peerAppointment({ recording: { ...recording, reportReady: true } }),
     ),
   ).toBe(true);
+});
+
+describe("recordingStatusKey", () => {
+  const ended: AppointmentRecording = {
+    changeable: false,
+    withinHours: true,
+    sharedRoom: false,
+    mine: true,
+    theirs: true,
+    transcriptReady: false,
+    reportReady: false,
+    missed: false,
+    expired: false,
+    stoppable: false,
+    stopped: false,
+    deletable: true,
+    deleted: false,
+    transcriptRetrying: false,
+    transcriptFailed: false,
+  };
+
+  it("says a transcript still being fetched or given up on, ahead of a stop", () => {
+    expect(recordingStatusKey({ ...ended, transcriptRetrying: true })).toBe(
+      "transcriptRetrying",
+    );
+    expect(
+      recordingStatusKey({ ...ended, transcriptFailed: true, stopped: true }),
+    ).toBe("transcriptFailed");
+    expect(recordingStatusKey({ ...ended, stopped: true })).toBe("stopped");
+  });
+
+  it("puts a deletion or the end of retention first, then missed, then whether it was recorded", () => {
+    expect(
+      recordingStatusKey({ ...ended, deleted: true, transcriptFailed: true }),
+    ).toBe("deleted");
+    expect(
+      recordingStatusKey({ ...ended, expired: true, transcriptRetrying: true }),
+    ).toBe("expired");
+    expect(recordingStatusKey({ ...ended, missed: true })).toBe("missed");
+    expect(recordingStatusKey(ended)).toBe("recorded");
+    expect(recordingStatusKey({ ...ended, theirs: false })).toBe("notRecorded");
+  });
 });
 
 describe("parseSessionRecording", () => {
