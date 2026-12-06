@@ -15,7 +15,8 @@
       "labelDay": {
         "today": "Your next appointment · today",
         "tomorrow": "Your next appointment · tomorrow"
-      }
+      },
+      "length": "{minutes} min"
     },
     "quick": {
       "label": "Quick actions",
