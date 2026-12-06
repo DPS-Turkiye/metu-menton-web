@@ -7,7 +7,12 @@ import {
   STUDENT_PROFILE_COMPLETION_HREF,
   useStudentHome,
 } from "@/hooks/use-student-home";
-import { AppointmentKind, AppointmentStatus } from "@/interfaces/appointment";
+import {
+  AppointmentKind,
+  AppointmentSide,
+  AppointmentStatus,
+} from "@/interfaces/appointment";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { fetchInstitutionRecord } from "@/lib/client/institution";
 import {
   getPeerMentoringRequests,
@@ -128,6 +133,55 @@ describe("useStudentHome", () => {
     // The sent peer request is counted once, among the peer requests.
     expect(result.current.awaiting.map((item) => item.id)).toEqual(["pending"]);
     expect(result.current.requestCount).toBe(2);
+  });
+
+  it("works out the next session's length, join button and the mentor's link field", async () => {
+    vi.mocked(getStudentHome).mockResolvedValue({
+      profileCompleted: true,
+      appointments: [
+        peerAppointment({
+          side: AppointmentSide.Mentor,
+          // Ten minutes after APPOINTMENTS_NOW: the join button is the main action already.
+          startsAt: "2026-11-09T09:10:00.000Z",
+          endsAt: "2026-11-09T09:55:00.000Z",
+        }),
+      ],
+    });
+    const { result } = renderHook(() => useStudentHome(), { wrapper });
+    await waitFor(() => expect(result.current.next).not.toBeNull());
+
+    expect(result.current.nextMinutes).toBe(45);
+    expect(result.current.nextJoin).toEqual({
+      href: "https://meet.google.com/abc-defg-hij",
+      live: true,
+    });
+    expect(result.current.nextCanSetLink).toBe(true);
+  });
+
+  it("offers no join button or link field for a session in person, or without a next one", async () => {
+    vi.mocked(getStudentHome).mockResolvedValue({
+      profileCompleted: true,
+      appointments: [
+        peerAppointment({
+          format: PeerMeetingFormat.InPerson,
+          place: "Kütüphane",
+        }),
+      ],
+    });
+    const { result } = renderHook(() => useStudentHome(), { wrapper });
+    await waitFor(() => expect(result.current.next).not.toBeNull());
+    expect(result.current.nextJoin).toBeNull();
+    expect(result.current.nextCanSetLink).toBe(false);
+
+    vi.mocked(getStudentHome).mockResolvedValue({
+      profileCompleted: true,
+      appointments: [],
+    });
+    const empty = renderHook(() => useStudentHome(), { wrapper });
+    await waitFor(() => expect(empty.result.current.ready).toBe(true));
+    expect(empty.result.current.nextMinutes).toBeNull();
+    expect(empty.result.current.nextJoin).toBeNull();
+    expect(empty.result.current.nextCanSetLink).toBe(false);
   });
 
   it("sends an unfinished profile to the completion steps and asks the unfiltered mentor list", async () => {

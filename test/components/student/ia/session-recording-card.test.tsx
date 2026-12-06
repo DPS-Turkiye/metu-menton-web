@@ -46,10 +46,25 @@ function show(recording: AppointmentRecording, onlineUrl?: string | null) {
   const appointment = peerAppointment(
     onlineUrl === undefined ? { recording } : { recording, onlineUrl },
   );
-  renderWithQueryClient(
+  return renderWithQueryClient(
     <SessionRecordingCard appointment={appointment} recording={recording} />,
   );
 }
+
+it("reloads Randevularım and the home's next-session card after a consent", async () => {
+  const user = userEvent.setup();
+  const { queryClient } = show(OPEN);
+  const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+
+  await user.click(screen.getByRole("switch"));
+
+  await waitFor(() =>
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["student-home"] }),
+  );
+  expect(invalidate).toHaveBeenCalledWith({
+    queryKey: ["student-appointments"],
+  });
+});
 
 it("shows the consent text and sends the viewer's consent when switched on", async () => {
   const user = userEvent.setup();
