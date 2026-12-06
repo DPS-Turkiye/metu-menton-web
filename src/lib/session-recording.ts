@@ -5,6 +5,7 @@ import {
   AppointmentSide,
   AppointmentStatus,
   type Appointment,
+  type AppointmentRecording,
 } from "@/interfaces/appointment";
 import type { MeetingAssistantShare } from "@/interfaces/meeting-note";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
@@ -34,6 +35,18 @@ export function canSetSessionLink(appointment: Appointment, now: Date) {
     // The bot stays in the room it joined, so the link waits until it is stopped; the recording card says why.
     !appointment.recording?.stoppable
   );
+}
+
+/** The recording card's line once consent can't change any more, as a key of `iaStudent.appointments.recording`. */
+export function recordingStatusKey(recording: AppointmentRecording) {
+  if (recording.deleted) return "deleted";
+  if (recording.expired) return "expired";
+  // Said before "stopped": what was heard until a stop is lost too when the transcript never comes.
+  if (recording.transcriptFailed) return "transcriptFailed";
+  if (recording.transcriptRetrying) return "transcriptRetrying";
+  if (recording.stopped) return "stopped";
+  if (recording.missed) return "missed";
+  return recording.mine && recording.theirs ? "recorded" : "notRecorded";
 }
 
 /** Whether a transcript or report of the session is stored for its two people to read. */

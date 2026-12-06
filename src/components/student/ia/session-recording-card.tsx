@@ -15,6 +15,7 @@ import type {
 } from "@/interfaces/appointment";
 import {
   hasSessionRecording,
+  recordingStatusKey,
   sessionRecordingHref,
 } from "@/lib/session-recording";
 
@@ -69,17 +70,7 @@ export function SessionRecordingCard({
         </>
       ) : (
         <p className="type-body-sm text-text-secondary">
-          {recording.deleted
-            ? t("deleted")
-            : recording.expired
-              ? t("expired")
-              : recording.stopped
-                ? t("stopped")
-                : recording.missed
-                  ? t("missed")
-                  : both
-                    ? t("recorded")
-                    : t("notRecorded")}
+          {t(recordingStatusKey(recording))}
         </p>
       )}
       {recording.stoppable ? (
