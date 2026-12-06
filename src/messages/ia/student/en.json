@@ -118,7 +118,6 @@
       "openDay": "Open the day",
       "format": {
         "online": "Online",
-        "openLink": "Join the meeting",
         "linkSoon": "Online · the link shows here before the meeting",
         "inPerson": "In person · {place}"
       }
@@ -197,6 +196,9 @@
         "nextSteps": "Next steps",
         "risks": "Risks and blockers"
       }
+    },
+    "join": {
+      "action": "Join the meeting"
     }
   },
   "officeHours": {

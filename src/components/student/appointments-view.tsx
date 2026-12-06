@@ -16,7 +16,6 @@ import { Card } from "@/components/ia/card";
 import { InlineAlert } from "@/components/ia/inline-alert";
 import { PageHeader } from "@/components/ia/page-header";
 import { StatusTone } from "@/components/ia/status-badge";
-import { MeetingJoinLink } from "@/components/meeting-join-link";
 import { ProfilePictureLink } from "@/components/people/profile-picture-link";
 import {
   AppointmentDayGrid,
@@ -27,6 +26,7 @@ import {
   AppointmentReplyCard,
   AppointmentRow,
 } from "@/components/student/ia/appointment-list-card";
+import { JoinMeetingButton } from "@/components/student/ia/join-meeting-button";
 import {
   OfficeHoursAlternativeActions,
   OfficeHoursWithdrawAction,
@@ -52,6 +52,7 @@ import {
   type AppointmentTime,
 } from "@/interfaces/appointment";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
+import { appointmentJoin } from "@/lib/appointment-join";
 import { currentTime, isUpcoming } from "@/lib/appointments";
 import { monthName } from "@/lib/calendar";
 import { canWithdrawPeerRequestAppointment } from "@/lib/peer-mentoring";
@@ -109,7 +110,10 @@ function actionsFor(
   appointment: Appointment,
   renderActions: RenderActions,
   now: Date,
+  clock: Date,
 ) {
+  // The minute clock, not the load time: the button lights up 15 minutes before the start without a refetch.
+  const join = appointmentJoin(appointment, clock);
   const answer = canAnswerAlternative(appointment) ? (
     <OfficeHoursAlternativeActions appointment={appointment} />
   ) : null;
@@ -122,8 +126,9 @@ function actionsFor(
     <PeerRequestWithdrawAction appointment={appointment} />
   ) : null;
   const own =
-    answer || cancel || withdraw ? (
+    join || answer || cancel || withdraw ? (
       <>
+        {join ? <JoinMeetingButton join={join} /> : null}
         {answer}
         {withdraw}
         {cancel}
@@ -277,7 +282,7 @@ function ListView({
   const t = useTranslations("iaStudent.appointments");
   const { tab, requestGroups } = appointments;
   const actions = (item: Appointment) =>
-    actionsFor(item, renderActions, appointments.now);
+    actionsFor(item, renderActions, appointments.now, appointments.clock);
   return (
     <div className="flex flex-col gap-8">
       <div
@@ -529,6 +534,7 @@ function CalendarView({
                 appointments.selected,
                 renderActions,
                 appointments.now,
+                appointments.clock,
               )}
             />
           ) : (
@@ -637,7 +643,7 @@ function AppointmentDetail({
       {appointment.format === PeerMeetingFormat.Online &&
       isUpcoming(appointment, new Date()) ? (
         // TEST UI: placeholder until the design team's screen; replace when it arrives.
-        <OnlineLine url={httpUrlOrNull(appointment.onlineUrl)} />
+        <OnlineLine hasLink={httpUrlOrNull(appointment.onlineUrl) !== null} />
       ) : null}
       {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
       {canSetSessionLink(appointment, now) ? (
@@ -668,8 +674,8 @@ function AppointmentDetail({
   );
 }
 
-/** "Çevrim içi" with the session's link once it has one (Figma 3.7b); on a computer it opens beside the page. */
-function OnlineLine({ url }: { url: string | null }) {
+/** "Çevrim içi", or that the link is still to come (Figma 3.7b); the join button sits with the actions below. */
+function OnlineLine({ hasLink }: { hasLink: boolean }) {
   const t = useTranslations("iaStudent.appointments.calendar.format");
   return (
     <p className="flex flex-wrap items-center gap-2 type-body-sm text-text-secondary">
@@ -678,19 +684,7 @@ function OnlineLine({ url }: { url: string | null }) {
         className="size-4 shrink-0 text-icon-default"
         strokeWidth={1.5}
       />
-      {url ? (
-        <>
-          {t("online")}
-          <MeetingJoinLink
-            href={url}
-            className="type-label text-text-accent underline underline-offset-2"
-          >
-            {t("openLink")}
-          </MeetingJoinLink>
-        </>
-      ) : (
-        t("linkSoon")
-      )}
+      {hasLink ? t("online") : t("linkSoon")}
     </p>
   );
 }
