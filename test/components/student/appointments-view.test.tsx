@@ -93,6 +93,77 @@ describe("StudentAppointmentsView", () => {
     );
   });
 
+  it("puts the join button on a confirmed session with a link, highlighted from 15 minutes before", async () => {
+    const online = {
+      status: AppointmentStatus.Confirmed,
+      format: PeerMeetingFormat.Online,
+      onlineUrl: "https://meet.google.com/abc-defg-hij",
+    };
+    vi.mocked(getStudentAppointments).mockResolvedValue([
+      peerAppointment({
+        ...online,
+        id: "soon",
+        counterpart: {
+          userId: "student-7",
+          fullName: "Deniz Yurt",
+          title: null,
+          department: null,
+        },
+        // Ten minutes after APPOINTMENTS_NOW.
+        startsAt: "2026-11-09T09:10:00.000Z",
+        endsAt: "2026-11-09T09:55:00.000Z",
+      }),
+      peerAppointment({
+        ...online,
+        id: "later",
+        counterpart: {
+          userId: "student-8",
+          fullName: "Selin Uçar",
+          title: null,
+          department: null,
+        },
+        startsAt: "2026-11-11T09:00:00.000Z",
+        endsAt: "2026-11-11T09:45:00.000Z",
+      }),
+      peerAppointment({
+        ...online,
+        id: "in-person",
+        format: PeerMeetingFormat.InPerson,
+        place: "Kütüphane",
+        counterpart: {
+          userId: "student-9",
+          fullName: "Kerem Ateş",
+          title: null,
+          department: null,
+        },
+        startsAt: "2026-11-12T09:00:00.000Z",
+        endsAt: "2026-11-12T09:45:00.000Z",
+      }),
+    ]);
+    renderWithQueryClient(<StudentAppointmentsView />);
+
+    const [soon, later, inPerson] = within(await panel()).getAllByRole(
+      "article",
+    );
+    const soonJoin = within(soon ?? document.body).getByRole("link", {
+      name: /görüşmeye katıl/i,
+    });
+    expect(soonJoin).toHaveAttribute(
+      "href",
+      "https://meet.google.com/abc-defg-hij",
+    );
+    expect(soonJoin.className).toContain("bg-action-primary-bg");
+    const laterJoin = within(later ?? document.body).getByRole("link", {
+      name: /görüşmeye katıl/i,
+    });
+    expect(laterJoin.className).not.toContain("bg-action-primary-bg");
+    expect(
+      within(inPerson ?? document.body).queryByRole("link", {
+        name: /görüşmeye katıl/i,
+      }),
+    ).toBeNull();
+  });
+
   it("shows the requested and the proposed time of a request", async () => {
     renderWithQueryClient(<StudentAppointmentsView />);
     await userEvent.click(await screen.findByRole("tab", { name: /Talepler/ }));
@@ -595,7 +666,7 @@ describe("StudentAppointmentsView", () => {
     await userEvent.click(screen.getByRole("button", { name: /Z\. Demir/ }));
     const online = screen.getByRole("region", { name: "Kariyer ve Staj" });
     expect(
-      within(online).getByRole("link", { name: "Görüşmeye katıl" }),
+      within(online).getByRole("link", { name: /görüşmeye katıl/i }),
     ).toHaveAttribute("href", "https://meet.google.com/abc-defg-hij");
 
     await userEvent.click(screen.getByRole("button", { name: /E\. Kara/ }));
@@ -606,7 +677,7 @@ describe("StudentAppointmentsView", () => {
       within(inPerson).getByText("Yüz yüze · Kütüphane, 2. kat"),
     ).toBeVisible();
     expect(
-      within(inPerson).queryByRole("link", { name: "Görüşmeye katıl" }),
+      within(inPerson).queryByRole("link", { name: /görüşmeye katıl/i }),
     ).toBeNull();
 
     // A called-off online session promises no link.
