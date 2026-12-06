@@ -168,6 +168,8 @@ describe("StudentHomeView", () => {
           stopped: false,
           deletable: false,
           deleted: false,
+          transcriptRetrying: false,
+          transcriptFailed: false,
         },
       }),
       nextCanSetLink: true,

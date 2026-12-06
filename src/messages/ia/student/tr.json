@@ -168,6 +168,8 @@
       "recorded": "Bu görüşme kaydediliyor.",
       "notRecorded": "Bu görüşme kaydedilmiyor.",
       "missed": "Kayıt botu bu görüşmeye katılamadı; görüşme kaydedilmedi.",
+      "transcriptRetrying": "Görüşmenin dökümü henüz alınamadı; birkaç gün boyunca yeniden denenecek.",
+      "transcriptFailed": "Görüşmenin dökümü alınamadı, bu yüzden bu görüşmenin dökümü ve raporu yok.",
       "expired": "Bu görüşmenin kaydı, saklama süresi (90 gün) dolduğu için silindi.",
       "stopped": "Kayıt botu görüşme sırasında durduruldu; o ana kadar kaydedilenler saklanıyor.",
       "deleted": "Bu görüşmenin kaydı silindi.",

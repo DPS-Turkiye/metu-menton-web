@@ -168,6 +168,8 @@
       "recorded": "This session is being recorded.",
       "notRecorded": "This session isn't recorded.",
       "missed": "The recording bot couldn't join this session, so it wasn't recorded.",
+      "transcriptRetrying": "The session's transcript couldn't be fetched yet; it will be tried again over the next few days.",
+      "transcriptFailed": "The session's transcript couldn't be fetched, so this session has no transcript or report.",
       "expired": "This session's recording was deleted because its retention period (90 days) is over.",
       "stopped": "The recording bot was stopped during the session; what it recorded until then is kept.",
       "deleted": "This session's recording was deleted.",
