@@ -233,6 +233,47 @@ describe("useIskurGroupTasks", () => {
     await waitFor(() => expect(lastToast()).toBe("olmadı"));
   });
 
+  it("keeps the last week read-only while the next one loads", async () => {
+    const { result } = await renderLoaded();
+    let answer: (
+      value: ReturnType<typeof createIskurGroupTasks>,
+    ) => void = () => undefined;
+    vi.mocked(getIskurGroupTasks).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    );
+    act(() => result.current.nextWeek());
+    expect(result.current.tasks).toHaveLength(1);
+    expect(result.current.loadingWeek).toBe(true);
+    expect(result.current.editable).toBe(false);
+    act(() => answer(createIskurGroupTasks({ weekStart: "2026-12-14" })));
+    await waitFor(() => expect(result.current.editable).toBe(true));
+    expect(result.current.loadingWeek).toBe(false);
+  });
+
+  it("keeps the dialog while a save is on its way", async () => {
+    let answer: (
+      value: ReturnType<typeof createIskurGroupTasks>,
+    ) => void = () => undefined;
+    vi.mocked(createIskurGroupTask).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const { result } = await renderLoaded();
+    act(() => result.current.open(UNIT));
+    act(() => result.current.setTitle("Afiş"));
+    act(() => result.current.submit());
+    await waitFor(() => expect(result.current.saving).toBe(true));
+    act(() => result.current.close());
+    expect(result.current.dialogTarget).toEqual(UNIT);
+    act(() => answer(createIskurGroupTasks()));
+    await waitFor(() => expect(result.current.dialogTarget).toBeNull());
+  });
+
   it("hands back a load failure", async () => {
     vi.mocked(getIskurGroupTasks).mockRejectedValue(
       new ClientApiError("olmadı", 500),

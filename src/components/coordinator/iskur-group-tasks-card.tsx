@@ -26,7 +26,7 @@ import {
   ISKUR_TASK_TITLE_MAX,
 } from "@/lib/iskur-tasks";
 import { formatReportDay } from "@/lib/peer-weekly-report";
-import { errorMessage } from "@/lib/utils";
+import { errorMessage, httpUrlOrNull } from "@/lib/utils";
 
 /**
  * Haftalık görevler: the coordinator's tasks of the week for units and teams, where each team stands on them, and
@@ -54,7 +54,9 @@ export function IskurGroupTasksCard({
           >
             <ChevronLeft aria-hidden className="size-4" />
           </Button>
-          <p className="type-label-sm text-text-secondary">{state.weekLabel}</p>
+          <p aria-live="polite" className="type-label-sm text-text-secondary">
+            {state.weekLabel}
+          </p>
           <Button
             size={ButtonSize.Small}
             variant={ButtonVariant.Ghost}
@@ -110,7 +112,7 @@ function Body({ state }: { state: IskurGroupTasksState }) {
     );
   }
   return (
-    <ul className="space-y-3">
+    <ul aria-busy={state.loadingWeek} className="space-y-3">
       {state.tasks.map((task) => (
         <TaskRow key={task.id} state={state} task={task} />
       ))}
@@ -190,28 +192,31 @@ function TaskRow({
         <p className="type-caption text-text-muted">{t("noTeams")}</p>
       ) : (
         <ul className="flex flex-wrap gap-2">
-          {task.teams.map((team) => (
-            <li key={team.teamId}>
-              <StatusBadge
-                tone={team.done ? StatusTone.Success : StatusTone.Neutral}
-              >
-                {t(team.done ? "teamDone" : "teamOpen", {
-                  team: team.teamName,
-                  count: team.personTaskCount,
-                })}
-              </StatusBadge>
-              {team.done && team.outputLink ? (
-                <a
-                  href={team.outputLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ml-2 type-caption text-text-accent underline"
+          {task.teams.map((team) => {
+            const output = team.done ? httpUrlOrNull(team.outputLink) : null;
+            return (
+              <li key={team.teamId}>
+                <StatusBadge
+                  tone={team.done ? StatusTone.Success : StatusTone.Neutral}
                 >
-                  {t("output")}
-                </a>
-              ) : null}
-            </li>
-          ))}
+                  {t(team.done ? "teamDone" : "teamOpen", {
+                    team: team.teamName,
+                    count: team.personTaskCount,
+                  })}
+                </StatusBadge>
+                {output ? (
+                  <a
+                    href={output}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ml-2 type-caption text-text-accent underline"
+                  >
+                    {t("output")}
+                  </a>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       )}
     </li>

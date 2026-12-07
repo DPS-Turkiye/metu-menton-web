@@ -93,6 +93,27 @@ describe("IskurGroupTasksCard", () => {
     );
   });
 
+  it("never links an output that is not a web address", async () => {
+    vi.mocked(getIskurGroupTasks).mockResolvedValue(
+      createIskurGroupTasks({
+        tasks: [
+          groupTask({
+            teams: [
+              {
+                ...groupTask().teams[0]!,
+                outputLink: "javascript:alert(1)",
+              },
+            ],
+          }),
+        ],
+      }),
+    );
+    await renderCard();
+    expect(
+      screen.queryByRole("link", { name: "Çıktı" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("keeps a past week as a record, without changes", async () => {
     const user = userEvent.setup();
     await renderCard();

@@ -71,7 +71,9 @@ export function useIskurGroupTasks(programId: string) {
     placeholderData: keepPreviousData,
   });
   const week = query.data ?? null;
-  const editable = week?.editable ?? false;
+  // The last week stays on screen while the next loads, but nothing in it can be changed until it is there.
+  const loadingWeek = query.isPlaceholderData;
+  const editable = !loadingWeek && (week?.editable ?? false);
 
   const store = (data: IskurGroupTasks) => {
     queryClient.setQueryData(
@@ -154,6 +156,7 @@ export function useIskurGroupTasks(programId: string) {
     isLoading: query.isPending,
     loadError: query.isError ? query.error : null,
     tasks: week?.tasks ?? [],
+    loadingWeek,
     editable,
     weekStart,
     weekLabel: iskurWeekLabel(weekStart, locale),
@@ -196,11 +199,16 @@ export function useIskurGroupTasks(programId: string) {
         save.mutate({ input, taskId: dialog.task?.id ?? null });
       }
     },
-    close,
+    /** Escape and "Vazgeç"; a save on its way keeps the dialog, so a refusal still finds the form. */
+    close: () => {
+      if (!save.isPending) close();
+    },
 
     deleting,
     askDelete: setDeleting,
-    dismissDelete: () => setDeleting(null),
+    dismissDelete: () => {
+      if (!remove.isPending) setDeleting(null);
+    },
     confirmDelete: () => {
       if (deleting && !remove.isPending) remove.mutate(deleting);
     },
