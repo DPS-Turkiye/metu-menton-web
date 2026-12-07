@@ -2,6 +2,8 @@ export const POLL_INTERVAL = {
   chat: 10_000,
   messages: 15_000,
   background: 60_000,
+  /** A confirmed online session whose Meet link has not come yet. */
+  meetLink: 20_000,
 } as const;
 
 export const ACTIVITY_EVENTS = [

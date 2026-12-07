@@ -534,7 +534,7 @@ function CalendarView({
             <AppointmentDetail
               key={appointments.selected.id}
               appointment={appointments.selected}
-              now={appointments.now}
+              clock={appointments.clock}
               actions={actionsFor(
                 appointments.selected,
                 renderActions,
@@ -559,11 +559,12 @@ const SIDE_CARD =
 
 function AppointmentDetail({
   appointment,
-  now,
+  clock,
   actions,
 }: {
   appointment: Appointment;
-  now: Date;
+  /** The minute clock the list's join buttons go by, so the panel turns at the same moment. */
+  clock: Date;
   actions: ReactNode;
 }) {
   const t = useTranslations("iaStudent.appointments.calendar");
@@ -646,17 +647,13 @@ function AppointmentDetail({
         </p>
       ) : null}
       {appointment.format === PeerMeetingFormat.Online &&
-      isUpcoming(appointment, new Date()) ? (
+      isUpcoming(appointment, clock) ? (
         // TEST UI: placeholder until the design team's screen; replace when it arrives.
         <OnlineLine hasLink={httpUrlOrNull(appointment.onlineUrl) !== null} />
       ) : null}
       {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
-      {canSetSessionLink(appointment, now) ? (
-        // Keyed on the saved link, so the field shows it again after the backend rewrites it in Meet's own form.
-        <SessionMeetLinkField
-          key={`${appointment.id}:${appointment.onlineUrl ?? ""}`}
-          appointment={appointment}
-        />
+      {canSetSessionLink(appointment, clock) ? (
+        <SessionMeetLinkField key={appointment.id} appointment={appointment} />
       ) : null}
       {appointment.recording ? (
         <SessionRecordingCard
