@@ -115,6 +115,7 @@ export function onboarding(
       maxTeamRoles: 2,
       answerMaxLength: 500,
       editable: true,
+      placedWeeklyDays: null,
     },
   };
 }
