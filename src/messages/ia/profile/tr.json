@@ -46,14 +46,11 @@
     "missing": "Hesabına bağlı bir kayıt bulamadık. Bu adımı geçip devam edebilirsin."
   },
   "photo": {
-    "title": "Profil fotoğrafı",
-    "optional": "Opsiyonel",
     "upload": "Fotoğraf Yükle",
     "replace": "Fotoğrafı değiştir",
     "uploading": "Yükleniyor…",
     "current": "Profil fotoğrafın",
-    "hint": "JPG, PNG veya WebP · en fazla {size}",
-    "privacy": "Fotoğrafın profilinde görünür. Yüklemezsen baş harflerin görünür."
+    "note": "Fotoğraf opsiyonel · JPG, PNG veya WebP, en fazla {size}"
   },
   "topicsStep": {
     "title": "Hangi konularda destek almak istersin?",

@@ -78,10 +78,7 @@
     "help": "Cannot sign in? Get help",
     "odtuIntro": "If you are a METU student or academic, sign in with your METU account. No separate sign-up is needed.",
     "staffQuestion": "Do you have a coordinator, admin or startup program account?",
-    "emailLogin": "Sign in with e-mail",
-    "afterTitle": "After you sign in",
-    "afterIskur": "The İŞKUR role is assigned by the program coordinators; you do not pick it here.",
-    "afterBoth": "With one account you can be both a mentee and a peer mentor."
+    "emailLogin": "Sign in with e-mail"
   },
   "otgLogin": {
     "signingIn": "Signing you in with your ODTÜ TEKNOKENT Girişimcilik account…",
@@ -8333,7 +8330,15 @@
     "profileTitle": "Finish signing up",
     "profileIntro": "A few details are left for {email}.",
     "department": "Department",
-    "departmentPlaceholder": "e.g. Computer Engineering",
+    "departmentPlaceholder": "Choose your department",
+    "departmentGroups": {
+      "ARCHITECTURE": "Faculty of Architecture",
+      "ARTS_AND_SCIENCES": "Faculty of Arts and Sciences",
+      "ECONOMIC_AND_ADMINISTRATIVE": "Faculty of Economic and Administrative Sciences",
+      "EDUCATION": "Faculty of Education",
+      "ENGINEERING": "Faculty of Engineering",
+      "GRADUATE_SCHOOLS": "Graduate schools"
+    },
     "year": "Year",
     "yearPlaceholder": "Choose",
     "years": {
