@@ -84,11 +84,17 @@ export async function removeMeetingTodo(meetingId: string, todoId: string) {
 }
 
 export async function getAssistantShare(meetingId: string) {
-  const share = requireSuccess(
-    await backendHttp.get<MeetingAssistantShare>(
-      getAssistantShareApiUrl(meetingId),
+  return resolveAssistantShare(
+    requireSuccess(
+      await backendHttp.get<MeetingAssistantShare>(
+        getAssistantShareApiUrl(meetingId),
+      ),
     ),
   );
+}
+
+/** A stored transcript and report, read from storage when the backend sent a link instead of the body. */
+export async function resolveAssistantShare(share: MeetingAssistantShare) {
   const transcript =
     share.transcript ??
     (await readJsonFromUrl<TranscriptLine[]>(share.transcriptUrl));
