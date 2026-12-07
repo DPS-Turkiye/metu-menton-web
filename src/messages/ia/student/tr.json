@@ -16,7 +16,8 @@
         "today": "Sıradaki randevun · bugün",
         "tomorrow": "Sıradaki randevun · yarın"
       },
-      "length": "{minutes} dk"
+      "length": "{minutes} dk",
+      "linkComing": "Görüşme bağlantısı henüz eklenmedi; eklenince “Görüşmeye katıl” düğmesi burada çıkar."
     },
     "quick": {
       "label": "Hızlı işlemler",
@@ -119,7 +120,7 @@
       "openDay": "Günü aç",
       "format": {
         "online": "Çevrim içi",
-        "linkSoon": "Çevrim içi · bağlantı görüşmeden önce burada görünür",
+        "linkSoon": "Çevrim içi · görüşme bağlantısı henüz eklenmedi; eklenince “Görüşmeye katıl” düğmesi çıkar",
         "inPerson": "Yüz yüze · {place}"
       }
     },

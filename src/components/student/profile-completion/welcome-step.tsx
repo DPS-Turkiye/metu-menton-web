@@ -26,6 +26,7 @@ export function WelcomeStep({
   photo: Completion["photo"];
 }) {
   const t = useTranslations("iaProfile.welcome");
+  const tPhoto = useTranslations("iaProfile.photo");
   return (
     <>
       <div className="flex flex-wrap items-center gap-5">
@@ -40,6 +41,12 @@ export function WelcomeStep({
             }
             subtitle={t("subtitle")}
           />
+          <p
+            id="completion-photo-privacy"
+            className="mt-2 type-caption text-text-muted"
+          >
+            {tPhoto("privacy")}
+          </p>
         </div>
       </div>
       <RecordCard welcome={welcome} />
@@ -185,7 +192,7 @@ function PhotoPicker({ photo }: { photo: Completion["photo"] }) {
             type="file"
             accept={PROFILE_PHOTO_TYPES.join(",")}
             aria-label={action}
-            aria-describedby="completion-photo-note"
+            aria-describedby="completion-photo-note completion-photo-privacy"
             className="sr-only"
             disabled={photo.isUploading}
             onChange={(event) => {

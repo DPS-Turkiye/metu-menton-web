@@ -8024,9 +8024,16 @@
     },
     "changesSent": "Değişikliklerin gönderildi.",
     "profileCard": {
-      "title": "İŞKUR formum",
-      "body": "Koordinatörün seni bir ekibe yerleştirene kadar formunu düzenleyebilirsin.",
-      "action": "Formumu görüntüle"
+      "form": {
+        "title": "İŞKUR formum",
+        "body": "Koordinatörün seni bir ekibe yerleştirene kadar formunu düzenleyebilirsin.",
+        "action": "Formumu görüntüle"
+      },
+      "hours": {
+        "title": "Görev saatlerim",
+        "body": "İŞKUR saatlerin değişirse görev saatlerini buradan güncelle; haftalık toplam aynı kalır.",
+        "action": "Saatlerimi değiştir"
+      }
     },
     "badgeCard": {
       "status": "Rozet bekleniyor",
@@ -8604,5 +8611,35 @@
     "title": "Bu mentor profili sana açık değil",
     "body": "Bu mentor katıldığın programlardan birinde değil ya da profili henüz yayında değil.",
     "back": "Mentor Havuzu'na dön"
+  },
+  "iskurHours": {
+    "title": "Görev saatlerim",
+    "intro": "İŞKUR çalışma saatlerin değiştiğinde Hocam saatlerini de buradan güncelle.",
+    "loading": "Saatlerin yükleniyor…",
+    "loadFailed": "Saatlerin yüklenemedi.",
+    "retry": "Tekrar dene",
+    "notPlaced": "Henüz bir ekibe yerleştirilmedin; saatlerini yerleştirme formundan değiştirebilirsin.",
+    "formFirst": "Önce yerleştirme formunu gönder; saatlerin formdan gelir, sonra buradan değiştirebilirsin.",
+    "openForm": "Formumu aç",
+    "scheduleTitle": "Saatlerini takvim günlerine dağıt",
+    "scheduleIntro": "Haftalık görev süren {days} gün eşdeğeri ({hours} sa). Günleri ve saatleri değiştirebilirsin; toplam aynı kalmalı.",
+    "totalOk": "Toplam {done} / {target} sa ✓",
+    "totalOff": "Toplam {done} / {target} sa: toplam tutana kadar kaydedemezsin.",
+    "notice": "Kaydettiğinde koordinatörüne önceki ve yeni saatlerin bildirilir.",
+    "save": "Saatlerimi kaydet",
+    "saving": "Kaydediliyor…",
+    "reset": "Vazgeç",
+    "saved": "Saatlerin güncellendi; koordinatörüne bildirildi.",
+    "saveFailed": "Saatlerin kaydedilemedi.",
+    "dayCount": {
+      "title": "Haftalık gün sayısı",
+      "current": "Şu an haftada {days} gün eşdeğeri çalışıyorsun.",
+      "intro": "Gün sayısı mentorluk süreni ve İŞKUR koşullarını değiştirir; bu yüzden koordinatörün karar verir. İstediğin gün sayısını seç, koordinatörüne iletelim.",
+      "pick": "İstediğin gün sayısı",
+      "send": "Koordinatörüme ilet",
+      "sending": "İletiliyor…",
+      "sent": "Talebin koordinatörüne iletildi.",
+      "failed": "Talebin iletilemedi."
+    }
   }
 }

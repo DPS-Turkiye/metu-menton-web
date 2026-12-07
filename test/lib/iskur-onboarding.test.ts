@@ -9,6 +9,7 @@ import { Weekday } from "@/interfaces/mentor";
 import {
   askedSkillGroups,
   askedSkillIds,
+  canAddRange,
   dayMinutes,
   formatHours,
   hasOverlap,
@@ -36,6 +37,12 @@ import {
   skillNamesText,
   stepComplete,
   targetMinutes,
+  unscheduledDays,
+  withDay,
+  withEmptyRange,
+  withoutDay,
+  withoutRange,
+  withRangeChange,
 } from "@/lib/iskur-onboarding";
 import { withKeys } from "@/lib/keyed-list";
 import { IskurNextStep, IskurOnboardingStep } from "@/types/iskur-onboarding";
@@ -128,6 +135,45 @@ describe("İŞKUR onboarding schedule", () => {
     expect(formatHours(450, "tr")).toBe("7,5");
     expect(formatHours(1350, "tr")).toBe("22,5");
     expect(formatHours(240, "en")).toBe("4");
+  });
+});
+
+describe("İŞKUR day table rows", () => {
+  const monday = () =>
+    withKeys([{ day: Weekday.Monday, start: "10:00", end: "14:00" }]);
+
+  it("adds a day as one full work day, once", () => {
+    const rows = withDay(monday(), Weekday.Friday);
+    expect(rows.at(-1)).toMatchObject({
+      day: Weekday.Friday,
+      start: "09:00",
+      end: "16:30",
+    });
+    expect(withDay(rows, Weekday.Friday)).toBe(rows);
+    expect(unscheduledDays(rows)).not.toContain(Weekday.Friday);
+    expect(unscheduledDays(withoutDay(rows, Weekday.Friday))).toContain(
+      Weekday.Friday,
+    );
+  });
+
+  it("adds empty ranges up to four a day", () => {
+    let rows = monday();
+    for (let index = 0; index < 5; index++) {
+      rows = withEmptyRange(rows, Weekday.Monday);
+    }
+    expect(rows).toHaveLength(4);
+    expect(canAddRange(rows, Weekday.Monday)).toBe(false);
+    expect(canAddRange(rows, Weekday.Tuesday)).toBe(true);
+    expect(rows.at(-1)).toMatchObject({ start: "", end: "" });
+  });
+
+  it("changes and removes one range by its key", () => {
+    const rows = withEmptyRange(monday(), Weekday.Monday);
+    const added = rows[1]!.key;
+    const changed = withRangeChange(rows, added, { start: "15:00" });
+    expect(changed[1]).toMatchObject({ start: "15:00", end: "" });
+    expect(changed[0]).toBe(rows[0]);
+    expect(withoutRange(changed, added)).toEqual([rows[0]]);
   });
 });
 

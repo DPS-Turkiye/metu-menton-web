@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -167,6 +167,44 @@ describe("StudentAppointmentsView", () => {
         name: /görüşmeye katıl/i,
       }),
     ).toBeNull();
+  });
+
+  it("lights the join button up 15 minutes before the start and takes it away at the end, as the clock moves", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.setSystemTime(APPOINTMENTS_NOW);
+    vi.mocked(getStudentAppointments).mockResolvedValue([
+      peerAppointment({
+        status: AppointmentStatus.Confirmed,
+        format: PeerMeetingFormat.Online,
+        onlineUrl: "https://meet.google.com/abc-defg-hij",
+        // Twenty minutes after APPOINTMENTS_NOW, for ten minutes.
+        startsAt: "2026-11-09T09:20:00.000Z",
+        endsAt: "2026-11-09T09:30:00.000Z",
+      }),
+    ]);
+    renderWithQueryClient(<StudentAppointmentsView />);
+    const join = () =>
+      within(screen.getByRole("tabpanel")).queryByRole("link", {
+        name: /görüşmeye katıl/i,
+      });
+    const minutes = (count: number) =>
+      act(() => {
+        vi.advanceTimersByTime(count * 60_000);
+      });
+
+    await panel();
+    expect(join()?.className).not.toContain("bg-action-primary-bg");
+
+    // 09:04: not yet. 09:05: fifteen minutes before, without a reload.
+    minutes(4);
+    expect(join()?.className).not.toContain("bg-action-primary-bg");
+    minutes(1);
+    expect(join()?.className).toContain("bg-action-primary-bg");
+
+    // 09:30: the session is over, and the button goes.
+    minutes(25);
+    expect(join()).toBeNull();
+    expect(getStudentAppointments).toHaveBeenCalledTimes(1);
   });
 
   it("shows the requested and the proposed time of a request", async () => {
@@ -794,7 +832,7 @@ describe("StudentAppointmentsView", () => {
     const soon = screen.getByRole("region", { name: "Uluslararası Fırsatlar" });
     expect(
       within(soon).getByText(
-        "Çevrim içi · bağlantı görüşmeden önce burada görünür",
+        "Çevrim içi · görüşme bağlantısı henüz eklenmedi; eklenince “Görüşmeye katıl” düğmesi çıkar",
       ),
     ).toBeVisible();
 
@@ -819,7 +857,7 @@ describe("StudentAppointmentsView", () => {
     await userEvent.click(screen.getByRole("button", { name: /C\. Arslan/ }));
     expect(
       screen.queryByText(
-        "Çevrim içi · bağlantı görüşmeden önce burada görünür",
+        "Çevrim içi · görüşme bağlantısı henüz eklenmedi; eklenince “Görüşmeye katıl” düğmesi çıkar",
       ),
     ).toBeNull();
   });

@@ -21,6 +21,29 @@ describe("InfoTip", () => {
     expect(note.className).not.toMatch(/group-hover/);
   });
 
+  it("closes on Escape while focus is elsewhere and opens again on the next hover", async () => {
+    const user = userEvent.setup();
+    render(<InfoTip label="Örnek işler">Not</InfoTip>);
+    const note = screen.getByRole("tooltip", { hidden: true });
+    const group = screen.getByRole("button", {
+      name: "Örnek işler",
+    }).parentElement!;
+
+    await user.hover(group);
+    await user.keyboard("{Escape}");
+    expect(note.className).not.toMatch(/group-hover/);
+    await user.unhover(group);
+    await user.hover(group);
+    expect(note).toHaveClass("group-hover:block");
+  });
+
+  it("spaces the note with padding, so the pointer can move onto it", () => {
+    render(<InfoTip label="Örnek işler">Not</InfoTip>);
+    const note = screen.getByRole("tooltip", { hidden: true });
+    expect(note).toHaveClass("top-full", "pt-1");
+    expect(note).not.toHaveClass("mt-1");
+  });
+
   it("opens on hover and keyboard focus through the group's styles", () => {
     render(<InfoTip label="Örnek işler">Not</InfoTip>);
     const note = screen.getByRole("tooltip", { hidden: true });

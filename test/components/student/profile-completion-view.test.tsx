@@ -106,7 +106,7 @@ describe("profile completion wizard", () => {
     ).toBeTruthy();
     // The size limit comes from PROFILE_PHOTO_MAX_BYTES, not the copy.
     expect(screen.getByLabelText("Fotoğraf Yükle")).toHaveAccessibleDescription(
-      "Fotoğraf opsiyonel · JPG, PNG veya WebP, en fazla 5 MB",
+      "Fotoğraf opsiyonel · JPG, PNG veya WebP, en fazla 5 MB Fotoğrafın profilinde görünür. Yüklemezsen baş harflerin görünür.",
     );
   });
 
