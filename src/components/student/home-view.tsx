@@ -18,6 +18,9 @@ import { QueryNotice } from "@/components/admin/admin-ui";
 import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
 import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
 import { ProfilePictureLink } from "@/components/people/profile-picture-link";
+import { JoinMeetingButton } from "@/components/student/ia/join-meeting-button";
+import { SessionMeetLinkField } from "@/components/student/ia/session-meet-link-field";
+import { SessionRecordingCard } from "@/components/student/ia/session-recording-card";
 import {
   AppointmentStatusBadge,
   InitialsAvatar,
@@ -34,6 +37,7 @@ import type {
   PeerMentorCard,
   PeerMentoringRequest,
 } from "@/interfaces/peer-mentoring";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { currentTime } from "@/lib/appointments";
 import { weekdayName } from "@/lib/calendar";
 import {
@@ -94,7 +98,7 @@ export function StudentHomeView({
               className={`grid items-start gap-6 ${home.next && home.reply ? COLUMNS : ""}`}
             >
               {home.next ? (
-                <NextAppointment appointment={home.next} day={home.nextDay} />
+                <NextAppointment appointment={home.next} home={home} />
               ) : null}
               {home.reply ? <ReplyNeeded appointment={home.reply} /> : null}
             </div>
@@ -164,15 +168,21 @@ function counterpartName({ counterpart }: Appointment) {
   return [counterpart.title, counterpart.fullName].filter(Boolean).join(" ");
 }
 
+/**
+ * "Sıradaki randevun" (Figma 3.1, 6.1): who, when, how long and how, then joining, the peer mentor's Meet link and
+ * the recording consent, so the session can be started from here.
+ */
 function NextAppointment({
   appointment,
-  day,
+  home,
 }: {
   appointment: Appointment;
-  day: StudentHomeModel["nextDay"];
+  home: StudentHomeModel;
 }) {
   const t = useTranslations("iaStudent.home.next");
   const tKind = useTranslations("iaStudent.common.kind");
+  const tFormat = useTranslations("iaStudent.appointments.format");
+  const day = home.nextDay;
   const tTopic = useTranslations("peerTopics");
   const locale = useLocale();
   const { counterpart } = appointment;
@@ -227,19 +237,50 @@ function NextAppointment({
         </p>
         <p className="flex items-center gap-1.5 type-label text-text-secondary">
           <GraduationCap aria-hidden className="size-4" strokeWidth={1.5} />
-          {[tKind(appointment.kind), appointment.place]
+          {[
+            tKind(appointment.kind),
+            home.nextMinutes === null
+              ? null
+              : t("length", { minutes: home.nextMinutes }),
+            appointment.format ? tFormat(appointment.format) : null,
+            appointment.format === PeerMeetingFormat.Online
+              ? null
+              : appointment.place,
+          ]
             .filter(Boolean)
             .join(" · ")}
         </p>
-        <Button
-          href={APPOINTMENTS_HREF}
-          variant={ButtonVariant.Secondary}
-          size={ButtonSize.Small}
-          className="ml-auto"
-        >
-          {t("view")}
-        </Button>
+        <div className="ml-auto flex flex-wrap gap-2">
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          {home.nextJoin ? (
+            <JoinMeetingButton
+              join={home.nextJoin}
+              name={counterpart.fullName}
+            />
+          ) : null}
+          <Button
+            href={APPOINTMENTS_HREF}
+            variant={ButtonVariant.Secondary}
+            size={ButtonSize.Small}
+          >
+            {t("view")}
+          </Button>
+        </div>
       </div>
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {home.nextCanSetLink ? (
+        // Keyed on the saved link, so the field shows it again after the backend rewrites it in Meet's own form.
+        <SessionMeetLinkField
+          key={`${appointment.id}:${appointment.onlineUrl ?? ""}`}
+          appointment={appointment}
+        />
+      ) : null}
+      {appointment.recording ? (
+        <SessionRecordingCard
+          appointment={appointment}
+          recording={appointment.recording}
+        />
+      ) : null}
     </section>
   );
 }
