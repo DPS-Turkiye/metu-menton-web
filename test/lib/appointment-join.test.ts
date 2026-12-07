@@ -112,6 +112,16 @@ describe("meetLinkPolling", () => {
     expect(poll.meta).toEqual({ polled: true });
   });
 
+  it("waits until a day before the start to ask for a link further off", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const waiting = [{ ...session, onlineUrl: null }];
+
+    vi.setSystemTime(at("2026-11-09T10:59:00.000Z"));
+    expect(interval(waiting)).toBe(false);
+    vi.setSystemTime(at("2026-11-09T11:00:00.000Z"));
+    expect(interval(waiting)).toBe(POLL_INTERVAL.meetLink);
+  });
+
   it("stops once the waiting session is over", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(at("2026-11-10T11:45:00.000Z"));

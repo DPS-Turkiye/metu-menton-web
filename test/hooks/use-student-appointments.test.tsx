@@ -83,7 +83,13 @@ describe("useStudentAppointments", () => {
       return typeof option === "function" && query ? option(query) : option;
     };
     vi.mocked(getStudentAppointments).mockResolvedValue([
-      peerAppointment({ status: AppointmentStatus.Confirmed, onlineUrl: null }),
+      // Three hours after APPOINTMENTS_NOW: within the day before the start, so the link is polled for.
+      peerAppointment({
+        status: AppointmentStatus.Confirmed,
+        onlineUrl: null,
+        startsAt: "2026-11-09T12:00:00.000Z",
+        endsAt: "2026-11-09T12:45:00.000Z",
+      }),
     ]);
     const hook = renderHook(() => useStudentAppointments(), {
       wrapper: withClient,

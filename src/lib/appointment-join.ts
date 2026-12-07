@@ -50,10 +50,13 @@ export function awaitsMeetLink(
   );
 }
 
+/** Polling for a missing link starts this long before the session: a link for one further off can wait. */
+export const MEET_LINK_POLL_AHEAD_MS = 24 * 60 * 60_000;
+
 /**
- * Polling for a screen that lists appointments: it asks again every `POLL_INTERVAL.meetLink` only while one of them
- * is waiting on its Meet link (the peer mentor adds it, or the app makes one), so the join button shows up without
- * a reload, and stops once every link is in.
+ * Polling for a screen that lists appointments: it asks again every `POLL_INTERVAL.meetLink` only while a session
+ * within `MEET_LINK_POLL_AHEAD_MS` of its start is waiting on its Meet link (the peer mentor adds it, or the app
+ * makes one), so the join button shows up without a reload, and stops once every link is in.
  */
 export function meetLinkPolling<T>(
   appointmentsOf: (data: T) => readonly Appointment[],
@@ -64,7 +67,12 @@ export function meetLinkPolling<T>(
       const data = query.state.data;
       const now = new Date();
       return data !== undefined &&
-        appointmentsOf(data).some((item) => awaitsMeetLink(item, now))
+        appointmentsOf(data).some(
+          (item) =>
+            awaitsMeetLink(item, now) &&
+            Date.parse(item.startsAt) - MEET_LINK_POLL_AHEAD_MS <=
+              now.getTime(),
+        )
         ? interval()
         : false;
     },

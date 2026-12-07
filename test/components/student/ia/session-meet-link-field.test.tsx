@@ -179,3 +179,32 @@ it("keeps what is typed while a save is on its way", async () => {
   );
   expect(input).toHaveValue("meet.google.com/abc-defg-hijx");
 });
+
+it("gives way to a link that landed while typing once what was typed is erased, so Save can't clear it unseen", async () => {
+  const user = userEvent.setup();
+  const { input, land } = polled(null);
+  await user.type(input, "meet");
+  land("https://meet.google.com/abc-defg-hij");
+  expect(input).toHaveValue("meet");
+
+  await user.clear(input);
+
+  expect(input).toHaveValue("https://meet.google.com/abc-defg-hij");
+  expect(
+    screen.getByRole("button", { name: "Bağlantıyı kaydet" }),
+  ).toBeDisabled();
+});
+
+it("still removes a shown link erased one character at a time", async () => {
+  const user = userEvent.setup();
+  const link = "https://meet.google.com/abc-defg-hij";
+  const { input } = polled(link);
+
+  await user.type(input, "{Backspace}".repeat(link.length));
+
+  expect(input).toHaveValue("");
+  await user.click(screen.getByRole("button", { name: "Bağlantıyı kaydet" }));
+  await waitFor(() =>
+    expect(updateMeeting).toHaveBeenCalledWith("meeting-1", { meetLink: "" }),
+  );
+});

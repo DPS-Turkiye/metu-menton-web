@@ -193,7 +193,12 @@ describe("useStudentHome", () => {
         <InLocale locale="tr">{children}</InLocale>
       </QueryClientProvider>
     );
-    const waiting = peerAppointment({ onlineUrl: null });
+    // Three hours after APPOINTMENTS_NOW: within the day before the start, so the link is polled for.
+    const waiting = peerAppointment({
+      onlineUrl: null,
+      startsAt: "2026-11-09T12:00:00.000Z",
+      endsAt: "2026-11-09T12:45:00.000Z",
+    });
     vi.mocked(getStudentHome).mockResolvedValue({
       profileCompleted: true,
       appointments: [waiting],

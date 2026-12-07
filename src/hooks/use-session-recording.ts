@@ -109,14 +109,24 @@ export function useSessionRecordingActions(meetingId: string) {
  * The peer mentor's Google Meet link for an online session, typed and saved on the meeting. Until something is typed
  * the field shows the saved link, so one that arrives on a poll (or comes back in Meet's own form) appears; once
  * something is typed it stays, and a link landing meanwhile does not wipe it.
+ *
+ * The draft remembers the saved link it was typed over. Emptied after another link landed, it gives way to that
+ * link, so Save never sends "" over a link the mentor has not seen; emptied over the link it started from, it stays
+ * empty, which is how a shown link is removed.
  */
 export function useSessionMeetLink(appointment: Appointment) {
   const t = useTranslations("iaStudent.appointments.meetLink");
   const queryClient = useQueryClient();
-  const [draft, setDraft] = useState<string | null>(null);
+  const [draft, setDraft] = useState<{ value: string; base: string } | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
   const saved = appointment.onlineUrl ?? "";
-  const link = draft ?? saved;
+  const live =
+    draft !== null && (draft.base === saved || draft.value.trim() !== "")
+      ? draft
+      : null;
+  const link = live?.value ?? saved;
   const save = useMutation({
     mutationFn: (meetLink: string) =>
       updateMeeting(appointment.id, { meetLink }),
@@ -127,7 +137,7 @@ export function useSessionMeetLink(appointment: Appointment) {
     link,
     setLink: (value: string) => {
       // Typed back to the saved link (or emptied when there is none), the field follows the saved one again.
-      setDraft(value === saved ? null : value);
+      setDraft(value === saved ? null : { value, base: live?.base ?? saved });
       setError(null);
     },
     /** Unchanged from the saved link, so there is nothing to save. */
@@ -143,7 +153,9 @@ export function useSessionMeetLink(appointment: Appointment) {
         // Runs once the appointments have reloaded, so the field moves straight to the saved link; anything typed
         // since the click stays.
         onSuccess: () =>
-          setDraft((current) => (current?.trim() === trimmed ? null : current)),
+          setDraft((current) =>
+            current?.value.trim() === trimmed ? null : current,
+          ),
         onError: (failure) => setError(errorMessage(failure, t("failed"))),
       });
     },
