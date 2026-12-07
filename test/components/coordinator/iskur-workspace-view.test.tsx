@@ -4,11 +4,13 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IskurWorkspaceView } from "@/components/coordinator/iskur-workspace-view";
+import { IskurGroupTaskScope } from "@/interfaces/iskur-group-tasks";
 import {
   IskurAnnouncementMail,
   IskurAnnouncementState,
   IskurTeamRole,
 } from "@/interfaces/iskur-workspace";
+import { createIskurGroupTask } from "@/lib/client/iskur-group-tasks";
 import { getIskurInterns } from "@/lib/client/iskur-interns";
 import {
   downloadIskurApplicationDocument,
@@ -92,6 +94,19 @@ vi.mock("@/lib/client/iskur-tasks", () => ({
     tasks: [],
   }),
   downloadIskurProgramTaskOutput: vi.fn(),
+}));
+
+// No tasks of the week, so their "Düzenle" and "Sil" stay out of the unit and team buttons.
+vi.mock("@/lib/client/iskur-group-tasks", () => ({
+  getIskurGroupTasks: vi.fn(async (_programId: string, weekStart: string) => ({
+    weekStart,
+    editable: true,
+    tasks: [],
+  })),
+  createIskurGroupTask: vi.fn(),
+  editIskurGroupTask: vi.fn(),
+  deleteIskurGroupTask: vi.fn(),
+  copyIskurGroupTasks: vi.fn(),
 }));
 
 vi.mock("@/lib/client/iskur-onboarding", () => ({
@@ -368,6 +383,70 @@ describe("IskurWorkspaceView", () => {
     expect(updateIskurTeam).toHaveBeenCalledWith("p1", "t1", {
       name: "Medya ve Kreatif Üretim 2",
     });
+  });
+
+  it("gives a unit or one team a task of the week", async () => {
+    vi.mocked(createIskurGroupTask).mockImplementation(async (_p, input) => ({
+      weekStart: input.weekStart,
+      editable: true,
+      tasks: [],
+    }));
+    const user = userEvent.setup();
+    await renderView();
+    expect(
+      await screen.findByRole("heading", { name: "Haftalık görevler" }),
+    ).toBeVisible();
+
+    const media = screen.getByRole("region", {
+      name: /^Medya ve Kreatif Üretim/,
+    });
+    await user.click(
+      within(media).getByRole("button", { name: "Haftalık görev ver" }),
+    );
+    let dialog = await screen.findByRole("dialog", {
+      name: "Medya ve Kreatif Üretim için haftalık görev",
+    });
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Görev" }),
+      "Afiş",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Görevi ver" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(createIskurGroupTask).toHaveBeenLastCalledWith(
+      "p1",
+      expect.objectContaining({
+        scope: IskurGroupTaskScope.Team,
+        targetId: "t1",
+        title: "Afiş",
+      }),
+    );
+
+    // The unit's own button is the first one; each team has its own after it.
+    const [unitButton] = screen.getAllByRole("button", {
+      name: "Haftalık görev ver",
+    });
+    await user.click(unitButton!);
+    dialog = await screen.findByRole("dialog", {
+      name: "Kreatif ve Dijital Üretim için haftalık görev",
+    });
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Görev" }),
+      "Plan",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Görevi ver" }),
+    );
+    await waitFor(() =>
+      expect(createIskurGroupTask).toHaveBeenLastCalledWith(
+        "p1",
+        expect.objectContaining({
+          scope: IskurGroupTaskScope.Unit,
+          targetId: "unit1",
+        }),
+      ),
+    );
   });
 
   it("finalizes and deletes after a confirmation", async () => {

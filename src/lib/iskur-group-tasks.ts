@@ -1,0 +1,92 @@
+import {
+  IskurGroupTaskScope,
+  type IskurGroupTask,
+  type IskurGroupTaskInput,
+} from "@/interfaces/iskur-group-tasks";
+import { IskurTaskKind } from "@/interfaces/iskur-tasks";
+import { ISKUR_TASK_DEFAULT_MINUTES, stepEstimate } from "@/lib/iskur-tasks";
+import { shiftReportDay } from "@/lib/peer-reports";
+import type {
+  IskurGroupTaskForm,
+  IskurGroupTaskTarget,
+} from "@/types/iskur-group-tasks";
+
+/** A new task for the week: a team task with the leaders' usual two-hour guide and no date. */
+export function emptyGroupTaskForm(): IskurGroupTaskForm {
+  return {
+    title: "",
+    kind: IskurTaskKind.TeamTask,
+    estimatedMinutes: ISKUR_TASK_DEFAULT_MINUTES,
+    dueDate: "",
+    needsOutput: false,
+    description: "",
+  };
+}
+
+/** A task back in the form, for "Düzenle". */
+export function editGroupTaskForm(task: IskurGroupTask): IskurGroupTaskForm {
+  return {
+    title: task.title,
+    kind: task.kind,
+    estimatedMinutes: task.estimatedMinutes,
+    dueDate: task.dueDate ?? "",
+    needsOutput: task.needsOutput,
+    description: task.description ?? "",
+  };
+}
+
+/** The unit or team a task was given to, as the form sends it again on an edit. */
+export function groupTaskTarget(task: IskurGroupTask): IskurGroupTaskTarget {
+  return task.scope === IskurGroupTaskScope.Team && task.teamId
+    ? {
+        scope: IskurGroupTaskScope.Team,
+        targetId: task.teamId,
+        name: task.teamName ?? "",
+      }
+    : {
+        scope: IskurGroupTaskScope.Unit,
+        targetId: task.unitId,
+        name: task.unitName,
+      };
+}
+
+/** What the form sends; null while it has no title. */
+export function groupTaskInput(
+  form: IskurGroupTaskForm,
+  target: IskurGroupTaskTarget,
+  weekStart: string,
+): IskurGroupTaskInput | null {
+  const title = form.title.trim();
+  if (!title) return null;
+  return {
+    scope: target.scope,
+    targetId: target.targetId,
+    weekStart,
+    title,
+    kind: form.kind,
+    estimatedMinutes: form.estimatedMinutes,
+    dueDate: form.dueDate || null,
+    needsOutput: form.needsOutput,
+    description: form.description.trim() || null,
+  };
+}
+
+/** One step on the guide; from "no guide" a step up starts at the leaders' default. */
+export function stepGroupEstimate(minutes: number | null, direction: 1 | -1) {
+  return minutes == null
+    ? ISKUR_TASK_DEFAULT_MINUTES
+    : stepEstimate(minutes, direction);
+}
+
+/** The days a due date may take: the week's Monday to Sunday. */
+export function groupTaskDueRange(weekStart: string) {
+  return { min: weekStart, max: shiftReportDay(weekStart, 6) };
+}
+
+/** "2/3 ekip tamamladı": the teams that marked the task done, of all it reaches. */
+export function groupTaskProgress(task: IskurGroupTask) {
+  return {
+    done: task.teams.filter((team) => team.done).length,
+    total: task.teams.length,
+  };
+}
