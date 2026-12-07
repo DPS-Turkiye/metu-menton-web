@@ -16,6 +16,7 @@ import {
   PEER_MENTORING_REQUESTS_QUERY_KEY,
   PEER_MENTORS_QUERY_KEY,
 } from "@/hooks/use-peer-mentoring";
+import { PEER_SESSION_SLOTS_QUERY_KEY } from "@/hooks/use-peer-session-booking";
 import { STUDENT_APPOINTMENTS_QUERY_KEY } from "@/hooks/use-student-appointments";
 import { STUDENT_HOME_QUERY_KEY } from "@/hooks/use-student-home";
 import type { Appointment } from "@/interfaces/appointment";
@@ -33,8 +34,9 @@ import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 
 /**
- * Both sides' requests and appointments, the home page's next session, the mentor's free places and slots, and the
- * meetings their report cards count all change when a mentoring ends or a session is called off.
+ * Both sides' requests and appointments, the home page's next session, the mentor's free places and slots (also the
+ * times "Görüşme planla" offers for a new session), and the meetings their report cards count all change when a
+ * mentoring ends or a session is called off.
  */
 function invalidateAfterCancel(queryClient: QueryClient) {
   return Promise.all(
@@ -46,6 +48,7 @@ function invalidateAfterCancel(queryClient: QueryClient) {
       PEER_MENTOR_QUERY_KEY,
       PEER_MENTORS_QUERY_KEY,
       PEER_MENTOR_SLOTS_QUERY_KEY,
+      PEER_SESSION_SLOTS_QUERY_KEY,
       PEER_REPORTS_QUERY_KEY,
     ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   );

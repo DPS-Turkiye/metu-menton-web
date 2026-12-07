@@ -436,7 +436,7 @@ describe("StudentAppointmentsView", () => {
         name: "Görüşmeyi iptal etmek istiyor musun?",
       });
       expect(dialog).toHaveTextContent(
-        "Zeynep Demir ile Sal 10 Kas 14:00 görüşmen iptal edilir; mentorluk devam eder.",
+        "Zeynep Demir ile Sal 10 Kas 14:00 görüşmen iptal edilir. Mentorluk devam eder ve yeni bir görüşme planlanabilir.",
       );
 
       await userEvent.type(

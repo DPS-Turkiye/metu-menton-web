@@ -762,7 +762,7 @@
     "session": {
       "button": "Cancel appointment",
       "title": "Cancel this session?",
-      "body": "Your session with {name} on {time} is cancelled; the mentoring goes on. {name} is told in the app and by e-mail.",
+      "body": "Your session with {name} on {time} is cancelled. The mentoring goes on, and a new session can be planned. {name} is told in the app and by e-mail.",
       "confirm": "Cancel session",
       "confirming": "Cancelling…",
       "done": "The session was cancelled.",

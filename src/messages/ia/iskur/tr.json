@@ -762,7 +762,7 @@
     "session": {
       "button": "Randevuyu iptal et",
       "title": "Görüşmeyi iptal etmek istiyor musun?",
-      "body": "{name} ile {time} görüşmen iptal edilir; mentorluk devam eder. {name} uygulamada ve e-postayla bilgilendirilir.",
+      "body": "{name} ile {time} görüşmen iptal edilir. Mentorluk devam eder ve yeni bir görüşme planlanabilir. {name} uygulamada ve e-postayla bilgilendirilir.",
       "confirm": "Görüşmeyi iptal et",
       "confirming": "İptal ediliyor…",
       "done": "Görüşme iptal edildi.",
