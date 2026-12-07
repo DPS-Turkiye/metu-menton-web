@@ -78,10 +78,7 @@
     "help": "Giriş yapamıyor musun? Yardım al",
     "odtuIntro": "ODTÜ öğrencisi veya akademisyeniysen ODTÜ hesabınla giriş yap. Ayrı bir kayıt gerekmez.",
     "staffQuestion": "Koordinatör, admin veya girişim programı hesabın mı var?",
-    "emailLogin": "E-posta ile giriş yap",
-    "afterTitle": "Giriş yaptıktan sonra",
-    "afterIskur": "İŞKUR rolü program koordinatörlüğünce atanır; buradan seçilmez.",
-    "afterBoth": "Bir hesapla hem mentee hem akran mentor olabilirsin."
+    "emailLogin": "E-posta ile giriş yap"
   },
   "otgLogin": {
     "signingIn": "ODTÜ TEKNOKENT Girişimcilik hesabınla giriş yapılıyor…",
@@ -8328,7 +8325,15 @@
     "profileTitle": "Kaydını tamamla",
     "profileIntro": "{email} hesabın için birkaç bilgi kaldı.",
     "department": "Bölüm",
-    "departmentPlaceholder": "Örn. Bilgisayar Mühendisliği",
+    "departmentPlaceholder": "Bölümünü seç",
+    "departmentGroups": {
+      "ARCHITECTURE": "Mimarlık Fakültesi",
+      "ARTS_AND_SCIENCES": "Fen Edebiyat Fakültesi",
+      "ECONOMIC_AND_ADMINISTRATIVE": "İktisadi ve İdari Bilimler Fakültesi",
+      "EDUCATION": "Eğitim Fakültesi",
+      "ENGINEERING": "Mühendislik Fakültesi",
+      "GRADUATE_SCHOOLS": "Enstitüler (lisansüstü)"
+    },
     "year": "Sınıf",
     "yearPlaceholder": "Seç",
     "years": {
