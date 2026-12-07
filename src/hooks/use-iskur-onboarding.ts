@@ -15,7 +15,7 @@ import type {
   IskurSkillLevel,
   IskurTeamRolePreference,
 } from "@/interfaces/iskur-onboarding";
-import type { Weekday } from "@/interfaces/mentor";
+import { WEEKDAY_ORDER, type Weekday } from "@/interfaces/mentor";
 import { ToastTone } from "@/interfaces/toast";
 import { ClientApiError } from "@/lib/client/api";
 import {
@@ -89,7 +89,6 @@ export function useIskurOnboarding() {
   const [step, setStep] = useState(IskurOnboardingStep.Welcome);
   // A sent form opened again ("Gönderdiğim formu görüntüle"), to read or to change until the intern is placed.
   const [reopened, setReopened] = useState(false);
-  const [prepared, setPrepared] = useState<ReadonlySet<number>>(new Set());
   const { session } = useSession();
 
   const onboarding = query.data ?? null;
@@ -203,6 +202,11 @@ export function useIskurOnboarding() {
       eligibility,
     );
   const stepIndex = ISKUR_FORM_STEPS.findIndex((item) => item === step);
+  // The steps go strictly in order: back to any earlier one, forward only once every step before it is complete.
+  const reachable = (index: number) =>
+    index >= 0 &&
+    (index <= stepIndex ||
+      ISKUR_FORM_STEPS.slice(0, index).every((item) => complete(item)));
   const steps = ISKUR_FORM_STEPS.map((item, index) => ({
     step: item,
     state:
@@ -211,6 +215,7 @@ export function useIskurOnboarding() {
         : index < stepIndex || (complete(item) && index <= stepIndex)
           ? IskurStepState.Done
           : IskurStepState.Upcoming,
+    selectable: reachable(index),
   }));
 
   const go = (next: IskurOnboardingStep) => {
@@ -270,14 +275,6 @@ export function useIskurOnboarding() {
     nextSteps: form ? nextStepsAfterSubmit(form) : [],
 
     // 01 Hoş geldin
-    prepared,
-    togglePrepared: (item: number) =>
-      setPrepared((current) => {
-        const next = new Set(current);
-        if (next.has(item)) next.delete(item);
-        else next.add(item);
-        return next;
-      }),
     start: () => go(IskurOnboardingStep.Days),
     remindLater: () => {
       // A session cookie: the gate lets the intern in until the browser closes, then asks again.
@@ -291,6 +288,9 @@ export function useIskurOnboarding() {
     scheduleMatches: scheduleMatches(form?.weeklyDays ?? null, rows),
     scheduleOverlaps: hasOverlap(rows),
     scheduledDays: scheduledDays(rows),
+    unscheduledDays: WEEKDAY_ORDER.filter(
+      (day) => !rows.some((row) => row.day === day),
+    ),
     dayMinutes: (day: Weekday) => dayMinutes(rows, day),
     rangeMinutesOf: rangeMinutes,
     rowsOf: (day: Weekday) => rows.filter((row) => row.day === day),
@@ -298,12 +298,19 @@ export function useIskurOnboarding() {
       rows.filter((row) => row.day === day).length < ISKUR_RANGES_PER_DAY_MAX,
     setWeeklyDays: (weeklyDays: number) =>
       editForm((current) => ({ ...current, weeklyDays })),
-    toggleDay: (day: Weekday) =>
+    addDay: (day: Weekday) =>
+      edit((current) =>
+        current.rows.some((row) => row.day === day)
+          ? current
+          : {
+              ...current,
+              rows: [...current.rows, withKey({ day, ...NEW_DAY_RANGE })],
+            },
+      ),
+    removeDay: (day: Weekday) =>
       edit((current) => ({
         ...current,
-        rows: current.rows.some((row) => row.day === day)
-          ? current.rows.filter((row) => row.day !== day)
-          : [...current.rows, withKey({ day, ...NEW_DAY_RANGE })],
+        rows: current.rows.filter((row) => row.day !== day),
       })),
     addRange: (day: Weekday) =>
       edit((current) =>
@@ -426,12 +433,8 @@ export function useIskurOnboarding() {
     },
     goTo: (target: IskurOnboardingStep) => {
       if (busy) return;
-      const index = ISKUR_FORM_STEPS.findIndex((item) => item === target);
-      // Back to any earlier step, or forward over steps that are already answered.
-      const reachable = ISKUR_FORM_STEPS.slice(0, index).every((item) =>
-        complete(item),
-      );
-      if (index >= 0 && (index <= stepIndex || reachable)) go(target);
+      if (reachable(ISKUR_FORM_STEPS.findIndex((item) => item === target)))
+        go(target);
     },
     saveDraft: () => {
       if (!draft || busy) return;
