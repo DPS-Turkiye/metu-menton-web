@@ -5,14 +5,22 @@ import { IskurTaskKind } from "@/interfaces/iskur-tasks";
 import {
   editGroupTaskForm,
   emptyGroupTaskForm,
+  groupTaskAssignForm,
+  groupTaskDoneInput,
   groupTaskDueRange,
   groupTaskInput,
   groupTaskProgress,
   groupTaskTarget,
+  leaderCanActOn,
   stepGroupEstimate,
 } from "@/lib/iskur-group-tasks";
-import { ISKUR_TASK_DEFAULT_MINUTES } from "@/lib/iskur-tasks";
-import { createIskurGroupTask } from "@test/fixtures/iskur-group-tasks";
+import { emptyAssignForm, ISKUR_TASK_DEFAULT_MINUTES } from "@/lib/iskur-tasks";
+import {
+  createIskurGroupTask,
+  createIskurTeamGroupTask,
+  GROUP_TASK_ID,
+} from "@test/fixtures/iskur-group-tasks";
+import { createIskurTeamTasks, MEMBER_ID } from "@test/fixtures/iskur-tasks";
 
 const unit = {
   scope: IskurGroupTaskScope.Unit,
@@ -101,5 +109,65 @@ describe("iskur group tasks", () => {
       done: 1,
       total: 2,
     });
+  });
+
+  it("fills the leader's form from the coordinator's task for the default person", () => {
+    const base = emptyAssignForm(createIskurTeamTasks(), "2026-12-08");
+    expect(
+      groupTaskAssignForm(base, createIskurTeamGroupTask(), "2026-12-08"),
+    ).toEqual({
+      title: "Bilim Sohbetleri afişleri",
+      kind: IskurTaskKind.Event,
+      assigneeId: MEMBER_ID,
+      estimatedMinutes: 120,
+      dueDate: "2026-12-11",
+      needsOutput: true,
+      description: "A3 afiş için iki öneri",
+      groupTask: { id: GROUP_TASK_ID, title: "Bilim Sohbetleri afişleri" },
+    });
+    // No guide and no date: the form's own two hours, and today; a date already past also becomes today.
+    const bare = groupTaskAssignForm(
+      base,
+      createIskurTeamGroupTask({
+        estimatedMinutes: null,
+        dueDate: null,
+        description: null,
+      }),
+      "2026-12-08",
+    );
+    expect(bare).toMatchObject({
+      estimatedMinutes: ISKUR_TASK_DEFAULT_MINUTES,
+      dueDate: "2026-12-08",
+      description: "",
+    });
+    expect(
+      groupTaskAssignForm(base, createIskurTeamGroupTask(), "2026-12-12")
+        .dueDate,
+    ).toBe("2026-12-12");
+  });
+
+  it("lets a leader act on last week and later, not before", () => {
+    expect(leaderCanActOn("2026-12-07", "2026-12-07")).toBe(true);
+    expect(leaderCanActOn("2026-11-30", "2026-12-07")).toBe(true);
+    expect(leaderCanActOn("2026-12-14", "2026-12-07")).toBe(true);
+    expect(leaderCanActOn("2026-11-23", "2026-12-07")).toBe(false);
+  });
+
+  it("sends done with an output only when there is one, and asks for one when the task does", () => {
+    expect(
+      groupTaskDoneInput({ outputLink: " ", outputNote: "" }, false),
+    ).toEqual({
+      outputLink: null,
+      outputNote: null,
+    });
+    expect(
+      groupTaskDoneInput({ outputLink: "", outputNote: "  " }, true),
+    ).toBeNull();
+    expect(
+      groupTaskDoneInput(
+        { outputLink: " https://example.test/a ", outputNote: " ok " },
+        true,
+      ),
+    ).toEqual({ outputLink: "https://example.test/a", outputNote: "ok" });
   });
 });

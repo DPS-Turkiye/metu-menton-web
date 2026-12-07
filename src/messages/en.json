@@ -7513,7 +7513,9 @@
       "save": "Save",
       "otherProject": "{name} already has a contribution project ({title}); a second one cannot be opened.",
       "changed": "{name} is told when you save.",
-      "reassignNote": "The task starts afresh for the new member; the time the previous one logged is kept."
+      "reassignNote": "The task starts afresh for the new member; the time the previous one logged is kept.",
+      "fromGroupTask": "From the coordinator's task: {title}",
+      "unlinkGroupTask": "Unlink"
     },
     "roster": {
       "title": "People in the team",
@@ -7560,7 +7562,39 @@
     "edited": "Task updated.",
     "cancelled": "Task cancelled.",
     "cancelFailed": "The task could not be cancelled.",
-    "assignToName": "{action} · {name}"
+    "assignToName": "{action} · {name}",
+    "groupTasks": {
+      "title": "The coordinator's tasks this week",
+      "hintLeader": "Tasks the coordinator gave your team or unit. Split them among your members with \"Turn into a task\", and mark them done for your team when the work is finished. Only the person tasks you assign count toward team time.",
+      "hintMember": "Tasks the coordinator gave your team or unit. Your leaders turn them into person tasks.",
+      "loadFailed": "The coordinator's tasks could not be loaded.",
+      "forUnit": "Unit task",
+      "forTeam": "Team task",
+      "from": "From: {name}",
+      "estimateGuide": "~{duration} per person",
+      "due": "due {day}",
+      "needsOutput": "output expected",
+      "personTasks": "{count, plural, =0 {No person tasks yet} one {# person task} other {# person tasks}}",
+      "open": "Open",
+      "done": "Done",
+      "doneBy": "Marked done by {name}",
+      "output": "Output",
+      "convert": "Turn into a task",
+      "markDone": "Done",
+      "reopen": "Undo",
+      "doneTitle": "\"{title}\" is done",
+      "doneHint": "Add an output link or a note if you like; the coordinator sees it.",
+      "doneHintRequired": "This task expects an output: add a link or a note.",
+      "outputLink": "Output link",
+      "outputLinkPlaceholder": "https://…",
+      "outputNote": "Note",
+      "cancel": "Cancel",
+      "confirmDone": "Mark as done",
+      "markedDone": "The task is marked done for your team.",
+      "doneFailed": "The task could not be marked done.",
+      "reopened": "The task is open again.",
+      "reopenFailed": "The task could not be reopened."
+    }
   },
   "iskurTask": {
     "loading": "Loading the task…",

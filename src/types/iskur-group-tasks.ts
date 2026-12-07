@@ -20,3 +20,9 @@ export interface IskurGroupTaskForm {
   needsOutput: boolean;
   description: string;
 }
+
+/** A leader's "Tamamlandı" for their team, before it is sent. */
+export interface IskurGroupTaskDoneForm {
+  outputLink: string;
+  outputNote: string;
+}

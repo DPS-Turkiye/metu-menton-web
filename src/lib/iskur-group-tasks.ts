@@ -1,15 +1,19 @@
 import {
   IskurGroupTaskScope,
   type IskurGroupTask,
+  type IskurGroupTaskDoneInput,
   type IskurGroupTaskInput,
+  type IskurTeamGroupTask,
 } from "@/interfaces/iskur-group-tasks";
 import { IskurTaskKind } from "@/interfaces/iskur-tasks";
 import { ISKUR_TASK_DEFAULT_MINUTES, stepEstimate } from "@/lib/iskur-tasks";
-import { shiftReportDay } from "@/lib/peer-reports";
+import { shiftReportDay, shiftReportWeek } from "@/lib/peer-reports";
 import type {
+  IskurGroupTaskDoneForm,
   IskurGroupTaskForm,
   IskurGroupTaskTarget,
 } from "@/types/iskur-group-tasks";
+import type { IskurAssignForm } from "@/types/iskur-tasks";
 
 /** A new task for the week: a team task with the leaders' usual two-hour guide and no date. */
 export function emptyGroupTaskForm(): IskurGroupTaskForm {
@@ -89,4 +93,41 @@ export function groupTaskProgress(task: IskurGroupTask) {
     done: task.teams.filter((team) => team.done).length,
     total: task.teams.length,
   };
+}
+
+/**
+ * "Göreve dönüştür": the leader's Görev ata form filled from the coordinator's task. The person stays the form's
+ * default, the guide stays two hours when the coordinator gave none, and a date already past becomes today.
+ */
+export function groupTaskAssignForm(
+  base: IskurAssignForm,
+  task: IskurTeamGroupTask,
+  today: string,
+): IskurAssignForm {
+  return {
+    ...base,
+    title: task.title,
+    kind: task.kind,
+    estimatedMinutes: task.estimatedMinutes ?? base.estimatedMinutes,
+    dueDate: task.dueDate && task.dueDate >= today ? task.dueDate : today,
+    needsOutput: task.needsOutput,
+    description: task.description ?? "",
+    groupTask: { id: task.id, title: task.title },
+  };
+}
+
+/** A leader acts on this week's and last week's tasks, and on those set ahead; older weeks stay a record. */
+export function leaderCanActOn(weekStart: string, thisWeek: string) {
+  return weekStart >= shiftReportWeek(thisWeek, -1);
+}
+
+/** What "Tamamlandı" sends; null while a task that asks for an output has neither a link nor a note. */
+export function groupTaskDoneInput(
+  form: IskurGroupTaskDoneForm,
+  needsOutput: boolean,
+): IskurGroupTaskDoneInput | null {
+  const outputLink = form.outputLink.trim() || null;
+  const outputNote = form.outputNote.trim() || null;
+  if (needsOutput && !outputLink && !outputNote) return null;
+  return { outputLink, outputNote };
 }

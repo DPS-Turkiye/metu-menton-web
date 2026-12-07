@@ -62,3 +62,35 @@ export interface IskurGroupTaskInput {
   needsOutput: boolean;
   description: string | null;
 }
+
+/** One of the coordinator's tasks as a team sees it in Ekibim: its own team's "Tamamlandı" only. */
+export interface IskurTeamGroupTask {
+  id: string;
+  scope: IskurGroupTaskScope;
+  title: string;
+  kind: IskurTaskKind;
+  estimatedMinutes: number | null;
+  dueDate: string | null;
+  needsOutput: boolean;
+  description: string | null;
+  createdByName: string | null;
+  done: boolean;
+  completedAt: string | null;
+  completedByName: string | null;
+  outputLink: string | null;
+  outputNote: string | null;
+  personTaskCount: number;
+}
+
+export interface IskurTeamGroupTasks {
+  weekStart: string;
+  /** The caller leads the team, so they split the tasks and mark them done; members only read. */
+  canManage: boolean;
+  tasks: IskurTeamGroupTask[];
+}
+
+/** A leader's "Tamamlandı": an output link or a note, both optional unless the task asks for an output. */
+export interface IskurGroupTaskDoneInput {
+  outputLink: string | null;
+  outputNote: string | null;
+}

@@ -7,11 +7,20 @@ import { IskurTaskKind, IskurTaskStatus } from "@/interfaces/iskur-tasks";
 import { IskurTeamRole } from "@/interfaces/iskur-workspace";
 import { ClientApiError } from "@/lib/client/api";
 import {
+  getIskurTeamGroupTasks,
+  markIskurGroupTaskDone,
+} from "@/lib/client/iskur-group-tasks";
+import {
   createIskurTask,
   deleteIskurTask,
   editIskurTask,
   getIskurTeamTasks,
 } from "@/lib/client/iskur-tasks";
+import {
+  createIskurTeamGroupTask,
+  createIskurTeamGroupTasks,
+  GROUP_TASK_ID,
+} from "@test/fixtures/iskur-group-tasks";
 import {
   createIskurTeamMember,
   createIskurTeamTasks,
@@ -40,6 +49,12 @@ vi.mock("@/lib/client/iskur-weeks", () => ({
   }),
   getIskurWeek: vi.fn().mockRejectedValue(new Error("not placed")),
 }));
+// The coordinator gave nothing unless a test says so, so the card stays out of the way.
+vi.mock("@/lib/client/iskur-group-tasks", () => ({
+  getIskurTeamGroupTasks: vi.fn(),
+  markIskurGroupTaskDone: vi.fn(),
+  reopenIskurGroupTask: vi.fn(),
+}));
 vi.mock("@/lib/client/iskur-tasks", () => ({
   createIskurTask: vi.fn(),
   deleteIskurTask: vi.fn(),
@@ -51,6 +66,132 @@ describe("IskurTeamView", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(getIskurTeamTasks).mockResolvedValue(createIskurTeamTasks());
+    vi.mocked(getIskurTeamGroupTasks).mockImplementation(async (weekStart) =>
+      createIskurTeamGroupTasks({ weekStart, tasks: [] }),
+    );
+  });
+
+  it("lets a leader turn the coordinator's task into a person task and mark it done", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getIskurTeamGroupTasks).mockImplementation(async (weekStart) =>
+      createIskurTeamGroupTasks({ weekStart }),
+    );
+    vi.mocked(markIskurGroupTaskDone).mockImplementation(async () =>
+      createIskurTeamGroupTasks({
+        tasks: [
+          createIskurTeamGroupTask({
+            done: true,
+            completedByName: "Zeynep Kaya",
+            outputNote: "Drive klasörü",
+          }),
+        ],
+      }),
+    );
+    renderWithQueryClient(<IskurTeamView />);
+
+    const card = await screen.findByRole("region", {
+      name: "Koordinatörün bu haftaki görevleri",
+    });
+    expect(
+      within(card).getByText("Birim görevi · Veren: Selin Er"),
+    ).toBeVisible();
+    expect(within(card).getByText("Henüz kişi görevi yok")).toBeVisible();
+    expect(within(card).getByText("Açık")).toBeVisible();
+
+    await user.click(
+      within(card).getByRole("button", { name: "Göreve dönüştür" }),
+    );
+    const form = screen.getByRole("region", { name: /^Görev ata/ });
+    const title = within(form).getByRole("textbox", { name: "Görev" });
+    expect(title).toHaveValue("Bilim Sohbetleri afişleri");
+    expect(title).toHaveFocus();
+    expect(
+      within(form).getByText(
+        "Koordinatörün görevinden: Bilim Sohbetleri afişleri",
+      ),
+    ).toBeVisible();
+    await user.click(
+      within(form).getByRole("button", { name: "Bağlantıyı kaldır" }),
+    );
+    expect(
+      within(form).queryByText(/^Koordinatörün görevinden/),
+    ).not.toBeInTheDocument();
+
+    await user.click(within(card).getByRole("button", { name: "Tamamlandı" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: '"Bilim Sohbetleri afişleri" tamamlandı',
+    });
+    expect(
+      within(dialog).getByText(
+        "Bu görev çıktı istiyor: bir bağlantı ya da not ekle.",
+      ),
+    ).toBeVisible();
+    const confirm = within(dialog).getByRole("button", {
+      name: "Tamamlandı olarak işaretle",
+    });
+    expect(confirm).toBeDisabled();
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Not" }),
+      "Drive klasörü",
+    );
+    await user.click(confirm);
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(markIskurGroupTaskDone).toHaveBeenCalledWith(GROUP_TASK_ID, {
+      outputLink: null,
+      outputNote: "Drive klasörü",
+    });
+    expect(
+      within(card).getByText(
+        "Henüz kişi görevi yok · Zeynep Kaya tamamlandı olarak işaretledi",
+      ),
+    ).toBeVisible();
+    expect(within(card).getByText("Drive klasörü")).toBeVisible();
+    expect(within(card).getByRole("button", { name: "Geri al" })).toBeVisible();
+  });
+
+  it("shows a member the coordinator's tasks to read", async () => {
+    vi.mocked(getIskurTeamTasks).mockResolvedValue(
+      createIskurTeamTasks({
+        viewerRole: IskurTeamRole.Member,
+        canAssign: false,
+      }),
+    );
+    vi.mocked(getIskurTeamGroupTasks).mockImplementation(async (weekStart) =>
+      createIskurTeamGroupTasks({
+        weekStart,
+        canManage: false,
+        tasks: [
+          createIskurTeamGroupTask({
+            done: true,
+            personTaskCount: 2,
+            outputLink: "https://example.test/afis.pdf",
+          }),
+        ],
+      }),
+    );
+    renderWithQueryClient(<IskurTeamView />);
+    const card = await screen.findByRole("region", {
+      name: "Koordinatörün bu haftaki görevleri",
+    });
+    expect(
+      within(card).getByText(
+        "Koordinatörün ekibine ya da birimine verdiği görevler. Liderlerin bunları kişi görevlerine dönüştürür.",
+      ),
+    ).toBeVisible();
+    expect(within(card).getByText("2 kişi görevi")).toBeVisible();
+    expect(within(card).getByRole("link", { name: "Çıktı" })).toHaveAttribute(
+      "href",
+      "https://example.test/afis.pdf",
+    );
+    expect(within(card).queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("says when the coordinator's tasks cannot load", async () => {
+    vi.mocked(getIskurTeamGroupTasks).mockRejectedValue(new Error("olmadı"));
+    renderWithQueryClient(<IskurTeamView />);
+    expect(await screen.findByText("olmadı")).toBeVisible();
   });
 
   it("shows a leader the team's tasks by person and the Görev ata form", async () => {

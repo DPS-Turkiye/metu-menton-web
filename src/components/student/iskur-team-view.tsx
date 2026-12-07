@@ -19,6 +19,7 @@ import { Card } from "@/components/ia/card";
 import { RowActionsMenu } from "@/components/ia/row-actions-menu";
 import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
 import { IskurTeamSupportPanel } from "@/components/iskur/team-support-panel";
+import { IskurTeamGroupTasksCard } from "@/components/student/iskur-team-group-tasks-card";
 import {
   InitialsAvatar,
   ISKUR_FIELD_CLASS,
@@ -27,6 +28,7 @@ import {
 } from "@/components/student/iskur-ui";
 import { WEEK_STATUS_TONES } from "@/components/student/iskur/week-status";
 import { useIskurTeam } from "@/hooks/use-iskur-team";
+import { useIskurTeamGroupTasks } from "@/hooks/use-iskur-team-group-tasks";
 import { useReportDuration } from "@/hooks/use-report-format";
 import {
   IskurTaskStatus,
@@ -52,6 +54,8 @@ import { initials } from "@/lib/utils";
 import { IskurAssignMode, IskurTeamTab } from "@/types/iskur-tasks";
 
 const TABS_ID = "iskur-team";
+const ASSIGN_TITLE_ID = "iskur-assign-title";
+const ASSIGN_TASK_INPUT_ID = "iskur-assign-task";
 
 type Team = ReturnType<typeof useIskurTeam>;
 
@@ -60,6 +64,7 @@ export function IskurTeamView() {
   const t = useTranslations("iskurTeam");
   const tSupport = useTranslations("iskurTeamSupport");
   const team = useIskurTeam();
+  const groupTasks = useIskurTeamGroupTasks(team.weekStart, team.team != null);
 
   if (team.loading) {
     return <p className="type-body text-text-muted">{t("loading")}</p>;
@@ -150,6 +155,18 @@ export function IskurTeamView() {
         id={IskurTeamTab.Tasks}
         selected={team.tab === IskurTeamTab.Tasks}
       >
+        <IskurTeamGroupTasksCard
+          state={groupTasks}
+          onConvert={
+            data.canAssign
+              ? (task) => {
+                  team.startFromGroupTask(task);
+                  // Focus brings the form into view where it sits under the list.
+                  document.getElementById(ASSIGN_TASK_INPUT_ID)?.focus();
+                }
+              : null
+          }
+        />
         <div
           className={`grid gap-6 ${data.canAssign ? "lg:grid-cols-[minmax(0,1fr)_420px]" : ""}`}
         >
@@ -620,7 +637,7 @@ function AssignForm({ team }: { team: Team }) {
   const { form, preview } = team;
   const editing = team.mode !== IskurAssignMode.Create;
   return (
-    <Card labelledBy="iskur-assign-title" className="h-fit">
+    <Card labelledBy={ASSIGN_TITLE_ID} className="h-fit">
       <form
         className="space-y-5"
         onSubmit={(event) => {
@@ -628,7 +645,7 @@ function AssignForm({ team }: { team: Team }) {
           team.submit();
         }}
       >
-        <h2 id="iskur-assign-title" className="type-h3 text-text-primary">
+        <h2 id={ASSIGN_TITLE_ID} className="type-h3 text-text-primary">
           {team.mode === IskurAssignMode.Reassign
             ? t("reassignTitle")
             : team.assigneeName
@@ -637,9 +654,25 @@ function AssignForm({ team }: { team: Team }) {
                 })
               : t("title")}
         </h2>
+        {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        {form.groupTask ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge tone={StatusTone.Info}>
+              {t("fromGroupTask", { title: form.groupTask.title })}
+            </StatusBadge>
+            <Button
+              size={ButtonSize.Small}
+              variant={ButtonVariant.Tertiary}
+              onClick={team.unlinkGroupTask}
+            >
+              {t("unlinkGroupTask")}
+            </Button>
+          </div>
+        ) : null}
         <label className="block space-y-2">
           <span className="type-label text-text-primary">{t("task")}</span>
           <input
+            id={ASSIGN_TASK_INPUT_ID}
             value={form.title}
             maxLength={ISKUR_TASK_TITLE_MAX}
             onChange={(event) => team.setTitle(event.target.value)}

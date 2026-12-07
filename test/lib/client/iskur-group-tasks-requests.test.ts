@@ -9,6 +9,9 @@ import {
   deleteIskurGroupTask,
   editIskurGroupTask,
   getIskurGroupTasks,
+  getIskurTeamGroupTasks,
+  markIskurGroupTaskDone,
+  reopenIskurGroupTask,
 } from "@/lib/client/iskur-group-tasks";
 import {
   itSendsEachClientCall,
@@ -62,6 +65,28 @@ const calls: ClientCall[] = [
     call: () => copyIskurGroupTasks("p/1", "2026-12-07"),
     method: "post",
     args: [`${BASE}/copy-previous-week`, { weekStart: "2026-12-07" }],
+  },
+  {
+    title: "getIskurTeamGroupTasks reads the caller's team for one week",
+    call: () => getIskurTeamGroupTasks("2026-12-07"),
+    method: "get",
+    args: ["/api/iskur/team/group-tasks?weekStart=2026-12-07"],
+  },
+  {
+    title: "markIskurGroupTaskDone marks it done for the leader's team",
+    call: () =>
+      markIskurGroupTaskDone("g/1", { outputLink: null, outputNote: "ok" }),
+    method: "put",
+    args: [
+      "/api/iskur/group-tasks/g%2F1/done",
+      { outputLink: null, outputNote: "ok" },
+    ],
+  },
+  {
+    title: "reopenIskurGroupTask opens it again",
+    call: () => reopenIskurGroupTask("g/1"),
+    method: "delete",
+    args: ["/api/iskur/group-tasks/g%2F1/done"],
   },
 ];
 
