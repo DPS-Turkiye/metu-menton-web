@@ -33,6 +33,7 @@ import {
 } from "@/components/student/ia/office-hours-alternative-actions";
 import { OfficeHoursCancelAction } from "@/components/student/ia/office-hours-cancel-action";
 import { PeerRequestWithdrawAction } from "@/components/student/ia/peer-request-withdraw-action";
+import { PeerSessionCancelAction } from "@/components/student/ia/peer-session-cancel-action";
 import { SessionMeetLinkField } from "@/components/student/ia/session-meet-link-field";
 import { SessionRecordingCard } from "@/components/student/ia/session-recording-card";
 import {
@@ -55,7 +56,10 @@ import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { appointmentJoin } from "@/lib/appointment-join";
 import { currentTime, isUpcoming } from "@/lib/appointments";
 import { monthName } from "@/lib/calendar";
-import { canWithdrawPeerRequestAppointment } from "@/lib/peer-mentoring";
+import {
+  canCancelPeerSession,
+  canWithdrawPeerRequestAppointment,
+} from "@/lib/peer-mentoring";
 import { appointmentProfileHref } from "@/lib/peer-profile-links";
 import { titledName } from "@/lib/profile-completion";
 import { canSetSessionLink } from "@/lib/session-recording";
@@ -103,8 +107,8 @@ function tabAfterKey(current: AppointmentsTab, key: string) {
 type RenderActions = ((appointment: Appointment) => ReactNode) | undefined;
 
 /**
- * The card's buttons: Office Hours' own answer to a proposed time or its cancel, withdrawing a sent request, then
- * whatever an edition adds.
+ * The card's buttons: Office Hours' own answer to a proposed time, cancelling a booked meeting (Office Hours or a peer
+ * session), withdrawing a sent request, then whatever an edition adds.
  */
 function actionsFor(
   appointment: Appointment,
@@ -119,6 +123,8 @@ function actionsFor(
   ) : null;
   const cancel = canCancelOfficeHours(appointment, now) ? (
     <OfficeHoursCancelAction appointment={appointment} />
+  ) : canCancelPeerSession(appointment, now) ? (
+    <PeerSessionCancelAction appointment={appointment} />
   ) : null;
   const withdraw = canWithdrawOfficeHours(appointment) ? (
     <OfficeHoursWithdrawAction appointment={appointment} />

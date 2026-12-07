@@ -5,7 +5,8 @@
     "COUNTER_PROPOSED": "Yeni öneri",
     "ACCEPTED": "Kabul edildi",
     "DECLINED": "Reddedildi",
-    "WITHDRAWN": "Geri çekildi"
+    "WITHDRAWN": "Geri çekildi",
+    "CANCELLED": "Sonlandırıldı"
   },
   "give": {
     "loading": "Yükleniyor…",
@@ -743,6 +744,30 @@
     "suggested": {
       "title": "Görev saatlerinden önerildi",
       "body": "Önerilen haftalık {target} mentorluk süresi görev günlerine bölündü. Uygunsa böyle kaydet ya da saatleri değiştir."
+    }
+  },
+  "cancel": {
+    "reasonLabel": "Sebep (isteğe bağlı)",
+    "reasonPlaceholder": "Karşı tarafa iletilecek kısa bir not",
+    "keep": "Vazgeç",
+    "mentoring": {
+      "button": "Mentorluğu sonlandır",
+      "title": "Mentorluğu sonlandırmak istiyor musun?",
+      "body": "{name} ile mentorluğun sona erer ve planlı görüşmeleriniz iptal edilir. Yapılan görüşmeler ve raporları kalır. {name} uygulamada ve e-postayla bilgilendirilir.",
+      "confirm": "Mentorluğu sonlandır",
+      "confirming": "Sonlandırılıyor…",
+      "done": "Mentorluk sonlandırıldı.",
+      "failed": "Mentorluk sonlandırılamadı. Tekrar dene."
+    },
+    "session": {
+      "button": "Randevuyu iptal et",
+      "title": "Görüşmeyi iptal etmek istiyor musun?",
+      "body": "{name} ile {time} görüşmen iptal edilir. Mentorluk devam eder ve yeni bir görüşme planlanabilir. {name} uygulamada ve e-postayla bilgilendirilir.",
+      "confirm": "Görüşmeyi iptal et",
+      "confirming": "İptal ediliyor…",
+      "done": "Görüşme iptal edildi.",
+      "failed": "Görüşme iptal edilemedi. Tekrar dene.",
+      "started": "Görüşme başladı; artık iptal edilemez."
     }
   }
 }

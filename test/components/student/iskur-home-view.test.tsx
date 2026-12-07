@@ -127,6 +127,7 @@ function received(
     acceptedAt: null,
     proposedStartsAt: null,
     format: null,
+    cancellation: null,
   };
 }
 

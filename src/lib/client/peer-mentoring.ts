@@ -144,6 +144,32 @@ export async function createPeerMentoringRequest(
   );
 }
 
+/** Ends the caller's accepted peer mentoring, as mentor or mentee; its sessions still to come are cancelled. */
+export async function cancelPeerMentoring(
+  requestId: string,
+  reason: string | null,
+): Promise<PeerMentoringRequest> {
+  return requireSuccess(
+    await backendHttp.post<PeerMentoringRequest>(
+      `/api/peer-mentoring/requests/${encodeURIComponent(requestId)}/cancellation`,
+      { reason },
+    ),
+  );
+}
+
+/** Cancels one peer session that has not started yet; the mentoring goes on. */
+export async function cancelPeerSession(
+  meetingId: string,
+  reason: string | null,
+): Promise<void> {
+  requireSuccess(
+    await backendHttp.post<undefined>(
+      `/api/peer-mentoring/appointments/${encodeURIComponent(meetingId)}/cancellation`,
+      { reason },
+    ),
+  );
+}
+
 /** Requests other students sent to the signed-in peer mentor. */
 export async function getReceivedPeerRequests(): Promise<
   PeerMentoringRequest[]
