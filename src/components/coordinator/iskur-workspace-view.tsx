@@ -7,6 +7,7 @@ import { useId, type ReactNode } from "react";
 import { ModalDialog } from "@/components/common/modal-dialog";
 import { IskurAnnounceDialog } from "@/components/coordinator/iskur-announce-dialog";
 import { IskurAssessmentStatementsCard } from "@/components/coordinator/iskur-assessment-statements-card";
+import { IskurGroupTasksCard } from "@/components/coordinator/iskur-group-tasks-card";
 import { IskurPreferencesPanel } from "@/components/coordinator/iskur-preferences-panel";
 import { IskurTaskOutputsCard } from "@/components/coordinator/iskur-task-outputs-card";
 import { IskurTeamChangesCard } from "@/components/coordinator/iskur-team-changes-card";
@@ -22,9 +23,14 @@ import {
   type IskurApplicationsState,
 } from "@/hooks/use-iskur-applications";
 import {
+  useIskurGroupTasks,
+  type IskurGroupTasksState,
+} from "@/hooks/use-iskur-group-tasks";
+import {
   useIskurWorkspace,
   type IskurWorkspaceState,
 } from "@/hooks/use-iskur-workspace";
+import { IskurGroupTaskScope } from "@/interfaces/iskur-group-tasks";
 import {
   IskurAnnouncementMail,
   IskurAnnouncementState,
@@ -82,6 +88,7 @@ function WorkspaceBody({
   programId: string;
 }) {
   const t = useTranslations("iskurWorkspace");
+  const groupTasks = useIskurGroupTasks(programId);
   if (state.isLoading) {
     return (
       <p role="status" className="type-body-sm text-text-muted">
@@ -106,6 +113,7 @@ function WorkspaceBody({
       />
       <IskurAssessmentStatementsCard programId={programId} />
       <IskurUnitSkillsCard applications={applications} />
+      <IskurGroupTasksCard state={groupTasks} />
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <Pool state={state} pool={workspace.pool} />
         <div className="space-y-6">
@@ -115,7 +123,12 @@ function WorkspaceBody({
             </p>
           ) : (
             workspace.units.map((unit) => (
-              <UnitCard key={unit.id} state={state} unit={unit} />
+              <UnitCard
+                key={unit.id}
+                state={state}
+                unit={unit}
+                groupTasks={groupTasks}
+              />
             ))
           )}
         </div>
@@ -295,9 +308,11 @@ function PersonLine({ person }: { person: IskurPerson }) {
 function UnitCard({
   state,
   unit,
+  groupTasks,
 }: {
   state: IskurWorkspaceState;
   unit: IskurUnit;
+  groupTasks: IskurGroupTasksState;
 }) {
   const t = useTranslations("iskurWorkspace");
   const titleId = useId();
@@ -328,6 +343,20 @@ function UnitCard({
             onClick={() => state.openTeam(unit.id, null)}
           >
             {t("addTeam")}
+          </Button>
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          <Button
+            size={ButtonSize.Small}
+            variant={ButtonVariant.Secondary}
+            onClick={() =>
+              groupTasks.open({
+                scope: IskurGroupTaskScope.Unit,
+                targetId: unit.id,
+                name: unit.name,
+              })
+            }
+          >
+            {t("giveUnitTask")}
           </Button>
           {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
           <Button
@@ -367,6 +396,7 @@ function UnitCard({
               state={state}
               unitId={unit.id}
               team={team}
+              groupTasks={groupTasks}
             />
           ))}
         </div>
@@ -379,10 +409,12 @@ function TeamBlock({
   state,
   unitId,
   team,
+  groupTasks,
 }: {
   state: IskurWorkspaceState;
   unitId: string;
   team: IskurTeam;
+  groupTasks: IskurGroupTasksState;
 }) {
   const t = useTranslations("iskurWorkspace");
   const headingId = useId();
@@ -407,6 +439,20 @@ function TeamBlock({
             onClick={() => state.openTeam(unitId, team)}
           >
             {t("renameTeam")}
+          </Button>
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          <Button
+            size={ButtonSize.Small}
+            variant={ButtonVariant.Tertiary}
+            onClick={() =>
+              groupTasks.open({
+                scope: IskurGroupTaskScope.Team,
+                targetId: team.id,
+                name: team.name,
+              })
+            }
+          >
+            {t("giveTeamTask")}
           </Button>
           {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
           <Button
