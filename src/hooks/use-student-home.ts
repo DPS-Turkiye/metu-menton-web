@@ -10,8 +10,14 @@ import {
   PEER_MENTORS_QUERY_KEY,
   usePeerMentoringRequests,
 } from "@/hooks/use-peer-mentoring";
+import { AppointmentSide } from "@/interfaces/appointment";
+import type { StudentHome } from "@/interfaces/student-home";
 import { rangeMinutes } from "@/lib/academician-office-hours";
-import { appointmentJoin } from "@/lib/appointment-join";
+import {
+  appointmentJoin,
+  awaitsMeetLink,
+  meetLinkPolling,
+} from "@/lib/appointment-join";
 import { currentTime } from "@/lib/appointments";
 import { getPeerMentors } from "@/lib/client/peer-mentoring";
 import { getStudentHome } from "@/lib/client/student-home";
@@ -41,6 +47,7 @@ export function useStudentHome() {
     queryKey: [...STUDENT_HOME_QUERY_KEY, officeHours.open],
     queryFn: () => getStudentHome(officeHours.open),
     enabled: officeHours.settled,
+    ...meetLinkPolling((data: StudentHome) => data.appointments),
   });
   const record = useInstitutionRecord();
   const requests = usePeerMentoringRequests();
@@ -86,6 +93,11 @@ export function useStudentHome() {
     nextJoin: appointments.next
       ? appointmentJoin(appointments.next, clock)
       : null,
+    /** The mentee's online session whose link is still to come: the card says the join button follows. */
+    nextAwaitsLink: appointments.next
+      ? appointments.next.side !== AppointmentSide.Mentor &&
+        awaitsMeetLink(appointments.next, clock)
+      : false,
     /** The peer mentor of an online session ahead types its Meet link right on the card. */
     nextCanSetLink: appointments.next
       ? canSetSessionLink(appointments.next, clock)

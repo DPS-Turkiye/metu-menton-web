@@ -1,11 +1,11 @@
 "use client";
 
-import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { useState } from "react";
 
 import { Card } from "@/components/ia/card";
+import { InfoTip } from "@/components/ia/info-tip";
 import type { useIskurOnboarding } from "@/hooks/use-iskur-onboarding";
 import {
   IskurSkillLevel,
@@ -27,7 +27,7 @@ const LEVELS = [
   IskurSkillLevel.Expert,
 ] as const;
 
-/** A unit to choose, with what it does and, where the design names some, example work to open. */
+/** A unit to choose, with what it does and, where the design names some, example work behind an info icon. */
 function UnitCard({
   unit,
   selected,
@@ -38,10 +38,8 @@ function UnitCard({
   onToggle: () => void;
 }) {
   const t = useTranslations("iskurOnboarding.units");
-  const [open, setOpen] = useState(false);
   const text = iskurUnitText(unit.name);
   const examples = iskurUnitExamples(text);
-  const hasExamples = examples.length > 0;
   return (
     <div
       className={`flex flex-col gap-2 rounded-[12px] p-4 ${
@@ -50,57 +48,45 @@ function UnitCard({
           : "border border-border-default bg-background-surface"
       }`}
     >
-      <label className="flex cursor-pointer gap-3">
-        <input
-          type="checkbox"
-          checked={selected}
-          onChange={onToggle}
-          className="mt-0.5 size-5 shrink-0 accent-[var(--color-action-primary-bg)]"
-        />
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span
-            className={`type-label ${selected ? "text-text-accent" : "text-text-primary"}`}
-          >
-            {unit.name}
+      <div className="flex items-start gap-2">
+        <label className="flex flex-1 cursor-pointer gap-3">
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={onToggle}
+            className="mt-0.5 size-5 shrink-0 accent-[var(--color-action-primary-bg)]"
+          />
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span
+              className={`type-label ${selected ? "text-text-accent" : "text-text-primary"}`}
+            >
+              {unit.name}
+            </span>
+            <span className="type-caption text-text-muted">
+              {unit.teamNames.join(" · ")}
+            </span>
           </span>
-          <span className="type-caption text-text-muted">
-            {unit.teamNames.join(" · ")}
-          </span>
-        </span>
-      </label>
+        </label>
+        {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        {examples.length > 0 ? (
+          <InfoTip label={t("examplesFor", { unit: unit.name })}>
+            <p className="type-label-sm text-text-primary">{t("examples")}</p>
+            <ul className="mt-1.5 flex flex-col gap-1">
+              {examples.map((example) => (
+                <li
+                  key={example}
+                  className="flex items-center gap-2 type-body-sm text-text-secondary"
+                >
+                  <Check aria-hidden className="size-4 shrink-0" />
+                  {t(`exampleItems.${example}`)}
+                </li>
+              ))}
+            </ul>
+          </InfoTip>
+        ) : null}
+      </div>
       {text ? (
         <p className="type-body-sm text-text-secondary">{t(`about.${text}`)}</p>
-      ) : null}
-      {hasExamples && open ? (
-        <div className="flex flex-col gap-1.5">
-          <p className="type-label-sm text-text-secondary">{t("examples")}</p>
-          <ul className="flex flex-col gap-1">
-            {examples.map((example) => (
-              <li
-                key={example}
-                className="flex items-center gap-2 type-body-sm text-text-secondary"
-              >
-                <Check aria-hidden className="size-4 shrink-0" />
-                {t(`exampleItems.${example}`)}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      {hasExamples ? (
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen((current) => !current)}
-          className="flex w-fit items-center gap-1 type-button-sm text-text-accent focus-visible:outline-2 focus-visible:outline-border-selected"
-        >
-          {open ? (
-            <ChevronUp aria-hidden className="size-4" />
-          ) : (
-            <ChevronDown aria-hidden className="size-4" />
-          )}
-          {t(open ? "hideExamples" : "showExamples")}
-        </button>
       ) : null}
     </div>
   );

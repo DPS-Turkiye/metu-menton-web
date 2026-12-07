@@ -10,7 +10,13 @@ export enum StudentYear {
   Doctorate = "DOCTORATE",
 }
 
-export const STUDENT_YEARS: readonly StudentYear[] = Object.values(StudentYear);
+/**
+ * The years the sign-up form offers. "5. sınıf ve üstü" is no longer offered, but stays in the enum: accounts that
+ * chose it keep class year 5 on the backend.
+ */
+export const SIGNUP_STUDENT_YEARS: readonly StudentYear[] = Object.values(
+  StudentYear,
+).filter((year) => year !== StudentYear.Year5Plus);
 
 /** What `POST /api/auth/register/student` takes. No address: the backend reads the verified one from the token. */
 export interface StudentRegistration {

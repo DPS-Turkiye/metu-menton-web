@@ -3,13 +3,17 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useStudentAppointments } from "@/hooks/use-student-appointments";
+import {
+  STUDENT_APPOINTMENTS_QUERY_KEY,
+  useStudentAppointments,
+} from "@/hooks/use-student-appointments";
 import {
   AppointmentSide,
   AppointmentStatus,
   type Appointment,
 } from "@/interfaces/appointment";
 import { getStudentAppointments } from "@/lib/client/student-appointments";
+import { POLL_INTERVAL } from "@/lib/poll";
 import {
   AppointmentRequestGroup,
   AppointmentsTab,
@@ -66,6 +70,42 @@ async function loaded(options?: Parameters<typeof useStudentAppointments>[0]) {
 }
 
 describe("useStudentAppointments", () => {
+  it("asks again while a confirmed online session waits on its link, and not once every link is in", async () => {
+    const queryClient = createTestQueryClient();
+    const withClient = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const interval = () => {
+      const query = queryClient
+        .getQueryCache()
+        .find({ queryKey: [...STUDENT_APPOINTMENTS_QUERY_KEY, true] });
+      const option = query?.observers[0]?.options.refetchInterval;
+      return typeof option === "function" && query ? option(query) : option;
+    };
+    vi.mocked(getStudentAppointments).mockResolvedValue([
+      // Three hours after APPOINTMENTS_NOW: within the day before the start, so the link is polled for.
+      peerAppointment({
+        status: AppointmentStatus.Confirmed,
+        onlineUrl: null,
+        startsAt: "2026-11-09T12:00:00.000Z",
+        endsAt: "2026-11-09T12:45:00.000Z",
+      }),
+    ]);
+    const hook = renderHook(() => useStudentAppointments(), {
+      wrapper: withClient,
+    });
+    await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+    expect(interval()).toBe(POLL_INTERVAL.meetLink);
+
+    vi.mocked(getStudentAppointments).mockResolvedValue([
+      peerAppointment({ status: AppointmentStatus.Confirmed }),
+    ]);
+    act(() => {
+      hook.result.current.retry();
+    });
+    await waitFor(() => expect(interval()).toBe(false));
+  });
+
   it("asks for the Office Hours requests while Office Hours is open", async () => {
     await loaded();
     expect(getStudentAppointments).toHaveBeenCalledWith(true);

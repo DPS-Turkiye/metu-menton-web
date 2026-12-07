@@ -18,7 +18,7 @@ import {
 } from "@/interfaces/iskur-workspace";
 import { WEEKDAY_ORDER, type Weekday } from "@/interfaces/mentor";
 import { ISKUR_MINUTES_PER_DAY } from "@/lib/iskur-workspace";
-import { withoutKeys } from "@/lib/keyed-list";
+import { withKey, withoutKeys } from "@/lib/keyed-list";
 import {
   IskurNextStep,
   IskurOnboardingStep,
@@ -28,6 +28,9 @@ import {
 import type { IskurPlacementPreference } from "@/types/iskur-workspace";
 
 export const ISKUR_ONBOARDING_HREF = "/iskur/onboarding";
+
+/** A placed intern's work hours, to change when their İŞKUR hours move. */
+export const ISKUR_HOURS_HREF = "/student/hours";
 /** Set by "Sonra hatırlat"; lasts until the browser closes, so the form is asked for again next time. */
 export const ISKUR_ONBOARDING_LATER_COOKIE = "iskur_onboarding_later";
 
@@ -197,7 +200,10 @@ export function scheduleIsValid(ranges: readonly IskurScheduleRange[]) {
   );
 }
 
-/** Step 1 is done when the hours add up to exactly the chosen days ("Toplam 22,5 sa = 3 tam gün ✓"). */
+/**
+ * The hours add up to exactly the given days ("Toplam 22,5 sa = 3 tam gün ✓"): the form's hours step and a placed
+ * intern's hours page both need it.
+ */
 export function scheduleMatches(
   weeklyDays: number | null,
   ranges: readonly IskurScheduleRange[],
@@ -478,4 +484,55 @@ export function iskurDocumentProblem(file: {
     file.type === "application/pdf" ||
     file.name.toLocaleLowerCase("tr").endsWith(".pdf");
   return pdf ? null : IskurDocumentProblem.NotPdf;
+}
+
+/** A day added to the hours starts as one full work day; the intern splits or trims it. */
+const NEW_DAY_RANGE = { start: "09:00", end: "16:30" } as const;
+
+/** The days of the week with no range yet, Monday first ("+ Gün ekle (Cuma, Cumartesi, Pazar)"). */
+export function unscheduledDays(rows: readonly IskurRangeRow[]): Weekday[] {
+  return WEEKDAY_ORDER.filter((day) => !rows.some((row) => row.day === day));
+}
+
+/** Whether the day can take one more range (at most four a day). */
+export function canAddRange(rows: readonly IskurRangeRow[], day: Weekday) {
+  return (
+    rows.filter((row) => row.day === day).length < ISKUR_RANGES_PER_DAY_MAX
+  );
+}
+
+/** The rows with `day` added as one full work day; unchanged when the day is already there. */
+export function withDay(rows: IskurRangeRow[], day: Weekday): IskurRangeRow[] {
+  return rows.some((row) => row.day === day)
+    ? rows
+    : [...rows, withKey({ day, ...NEW_DAY_RANGE })];
+}
+
+/** The rows without any range on `day`. */
+export function withoutDay(rows: IskurRangeRow[], day: Weekday) {
+  return rows.filter((row) => row.day !== day);
+}
+
+/** The rows with an empty range added to `day`, while it has room for one. */
+export function withEmptyRange(
+  rows: IskurRangeRow[],
+  day: Weekday,
+): IskurRangeRow[] {
+  return canAddRange(rows, day)
+    ? [...rows, withKey({ day, start: "", end: "" })]
+    : rows;
+}
+
+/** The rows with the range `key` changed. */
+export function withRangeChange(
+  rows: IskurRangeRow[],
+  key: string,
+  patch: { start?: string; end?: string },
+) {
+  return rows.map((row) => (row.key === key ? { ...row, ...patch } : row));
+}
+
+/** The rows without the range `key`. */
+export function withoutRange(rows: IskurRangeRow[], key: string) {
+  return rows.filter((row) => row.key !== key);
 }

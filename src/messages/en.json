@@ -78,10 +78,7 @@
     "help": "Cannot sign in? Get help",
     "odtuIntro": "If you are a METU student or academic, sign in with your METU account. No separate sign-up is needed.",
     "staffQuestion": "Do you have a coordinator, admin or startup program account?",
-    "emailLogin": "Sign in with e-mail",
-    "afterTitle": "After you sign in",
-    "afterIskur": "The İŞKUR role is assigned by the program coordinators; you do not pick it here.",
-    "afterBoth": "With one account you can be both a mentee and a peer mentor."
+    "emailLogin": "Sign in with e-mail"
   },
   "otgLogin": {
     "signingIn": "Signing you in with your ODTÜ TEKNOKENT Girişimcilik account…",
@@ -7806,16 +7803,13 @@
     "days": {
       "title": "How many days a week can you come?",
       "intro": "In İŞKUR you choose days, not hours. Pick 1, 2 or 3 days a week around your timetable.",
-      "countTitle": "Days per week",
+      "countTitle": "1 · Weekly duty time",
       "option": "{days}-day equivalent",
       "optionHours": "{hours} hours / week",
       "leaderHint": "To be a team leader you need at least 2 days; leaders run the weekly review and team meeting.",
-      "hoursTitle": "Which days, which hours?",
-      "tally": "{done} / {target} h",
-      "tallyOk": "{done} / {target} h ✓",
+      "hoursTitle": "2 · Spread your hours over calendar days",
       "hoursIntro": "Write your own hours. You can spread one day over several days (e.g. Mon 10:00–14:00 + Tue 10:00–13:30 = 1 full day). The total must equal the days you chose.",
-      "entryTitle": "Write the hours you will work",
-      "noDays": "First pick the days you will work above.",
+      "noDays": "No days added yet. Start with “Add day” below.",
       "short": {
         "MONDAY": "Mon",
         "TUESDAY": "Tue",
@@ -7835,15 +7829,16 @@
         "SUNDAY": "Sunday"
       },
       "dayHours": "{hours} h",
-      "dayEmpty": "—",
-      "start": "{day} start time",
-      "end": "{day} end time",
-      "removeRange": "Remove the {day} range",
-      "addRange": "+ Add a range",
-      "totalOk": "Total {hours} h = {days} full days ✓",
-      "totalOff": "Total {hours} h",
-      "target": "Target: {days} days · {hours} h",
-      "totalHint": "If the total does not match, the missing or extra time shows here and “Continue” stays off. Lunch and breaks do not count.",
+      "timePlaceholder": "hh:mm",
+      "addDayPick": "Day to add",
+      "addDay": "Add day ({days})",
+      "removeDay": "Remove {day}",
+      "calendarDays": "{count, plural, one {# calendar day} other {# calendar days}}",
+      "start": "{range, plural, =1 {{day} start time} other {{day} range # start time}}",
+      "end": "{range, plural, =1 {{day} end time} other {{day} range # end time}}",
+      "removeRange": "Remove {day} range {range}",
+      "addRange": "Add range",
+      "totalHint": "If the total does not add up, “Continue” stays off; the Weekly summary shows the total. Lunch and breaks do not count.",
       "overlap": "Time ranges on the same day overlap.",
       "alertTitle": "Your hours are confirmed by the authorised unit",
       "alertBody": "Make sure they match the work schedule you filled in before.",
@@ -7928,8 +7923,7 @@
           "projects": "Project planning and tracking"
         }
       },
-      "showExamples": "See example work",
-      "hideExamples": "Hide example work"
+      "examplesFor": "{unit}: example work"
     },
     "documents": {
       "title": "Your documents",
@@ -8115,9 +8109,16 @@
     },
     "changesSent": "Your changes are sent.",
     "profileCard": {
-      "title": "My İŞKUR form",
-      "body": "You can edit your form until your coordinator places you in a team.",
-      "action": "View my form"
+      "form": {
+        "title": "My İŞKUR form",
+        "body": "You can edit your form until your coordinator places you in a team.",
+        "action": "View my form"
+      },
+      "hours": {
+        "title": "My work hours",
+        "body": "If your İŞKUR hours change, update your work hours here; the weekly total stays the same.",
+        "action": "Change my hours"
+      }
     },
     "badgeCard": {
       "status": "Badge pending",
@@ -8420,7 +8421,15 @@
     "profileTitle": "Finish signing up",
     "profileIntro": "A few details are left for {email}.",
     "department": "Department",
-    "departmentPlaceholder": "e.g. Computer Engineering",
+    "departmentPlaceholder": "Choose your department",
+    "departmentGroups": {
+      "ARCHITECTURE": "Faculty of Architecture",
+      "ARTS_AND_SCIENCES": "Faculty of Arts and Sciences",
+      "ECONOMIC_AND_ADMINISTRATIVE": "Faculty of Economic and Administrative Sciences",
+      "EDUCATION": "Faculty of Education",
+      "ENGINEERING": "Faculty of Engineering",
+      "GRADUATE_SCHOOLS": "Graduate schools"
+    },
     "year": "Year",
     "yearPlaceholder": "Choose",
     "years": {
@@ -8687,5 +8696,35 @@
     "title": "This mentor's profile isn't open to you",
     "body": "This mentor isn't in any of your programs, or their profile isn't published yet.",
     "back": "Back to the Mentor Pool"
+  },
+  "iskurHours": {
+    "title": "My work hours",
+    "intro": "When your İŞKUR working hours change, update your Hocam hours here too.",
+    "loading": "Loading your hours…",
+    "loadFailed": "Your hours could not be loaded.",
+    "retry": "Try again",
+    "notPlaced": "You are not placed in a team yet; you can change your hours in your placement form.",
+    "formFirst": "Send your placement form first; your hours come from it, and you can change them here afterwards.",
+    "openForm": "Open my form",
+    "scheduleTitle": "Spread your hours over calendar days",
+    "scheduleIntro": "Your weekly duty time is {days, plural, one {# day equivalent} other {# day equivalents}} ({hours} h). You can change the days and times; the total must stay the same.",
+    "totalOk": "Total {done} / {target} h ✓",
+    "totalOff": "Total {done} / {target} h: you can save once the total matches.",
+    "notice": "When you save, your coordinator is told your previous and new hours.",
+    "save": "Save my hours",
+    "saving": "Saving…",
+    "reset": "Cancel",
+    "saved": "Your hours are updated; your coordinator has been told.",
+    "saveFailed": "Your hours could not be saved.",
+    "dayCount": {
+      "title": "Days a week",
+      "current": "You work {days, plural, one {# day equivalent} other {# day equivalents}} a week now.",
+      "intro": "The number of days changes your mentoring time and your İŞKUR terms, so your coordinator decides. Pick the number you want and we pass it on.",
+      "pick": "Days you want",
+      "send": "Send to my coordinator",
+      "sending": "Sending…",
+      "sent": "Your request was sent to your coordinator.",
+      "failed": "Your request could not be sent."
+    }
   }
 }
