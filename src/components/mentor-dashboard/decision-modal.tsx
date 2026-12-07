@@ -29,6 +29,7 @@ const statusLabels: Record<MentorshipRequestStatus, string> = {
   [MentorshipRequestStatus.MoreInfoRequested]: "Ek Bilgi İstendi",
   [MentorshipRequestStatus.Pending]: "Yanıt Bekliyor",
   [MentorshipRequestStatus.Withdrawn]: "Geri Çekildi",
+  [MentorshipRequestStatus.Cancelled]: "Sonlandırıldı",
 };
 
 const decisionOptions = [

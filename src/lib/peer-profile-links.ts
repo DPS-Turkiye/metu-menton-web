@@ -19,9 +19,10 @@ export function peerMenteeHref(userId: string) {
 const CLOSED: readonly MentorshipRequestStatus[] = [
   MentorshipRequestStatus.Declined,
   MentorshipRequestStatus.Withdrawn,
+  MentorshipRequestStatus.Cancelled,
 ];
 
-/** The mentee of a received request; null once it is declined or withdrawn, when the mentor may not read them. */
+/** The mentee of a received request; null once it is declined, withdrawn or ended, when the mentor may not read them. */
 export function requestMenteeHref(
   request: Pick<PeerMentoringRequest, "mentee" | "status">,
 ) {

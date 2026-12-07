@@ -178,6 +178,16 @@ export type PeerMentoringRequest = {
   proposedStartsAt: string | null;
   /** Online or face to face, as the student picked; null on requests sent before the choice existed. */
   format: PeerMeetingFormat | null;
+  /** Set once either student ended the mentoring (status CANCELLED); null otherwise. */
+  cancellation: PeerMentoringCancellation | null;
+};
+
+/** Who ended an accepted peer mentoring, when, and the reason they gave, if any. */
+export type PeerMentoringCancellation = {
+  /** Null only when that account is gone. */
+  byUserId: string | null;
+  at: string;
+  reason: string | null;
 };
 
 /**

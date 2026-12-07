@@ -16,9 +16,11 @@ import {
   InitialsAvatar,
   RequestStatusBadge,
 } from "@/components/student/iskur-ui";
+import { PeerCancelDialog } from "@/components/student/peer-cancel-dialog";
 import { NameSuffix } from "@/components/student/peer-mentor-directory";
 import { PeerRequestWithdrawDialog } from "@/components/student/peer-request-withdraw-dialog";
 import { PeerSessionBookingDialog } from "@/components/student/peer-session-booking-dialog";
+import { usePeerMentoringEnd } from "@/hooks/use-peer-cancellation";
 import { useMyPeerMentorships } from "@/hooks/use-peer-mentoring";
 import type { Appointment } from "@/interfaces/appointment";
 import type { PeerMentoringRequest } from "@/interfaces/peer-mentoring";
@@ -46,7 +48,10 @@ export function PeerMentoringRequests({
   onFindAnother: () => void;
 }) {
   const t = useTranslations("iaIskur.take.mine");
+  const tEnd = useTranslations("iaIskur.cancel.mentoring");
   const mine = useMyPeerMentorships();
+  const end = usePeerMentoringEnd();
+  const ending = end.target;
 
   return (
     <div className="space-y-8">
@@ -80,6 +85,7 @@ export function PeerMentoringRequests({
                       session={mine.sessionOf(request.id)}
                       sessionsLoading={mine.sessionsLoading}
                       onBook={() => mine.openBooking(request)}
+                      onEnd={() => end.ask(request)}
                     />
                   </li>
                 ))}
@@ -135,6 +141,16 @@ export function PeerMentoringRequests({
         <PeerRequestWithdrawDialog
           request={mine.withdrawal.pending}
           withdrawal={mine.withdrawal}
+        />
+      ) : null}
+      {ending ? (
+        <PeerCancelDialog
+          id="peer-end-mentoring"
+          title={tEnd("title")}
+          body={tEnd("body", { name: ending.mentor.fullName })}
+          confirmLabel={tEnd("confirm")}
+          confirmingLabel={tEnd("confirming")}
+          form={end}
         />
       ) : null}
     </div>
@@ -211,13 +227,17 @@ function ActiveMentorship({
   session,
   sessionsLoading,
   onBook,
+  onEnd,
 }: {
   request: PeerMentoringRequest;
   session: Appointment | null;
   sessionsLoading: boolean;
   onBook: () => void;
+  /** "Mentorluğu sonlandır", behind a confirmation. */
+  onEnd: () => void;
 }) {
   const t = useTranslations("iaIskur.take.mine");
+  const tEnd = useTranslations("iaIskur.cancel.mentoring");
   const tTopic = useTranslations("peerTopics");
   const locale = useLocale();
   const since = (acceptedAt: string) => {
@@ -281,6 +301,11 @@ function ActiveMentorship({
         </div>
       ) : null}
       <div className="flex flex-wrap justify-end gap-3">
+        {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        <Button variant={ButtonVariant.Ghost} onClick={onEnd}>
+          {tEnd("button")}
+          <NameSuffix name={request.mentor.fullName} />
+        </Button>
         <Button
           href={peerMentorProfileHref(request.mentor.userId)}
           variant={ButtonVariant.Ghost}

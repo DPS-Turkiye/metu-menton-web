@@ -17,8 +17,14 @@ import {
 import { nextSessionsByRequest } from "@/lib/peer-mentoring";
 import { useToast } from "@/stores/toast-store";
 
+/** Every request's "Görüşme planla" slots; a cancelled session frees its time in them. */
+export const PEER_SESSION_SLOTS_QUERY_KEY = [
+  "peer-mentoring",
+  "slots",
+] as const;
+
 export const peerSessionSlotsQueryKey = (requestId: string) =>
-  ["peer-mentoring", "slots", requestId] as const;
+  [...PEER_SESSION_SLOTS_QUERY_KEY, requestId] as const;
 
 /** Each of the student's peer requests' next meeting (still to come), by request id. */
 export function usePeerRequestSessions() {

@@ -121,20 +121,20 @@ function Welcome({ wizard }: { wizard: Wizard }) {
       </Card>
       <Card className="flex flex-col gap-3">
         <h2 className="type-h4 text-text-primary">{t("prepare")}</h2>
-        {PREPARE_ITEMS.map((item) => (
-          <label
-            key={item}
-            className="flex items-center gap-2 type-body text-text-primary"
-          >
-            <input
-              type="checkbox"
-              checked={wizard.prepared.has(item)}
-              onChange={() => wizard.togglePrepared(item)}
-              className="size-5 shrink-0 accent-[var(--color-action-primary-bg)]"
-            />
-            {t(`prepareItems.${item}`)}
-          </label>
-        ))}
+        <ul className="flex flex-col gap-2">
+          {PREPARE_ITEMS.map((item) => (
+            <li
+              key={item}
+              className="flex items-start gap-2.5 type-body text-text-primary"
+            >
+              <span
+                aria-hidden
+                className="mt-2.5 size-1.5 shrink-0 rounded-full bg-icon-default"
+              />
+              {t(`prepareItems.${item}`)}
+            </li>
+          ))}
+        </ul>
       </Card>
       <div className="flex flex-wrap items-center justify-end gap-3">
         <Button variant={ButtonVariant.Tertiary} onClick={wizard.remindLater}>

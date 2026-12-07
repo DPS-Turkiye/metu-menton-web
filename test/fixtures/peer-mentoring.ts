@@ -132,6 +132,7 @@ const INITIAL_REQUESTS: PeerMentoringRequest[] = [
     acceptedAt: null,
     proposedStartsAt: null,
     format: null,
+    cancellation: null,
   },
 ];
 
@@ -286,6 +287,7 @@ export function addPeerMentoringRequestFixture(
       PEER_MENTOR_SLOTS_FIXTURE.find((slot) => slot.id === input.slotId)
         ?.startsAt ?? null,
     format: input.format,
+    cancellation: null,
   };
   requests = [request, ...requests];
   return request;
@@ -313,6 +315,7 @@ export function receivedPeerRequest(
     acceptedAt: null,
     proposedStartsAt: null,
     format: null,
+    cancellation: null,
   };
 }
 

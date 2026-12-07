@@ -68,10 +68,6 @@ describe("useIskurOnboarding", () => {
     expect(result.current.firstName).toBe("Mert");
     expect(result.current.unitCount).toBe(2);
     expect(result.current.teamCount).toBe(4);
-    act(() => result.current.togglePrepared(1));
-    expect(result.current.prepared.has(1)).toBe(true);
-    act(() => result.current.togglePrepared(1));
-    expect(result.current.prepared.has(1)).toBe(false);
     act(() => result.current.start());
     expect(result.current.step).toBe(IskurOnboardingStep.Days);
     expect(result.current.steps[0]?.state).toBe(IskurStepState.Current);
@@ -81,7 +77,7 @@ describe("useIskurOnboarding", () => {
     const { result } = await renderLoaded();
     act(() => result.current.start());
     act(() => result.current.setWeeklyDays(1));
-    act(() => result.current.toggleDay(Weekday.Monday));
+    act(() => result.current.addDay(Weekday.Monday));
     expect(result.current.scheduleMatches).toBe(true);
     expect(result.current.canContinue).toBe(false);
     act(() => result.current.setPriorDays("abc"));
@@ -105,6 +101,14 @@ describe("useIskurOnboarding", () => {
       }),
     );
     expect(result.current.steps[0]?.state).toBe(IskurStepState.Done);
+    // Units is open now, but the steps after it wait until it is complete.
+    expect(result.current.steps.map((item) => item.selectable)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
   });
 
   it("keeps the rows' keys across renders and lands two changes made in one event", async () => {
@@ -127,7 +131,10 @@ describe("useIskurOnboarding", () => {
 
   it("edits a day's ranges, at most four of them, and notices overlaps", async () => {
     const { result } = await renderLoaded();
-    act(() => result.current.toggleDay(Weekday.Tuesday));
+    act(() => result.current.addDay(Weekday.Tuesday));
+    act(() => result.current.addDay(Weekday.Tuesday));
+    expect(result.current.rowsOf(Weekday.Tuesday)).toHaveLength(1);
+    expect(result.current.unscheduledDays).not.toContain(Weekday.Tuesday);
     for (let index = 0; index < 4; index += 1)
       act(() => result.current.addRange(Weekday.Tuesday));
     expect(result.current.rowsOf(Weekday.Tuesday)).toHaveLength(4);
@@ -142,8 +149,9 @@ describe("useIskurOnboarding", () => {
     act(() => result.current.removeRange(third.key));
     expect(result.current.scheduleOverlaps).toBe(false);
     expect(result.current.dayMinutes(Weekday.Tuesday)).toBe(450);
-    act(() => result.current.toggleDay(Weekday.Tuesday));
+    act(() => result.current.removeDay(Weekday.Tuesday));
     expect(result.current.scheduledDays).toEqual([]);
+    expect(result.current.unscheduledDays).toHaveLength(7);
   });
 
   it("asks the skills of the chosen units once and keeps at most two roles", async () => {
@@ -244,7 +252,16 @@ describe("useIskurOnboarding", () => {
   it("only jumps ahead over answered steps, and goes back step by step", async () => {
     const { result } = await renderLoaded();
     act(() => result.current.start());
+    expect(result.current.steps.map((item) => item.selectable)).toEqual([
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
     act(() => result.current.goTo(IskurOnboardingStep.Preview));
+    expect(result.current.step).toBe(IskurOnboardingStep.Days);
+    act(() => result.current.goTo(IskurOnboardingStep.Units));
     expect(result.current.step).toBe(IskurOnboardingStep.Days);
     act(() => result.current.back());
     expect(result.current.step).toBe(IskurOnboardingStep.Welcome);

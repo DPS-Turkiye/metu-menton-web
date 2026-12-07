@@ -16,6 +16,7 @@ const statusLabels: Record<MentorshipRequestStatus, string> = {
   [MentorshipRequestStatus.MoreInfoRequested]: "Ek Bilgi İstendi",
   [MentorshipRequestStatus.Pending]: "Yanıt Bekliyor",
   [MentorshipRequestStatus.Withdrawn]: "Geri Çekildi",
+  [MentorshipRequestStatus.Cancelled]: "Sonlandırıldı",
 };
 
 const statusTones: Record<
@@ -28,6 +29,7 @@ const statusTones: Record<
   [MentorshipRequestStatus.MoreInfoRequested]: "purple",
   [MentorshipRequestStatus.Pending]: "amber",
   [MentorshipRequestStatus.Withdrawn]: "gray",
+  [MentorshipRequestStatus.Cancelled]: "gray",
 };
 
 export function MentorRequestCard({

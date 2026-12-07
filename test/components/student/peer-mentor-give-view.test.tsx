@@ -32,6 +32,7 @@ import {
 } from "@/lib/client/mentor-profile";
 import { decideMentorRequest } from "@/lib/client/mentor-requests";
 import {
+  cancelPeerMentoring,
   getPeerMentorProfile,
   getReceivedPeerRequests,
   savePeerMentorIntake,
@@ -84,6 +85,7 @@ vi.mock("@/lib/client/institution", () => ({
   fetchInstitutionAdvisees: vi.fn(),
 }));
 vi.mock("@/lib/client/peer-mentoring", () => ({
+  cancelPeerMentoring: vi.fn(),
   getPeerMentorProfile: vi.fn(),
   getReceivedPeerRequests: vi.fn(),
   savePeerMentorIntake: vi.fn(),
@@ -184,6 +186,7 @@ function received(
     // Wed 25 Nov 2099, 16:00 in Turkey.
     proposedStartsAt: "2099-11-25T13:00:00Z",
     format: id === "r1" ? PeerMeetingFormat.InPerson : null,
+    cancellation: null,
   };
 }
 
@@ -583,6 +586,42 @@ describe("PeerMentorGiveView", () => {
     expect(within(active).queryByText(/İlk görüşme önerisi/)).toBeNull();
   });
 
+  it("lets the mentor end a mentoring after confirming, with the reason the mentee will read", async () => {
+    search = new URLSearchParams("tab=mentees");
+    vi.mocked(getPeerMentorProfile).mockResolvedValue(publishedProfile());
+    vi.mocked(getReceivedPeerRequests).mockResolvedValue([
+      received("r2", MentorshipRequestStatus.Accepted),
+    ]);
+    vi.mocked(cancelPeerMentoring).mockResolvedValue(
+      received("r2", MentorshipRequestStatus.Cancelled),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<PeerMentorGiveView />);
+
+    const mentee = await screen.findByRole("article", { name: "Mehmet Kaya" });
+    await user.click(
+      within(mentee).getByRole("button", {
+        name: "Mentorluğu sonlandır, Mehmet Kaya",
+      }),
+    );
+    const dialog = screen.getByRole("dialog", {
+      name: "Mentorluğu sonlandırmak istiyor musun?",
+    });
+    expect(dialog).toHaveTextContent("Mehmet Kaya ile mentorluğun sona erer");
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Sebep (isteğe bağlı)" }),
+      "Kapasitem doldu",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Mentorluğu sonlandır" }),
+    );
+
+    expect(cancelPeerMentoring).toHaveBeenCalledWith("r2", "Kapasitem doldu");
+    expect(await screen.findByText("Mentorluk sonlandırıldı.")).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(getReceivedPeerRequests).toHaveBeenCalledTimes(2);
+  });
+
   it("says since when a mentee has been with them and when they meet next, and leads to the requests", async () => {
     search = new URLSearchParams("tab=mentees");
     vi.mocked(getPeerMentorProfile).mockResolvedValue(publishedProfile());
@@ -750,7 +789,8 @@ describe("PeerMentorGiveView", () => {
       expect(
         screen.queryByText("Görev saatlerinden önerildi"),
       ).not.toBeInTheDocument();
-      expect(screen.getAllByText("Görev günü değil")).toHaveLength(3);
+      // Tuesday, Thursday, Friday and the weekend: open for mentoring like any other day.
+      expect(screen.getAllByText("Görev günü değil")).toHaveLength(5);
       const summary = screen.getByRole("region", { name: "Haftalık özet" });
       expect(within(summary).getByText("2 sa")).toBeVisible();
       expect(
@@ -912,9 +952,9 @@ describe("PeerMentorGiveView", () => {
           "Mentorluğa açık saat eklemek için bir günün çizelgesine tıkla ya da “+ Ekle”ye bas.",
         ),
       ).toBeVisible();
-      // Monday has hours already; the other four weekdays' bars add, Wednesday's from its work hours.
+      // Monday has hours already; the other six days' bars add, Wednesday's from its work hours.
       const bars = screen.getAllByTitle("Saat eklemek için tıkla");
-      expect(bars).toHaveLength(4);
+      expect(bars).toHaveLength(6);
       const wednesday = bars[1];
       if (!wednesday) throw new Error("Wednesday bar missing");
       await user.click(wednesday);
@@ -924,7 +964,32 @@ describe("PeerMentorGiveView", () => {
       expect(screen.getByLabelText("Çarşamba 1. aralık başlangıç")).toHaveValue(
         "09:00",
       );
-      expect(screen.getAllByTitle("Saat eklemek için tıkla")).toHaveLength(3);
+      expect(screen.getAllByTitle("Saat eklemek için tıkla")).toHaveLength(5);
+    });
+
+    it("offers Saturday and Sunday like any other day and saves hours on them", async () => {
+      const user = userEvent.setup();
+      renderWithQueryClient(<PeerMentorGiveView />);
+
+      await user.click(
+        await screen.findByRole("button", { name: "Cumartesi için saat ekle" }),
+      );
+      await user.click(
+        screen.getByRole("button", { name: "Pazar için saat ekle" }),
+      );
+      expect(screen.getAllByText(/^Görev günü değil · mentorluk/)).toHaveLength(
+        2,
+      );
+      await user.click(screen.getByRole("button", { name: "Kaydet" }));
+      await waitFor(() =>
+        expect(
+          vi.mocked(updateAvailabilitySettings).mock.calls[0]?.[0].rules,
+        ).toEqual([
+          expect.objectContaining({ dayOfWeek: Weekday.Monday }),
+          expect.objectContaining({ dayOfWeek: Weekday.Saturday }),
+          expect.objectContaining({ dayOfWeek: Weekday.Sunday }),
+        ]),
+      );
     });
 
     it("labels the edit button with a word, not only a pencil", async () => {

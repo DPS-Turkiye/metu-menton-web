@@ -19,7 +19,6 @@ import {
   chartSpan,
   dutyMinutes,
   firstOffer,
-  isDayShown,
   meetingLengths,
   offeredMinutes,
   spanLabel,
@@ -83,19 +82,15 @@ export function PeerMentorHoursEditor({
         ) : null}
         <p className="type-body-sm text-text-secondary">{t("hint")}</p>
         <ul className="divide-y divide-border-default rounded-card border border-border-default bg-background-surface px-5 py-1">
-          {editor.days
-            .filter(({ day, ranges }) =>
-              isDayShown(hours.duty, day, ranges.length),
-            )
-            .map((row) => (
-              <DayRow
-                key={row.day}
-                editor={editor}
-                hours={hours}
-                row={row}
-                span={span}
-              />
-            ))}
+          {editor.days.map((row) => (
+            <DayRow
+              key={row.day}
+              editor={editor}
+              hours={hours}
+              row={row}
+              span={span}
+            />
+          ))}
         </ul>
         <p className="type-body-sm text-text-muted">{t("protected")}</p>
         <ClosedDays editor={editor} />

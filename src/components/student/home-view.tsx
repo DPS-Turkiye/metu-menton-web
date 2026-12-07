@@ -8,6 +8,7 @@ import {
   GraduationCap,
   Hourglass,
   Lightbulb,
+  Video,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -268,13 +269,17 @@ function NextAppointment({
         </div>
       </div>
       {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
-      {home.nextCanSetLink ? (
-        // Keyed on the saved link, so the field shows it again after the backend rewrites it in Meet's own form.
-        <SessionMeetLinkField
-          key={`${appointment.id}:${appointment.onlineUrl ?? ""}`}
-          appointment={appointment}
-        />
+      {home.nextAwaitsLink ? (
+        <p className="flex items-center gap-1.5 type-body-sm text-text-muted">
+          <Video aria-hidden className="size-4 shrink-0" strokeWidth={1.5} />
+          {t("linkComing")}
+        </p>
       ) : null}
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {home.nextCanSetLink ? (
+        <SessionMeetLinkField key={appointment.id} appointment={appointment} />
+      ) : null}
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
       {appointment.recording ? (
         <SessionRecordingCard
           appointment={appointment}

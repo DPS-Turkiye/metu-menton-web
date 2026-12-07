@@ -14,7 +14,6 @@ import { passwordStrengthError } from "@/lib/password";
 export const ODTU_STUDENT_EMAIL_DOMAIN = "metu.edu.tr";
 
 export const STUDENT_NAME_MAX_LENGTH = 100;
-export const STUDENT_DEPARTMENT_MAX_LENGTH = 255;
 
 export const EMPTY_STUDENT_PROFILE: StudentProfileForm = {
   firstName: "",

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  STUDENT_HOME_QUERY_KEY,
   STUDENT_PROFILE_COMPLETION_HREF,
   useStudentHome,
 } from "@/hooks/use-student-home";
@@ -19,6 +20,7 @@ import {
   getPeerMentors,
 } from "@/lib/client/peer-mentoring";
 import { getStudentHome } from "@/lib/client/student-home";
+import { POLL_INTERVAL } from "@/lib/poll";
 import {
   PEER_MENTORS_FIXTURE,
   peerMentoringRequestsFixture,
@@ -182,6 +184,62 @@ describe("useStudentHome", () => {
     expect(empty.result.current.nextMinutes).toBeNull();
     expect(empty.result.current.nextJoin).toBeNull();
     expect(empty.result.current.nextCanSetLink).toBe(false);
+  });
+
+  it("polls while the next online session waits on its link, and tells only the mentee the button follows", async () => {
+    const queryClient = createTestQueryClient();
+    const withClient = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>
+        <InLocale locale="tr">{children}</InLocale>
+      </QueryClientProvider>
+    );
+    // Three hours after APPOINTMENTS_NOW: within the day before the start, so the link is polled for.
+    const waiting = peerAppointment({
+      onlineUrl: null,
+      startsAt: "2026-11-09T12:00:00.000Z",
+      endsAt: "2026-11-09T12:45:00.000Z",
+    });
+    vi.mocked(getStudentHome).mockResolvedValue({
+      profileCompleted: true,
+      appointments: [waiting],
+    });
+    const mentee = renderHook(() => useStudentHome(), { wrapper: withClient });
+    await waitFor(() => expect(mentee.result.current.next).not.toBeNull());
+
+    expect(mentee.result.current.nextAwaitsLink).toBe(true);
+    const query = queryClient
+      .getQueryCache()
+      .find({ queryKey: [...STUDENT_HOME_QUERY_KEY, true] });
+    const interval = query?.observers[0]?.options.refetchInterval;
+    expect(typeof interval === "function" && query && interval(query)).toBe(
+      POLL_INTERVAL.meetLink,
+    );
+
+    vi.mocked(getStudentHome).mockResolvedValue({
+      profileCompleted: true,
+      appointments: [{ ...waiting, side: AppointmentSide.Mentor }],
+    });
+    const mentor = renderHook(() => useStudentHome(), { wrapper });
+    await waitFor(() => expect(mentor.result.current.next).not.toBeNull());
+    // The peer mentor sees the link field instead, and once the session is under way, neither.
+    expect(mentor.result.current.nextAwaitsLink).toBe(false);
+    expect(mentor.result.current.nextCanSetLink).toBe(true);
+
+    vi.mocked(getStudentHome).mockResolvedValue({
+      profileCompleted: true,
+      appointments: [
+        {
+          ...waiting,
+          side: AppointmentSide.Mentor,
+          startsAt: "2026-11-09T08:50:00.000Z",
+          endsAt: "2026-11-09T09:35:00.000Z",
+        },
+      ],
+    });
+    const underWay = renderHook(() => useStudentHome(), { wrapper });
+    await waitFor(() => expect(underWay.result.current.next).not.toBeNull());
+    expect(underWay.result.current.nextAwaitsLink).toBe(false);
+    expect(underWay.result.current.nextCanSetLink).toBe(false);
   });
 
   it("sends an unfinished profile to the completion steps and asks the unfiltered mentor list", async () => {

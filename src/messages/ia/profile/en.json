@@ -46,14 +46,12 @@
     "missing": "We couldn't find a record linked to your account. You can skip this step and continue."
   },
   "photo": {
-    "title": "Profile photo",
-    "optional": "Optional",
     "upload": "Upload photo",
     "replace": "Change photo",
     "uploading": "Uploading…",
     "current": "Your profile photo",
-    "hint": "JPG, PNG or WebP · up to {size}",
-    "privacy": "Your photo appears on your profile. Without one, your initials are shown."
+    "privacy": "Your photo appears on your profile. Without one, your initials are shown.",
+    "note": "Photo optional · JPG, PNG or WebP, up to {size}"
   },
   "topicsStep": {
     "title": "Which topics would you like support with?",

@@ -357,10 +357,14 @@ async function onboard(page: Page) {
   const next = page.getByRole("button", { name: "Devam et" });
 
   await page
-    .getByRole("group", { name: "Haftalık gün sayısı" })
+    .getByRole("group", { name: "1 · Haftalık görev süresi" })
     .getByRole("button", { name: /^1 gün/ })
     .click();
-  await page.getByRole("button", { name: today(), exact: true }).click();
+  await page.getByRole("button", { name: /^Gün ekle/ }).click();
+  await page
+    .getByRole("group", { name: "Eklenecek gün" })
+    .getByRole("button", { name: today(), exact: true })
+    .click();
   await page
     .getByLabel("Daha önce İŞKUR programlarında kullandığın gün sayısı")
     .fill("0");

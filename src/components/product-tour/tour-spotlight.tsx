@@ -2,11 +2,10 @@
 
 import type { CSSProperties } from "react";
 
-import { grow, panesAround } from "@/lib/product-tour";
+import { panesAround } from "@/lib/product-tour";
 import type { Box } from "@/types/product-tour";
 
 const PANE_CLASS = "fixed z-[70] bg-text-primary/55";
-const HALO_GAP = 8;
 
 function boxStyle(box: Box): CSSProperties {
   return {
@@ -19,7 +18,8 @@ function boxStyle(box: Box): CSSProperties {
 
 /**
  * Dims the page around the highlighted element and catches clicks there, so only the element itself can be
- * pressed. Without an element the whole page is dimmed and the card carries on alone.
+ * pressed; the element gets one soft fill, no outline. Without an element the whole page is dimmed and the card
+ * carries on alone.
  */
 export function TourSpotlight({
   box,
@@ -39,7 +39,6 @@ export function TourSpotlight({
       />
     );
   }
-  const corner = radius ?? "12px";
   return (
     <>
       {Object.entries(panesAround(box, viewport)).map(([side, pane]) => (
@@ -51,18 +50,12 @@ export function TourSpotlight({
           style={boxStyle(pane)}
         />
       ))}
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
       <div
         aria-hidden
-        className="pointer-events-none fixed z-[71] border-[3px] border-brand-odtu-primary"
-        style={{ ...boxStyle(box), borderRadius: corner }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none fixed z-[71] border-2 border-brand-odtu-primary opacity-40 motion-safe:animate-pulse"
-        style={{
-          ...boxStyle(grow(box, HALO_GAP)),
-          borderRadius: `calc(${corner} + ${HALO_GAP}px)`,
-        }}
+        data-testid="tour-highlight"
+        className="pointer-events-none fixed z-[71] bg-brand-odtu-primary/15"
+        style={{ ...boxStyle(box), borderRadius: radius ?? "12px" }}
       />
     </>
   );

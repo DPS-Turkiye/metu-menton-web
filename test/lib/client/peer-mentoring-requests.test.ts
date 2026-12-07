@@ -5,6 +5,8 @@ import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { UserRole } from "@/interfaces/session";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
+  cancelPeerMentoring,
+  cancelPeerSession,
   createPeerMentoringRequest,
   deletePeerMentorDraft,
   getPeerCategories,
@@ -210,6 +212,25 @@ const calls: ClientCall[] = [
     call: () => createPeerMentoringRequest(request),
     method: "post",
     args: ["/api/peer-mentoring/requests", request],
+  },
+  {
+    title: "cancelPeerMentoring posts the reason to the request's cancellation",
+    call: () => cancelPeerMentoring("request 1", "Dönem bitti"),
+    method: "post",
+    args: [
+      "/api/peer-mentoring/requests/request%201/cancellation",
+      { reason: "Dönem bitti" },
+    ],
+  },
+  {
+    title: "cancelPeerSession posts the reason to the session's cancellation",
+    call: () => cancelPeerSession("meeting-1", null),
+    method: "post",
+    args: [
+      "/api/peer-mentoring/appointments/meeting-1/cancellation",
+      { reason: null },
+    ],
+    returnsNothing: true,
   },
   {
     title: "getReceivedPeerRequests lists requests sent to the peer mentor",

@@ -1,8 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AppointmentStatus } from "@/interfaces/appointment";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
-import { appointmentJoin } from "@/lib/appointment-join";
+import {
+  appointmentJoin,
+  awaitsMeetLink,
+  meetLinkPolling,
+} from "@/lib/appointment-join";
+import { POLL_INTERVAL } from "@/lib/poll";
 import { peerAppointment } from "@test/fixtures/student-appointments";
 
 const LINK = "https://meet.google.com/abc-defg-hij";
@@ -57,5 +62,70 @@ describe("appointmentJoin", () => {
         at("2026-11-10T11:00:00.000Z"),
       ),
     ).toEqual({ href: LINK, live: true });
+  });
+});
+
+describe("awaitsMeetLink", () => {
+  const waiting = { ...session, onlineUrl: null };
+  const now = at("2026-11-10T10:00:00.000Z");
+
+  it("is a confirmed online session ahead or under way without its link", () => {
+    expect(awaitsMeetLink(waiting, now)).toBe(true);
+    expect(awaitsMeetLink(waiting, at("2026-11-10T11:30:00.000Z"))).toBe(true);
+    // Not a web address yet: still waiting.
+    expect(awaitsMeetLink({ ...waiting, onlineUrl: "abc-defg-hij" }, now)).toBe(
+      true,
+    );
+  });
+
+  it("is not once the link is in, the session is over, or nothing will come", () => {
+    expect(awaitsMeetLink(session, now)).toBe(false);
+    expect(awaitsMeetLink(waiting, at("2026-11-10T11:45:00.000Z"))).toBe(false);
+    expect(
+      awaitsMeetLink({ ...waiting, status: AppointmentStatus.Pending }, now),
+    ).toBe(false);
+    expect(
+      awaitsMeetLink({ ...waiting, format: PeerMeetingFormat.InPerson }, now),
+    ).toBe(false);
+    expect(awaitsMeetLink({ ...waiting, format: null }, now)).toBe(false);
+  });
+});
+
+describe("meetLinkPolling", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const poll = meetLinkPolling((data: (typeof session)[]) => data);
+  const interval = (data: (typeof session)[] | undefined) =>
+    poll.refetchInterval({ state: { data } });
+
+  it("asks again while a session waits on its link, and stops once every link is in", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(at("2026-11-10T10:00:00.000Z"));
+
+    expect(interval([session, { ...session, onlineUrl: null }])).toBe(
+      POLL_INTERVAL.meetLink,
+    );
+    expect(interval([session])).toBe(false);
+    expect(interval(undefined)).toBe(false);
+    expect(poll.meta).toEqual({ polled: true });
+  });
+
+  it("waits until a day before the start to ask for a link further off", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const waiting = [{ ...session, onlineUrl: null }];
+
+    vi.setSystemTime(at("2026-11-09T10:59:00.000Z"));
+    expect(interval(waiting)).toBe(false);
+    vi.setSystemTime(at("2026-11-09T11:00:00.000Z"));
+    expect(interval(waiting)).toBe(POLL_INTERVAL.meetLink);
+  });
+
+  it("stops once the waiting session is over", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(at("2026-11-10T11:45:00.000Z"));
+
+    expect(interval([{ ...session, onlineUrl: null }])).toBe(false);
   });
 });

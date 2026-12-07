@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -50,7 +50,7 @@ const PASSWORD = "Guclu-Sifre1";
 async function fillProfile(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/^Ad/), "Deniz");
   await user.type(screen.getByLabelText(/^Soyad/), "Kaya");
-  await user.type(screen.getByLabelText(/^Bölüm/), "Fizik");
+  await user.selectOptions(screen.getByLabelText(/^Bölüm/), "Fizik");
   await user.selectOptions(screen.getByLabelText(/^Sınıf/), "3. sınıf");
 }
 
@@ -114,6 +114,33 @@ describe("ODTÜ student sign-up", () => {
       "verified-token",
     );
     expect(login).toHaveBeenCalledWith("verified-token");
+  });
+
+  it("offers ODTÜ's departments by faculty and no longer offers year 5 or later", () => {
+    render(<StudentSignupFlow />);
+
+    const department = screen.getByLabelText(/^Bölüm/);
+    expect(department.tagName).toBe("SELECT");
+    expect(
+      within(department).getByRole("group", { name: "Mühendislik Fakültesi" }),
+    ).toContainElement(
+      within(department).getByRole("option", {
+        name: "Bilgisayar Mühendisliği",
+      }),
+    );
+    expect(
+      within(department).getByRole("option", {
+        name: "Fen Bilimleri Enstitüsü",
+      }),
+    ).toBeInTheDocument();
+
+    const year = screen.getByLabelText(/^Sınıf/);
+    expect(
+      within(year).queryByRole("option", { name: "5. sınıf ve üstü" }),
+    ).toBeNull();
+    expect(
+      within(year).getByRole("option", { name: "4. sınıf" }),
+    ).toBeInTheDocument();
   });
 
   it("asks for an ODTÜ address before anything is sent", async () => {

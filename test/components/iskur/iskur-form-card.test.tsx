@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { IskurFormCard } from "@/components/iskur/iskur-form-card";
 import { ClientApiError } from "@/lib/client/api";
 import { getIskurTeamReveal } from "@/lib/client/iskur-onboarding";
-import { ISKUR_ONBOARDING_HREF } from "@/lib/iskur-onboarding";
+import {
+  ISKUR_HOURS_HREF,
+  ISKUR_ONBOARDING_HREF,
+} from "@/lib/iskur-onboarding";
 import { reveal } from "@test/fixtures/iskur-onboarding";
 import { renderWithQueryClient } from "@test/test-utils";
 
@@ -27,8 +30,18 @@ describe("IskurFormCard", () => {
     ).toHaveAttribute("href", ISKUR_ONBOARDING_HREF);
   });
 
+  it("leads a placed intern to their work hours", async () => {
+    vi.mocked(getIskurTeamReveal).mockResolvedValue(reveal());
+    renderWithQueryClient(<IskurFormCard />);
+    expect(
+      await screen.findByRole("heading", { name: "Görev saatlerim" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Saatlerimi değiştir" }),
+    ).toHaveAttribute("href", ISKUR_HOURS_HREF);
+  });
+
   it.each([
-    ["a placed intern", () => Promise.resolve(reveal())],
     [
       "an intern who has not sent the form",
       () =>

@@ -4,15 +4,18 @@ import { Hourglass } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { QueryNotice } from "@/components/admin/admin-ui";
-import { Button } from "@/components/ia/button";
+import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
 import { ProfilePictureLink } from "@/components/people/profile-picture-link";
 import { SectionHeader } from "@/components/student/ia/ui";
 import {
   InitialsAvatar,
   RequestStatusBadge,
 } from "@/components/student/iskur-ui";
+import { PeerCancelDialog } from "@/components/student/peer-cancel-dialog";
 import { PeerCapacitySummary } from "@/components/student/peer-capacity-card";
+import { NameSuffix } from "@/components/student/peer-mentor-directory";
 import { ReportDayPill } from "@/components/student/reports/report-day-pill";
+import { usePeerMentoringEnd } from "@/hooks/use-peer-cancellation";
 import { usePeerMenteesTab } from "@/hooks/use-peer-mentees-tab";
 import type { PeerGivePublished } from "@/hooks/use-peer-mentor-give";
 import type { Appointment } from "@/interfaces/appointment";
@@ -29,7 +32,9 @@ import { PeerGiveTab } from "@/types/iskur-student";
 export function PeerMenteesTab({ view }: { view: PeerGivePublished }) {
   const t = useTranslations("iaIskur.give");
   const tReports = useTranslations("iaIskurReports.give");
+  const tEnd = useTranslations("iaIskur.cancel.mentoring");
   const cards = usePeerMenteesTab();
+  const end = usePeerMentoringEnd();
   const { received, loaded } = view;
 
   return (
@@ -86,6 +91,7 @@ export function PeerMenteesTab({ view }: { view: PeerGivePublished }) {
                       <MenteeRow
                         request={request}
                         session={cards.sessionOf(request.id)}
+                        onEnd={() => end.ask(request)}
                       />
                     </li>
                   ))}
@@ -131,6 +137,16 @@ export function PeerMenteesTab({ view }: { view: PeerGivePublished }) {
           ) : null}
         </aside>
       </div>
+      {end.target ? (
+        <PeerCancelDialog
+          id="peer-end-mentoring"
+          title={tEnd("title")}
+          body={tEnd("body", { name: end.target.mentee.fullName })}
+          confirmLabel={tEnd("confirm")}
+          confirmingLabel={tEnd("confirming")}
+          form={end}
+        />
+      ) : null}
     </div>
   );
 }
@@ -138,11 +154,15 @@ export function PeerMenteesTab({ view }: { view: PeerGivePublished }) {
 function MenteeRow({
   request,
   session,
+  onEnd,
 }: {
   request: PeerMentoringRequest;
   session: Appointment | null;
+  /** "Mentorluğu sonlandır", behind a confirmation. */
+  onEnd: () => void;
 }) {
   const t = useTranslations("iaIskur.give.mentees");
+  const tEnd = useTranslations("iaIskur.cancel.mentoring");
   const tMine = useTranslations("iaIskur.take.mine");
   const tTopic = useTranslations("peerTopics");
   const locale = useLocale();
@@ -189,6 +209,15 @@ function MenteeRow({
         ) : null}
       </div>
       <RequestStatusBadge status={request.status} />
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      <Button
+        variant={ButtonVariant.Ghost}
+        size={ButtonSize.Small}
+        onClick={onEnd}
+      >
+        {tEnd("button")}
+        <NameSuffix name={mentee.fullName} />
+      </Button>
     </article>
   );
 }

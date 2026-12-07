@@ -14,12 +14,15 @@ import { EmailDomainNote } from "@/components/auth/email-domain-note";
 import { VerifyEmailView } from "@/components/auth/verify-email-view";
 import { Button, ButtonSize } from "@/components/ia/button";
 import { useStudentSignup } from "@/hooks/use-student-signup";
-import { STUDENT_YEARS, StudentYear } from "@/interfaces/student-signup";
+import { SIGNUP_STUDENT_YEARS, StudentYear } from "@/interfaces/student-signup";
 import { isEnumValue } from "@/lib/enum";
+import {
+  isOdtuDepartment,
+  ODTU_DEPARTMENT_GROUPS,
+} from "@/lib/odtu-departments";
 import { PASSWORD_HINT } from "@/lib/password";
 import {
   ODTU_STUDENT_EMAIL_DOMAIN,
-  STUDENT_DEPARTMENT_MAX_LENGTH,
   STUDENT_NAME_MAX_LENGTH,
 } from "@/lib/student-signup";
 import { StudentSignupStep } from "@/types/student-signup";
@@ -55,15 +58,37 @@ function ProfileFields({ signup }: { signup: StudentSignup }) {
           onChange={(value) => updateProfile("lastName", value)}
         />
       </div>
-      <AuthField
-        id="student-department"
-        label={copy("department")}
-        required
-        placeholder={copy("departmentPlaceholder")}
-        maxLength={STUDENT_DEPARTMENT_MAX_LENGTH}
-        value={profile.department}
-        onChange={(value) => updateProfile("department", value)}
-      />
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="student-department" className={authLabelClass}>
+          {copy("department")}
+          <span className="text-text-accent"> *</span>
+        </label>
+        <select
+          id="student-department"
+          required
+          value={profile.department}
+          onChange={(event) =>
+            updateProfile(
+              "department",
+              isOdtuDepartment(event.target.value) ? event.target.value : "",
+            )
+          }
+          className={authFieldClass}
+        >
+          <option value="" disabled>
+            {copy("departmentPlaceholder")}
+          </option>
+          {ODTU_DEPARTMENT_GROUPS.map(({ group, departments }) => (
+            <optgroup key={group} label={copy(`departmentGroups.${group}`)}>
+              {departments.map((department) => (
+                <option key={department} value={department}>
+                  {department}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="student-year" className={authLabelClass}>
           {copy("year")}
@@ -86,7 +111,7 @@ function ProfileFields({ signup }: { signup: StudentSignup }) {
           <option value="" disabled>
             {copy("yearPlaceholder")}
           </option>
-          {STUDENT_YEARS.map((year) => (
+          {SIGNUP_STUDENT_YEARS.map((year) => (
             <option key={year} value={year}>
               {copy(`years.${year}`)}
             </option>

@@ -115,21 +115,8 @@ describe("Login screen", () => {
         .closest("[data-ia-accent]"),
     ).toHaveAttribute("data-ia-accent", "odtu");
     expect(container.innerHTML).not.toMatch(/e86f22|e5701d|f97316/i);
-    const after = screen.getByRole("region", { name: "Giriş yaptıktan sonra" });
-    expect(after).toHaveTextContent(
-      "İŞKUR rolü program koordinatörlüğünce atanır; buradan seçilmez.",
-    );
-    expect(after).toHaveTextContent(
-      "Bir hesapla hem mentee hem akran mentor olabilirsin.",
-    );
-  });
-
-  it("leaves the ODTÜ-only notes off Teknokent's sign-in", () => {
-    render(<LoginFlowView edition={Edition.Teknokent} />);
-
-    expect(
-      screen.queryByRole("region", { name: "Giriş yaptıktan sonra" }),
-    ).toBeNull();
+    expect(screen.queryByText(/Giriş yaptıktan sonra/)).toBeNull();
+    expect(screen.queryByText(/hem akran mentor olabilirsin/)).toBeNull();
   });
 
   // On a server the dev persona login is off: students see only e-mail, password, "Şifremi unuttum" and sign-up.

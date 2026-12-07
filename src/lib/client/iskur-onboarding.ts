@@ -3,6 +3,7 @@ import type {
   IskurDocumentSlot,
   IskurOnboarding,
   IskurOnboardingInput,
+  IskurScheduleRange,
   IskurTeamReveal,
 } from "@/interfaces/iskur-onboarding";
 import { requireSuccess } from "@/lib/client/api";
@@ -52,6 +53,24 @@ export async function removeIskurOnboardingDocument(slot: IskurDocumentSlot) {
     await backendHttp.delete<IskurOnboarding>(
       `${ONBOARDING}/documents/${encodeURIComponent(slot)}`,
     ),
+  );
+}
+
+/** A placed intern's new day and hour distribution; the weekly total stays the placement's. */
+export async function changeIskurSchedule(schedule: IskurScheduleRange[]) {
+  return requireSuccess(
+    await backendHttp.put<IskurOnboarding>(`${ONBOARDING}/schedule`, {
+      schedule,
+    }),
+  );
+}
+
+/** Asks the placed intern's coordinators for another number of work days a week. */
+export async function askIskurDayCount(weeklyDays: number) {
+  requireSuccess(
+    await backendHttp.post<void>(`${ONBOARDING}/day-count-request`, {
+      weeklyDays,
+    }),
   );
 }
 

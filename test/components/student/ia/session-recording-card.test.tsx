@@ -258,7 +258,8 @@ const LIVE: AppointmentRecording = {
 it("either person stops the bot during the session", async () => {
   const user = userEvent.setup();
   vi.mocked(stopSessionRecording).mockResolvedValue({ ...LIVE, stopped: true });
-  show(LIVE);
+  const { queryClient } = show(LIVE);
+  const invalidate = vi.spyOn(queryClient, "invalidateQueries");
 
   expect(
     screen.getByText(/Bağlantıyı veya saati değiştirmek için kaydı durdurun/),
@@ -268,6 +269,13 @@ it("either person stops the bot during the session", async () => {
   await waitFor(() =>
     expect(stopSessionRecording).toHaveBeenCalledWith("meeting-1"),
   );
+  // The home's next-session card shows the same recording, so it reloads too.
+  await waitFor(() =>
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["student-home"] }),
+  );
+  expect(invalidate).toHaveBeenCalledWith({
+    queryKey: ["student-appointments"],
+  });
 });
 
 it("deletes the recording only after asking once more", async () => {
@@ -276,7 +284,8 @@ it("deletes the recording only after asking once more", async () => {
     ...LIVE,
     deleted: true,
   });
-  show({ ...LIVE, stoppable: false });
+  const { queryClient } = show({ ...LIVE, stoppable: false });
+  const invalidate = vi.spyOn(queryClient, "invalidateQueries");
 
   await user.click(screen.getByRole("button", { name: "Kaydı sil" }));
   expect(deleteSessionRecording).not.toHaveBeenCalled();
@@ -292,6 +301,12 @@ it("deletes the recording only after asking once more", async () => {
   await waitFor(() =>
     expect(deleteSessionRecording).toHaveBeenCalledWith("meeting-1"),
   );
+  await waitFor(() =>
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["student-home"] }),
+  );
+  expect(invalidate).toHaveBeenCalledWith({
+    queryKey: ["student-appointments"],
+  });
 });
 
 it("shows the other person that the recording was stopped or deleted, without its contents", () => {

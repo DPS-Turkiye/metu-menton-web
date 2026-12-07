@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { useOfficeHoursOpen } from "@/hooks/use-office-hours-open";
 import type { Appointment } from "@/interfaces/appointment";
+import { meetLinkPolling } from "@/lib/appointment-join";
 import { monthGridCells } from "@/lib/calendar";
 import { getStudentAppointments } from "@/lib/client/student-appointments";
 import {
@@ -37,6 +38,7 @@ export function useStudentAppointmentsQuery() {
     queryKey: [...STUDENT_APPOINTMENTS_QUERY_KEY, officeHours.open],
     queryFn: () => getStudentAppointments(officeHours.open),
     enabled: officeHours.settled,
+    ...meetLinkPolling((appointments: Appointment[]) => appointments),
   });
 }
 

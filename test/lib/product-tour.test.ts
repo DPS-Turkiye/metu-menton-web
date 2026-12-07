@@ -4,7 +4,6 @@ import { Workspace } from "@/interfaces/workspace";
 import {
   anchorSelector,
   CARD_WIDTH,
-  grow,
   interactiveTarget,
   isInteractiveElement,
   iskurStageOf,
@@ -446,7 +445,7 @@ describe("placeCard", () => {
   });
 });
 
-describe("panesAround and grow", () => {
+describe("panesAround", () => {
   it("covers the screen around the box and leaves the box open", () => {
     expect(panesAround(box(100, 50, 200, 40), DESKTOP)).toEqual({
       top: box(0, 0, 1440, 50),
@@ -460,9 +459,5 @@ describe("panesAround and grow", () => {
     const panes = panesAround(box(-20, -30, 100, 60), DESKTOP);
     expect(panes.top.height).toBe(0);
     expect(panes.left.width).toBe(0);
-  });
-
-  it("grows a box on every side", () => {
-    expect(grow(box(10, 20, 30, 40), 8)).toEqual(box(2, 12, 46, 56));
   });
 });

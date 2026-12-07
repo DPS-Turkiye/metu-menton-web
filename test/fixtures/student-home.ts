@@ -37,6 +37,7 @@ export function studentHomeModel(
     nextDay: null,
     nextMinutes: null,
     nextJoin: null,
+    nextAwaitsLink: false,
     nextCanSetLink: false,
     reply: null,
     today: new Date("2026-11-09T09:00:00.000Z"),

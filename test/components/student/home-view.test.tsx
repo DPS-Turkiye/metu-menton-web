@@ -149,6 +149,24 @@ describe("StudentHomeView", () => {
     ).toContain("bg-action-primary-bg");
   });
 
+  it("tells the mentee the join button follows while the session's link is still to come", () => {
+    homeReturns({
+      next: peerAppointment({ onlineUrl: null }),
+      nextAwaitsLink: true,
+    });
+    renderWithQueryClient(<StudentHomeView />);
+
+    const card = screen.getByRole("region", { name: "Sıradaki randevun" });
+    expect(
+      within(card).getByText(
+        "Görüşme bağlantısı henüz eklenmedi; eklenince “Görüşmeye katıl” düğmesi burada çıkar.",
+      ),
+    ).toBeVisible();
+    expect(
+      within(card).queryByRole("link", { name: /görüşmeye katıl/i }),
+    ).toBeNull();
+  });
+
   it("lets the peer mentor set the Meet link and either side give recording consent on the card", () => {
     homeReturns({
       next: peerAppointment({
@@ -180,6 +198,7 @@ describe("StudentHomeView", () => {
     expect(
       within(card).getByRole("textbox", { name: "Google Meet bağlantısı" }),
     ).toBeVisible();
+    expect(within(card).queryByText(/henüz eklenmedi/)).toBeNull();
     expect(within(card).getByText("Görüşme kaydı")).toBeVisible();
     expect(
       within(card).getByRole("switch", {

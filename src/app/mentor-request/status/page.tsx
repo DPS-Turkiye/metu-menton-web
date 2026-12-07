@@ -58,6 +58,7 @@ const statusTones: Record<
   [MentorshipRequestStatus.MoreInfoRequested]: "purple",
   [MentorshipRequestStatus.Pending]: "amber",
   [MentorshipRequestStatus.Withdrawn]: "gray",
+  [MentorshipRequestStatus.Cancelled]: "gray",
 };
 
 export default function RequestStatusPage() {

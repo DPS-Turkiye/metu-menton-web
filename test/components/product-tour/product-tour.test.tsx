@@ -303,6 +303,10 @@ describe("ProductTour steps", () => {
       "polite",
     );
     expect(screen.getByTestId("tour-pane-top")).toBeInTheDocument();
+    // One filled highlight on the element, no outline or pulsing halo around it.
+    const highlight = screen.getByTestId("tour-highlight");
+    expect(highlight.className).toMatch(/bg-brand-odtu-primary/);
+    expect(highlight.className).not.toMatch(/border|animate-pulse/);
     expect(
       within(card).queryByRole("button", { name: "İleri" }),
     ).not.toBeInTheDocument();

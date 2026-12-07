@@ -1,5 +1,5 @@
 import type { Appointment } from "@/interfaces/appointment";
-import { Weekday, WEEKDAY_ORDER } from "@/interfaces/mentor";
+import { WEEKDAY_ORDER, type Weekday } from "@/interfaces/mentor";
 import { currentTime, isUpcoming } from "@/lib/appointments";
 import { weekdayOf } from "@/lib/mentor-availability";
 import { toTurkishWallClock } from "@/lib/turkey-time";
@@ -45,16 +45,6 @@ function dutyOf(duty: readonly DutyRange[], day: Weekday): Minutes[] {
 /** The days the person works, in week order: the duty days they chose on their İŞKUR form. */
 export function dutyDays(duty: readonly DutyRange[]): Weekday[] {
   return WEEKDAY_ORDER.filter((day) => dutyMinutes(duty, day) > 0);
-}
-
-/** Weekdays always show; a weekend day only when there is work or an offer on it. */
-export function isDayShown(
-  duty: readonly DutyRange[],
-  day: Weekday,
-  offers: number,
-) {
-  const weekend = day === Weekday.Saturday || day === Weekday.Sunday;
-  return !weekend || offers > 0 || dutyMinutes(duty, day) > 0;
 }
 
 const USUAL_LENGTHS = ["30", "45", "60"];

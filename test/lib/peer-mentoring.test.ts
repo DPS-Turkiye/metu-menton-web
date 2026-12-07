@@ -19,9 +19,11 @@ import type { ProfileCompletionCategory } from "@/interfaces/student-profile-com
 import { TrainingState } from "@/interfaces/training";
 import { PROFILE_COMPLETION_CATEGORIES } from "@/lib/client/fixtures/student-profile-completion";
 import {
+  canCancelPeerSession,
   canWithdrawPeerRequest,
   canWithdrawPeerRequestAppointment,
   chosenSubtopics,
+  CLOSED_PEER_REQUEST_STATUSES,
   EMPTY_EXPERIENCE_FORM,
   experienceCardProblem,
   experienceProblemField,
@@ -788,6 +790,64 @@ describe("canWithdrawPeerRequestAppointment", () => {
         new Date("2026-11-11T09:00:00.000Z"),
       ),
     ).toBe(false);
+  });
+});
+
+describe("canCancelPeerSession", () => {
+  const now = new Date("2026-11-09T09:00:00.000Z");
+  const session = {
+    id: "meeting-1",
+    requestId: "request-1",
+    kind: AppointmentKind.PeerMentoring,
+    status: AppointmentStatus.Confirmed,
+    startsAt: "2026-11-09T09:30:00.000Z",
+  };
+
+  it("offers the cancel on a booked peer session until it starts", () => {
+    expect(canCancelPeerSession(session, now)).toBe(true);
+    expect(
+      canCancelPeerSession(session, new Date("2026-11-09T09:30:00.000Z")),
+    ).toBe(false);
+  });
+
+  it("offers it on nothing but a booked peer session", () => {
+    expect(
+      canCancelPeerSession(
+        { ...session, status: AppointmentStatus.Cancelled },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      canCancelPeerSession(
+        { ...session, kind: AppointmentKind.OfficeHours, requestId: null },
+        now,
+      ),
+    ).toBe(false);
+    // A sent request is listed under its own id; it is withdrawn, not cancelled.
+    expect(
+      canCancelPeerSession(
+        {
+          ...session,
+          id: "request-1",
+          status: AppointmentStatus.Pending,
+        },
+        now,
+      ),
+    ).toBe(false);
+    expect(canCancelPeerSession({ ...session, id: "request-1" }, now)).toBe(
+      false,
+    );
+  });
+});
+
+describe("CLOSED_PEER_REQUEST_STATUSES", () => {
+  it("counts an ended mentorship as closed, so another mentor is offered", () => {
+    expect(CLOSED_PEER_REQUEST_STATUSES).toContain(
+      MentorshipRequestStatus.Cancelled,
+    );
+    expect(CLOSED_PEER_REQUEST_STATUSES).not.toContain(
+      MentorshipRequestStatus.Accepted,
+    );
   });
 });
 

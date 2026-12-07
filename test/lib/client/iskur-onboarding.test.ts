@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { IskurDocumentSlot } from "@/interfaces/iskur-onboarding";
+import { Weekday } from "@/interfaces/mentor";
 import { backendHttp } from "@/lib/client/backend-http";
 import { downloadBackendFile } from "@/lib/client/download";
 import {
+  askIskurDayCount,
+  changeIskurSchedule,
   downloadIskurApplicationDocument,
   getIskurApplications,
   getIskurOnboarding,
@@ -54,6 +57,25 @@ const calls: ClientCall[] = [
     call: () => saveIskurOnboardingDraft(input),
     method: "put",
     args: ["/api/iskur/onboarding", input],
+  },
+  {
+    title: "changeIskurSchedule sends a placed intern's new hours",
+    call: () =>
+      changeIskurSchedule([
+        { day: Weekday.Tuesday, start: "09:00", end: "16:30" },
+      ]),
+    method: "put",
+    args: [
+      "/api/iskur/onboarding/schedule",
+      { schedule: [{ day: Weekday.Tuesday, start: "09:00", end: "16:30" }] },
+    ],
+  },
+  {
+    title: "askIskurDayCount asks the coordinators for another day count",
+    call: () => askIskurDayCount(2),
+    method: "post",
+    args: ["/api/iskur/onboarding/day-count-request", { weeklyDays: 2 }],
+    returnsNothing: true,
   },
   {
     title: "submitIskurOnboarding sends it",
