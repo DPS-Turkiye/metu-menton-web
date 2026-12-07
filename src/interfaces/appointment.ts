@@ -40,6 +40,39 @@ export type AppointmentCounterpart = {
   department: string | null;
 };
 
+/**
+ * A peer session's recording as the viewer's side sees it. `changeable`: the viewer may give or take back consent now
+ * (before the start, until the bot joins). The bot is sent only while both `mine` and `theirs` are true.
+ */
+export type AppointmentRecording = {
+  /** The viewer may give or take back consent now: before the start, until the bot joins. */
+  changeable: boolean;
+  /** The session falls inside the recording bot's hours, so it can be recorded at all. */
+  withinHours: boolean;
+  /** Another meeting near its time uses the same Meet link, so it can't be recorded until it has its own. */
+  sharedRoom: boolean;
+  mine: boolean;
+  theirs: boolean;
+  transcriptReady: boolean;
+  reportReady: boolean;
+  /** Both agreed, the session is over and no transcript came: the bot couldn't join or record it. */
+  missed: boolean;
+  /** The retention period is over, so anything recorded has been deleted. */
+  expired: boolean;
+  /** The bot is in the room, and either person may send it out. */
+  stoppable: boolean;
+  /** One of the two stopped the bot; what it heard until then is kept. */
+  stopped: boolean;
+  /** Either person may delete the recording. */
+  deletable: boolean;
+  /** One of the two deleted the recording, so nothing of it is shown. */
+  deleted: boolean;
+  /** The provider couldn't hand the transcript over yet; it is asked for again over the next days. */
+  transcriptRetrying: boolean;
+  /** Asking for the transcript was given up, about five days after the session. */
+  transcriptFailed: boolean;
+};
+
 export type Appointment = AppointmentTime & {
   id: string;
   /** The peer-mentoring request the session was booked on; null for Office Hours. */
@@ -71,4 +104,6 @@ export type Appointment = AppointmentTime & {
   canWithdraw?: boolean | undefined;
   /** Office Hours: whether the backend lets the student call off the booked meeting. Absent means no. */
   canCancel?: boolean | undefined;
+  /** Peer sessions: null where the session can't be recorded and nothing recorded is stored; absent for Office Hours. */
+  recording?: AppointmentRecording | null | undefined;
 };

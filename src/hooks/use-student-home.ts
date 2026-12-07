@@ -4,15 +4,19 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
 import { useInstitutionRecord } from "@/hooks/use-institution-record";
+import { useMinuteClock } from "@/hooks/use-minute-clock";
 import { useOfficeHoursOpen } from "@/hooks/use-office-hours-open";
 import {
   PEER_MENTORS_QUERY_KEY,
   usePeerMentoringRequests,
 } from "@/hooks/use-peer-mentoring";
+import { rangeMinutes } from "@/lib/academician-office-hours";
+import { appointmentJoin } from "@/lib/appointment-join";
 import { currentTime } from "@/lib/appointments";
 import { getPeerMentors } from "@/lib/client/peer-mentoring";
 import { getStudentHome } from "@/lib/client/student-home";
 import { isPeerRequestAppointment } from "@/lib/peer-mentoring";
+import { canSetSessionLink } from "@/lib/session-recording";
 import {
   greetingName,
   nearDay,
@@ -46,6 +50,9 @@ export function useStudentHome() {
     queryFn: () => getPeerMentors(NO_FILTER),
   });
 
+  // The join button and the link field go by the minute clock, so they change at the start without a refetch.
+  const clock = useMinuteClock();
+
   // As of the last load, so a render stays pure; each refetch moves it forward.
   const now = new Date(home.dataUpdatedAt);
   // A sent peer request is listed with the peer requests below, not a second time as an appointment.
@@ -72,6 +79,17 @@ export function useStudentHome() {
       ? STUDENT_PROFILE_HREF
       : STUDENT_PROFILE_COMPLETION_HREF,
     next: appointments.next,
+    /** The next session's length in minutes, at the time it stands at now. */
+    nextMinutes: appointments.next
+      ? rangeMinutes(currentTime(appointments.next))
+      : null,
+    nextJoin: appointments.next
+      ? appointmentJoin(appointments.next, clock)
+      : null,
+    /** The peer mentor of an online session ahead types its Meet link right on the card. */
+    nextCanSetLink: appointments.next
+      ? canSetSessionLink(appointments.next, clock)
+      : false,
     nextDay: appointments.next
       ? nearDay(currentTime(appointments.next).startsAt, now)
       : null,
