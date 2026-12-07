@@ -55,12 +55,15 @@ describe("IskurOnboardingView", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/2 birim ve 4 tematik ekipte/)).toBeInTheDocument();
     expect(screen.getByText("Kesinleşme")).toBeInTheDocument();
-    await user.click(
-      screen.getByLabelText("Güncel CV’n (PDF, en fazla 10 MB)"),
-    );
+    const prepare = screen.getByText(
+      "Başlamadan önce yanında olsun",
+    ).nextElementSibling;
+    if (!(prepare instanceof HTMLElement)) throw new Error("no prepare list");
+    expect(within(prepare).getAllByRole("listitem")).toHaveLength(4);
     expect(
-      screen.getByLabelText("Güncel CV’n (PDF, en fazla 10 MB)"),
-    ).toBeChecked();
+      within(prepare).getByText("Güncel CV’n (PDF, en fazla 10 MB)"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).toBeNull();
     expect(
       screen.getByRole("button", { name: "Sonra hatırlat" }),
     ).toBeInTheDocument();
@@ -84,9 +87,23 @@ describe("IskurOnboardingView", () => {
     const next = screen.getByRole("button", { name: "Devam et" });
     expect(next).toBeDisabled();
 
+    expect(
+      screen.getByRole("button", { name: /Birimler ve yetkinlikler/ }),
+    ).toBeDisabled();
     await user.click(screen.getByRole("button", { name: /1 gün/ }));
-    await user.click(screen.getByRole("button", { name: "Pazartesi" }));
-    expect(screen.getByText("Toplam 7,5 sa = 1 tam gün ✓")).toBeInTheDocument();
+    expect(screen.getByText("0 takvim günü")).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", {
+        name: "Gün ekle (Pazartesi, Salı, Çarşamba, Perşembe, Cuma, Cumartesi, Pazar)",
+      }),
+    );
+    await user.click(
+      within(screen.getByRole("group", { name: "Eklenecek gün" })).getByRole(
+        "button",
+        { name: "Pazartesi" },
+      ),
+    );
+    expect(screen.getByText("1 takvim günü")).toBeInTheDocument();
     const summary = screen.getByRole("region", { name: "Haftalık özet" });
     expect(within(summary).getByText("2 sa")).toBeInTheDocument();
     expect(within(summary).getByText("5,5 sa")).toBeInTheDocument();
@@ -95,9 +112,40 @@ describe("IskurOnboardingView", () => {
         "Toplam tutuyor · 1 gün eşdeğeri, 1 takvim gününe dağıtıldı",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText("Pazartesi başlangıç saati")).toHaveValue(
-      "09:00",
+    const start = screen.getByLabelText("Pazartesi başlangıç saati");
+    expect(start).toHaveValue("09:00");
+    expect(start).toHaveAttribute("type", "text");
+    // Typed 24-hour times: "1000" reads 10:00, a bare hour fills in on leaving the field.
+    await user.clear(start);
+    await user.type(start, "1000");
+    expect(start).toHaveValue("10:00");
+    const monday = screen.getByRole("group", { name: "Pazartesi" });
+    expect(within(monday).getByText("6,5 sa")).toBeInTheDocument();
+    await user.clear(start);
+    await user.type(start, "9");
+    await user.tab();
+    expect(start).toHaveValue("09:00");
+    expect(within(monday).getByText("7,5 sa")).toBeInTheDocument();
+    await user.click(
+      within(monday).getByRole("button", { name: "Aralık ekle" }),
     );
+    expect(
+      within(monday).getByLabelText("Pazartesi 2. aralık başlangıç saati"),
+    ).toBeInTheDocument();
+    expect(
+      within(monday).getByLabelText("Pazartesi 2. aralık bitiş saati"),
+    ).toBeInTheDocument();
+    await user.click(
+      within(monday).getByRole("button", {
+        name: "Pazartesi 2. aralığını kaldır",
+      }),
+    );
+    expect(
+      within(monday).queryByLabelText("Pazartesi 2. aralık başlangıç saati"),
+    ).not.toBeInTheDocument();
+    expect(
+      within(monday).getByLabelText("Pazartesi başlangıç saati"),
+    ).toBeInTheDocument();
     await user.type(
       screen.getByLabelText(
         "Daha önce İŞKUR programlarında kullandığın gün sayısı",
@@ -109,6 +157,10 @@ describe("IskurOnboardingView", () => {
       screen.getByText("Bu dönem için yeterli (yaklaşık 24 gün gerekir)"),
     ).toBeInTheDocument();
     expect(next).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: /Birimler ve yetkinlikler/ }),
+    ).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Belgeler/ })).toBeDisabled();
 
     await user.click(next);
     expect(
@@ -143,18 +195,20 @@ describe("IskurOnboardingView", () => {
     expect(
       screen.getByText(/^Teknokent'in görsel iletişimi/),
     ).toBeInTheDocument();
-    expect(screen.queryByText("Video ve podcast üretimi")).toBeNull();
-    const toggles = screen.getAllByRole("button", {
-      name: "Örnek işleri gör",
+    expect(
+      screen.queryByRole("button", { name: "Örnek işleri gör" }),
+    ).toBeNull();
+    const creativeExamples = screen.getByRole("button", {
+      name: "Kreatif ve Dijital Üretim: örnek işler",
     });
-    expect(toggles).toHaveLength(2);
-    const [creativeExamples, impactExamples] = toggles;
-    if (!creativeExamples || !impactExamples) throw new Error("no toggles");
+    expect(creativeExamples).toHaveAccessibleDescription(
+      /Video ve podcast üretimi/,
+    );
+    expect(creativeExamples).not.toHaveAccessibleDescription(
+      /Sponsor ve paydaş iletişimi/,
+    );
     await user.click(creativeExamples);
-    expect(screen.getByText("Video ve podcast üretimi")).toBeInTheDocument();
-    expect(screen.queryByText("Sponsor ve paydaş iletişimi")).toBeNull();
-    await user.click(impactExamples);
-    expect(screen.getByText("Sponsor ve paydaş iletişimi")).toBeInTheDocument();
+    expect(creativeExamples).toHaveAttribute("aria-expanded", "true");
     expect(
       screen.getByRole("checkbox", { name: /Kreatif ve Dijital Üretim/ }),
     ).toBeChecked();

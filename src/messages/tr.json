@@ -78,10 +78,7 @@
     "help": "Giriş yapamıyor musun? Yardım al",
     "odtuIntro": "ODTÜ öğrencisi veya akademisyeniysen ODTÜ hesabınla giriş yap. Ayrı bir kayıt gerekmez.",
     "staffQuestion": "Koordinatör, admin veya girişim programı hesabın mı var?",
-    "emailLogin": "E-posta ile giriş yap",
-    "afterTitle": "Giriş yaptıktan sonra",
-    "afterIskur": "İŞKUR rolü program koordinatörlüğünce atanır; buradan seçilmez.",
-    "afterBoth": "Bir hesapla hem mentee hem akran mentor olabilirsin."
+    "emailLogin": "E-posta ile giriş yap"
   },
   "otgLogin": {
     "signingIn": "ODTÜ TEKNOKENT Girişimcilik hesabınla giriş yapılıyor…",
@@ -7721,16 +7718,13 @@
     "days": {
       "title": "Haftada kaç gün gelebilirsin?",
       "intro": "İŞKUR’da görev saat olarak değil gün olarak seçilir. Ders programına göre haftada 1, 2 veya 3 gün seçebilirsin.",
-      "countTitle": "Haftalık gün sayısı",
+      "countTitle": "1 · Haftalık görev süresi",
       "option": "{days} gün eşdeğeri",
       "optionHours": "{hours} saat / hafta",
       "leaderHint": "Ekip lideri olmak istiyorsan en az 2 gün seçmelisin; liderler haftalık onay ve ekip toplantısını yürütür.",
-      "hoursTitle": "Hangi günler, hangi saatler?",
-      "tally": "{done} / {target} sa",
-      "tallyOk": "{done} / {target} sa ✓",
+      "hoursTitle": "2 · Saatlerini takvim günlerine dağıt",
       "hoursIntro": "Saatlerini kendin yaz. Bir günü birden fazla güne bölebilirsin (ör. Pzt 10:00–14:00 + Sal 10:00–13:30 = 1 tam gün). Toplam süre seçtiğin gün sayısına eşit olmalı.",
-      "entryTitle": "Çalışacağın saat aralıklarını yaz",
-      "noDays": "Önce yukarıdan çalışacağın günleri seç.",
+      "noDays": "Henüz gün eklemedin. Aşağıdan “Gün ekle” ile başla.",
       "short": {
         "MONDAY": "Pzt",
         "TUESDAY": "Sal",
@@ -7750,15 +7744,16 @@
         "SUNDAY": "Pazar"
       },
       "dayHours": "{hours} sa",
-      "dayEmpty": "—",
-      "start": "{day} başlangıç saati",
-      "end": "{day} bitiş saati",
-      "removeRange": "{day} aralığını kaldır",
-      "addRange": "+ Aralık ekle",
-      "totalOk": "Toplam {hours} sa = {days} tam gün ✓",
-      "totalOff": "Toplam {hours} sa",
-      "target": "Hedef: {days} gün · {hours} sa",
-      "totalHint": "Toplam tutmazsa eksik veya fazla süre burada gösterilir ve “Devam et” kapalı kalır. Öğle arası ve molalar süreye dahil edilmez.",
+      "timePlaceholder": "ss:dd",
+      "addDayPick": "Eklenecek gün",
+      "addDay": "Gün ekle ({days})",
+      "removeDay": "{day} gününü kaldır",
+      "calendarDays": "{count} takvim günü",
+      "start": "{range, plural, =1 {{day} başlangıç saati} other {{day} #. aralık başlangıç saati}}",
+      "end": "{range, plural, =1 {{day} bitiş saati} other {{day} #. aralık bitiş saati}}",
+      "removeRange": "{day} {range}. aralığını kaldır",
+      "addRange": "Aralık ekle",
+      "totalHint": "Toplam tutmazsa “Devam et” kapalı kalır; toplamı Haftalık özette görürsün. Öğle arası ve molalar süreye dahil edilmez.",
       "overlap": "Aynı gündeki saat aralıkları çakışıyor.",
       "alertTitle": "Saatlerin yetkili birimin onayıyla kesinleşir",
       "alertBody": "Daha önce doldurduğunuz çalışma takviminiz ile paralel olmasına dikkat ediniz.",
@@ -7843,8 +7838,7 @@
           "projects": "Proje planı ve takibi"
         }
       },
-      "showExamples": "Örnek işleri gör",
-      "hideExamples": "Örnek işleri gizle"
+      "examplesFor": "{unit}: örnek işler"
     },
     "documents": {
       "title": "Belgelerin",
@@ -8335,7 +8329,15 @@
     "profileTitle": "Kaydını tamamla",
     "profileIntro": "{email} hesabın için birkaç bilgi kaldı.",
     "department": "Bölüm",
-    "departmentPlaceholder": "Örn. Bilgisayar Mühendisliği",
+    "departmentPlaceholder": "Bölümünü seç",
+    "departmentGroups": {
+      "ARCHITECTURE": "Mimarlık Fakültesi",
+      "ARTS_AND_SCIENCES": "Fen Edebiyat Fakültesi",
+      "ECONOMIC_AND_ADMINISTRATIVE": "İktisadi ve İdari Bilimler Fakültesi",
+      "EDUCATION": "Eğitim Fakültesi",
+      "ENGINEERING": "Mühendislik Fakültesi",
+      "GRADUATE_SCHOOLS": "Enstitüler (lisansüstü)"
+    },
     "year": "Sınıf",
     "yearPlaceholder": "Seç",
     "years": {
