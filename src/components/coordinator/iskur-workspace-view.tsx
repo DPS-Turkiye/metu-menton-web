@@ -345,19 +345,21 @@ function UnitCard({
             {t("addTeam")}
           </Button>
           {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
-          <Button
-            size={ButtonSize.Small}
-            variant={ButtonVariant.Secondary}
-            onClick={() =>
-              groupTasks.open({
-                scope: IskurGroupTaskScope.Unit,
-                targetId: unit.id,
-                name: unit.name,
-              })
-            }
-          >
-            {t("giveUnitTask")}
-          </Button>
+          {groupTasks.canGive ? (
+            <Button
+              size={ButtonSize.Small}
+              variant={ButtonVariant.Secondary}
+              onClick={() =>
+                groupTasks.open({
+                  scope: IskurGroupTaskScope.Unit,
+                  targetId: unit.id,
+                  name: unit.name,
+                })
+              }
+            >
+              {t("giveUnitTask")}
+            </Button>
+          ) : null}
           {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
           <Button
             size={ButtonSize.Small}
@@ -441,19 +443,21 @@ function TeamBlock({
             {t("renameTeam")}
           </Button>
           {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
-          <Button
-            size={ButtonSize.Small}
-            variant={ButtonVariant.Tertiary}
-            onClick={() =>
-              groupTasks.open({
-                scope: IskurGroupTaskScope.Team,
-                targetId: team.id,
-                name: team.name,
-              })
-            }
-          >
-            {t("giveTeamTask")}
-          </Button>
+          {groupTasks.canGive ? (
+            <Button
+              size={ButtonSize.Small}
+              variant={ButtonVariant.Tertiary}
+              onClick={() =>
+                groupTasks.open({
+                  scope: IskurGroupTaskScope.Team,
+                  targetId: team.id,
+                  name: team.name,
+                })
+              }
+            >
+              {t("giveTeamTask")}
+            </Button>
+          ) : null}
           {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
           <Button
             size={ButtonSize.Small}

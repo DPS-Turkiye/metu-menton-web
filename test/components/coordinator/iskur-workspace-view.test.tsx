@@ -10,7 +10,10 @@ import {
   IskurAnnouncementState,
   IskurTeamRole,
 } from "@/interfaces/iskur-workspace";
-import { createIskurGroupTask } from "@/lib/client/iskur-group-tasks";
+import {
+  createIskurGroupTask,
+  getIskurGroupTasks,
+} from "@/lib/client/iskur-group-tasks";
 import { getIskurInterns } from "@/lib/client/iskur-interns";
 import {
   downloadIskurApplicationDocument,
@@ -447,6 +450,21 @@ describe("IskurWorkspaceView", () => {
         }),
       ),
     );
+  });
+
+  it("offers no task of the week where none can be given, as in an archived program", async () => {
+    vi.mocked(getIskurGroupTasks).mockImplementation(async (_p, weekStart) => ({
+      weekStart,
+      editable: false,
+      tasks: [],
+    }));
+    await renderView();
+    expect(
+      await screen.findByText("Bu haftaya görev verilmemiş."),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Haftalık görev ver" }),
+    ).not.toBeInTheDocument();
   });
 
   it("finalizes and deletes after a confirmation", async () => {

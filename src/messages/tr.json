@@ -7567,6 +7567,7 @@
     "assignToName": "{action} · {name}",
     "groupTasks": {
       "title": "Koordinatörün bu haftaki görevleri",
+      "titleForWeek": "Koordinatörün görevleri · {week}",
       "hintLeader": "Koordinatörün ekibine ya da birimine verdiği görevler. \"Göreve dönüştür\" ile üyelere dağıt, iş bitince ekibin için \"Tamamlandı\" olarak işaretle. Ekip süresine yalnızca atadığın kişi görevleri sayılır.",
       "hintMember": "Koordinatörün ekibine ya da birimine verdiği görevler. Liderlerin bunları kişi görevlerine dönüştürür.",
       "loadFailed": "Koordinatörün görevleri yüklenemedi.",
@@ -7596,7 +7597,11 @@
       "markedDone": "Görev ekibin için tamamlandı olarak işaretlendi.",
       "doneFailed": "Görev işaretlenemedi.",
       "reopened": "Görev yeniden açıldı.",
-      "reopenFailed": "Görev yeniden açılamadı."
+      "reopenFailed": "Görev yeniden açılamadı.",
+      "convertTitle": "Görev ata formundakiler silinsin mi?",
+      "convertBody": "Formda yazdıkların \"{title}\" göreviyle değiştirilecek.",
+      "convertConfirm": "Değiştir",
+      "convertCancel": "Vazgeç"
     }
   },
   "iskurTask": {

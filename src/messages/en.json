@@ -7565,6 +7565,7 @@
     "assignToName": "{action} · {name}",
     "groupTasks": {
       "title": "The coordinator's tasks this week",
+      "titleForWeek": "The coordinator's tasks · {week}",
       "hintLeader": "Tasks the coordinator gave your team or unit. Split them among your members with \"Turn into a task\", and mark them done for your team when the work is finished. Only the person tasks you assign count toward team time.",
       "hintMember": "Tasks the coordinator gave your team or unit. Your leaders turn them into person tasks.",
       "loadFailed": "The coordinator's tasks could not be loaded.",
@@ -7594,7 +7595,11 @@
       "markedDone": "The task is marked done for your team.",
       "doneFailed": "The task could not be marked done.",
       "reopened": "The task is open again.",
-      "reopenFailed": "The task could not be reopened."
+      "reopenFailed": "The task could not be reopened.",
+      "convertTitle": "Replace what is in the task form?",
+      "convertBody": "What you typed in the form will be replaced with \"{title}\".",
+      "convertConfirm": "Replace",
+      "convertCancel": "Cancel"
     }
   },
   "iskurTask": {
