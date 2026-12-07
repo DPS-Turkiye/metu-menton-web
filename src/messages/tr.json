@@ -7516,7 +7516,9 @@
       "save": "Kaydet",
       "otherProject": "{name} için bir katkı projesi zaten var ({title}); ikinci katkı projesi açılamaz.",
       "changed": "Kaydedince {name} bildirim alır.",
-      "reassignNote": "Görev yeni üyede baştan başlar; önceki üyenin kaydettiği süre korunur."
+      "reassignNote": "Görev yeni üyede baştan başlar; önceki üyenin kaydettiği süre korunur.",
+      "fromGroupTask": "Koordinatörün görevinden: {title}",
+      "unlinkGroupTask": "Bağlantıyı kaldır"
     },
     "roster": {
       "title": "Ekipteki kişiler",
@@ -7563,7 +7565,40 @@
     "edited": "Görev güncellendi.",
     "cancelled": "Görev iptal edildi.",
     "cancelFailed": "Görev iptal edilemedi.",
-    "assignToName": "{action} · {name}"
+    "assignToName": "{action} · {name}",
+    "groupTasks": {
+      "title": "Koordinatörün bu haftaki görevleri",
+      "hintLeader": "Koordinatörün ekibine ya da birimine verdiği görevler. \"Göreve dönüştür\" ile üyelere dağıt, iş bitince ekibin için \"Tamamlandı\" olarak işaretle. Ekip süresine yalnızca atadığın kişi görevleri sayılır.",
+      "hintMember": "Koordinatörün ekibine ya da birimine verdiği görevler. Liderlerin bunları kişi görevlerine dönüştürür.",
+      "loadFailed": "Koordinatörün görevleri yüklenemedi.",
+      "forUnit": "Birim görevi",
+      "forTeam": "Ekip görevi",
+      "from": "Veren: {name}",
+      "estimateGuide": "kişi başı ~{duration}",
+      "due": "son tarih {day}",
+      "needsOutput": "çıktı istenir",
+      "personTasks": "{count, plural, =0 {Henüz kişi görevi yok} other {# kişi görevi}}",
+      "open": "Açık",
+      "done": "Tamamlandı",
+      "doneBy": "{name} tamamlandı olarak işaretledi",
+      "output": "Çıktı",
+      "convert": "Göreve dönüştür",
+      "markDone": "Tamamlandı",
+      "reopen": "Geri al",
+      "doneTitle": "\"{title}\" tamamlandı",
+      "doneHint": "İstersen bir çıktı bağlantısı ya da not ekle; koordinatör görür.",
+      "doneHintRequired": "Bu görev çıktı istiyor: bir bağlantı ya da not ekle.",
+      "outputLink": "Çıktı bağlantısı",
+      "outputLinkPlaceholder": "https://…",
+      "linkInvalid": "Bağlantı https:// ile başlamalı.",
+      "outputNote": "Not",
+      "cancel": "Vazgeç",
+      "confirmDone": "Tamamlandı olarak işaretle",
+      "markedDone": "Görev ekibin için tamamlandı olarak işaretlendi.",
+      "doneFailed": "Görev işaretlenemedi.",
+      "reopened": "Görev yeniden açıldı.",
+      "reopenFailed": "Görev yeniden açılamadı."
+    }
   },
   "iskurTask": {
     "loading": "Görev yükleniyor…",

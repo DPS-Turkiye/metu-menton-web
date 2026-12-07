@@ -41,6 +41,7 @@ const task = {
   dueDate: "2026-11-20",
   needsOutput: false,
   description: null,
+  groupTaskId: null,
 };
 const update = {
   status: IskurTaskStatus.Open,

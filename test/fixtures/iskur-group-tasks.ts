@@ -2,6 +2,8 @@ import {
   IskurGroupTaskScope,
   type IskurGroupTask,
   type IskurGroupTasks,
+  type IskurTeamGroupTask,
+  type IskurTeamGroupTasks,
 } from "@/interfaces/iskur-group-tasks";
 import { IskurTaskKind } from "@/interfaces/iskur-tasks";
 
@@ -59,6 +61,41 @@ export function createIskurGroupTasks(
     weekStart: GROUP_WEEK,
     editable: true,
     tasks: [createIskurGroupTask()],
+    ...overrides,
+  };
+}
+
+/** The same unit task as Ekibim shows it to one team: still open, no person tasks yet. */
+export function createIskurTeamGroupTask(
+  overrides: Partial<IskurTeamGroupTask> = {},
+): IskurTeamGroupTask {
+  return {
+    id: GROUP_TASK_ID,
+    scope: IskurGroupTaskScope.Unit,
+    title: "Bilim Sohbetleri afişleri",
+    kind: IskurTaskKind.Event,
+    estimatedMinutes: 120,
+    dueDate: "2026-12-11",
+    needsOutput: true,
+    description: "A3 afiş için iki öneri",
+    createdByName: "Selin Er",
+    done: false,
+    completedAt: null,
+    completedByName: null,
+    outputLink: null,
+    outputNote: null,
+    personTaskCount: 0,
+    ...overrides,
+  };
+}
+
+export function createIskurTeamGroupTasks(
+  overrides: Partial<IskurTeamGroupTasks> = {},
+): IskurTeamGroupTasks {
+  return {
+    weekStart: GROUP_WEEK,
+    canManage: true,
+    tasks: [createIskurTeamGroupTask()],
     ...overrides,
   };
 }

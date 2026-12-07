@@ -1,6 +1,8 @@
 import type {
+  IskurGroupTaskDoneInput,
   IskurGroupTaskInput,
   IskurGroupTasks,
+  IskurTeamGroupTasks,
 } from "@/interfaces/iskur-group-tasks";
 import { requireSuccess } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
@@ -54,5 +56,34 @@ export async function copyIskurGroupTasks(
       `${programUrl(programId)}/copy-previous-week`,
       { weekStart },
     ),
+  );
+}
+
+const doneUrl = (taskId: string) =>
+  `/api/iskur/group-tasks/${encodeURIComponent(taskId)}/done`;
+
+/** Ekibim's "Koordinatörün bu haftaki görevleri" for the caller's team. */
+export async function getIskurTeamGroupTasks(weekStart: string) {
+  return requireSuccess(
+    await backendHttp.get<IskurTeamGroupTasks>(
+      `/api/iskur/team/group-tasks?weekStart=${encodeURIComponent(weekStart)}`,
+    ),
+  );
+}
+
+/** A leader's "Tamamlandı" for their own team. */
+export async function markIskurGroupTaskDone(
+  taskId: string,
+  input: IskurGroupTaskDoneInput,
+) {
+  return requireSuccess(
+    await backendHttp.put<IskurTeamGroupTasks>(doneUrl(taskId), input),
+  );
+}
+
+/** "Geri al": the team's task is open again. */
+export async function reopenIskurGroupTask(taskId: string) {
+  return requireSuccess(
+    await backendHttp.delete<IskurTeamGroupTasks>(doneUrl(taskId)),
   );
 }

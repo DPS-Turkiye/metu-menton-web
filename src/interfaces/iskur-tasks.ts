@@ -123,6 +123,8 @@ export interface IskurTaskInput {
   dueDate: string;
   needsOutput: boolean;
   description: string | null;
+  /** The coordinator's task of the week it was made from ("Göreve dönüştür"); kept only when the task is created. */
+  groupTaskId: string | null;
 }
 
 /** The assignee's fields are replaced as sent; a null status keeps the current one. */

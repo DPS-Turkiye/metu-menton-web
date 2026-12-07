@@ -25,6 +25,14 @@ export interface IskurAssignForm {
   dueDate: string;
   needsOutput: boolean;
   description: string;
+  /** Set by "Göreve dönüştür": the coordinator's task this one comes from. */
+  groupTask: IskurAssignSource | null;
+}
+
+/** The coordinator's task of the week a leader turns into a person task. */
+export interface IskurAssignSource {
+  id: string;
+  title: string;
 }
 
 export interface IskurPlanPreview {
