@@ -50,6 +50,7 @@
     "replace": "Change photo",
     "uploading": "Uploading…",
     "current": "Your profile photo",
+    "privacy": "Your photo appears on your profile. Without one, your initials are shown.",
     "note": "Photo optional · JPG, PNG or WebP, up to {size}"
   },
   "topicsStep": {

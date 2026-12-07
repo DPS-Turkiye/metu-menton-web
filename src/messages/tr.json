@@ -8615,6 +8615,7 @@
     "loadFailed": "Saatlerin yüklenemedi.",
     "retry": "Tekrar dene",
     "notPlaced": "Henüz bir ekibe yerleştirilmedin; saatlerini yerleştirme formundan değiştirebilirsin.",
+    "formFirst": "Önce yerleştirme formunu gönder; saatlerin formdan gelir, sonra buradan değiştirebilirsin.",
     "openForm": "Formumu aç",
     "scheduleTitle": "Saatlerini takvim günlerine dağıt",
     "scheduleIntro": "Haftalık görev süren {days} gün eşdeğeri ({hours} sa). Günleri ve saatleri değiştirebilirsin; toplam aynı kalmalı.",

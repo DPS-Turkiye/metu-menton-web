@@ -12,7 +12,7 @@ import {
 } from "@/lib/client/iskur-onboarding";
 import { ISKUR_ONBOARDING_HREF } from "@/lib/iskur-onboarding";
 import { completeForm, onboarding } from "@test/fixtures/iskur-onboarding";
-import { renderWithQueryClient } from "@test/test-utils";
+import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/iskur-onboarding", () => ({
   askIskurDayCount: vi.fn(),
@@ -131,6 +131,41 @@ describe("IskurHoursView", () => {
     expect(
       screen.queryByRole("button", { name: "Saatlerimi kaydet" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("asks an intern placed before sending the form to send it first", async () => {
+    const base = onboarding();
+    vi.mocked(getIskurOnboarding).mockResolvedValue({
+      ...base,
+      context: { ...base.context, editable: true, placedWeeklyDays: 3 },
+    });
+    renderWithQueryClient(<IskurHoursView />);
+    expect(
+      await screen.findByText(/Önce yerleştirme formunu gönder/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Formumu aç" })).toHaveAttribute(
+      "href",
+      ISKUR_ONBOARDING_HREF,
+    );
+  });
+
+  it("says one day equivalent in English", async () => {
+    const one = placed();
+    vi.mocked(getIskurOnboarding).mockResolvedValue({
+      ...one,
+      context: { ...one.context, placedWeeklyDays: 1 },
+    });
+    renderWithQueryClient(
+      <InLocale locale="en">
+        <IskurHoursView />
+      </InLocale>,
+    );
+    expect(
+      await screen.findByText("You work 1 day equivalent a week now."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Your weekly duty time is 1 day equivalent \(/),
+    ).toBeInTheDocument();
   });
 
   it("offers a retry when the hours do not load", async () => {

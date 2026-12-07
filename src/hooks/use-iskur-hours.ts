@@ -95,10 +95,14 @@ export function useIskurHours() {
 
   return {
     isLoading: query.isLoading,
-    loadError: query.error,
+    // A failed background refetch keeps the hours on screen; only a load that never got them shows the error.
+    loadError: onboarding ? null : query.error,
     retry: () => void query.refetch(),
-    /** Placed in a team: before that the hours change through the placement form. */
-    placed: placedDays !== null,
+    /**
+     * Placed in a team with a submitted form. Before that the hours change through the placement form, which stays
+     * editable while it is unsent, even for an intern a coordinator placed first.
+     */
+    placed: placedDays !== null && onboarding?.context.editable === false,
     placedDays,
 
     scheduledDays: scheduledDays(rows),

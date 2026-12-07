@@ -171,6 +171,51 @@ describe("useIskurHours", () => {
     expect(result.current.placedDays).toBe(3);
   });
 
+  it("keeps the hours on screen when a background reload fails", async () => {
+    vi.mocked(getIskurOnboarding)
+      .mockResolvedValueOnce(placed())
+      .mockRejectedValue(new Error("Sunucuya ulaşılamadı"));
+    const { result, queryClient } = await renderLoaded();
+    await act(() =>
+      queryClient.refetchQueries({ queryKey: iskurOnboardingQueryKey }),
+    );
+    await waitFor(() =>
+      expect(queryClient.getQueryState(iskurOnboardingQueryKey)?.status).toBe(
+        "error",
+      ),
+    );
+    expect(result.current.loadError).toBeNull();
+    expect(result.current.placed).toBe(true);
+  });
+
+  it("shows the error when the hours never loaded", async () => {
+    vi.mocked(getIskurOnboarding).mockRejectedValue(
+      new Error("Sunucuya ulaşılamadı"),
+    );
+    const { result } = await renderLoaded();
+    expect(result.current.loadError?.message).toBe("Sunucuya ulaşılamadı");
+  });
+
+  it("has no day count, target or saved hours before placement", async () => {
+    vi.mocked(getIskurOnboarding).mockResolvedValue(onboarding());
+    const { result } = await renderLoaded();
+    expect(result.current.placedDays).toBeNull();
+    expect(result.current.targetMinutes).toBe(0);
+    expect(result.current.matches).toBe(false);
+    expect(result.current.dayOptions).toEqual([1, 2, 3]);
+  });
+
+  it("is not placed while a coordinator placed the intern before the form was sent", async () => {
+    const base = onboarding();
+    vi.mocked(getIskurOnboarding).mockResolvedValue({
+      ...base,
+      context: { ...base.context, editable: true, placedWeeklyDays: 3 },
+    });
+    const { result } = await renderLoaded();
+    expect(result.current.placedDays).toBe(3);
+    expect(result.current.placed).toBe(false);
+  });
+
   it("is not placed while the form is still the way to change the hours", async () => {
     vi.mocked(getIskurOnboarding).mockResolvedValue(onboarding());
     const { result } = await renderLoaded();
