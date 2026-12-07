@@ -6,6 +6,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { SessionMeetLinkField } from "@/components/student/ia/session-meet-link-field";
 import { AppointmentSide } from "@/interfaces/appointment";
 import { updateMeeting } from "@/lib/client/meetings";
+import { meetingFixture } from "@test/fixtures/startup-meetings";
 import { peerAppointment } from "@test/fixtures/student-appointments";
 import {
   createTestQueryClient,
@@ -140,4 +141,41 @@ it("reloads both appointment screens after a save and then shows the saved link"
   await waitFor(() =>
     expect(input).toHaveValue("https://meet.google.com/abc-defg-hij"),
   );
+});
+
+it("follows a link that lands after what was typed has been erased again", async () => {
+  const user = userEvent.setup();
+  const { input, land } = polled(null);
+  await user.type(input, "meet");
+  await user.clear(input);
+
+  land("https://meet.google.com/abc-defg-hij");
+
+  expect(input).toHaveValue("https://meet.google.com/abc-defg-hij");
+  expect(
+    screen.getByRole("button", { name: "Bağlantıyı kaydet" }),
+  ).toBeDisabled();
+});
+
+it("keeps what is typed while a save is on its way", async () => {
+  const user = userEvent.setup();
+  let finish: () => void = () => undefined;
+  vi.mocked(updateMeeting).mockReturnValue(
+    new Promise((resolve) => {
+      finish = () =>
+        resolve(meetingFixture("meeting-1", "2026-11-10T11:00:00.000Z"));
+    }),
+  );
+  const { queryClient, input } = polled(null);
+  const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+  await user.type(input, "meet.google.com/abc-defg-hij");
+  await user.click(screen.getByRole("button", { name: "Bağlantıyı kaydet" }));
+
+  await user.type(input, "x");
+  finish();
+
+  await waitFor(() =>
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["student-home"] }),
+  );
+  expect(input).toHaveValue("meet.google.com/abc-defg-hijx");
 });

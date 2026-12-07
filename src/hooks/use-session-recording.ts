@@ -126,7 +126,8 @@ export function useSessionMeetLink(appointment: Appointment) {
   return {
     link,
     setLink: (value: string) => {
-      setDraft(value);
+      // Typed back to the saved link (or emptied when there is none), the field follows the saved one again.
+      setDraft(value === saved ? null : value);
       setError(null);
     },
     /** Unchanged from the saved link, so there is nothing to save. */
@@ -139,8 +140,10 @@ export function useSessionMeetLink(appointment: Appointment) {
       }
       setError(null);
       save.mutate(trimmed, {
-        // Runs once the appointments have reloaded, so the field moves straight to the saved link.
-        onSuccess: () => setDraft(null),
+        // Runs once the appointments have reloaded, so the field moves straight to the saved link; anything typed
+        // since the click stays.
+        onSuccess: () =>
+          setDraft((current) => (current?.trim() === trimmed ? null : current)),
         onError: (failure) => setError(errorMessage(failure, t("failed"))),
       });
     },

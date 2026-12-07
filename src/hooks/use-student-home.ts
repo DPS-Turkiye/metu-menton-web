@@ -10,6 +10,7 @@ import {
   PEER_MENTORS_QUERY_KEY,
   usePeerMentoringRequests,
 } from "@/hooks/use-peer-mentoring";
+import { AppointmentSide } from "@/interfaces/appointment";
 import type { StudentHome } from "@/interfaces/student-home";
 import { rangeMinutes } from "@/lib/academician-office-hours";
 import {
@@ -94,8 +95,8 @@ export function useStudentHome() {
       : null,
     /** The mentee's online session whose link is still to come: the card says the join button follows. */
     nextAwaitsLink: appointments.next
-      ? awaitsMeetLink(appointments.next, clock) &&
-        !canSetSessionLink(appointments.next, clock)
+      ? appointments.next.side !== AppointmentSide.Mentor &&
+        awaitsMeetLink(appointments.next, clock)
       : false,
     /** The peer mentor of an online session ahead types its Meet link right on the card. */
     nextCanSetLink: appointments.next
