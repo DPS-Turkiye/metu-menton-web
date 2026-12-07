@@ -1,7 +1,7 @@
 "use client";
 
 import { Info } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 
 /**
  * An info icon whose note opens on hover, on keyboard focus and on tap, and closes on Escape. The note is also the
@@ -17,6 +17,16 @@ export function InfoTip({
   const id = useId();
   const [pinned, setPinned] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  // Escape closes the note wherever focus is, as a hover-opened note must be dismissable without moving the pointer.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setPinned(false);
+      setDismissed(true);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
   const shown = dismissed
     ? "hidden"
     : pinned
@@ -25,6 +35,7 @@ export function InfoTip({
   return (
     <div
       className="group relative inline-flex"
+      onMouseEnter={() => setDismissed(false)}
       onMouseLeave={() => setDismissed(false)}
     >
       <button
@@ -36,25 +47,24 @@ export function InfoTip({
           setDismissed(false);
           setPinned((current) => !current);
         }}
+        onFocus={() => setDismissed(false)}
         onBlur={() => {
           setPinned(false);
           setDismissed(false);
-        }}
-        onKeyDown={(event) => {
-          if (event.key !== "Escape") return;
-          setPinned(false);
-          setDismissed(true);
         }}
         className="grid size-6 place-items-center rounded-full text-icon-muted hover:text-icon-strong focus-visible:outline-2 focus-visible:outline-border-selected"
       >
         <Info aria-hidden className="size-4" />
       </button>
+      {/* The padding, not a margin, spaces the note from the icon, so the pointer never leaves the group on the way. */}
       <div
         id={id}
         role="tooltip"
-        className={`${shown} absolute top-full right-0 z-20 mt-1 w-64 rounded-[12px] border border-border-default bg-background-surface p-3 text-left shadow-lg`}
+        className={`${shown} absolute top-full right-0 z-20 w-64 pt-1`}
       >
-        {children}
+        <div className="rounded-[12px] border border-border-default bg-background-surface p-3 text-left shadow-lg">
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -56,7 +56,9 @@ function Body({ hours }: { hours: Hours }) {
   if (!hours.placed) {
     return (
       <Card className="flex flex-col items-start gap-3">
-        <p className="type-body text-text-secondary">{t("notPlaced")}</p>
+        <p className="type-body text-text-secondary">
+          {t(hours.placedDays === null ? "notPlaced" : "formFirst")}
+        </p>
         <Button
           variant={ButtonVariant.Secondary}
           size={ButtonSize.Small}

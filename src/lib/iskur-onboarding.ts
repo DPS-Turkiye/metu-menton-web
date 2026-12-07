@@ -200,7 +200,10 @@ export function scheduleIsValid(ranges: readonly IskurScheduleRange[]) {
   );
 }
 
-/** Step 1 is done when the hours add up to exactly the chosen days ("Toplam 22,5 sa = 3 tam gün ✓"). */
+/**
+ * The hours add up to exactly the given days ("Toplam 22,5 sa = 3 tam gün ✓"): the form's hours step and a placed
+ * intern's hours page both need it.
+ */
 export function scheduleMatches(
   weeklyDays: number | null,
   ranges: readonly IskurScheduleRange[],

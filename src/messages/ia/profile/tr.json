@@ -50,6 +50,7 @@
     "replace": "Fotoğrafı değiştir",
     "uploading": "Yükleniyor…",
     "current": "Profil fotoğrafın",
+    "privacy": "Fotoğrafın profilinde görünür. Yüklemezsen baş harflerin görünür.",
     "note": "Fotoğraf opsiyonel · JPG, PNG veya WebP, en fazla {size}"
   },
   "topicsStep": {
