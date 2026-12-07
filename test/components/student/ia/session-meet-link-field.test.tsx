@@ -1,4 +1,5 @@
-import { screen, waitFor } from "@testing-library/react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -6,7 +7,11 @@ import { SessionMeetLinkField } from "@/components/student/ia/session-meet-link-
 import { AppointmentSide } from "@/interfaces/appointment";
 import { updateMeeting } from "@/lib/client/meetings";
 import { peerAppointment } from "@test/fixtures/student-appointments";
-import { renderWithQueryClient } from "@test/test-utils";
+import {
+  createTestQueryClient,
+  InLocale,
+  renderWithQueryClient,
+} from "@test/test-utils";
 
 vi.mock("@/lib/client/meetings", () => ({ updateMeeting: vi.fn() }));
 
@@ -67,4 +72,72 @@ it("clears a saved link, and shows the backend's answer when it fails", async ()
 
   expect(updateMeeting).toHaveBeenCalledWith("meeting-1", { meetLink: "" });
   expect(await screen.findByRole("alert")).toHaveTextContent("Kaydedilemedi");
+});
+
+/** The field as a screen polls it: the same session, re-rendered with whatever link the last load brought. */
+function polled(onlineUrl: string | null) {
+  const queryClient = createTestQueryClient();
+  const ui = (url: string | null) => (
+    <QueryClientProvider client={queryClient}>
+      <InLocale locale="tr">
+        <SessionMeetLinkField
+          appointment={peerAppointment({
+            side: AppointmentSide.Mentor,
+            onlineUrl: url,
+          })}
+        />
+      </InLocale>
+    </QueryClientProvider>
+  );
+  const view = render(ui(onlineUrl));
+  return {
+    queryClient,
+    input: screen.getByRole("textbox", { name: "Google Meet bağlantısı" }),
+    land: (url: string | null) => view.rerender(ui(url)),
+  };
+}
+
+it("shows a link that lands on a poll while nothing was typed", () => {
+  const { input, land } = polled(null);
+
+  land("https://meet.google.com/abc-defg-hij");
+
+  expect(input).toHaveValue("https://meet.google.com/abc-defg-hij");
+  expect(
+    screen.getByRole("button", { name: "Bağlantıyı kaydet" }),
+  ).toBeDisabled();
+});
+
+it("keeps a half-typed link when another one lands on a poll", async () => {
+  const user = userEvent.setup();
+  const { input, land } = polled(null);
+  await user.type(input, "meet.google.com/xyz");
+
+  land("https://meet.google.com/abc-defg-hij");
+
+  expect(input).toHaveValue("meet.google.com/xyz");
+  expect(
+    screen.getByRole("button", { name: "Bağlantıyı kaydet" }),
+  ).toBeEnabled();
+});
+
+it("reloads both appointment screens after a save and then shows the saved link", async () => {
+  const user = userEvent.setup();
+  const { queryClient, input, land } = polled(null);
+  const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+
+  await user.type(input, "meet.google.com/abc-defg-hij");
+  await user.click(screen.getByRole("button", { name: "Bağlantıyı kaydet" }));
+
+  await waitFor(() =>
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["student-home"] }),
+  );
+  expect(invalidate).toHaveBeenCalledWith({
+    queryKey: ["student-appointments"],
+  });
+  // The reload brings the link back in Meet's own form, and the field follows it.
+  land("https://meet.google.com/abc-defg-hij");
+  await waitFor(() =>
+    expect(input).toHaveValue("https://meet.google.com/abc-defg-hij"),
+  );
 });

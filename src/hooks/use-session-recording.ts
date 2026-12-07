@@ -105,12 +105,18 @@ export function useSessionRecordingActions(meetingId: string) {
   };
 }
 
-/** The peer mentor's Google Meet link for an online session, typed and saved on the meeting. */
+/**
+ * The peer mentor's Google Meet link for an online session, typed and saved on the meeting. Until something is typed
+ * the field shows the saved link, so one that arrives on a poll (or comes back in Meet's own form) appears; once
+ * something is typed it stays, and a link landing meanwhile does not wipe it.
+ */
 export function useSessionMeetLink(appointment: Appointment) {
   const t = useTranslations("iaStudent.appointments.meetLink");
   const queryClient = useQueryClient();
-  const [link, setLink] = useState(appointment.onlineUrl ?? "");
+  const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const saved = appointment.onlineUrl ?? "";
+  const link = draft ?? saved;
   const save = useMutation({
     mutationFn: (meetLink: string) =>
       updateMeeting(appointment.id, { meetLink }),
@@ -120,11 +126,11 @@ export function useSessionMeetLink(appointment: Appointment) {
   return {
     link,
     setLink: (value: string) => {
-      setLink(value);
+      setDraft(value);
       setError(null);
     },
     /** Unchanged from the saved link, so there is nothing to save. */
-    unchanged: trimmed === (appointment.onlineUrl ?? ""),
+    unchanged: trimmed === saved,
     save: () => {
       if (save.isPending) return;
       if (trimmed && !isGoogleMeetLink(trimmed)) {
@@ -133,6 +139,8 @@ export function useSessionMeetLink(appointment: Appointment) {
       }
       setError(null);
       save.mutate(trimmed, {
+        // Runs once the appointments have reloaded, so the field moves straight to the saved link.
+        onSuccess: () => setDraft(null),
         onError: (failure) => setError(errorMessage(failure, t("failed"))),
       });
     },

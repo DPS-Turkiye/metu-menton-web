@@ -16,7 +16,8 @@
         "today": "Your next appointment · today",
         "tomorrow": "Your next appointment · tomorrow"
       },
-      "length": "{minutes} min"
+      "length": "{minutes} min",
+      "linkComing": "The meeting link isn't in yet; a “Join the meeting” button appears here once it is."
     },
     "quick": {
       "label": "Quick actions",
@@ -119,7 +120,7 @@
       "openDay": "Open the day",
       "format": {
         "online": "Online",
-        "linkSoon": "Online · the link shows here before the meeting",
+        "linkSoon": "Online · the meeting link isn't in yet; a “Join the meeting” button appears once it is",
         "inPerson": "In person · {place}"
       }
     },
