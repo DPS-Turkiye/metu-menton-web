@@ -107,19 +107,62 @@ describe("useIskurTeamGroupTasks", () => {
 
   it("keeps the dialog with the backend's refusal, and closes it on demand", async () => {
     vi.mocked(markIskurGroupTaskDone).mockRejectedValue(
-      new ClientApiError("Bağlantı https:// ile başlamalı.", 400),
+      new ClientApiError("Bu hafta artık kapandı.", 400),
     );
     const { result } = await renderLoaded();
     act(() => result.current.startDone(result.current.tasks[0]!));
+    // Not an https address: said under the field, and nothing is sent.
     act(() => result.current.setOutputLink("http://x"));
+    expect(result.current.linkInvalid).toBe(true);
+    expect(result.current.canSubmitDone).toBe(false);
+    act(() => result.current.setOutputLink("https://x.test/a"));
+    expect(result.current.linkInvalid).toBe(false);
     act(() => result.current.submitDone());
-    await waitFor(() =>
-      expect(lastToast()).toBe("Bağlantı https:// ile başlamalı."),
-    );
+    await waitFor(() => expect(lastToast()).toBe("Bu hafta artık kapandı."));
     expect(result.current.completing).not.toBeNull();
     act(() => result.current.closeDone());
     expect(result.current.completing).toBeNull();
     expect(result.current.doneForm.outputLink).toBe("");
+  });
+
+  it("keeps the dialog while the mark is on its way", async () => {
+    let answer: (
+      value: ReturnType<typeof createIskurTeamGroupTasks>,
+    ) => void = () => undefined;
+    vi.mocked(markIskurGroupTaskDone).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const { result } = await renderLoaded();
+    act(() => result.current.startDone(result.current.tasks[0]!));
+    act(() => result.current.setOutputNote("ok"));
+    act(() => result.current.submitDone());
+    await waitFor(() => expect(result.current.submittingDone).toBe(true));
+    act(() => result.current.closeDone());
+    expect(result.current.completing).not.toBeNull();
+    act(() => answer(createIskurTeamGroupTasks()));
+    await waitFor(() => expect(result.current.completing).toBeNull());
+  });
+
+  it("offers nothing on the last week while the next one loads", async () => {
+    const { wrapper } = queryWrapper();
+    const view = renderHook(({ week }) => useIskurTeamGroupTasks(week, true), {
+      wrapper,
+      initialProps: { week: GROUP_WEEK },
+    });
+    await waitFor(() => expect(view.result.current.canManage).toBe(true));
+    vi.mocked(getIskurTeamGroupTasks).mockImplementationOnce(
+      () =>
+        new Promise(() => {
+          // The next week never answers here.
+        }),
+    );
+    view.rerender({ week: "2026-12-14" });
+    expect(view.result.current.tasks).toHaveLength(1);
+    expect(view.result.current.loadingWeek).toBe(true);
+    expect(view.result.current.canManage).toBe(false);
   });
 
   it("opens a done task again, and says when that fails", async () => {

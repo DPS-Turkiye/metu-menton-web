@@ -188,6 +188,27 @@ describe("IskurTeamView", () => {
     expect(within(card).queryByRole("button")).not.toBeInTheDocument();
   });
 
+  it("never links an output that is not a web address", async () => {
+    vi.mocked(getIskurTeamGroupTasks).mockImplementation(async (weekStart) =>
+      createIskurTeamGroupTasks({
+        weekStart,
+        tasks: [
+          createIskurTeamGroupTask({
+            done: true,
+            outputLink: "javascript:alert(1)",
+            outputNote: "Drive",
+          }),
+        ],
+      }),
+    );
+    renderWithQueryClient(<IskurTeamView />);
+    const card = await screen.findByRole("region", {
+      name: "Koordinatörün bu haftaki görevleri",
+    });
+    expect(within(card).getByText("Drive")).toBeVisible();
+    expect(within(card).queryByRole("link")).not.toBeInTheDocument();
+  });
+
   it("says when the coordinator's tasks cannot load", async () => {
     vi.mocked(getIskurTeamGroupTasks).mockRejectedValue(new Error("olmadı"));
     renderWithQueryClient(<IskurTeamView />);

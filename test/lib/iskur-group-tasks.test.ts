@@ -169,5 +169,17 @@ describe("iskur group tasks", () => {
         true,
       ),
     ).toEqual({ outputLink: "https://example.test/a", outputNote: "ok" });
+    expect(
+      groupTaskDoneInput(
+        { outputLink: "javascript:alert(1)", outputNote: "ok" },
+        false,
+      ),
+    ).toBeNull();
+    expect(
+      groupTaskDoneInput(
+        { outputLink: "http://example.test", outputNote: "" },
+        false,
+      ),
+    ).toBeNull();
   });
 });

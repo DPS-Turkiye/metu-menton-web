@@ -7587,6 +7587,7 @@
       "doneHintRequired": "This task expects an output: add a link or a note.",
       "outputLink": "Output link",
       "outputLinkPlaceholder": "https://…",
+      "linkInvalid": "The link must start with https://.",
       "outputNote": "Note",
       "cancel": "Cancel",
       "confirmDone": "Mark as done",

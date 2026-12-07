@@ -15,11 +15,9 @@ import {
   IskurGroupTaskScope,
   type IskurTeamGroupTask,
 } from "@/interfaces/iskur-group-tasks";
+import { ISKUR_NOTE_MAX } from "@/lib/iskur-tasks";
 import { formatReportDay } from "@/lib/peer-weekly-report";
-import { errorMessage } from "@/lib/utils";
-
-/** Long enough for the backend's 500-character output link and note. */
-const OUTPUT_MAX = 500;
+import { errorMessage, httpUrlOrNull } from "@/lib/utils";
 
 /**
  * Koordinatörün bu haftaki görevleri on Ekibim: what the coordinator gave the team or its unit for the week shown.
@@ -54,7 +52,7 @@ export function IskurTeamGroupTasksCard({
           {t(onConvert ? "hintLeader" : "hintMember")}
         </p>
       </div>
-      <ul className="space-y-3">
+      <ul aria-busy={state.loadingWeek} className="space-y-3">
         {state.tasks.map((task) => (
           <TaskRow
             key={task.id}
@@ -85,6 +83,7 @@ function TaskRow({
   const locale = useLocale();
   const duration = useReportDuration();
   const due = task.dueDate ? formatReportDay(task.dueDate, locale) : null;
+  const output = task.done ? httpUrlOrNull(task.outputLink) : null;
   return (
     <li className="space-y-2 rounded-2xl border border-border-default p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -126,11 +125,11 @@ function TaskRow({
           ? ` · ${t("doneBy", { name: task.completedByName })}`
           : null}
       </p>
-      {task.done && (task.outputLink || task.outputNote) ? (
+      {task.done && (output || task.outputNote) ? (
         <p className="type-body-sm text-text-secondary">
-          {task.outputLink ? (
+          {output ? (
             <a
-              href={task.outputLink}
+              href={output}
               target="_blank"
               rel="noopener noreferrer"
               className="text-text-accent underline"
@@ -138,7 +137,7 @@ function TaskRow({
               {t("output")}
             </a>
           ) : null}
-          {task.outputLink && task.outputNote ? " · " : null}
+          {output && task.outputNote ? " · " : null}
           {task.outputNote}
         </p>
       ) : null}
@@ -158,6 +157,7 @@ function TaskRow({
               size={ButtonSize.Small}
               variant={ButtonVariant.Tertiary}
               disabled={state.reopening}
+              aria-busy={state.reopening}
               onClick={() => state.reopen(task)}
             >
               {t("reopen")}
@@ -208,11 +208,21 @@ function DoneDialog({
           <input
             type="url"
             value={state.doneForm.outputLink}
-            maxLength={OUTPUT_MAX}
+            maxLength={ISKUR_NOTE_MAX}
             placeholder={t("outputLinkPlaceholder")}
             onChange={(event) => state.setOutputLink(event.target.value)}
+            aria-invalid={state.linkInvalid}
+            aria-describedby={state.linkInvalid ? `${titleId}-link` : undefined}
             className={ISKUR_FIELD_CLASS}
           />
+          {state.linkInvalid ? (
+            <span
+              id={`${titleId}-link`}
+              className="block type-caption text-status-error-text"
+            >
+              {t("linkInvalid")}
+            </span>
+          ) : null}
         </label>
         <label className="block space-y-2">
           <span className="type-label text-text-primary">
@@ -220,7 +230,7 @@ function DoneDialog({
           </span>
           <textarea
             value={state.doneForm.outputNote}
-            maxLength={OUTPUT_MAX}
+            maxLength={ISKUR_NOTE_MAX}
             rows={3}
             onChange={(event) => state.setOutputNote(event.target.value)}
             className={ISKUR_FIELD_CLASS}

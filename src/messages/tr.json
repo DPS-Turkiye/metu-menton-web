@@ -7589,6 +7589,7 @@
       "doneHintRequired": "Bu görev çıktı istiyor: bir bağlantı ya da not ekle.",
       "outputLink": "Çıktı bağlantısı",
       "outputLinkPlaceholder": "https://…",
+      "linkInvalid": "Bağlantı https:// ile başlamalı.",
       "outputNote": "Not",
       "cancel": "Vazgeç",
       "confirmDone": "Tamamlandı olarak işaretle",

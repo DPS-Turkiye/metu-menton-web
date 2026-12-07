@@ -21,6 +21,7 @@ import {
   reopenIskurGroupTask,
 } from "@/lib/client/iskur-group-tasks";
 import { groupTaskDoneInput, leaderCanActOn } from "@/lib/iskur-group-tasks";
+import { isHttpsLink } from "@/lib/iskur-tasks";
 import { reportWeekStart } from "@/lib/peer-reports";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
@@ -106,9 +107,12 @@ export function useIskurTeamGroupTasks(weekStart: string, enabled: boolean) {
     isLoading: query.isPending,
     loadError: query.isError ? query.error : null,
     tasks: data?.tasks ?? [],
-    /** The caller leads the team and the week is still open to them. */
+    loadingWeek: query.isPlaceholderData,
+    /** The caller leads the team, the week is still open to them, and it is the week shown, not the last one. */
     canManage:
-      (data?.canManage ?? false) && leaderCanActOn(weekStart, thisWeek),
+      !query.isPlaceholderData &&
+      (data?.canManage ?? false) &&
+      leaderCanActOn(weekStart, thisWeek),
 
     completing,
     startDone: (task: IskurTeamGroupTask) => {
@@ -120,6 +124,9 @@ export function useIskurTeamGroupTasks(weekStart: string, enabled: boolean) {
       setDoneForm((form) => ({ ...form, outputLink })),
     setOutputNote: (outputNote: string) =>
       setDoneForm((form) => ({ ...form, outputNote })),
+    /** A link typed that is not an https address, said under the field. */
+    linkInvalid:
+      doneForm.outputLink.trim() !== "" && !isHttpsLink(doneForm.outputLink),
     canSubmitDone: doneInput != null && !markDone.isPending,
     submittingDone: markDone.isPending,
     submitDone: () => {
@@ -127,7 +134,10 @@ export function useIskurTeamGroupTasks(weekStart: string, enabled: boolean) {
         markDone.mutate({ task: completing, input: doneInput });
       }
     },
-    closeDone,
+    /** Escape and "Vazgeç"; a mark on its way keeps the dialog, so a refusal still finds what was typed. */
+    closeDone: () => {
+      if (!markDone.isPending) closeDone();
+    },
 
     reopen: (task: IskurTeamGroupTask) => {
       if (!reopen.isPending) reopen.mutate(task);

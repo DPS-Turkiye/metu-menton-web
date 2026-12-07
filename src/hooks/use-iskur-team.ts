@@ -170,6 +170,10 @@ export function useIskurTeam() {
     onSuccess: async (data: IskurTeamTasks, task) => {
       await queryClient.invalidateQueries({ queryKey: [ISKUR_TEAM_TASKS_KEY] });
       queryClient.setQueryData(iskurTeamTasksQueryKey(data.weekStart), data);
+      // It may have been made from the coordinator's task, whose count of person tasks drops.
+      void queryClient.invalidateQueries({
+        queryKey: [ISKUR_TEAM_GROUP_TASKS_KEY],
+      });
       setCancelling(null);
       if (edited?.task.id === task.id) closeForm();
       showToast({ message: t("cancelled"), tone: ToastTone.Success });

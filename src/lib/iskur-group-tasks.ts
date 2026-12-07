@@ -6,7 +6,11 @@ import {
   type IskurTeamGroupTask,
 } from "@/interfaces/iskur-group-tasks";
 import { IskurTaskKind } from "@/interfaces/iskur-tasks";
-import { ISKUR_TASK_DEFAULT_MINUTES, stepEstimate } from "@/lib/iskur-tasks";
+import {
+  isHttpsLink,
+  ISKUR_TASK_DEFAULT_MINUTES,
+  stepEstimate,
+} from "@/lib/iskur-tasks";
 import { shiftReportDay, shiftReportWeek } from "@/lib/peer-reports";
 import type {
   IskurGroupTaskDoneForm,
@@ -121,13 +125,17 @@ export function leaderCanActOn(weekStart: string, thisWeek: string) {
   return weekStart >= shiftReportWeek(thisWeek, -1);
 }
 
-/** What "Tamamlandı" sends; null while a task that asks for an output has neither a link nor a note. */
+/**
+ * What "Tamamlandı" sends; null while the link is not an https address, or while a task that asks for an output has
+ * neither a link nor a note.
+ */
 export function groupTaskDoneInput(
   form: IskurGroupTaskDoneForm,
   needsOutput: boolean,
 ): IskurGroupTaskDoneInput | null {
   const outputLink = form.outputLink.trim() || null;
   const outputNote = form.outputNote.trim() || null;
+  if (outputLink && !isHttpsLink(outputLink)) return null;
   if (needsOutput && !outputLink && !outputNote) return null;
   return { outputLink, outputNote };
 }
