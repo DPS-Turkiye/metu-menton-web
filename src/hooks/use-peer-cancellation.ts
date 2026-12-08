@@ -20,15 +20,21 @@ import { PEER_SESSION_SLOTS_QUERY_KEY } from "@/hooks/use-peer-session-booking";
 import { STUDENT_APPOINTMENTS_QUERY_KEY } from "@/hooks/use-student-appointments";
 import { STUDENT_HOME_QUERY_KEY } from "@/hooks/use-student-home";
 import type { Appointment } from "@/interfaces/appointment";
-import type { PeerMentoringRequest } from "@/interfaces/peer-mentoring";
+import type {
+  PeerMentoringRequest,
+  PeerSessionCancelCategory,
+} from "@/interfaces/peer-mentoring";
 import { ToastTone } from "@/interfaces/toast";
 import {
   cancelPeerMentoring,
   cancelPeerSession,
 } from "@/lib/client/peer-mentoring";
+import { isOneOf } from "@/lib/enum";
 import {
   canCancelPeerSession,
+  isLatePeerCancel,
   PEER_CANCEL_REASON_MAX,
+  PEER_SESSION_CANCEL_CATEGORIES,
 } from "@/lib/peer-mentoring";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
@@ -54,44 +60,73 @@ function invalidateAfterCancel(queryClient: QueryClient) {
   );
 }
 
-/** The confirmation behind either cancel: what it is for, an optional reason, and the outcome. */
+/** What a cancel sends: the trimmed text (null when blank) and, for a session, the category picked. */
+type CancelInput = {
+  reason: string | null;
+  category: PeerSessionCancelCategory | null;
+};
+
+/**
+ * The confirmation behind either cancel: what it is for, an optional text, a reason category when the cancel needs
+ * one, and the outcome.
+ */
 function usePeerCancelForm<T>(
   namespace: "iaIskur.cancel.mentoring" | "iaIskur.cancel.session",
-  cancel: (target: T, reason: string | null) => Promise<unknown>,
-  /** Also toast a refusal: a card whose refetch drops it takes its dialog, and the inline error, with it. */
-  toastErrors = false,
+  cancel: (target: T, input: CancelInput) => Promise<unknown>,
+  options: {
+    /** Also toast a refusal: a card whose refetch drops it takes its dialog, and the inline error, with it. */
+    toastErrors?: boolean;
+    /** A session cancel is refused without a reason category. */
+    requireCategory?: boolean;
+  } = {},
 ) {
   const t = useTranslations(namespace);
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const [target, setTarget] = useState<T | null>(null);
   const [reason, setReason] = useState("");
+  const [category, setCategory] = useState<PeerSessionCancelCategory | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
   const mutation = useMutation({
-    mutationFn: (input: { target: T; reason: string | null }) =>
-      cancel(input.target, input.reason),
+    mutationFn: (input: { target: T } & CancelInput) =>
+      cancel(input.target, input),
     // Settled, not only on success: a refused cancel (the other student ended it first, or the session started)
     // still brings every list up to date.
     onSettled: () => invalidateAfterCancel(queryClient),
   });
 
+  const reset = () => {
+    setReason("");
+    setCategory(null);
+    setError(null);
+  };
+
   const close = () => {
     setTarget(null);
-    setReason("");
-    setError(null);
+    reset();
   };
 
   const confirm = async () => {
     if (target === null || mutation.isPending) return;
+    if (options.requireCategory && category === null) {
+      setError(t("categoryRequired"));
+      return;
+    }
     setError(null);
     try {
-      await mutation.mutateAsync({ target, reason: reason.trim() || null });
+      await mutation.mutateAsync({
+        target,
+        reason: reason.trim() || null,
+        category,
+      });
       showToast({ message: t("done"), tone: ToastTone.Success });
       close();
     } catch (cancelError) {
       const message = errorMessage(cancelError, t("failed"));
       setError(message);
-      if (toastErrors) showToast({ message, tone: ToastTone.Error });
+      if (options.toastErrors) showToast({ message, tone: ToastTone.Error });
     }
   };
 
@@ -99,8 +134,7 @@ function usePeerCancelForm<T>(
     /** What the open confirmation is for; null while it is closed. */
     target,
     ask: (next: T) => {
-      setReason("");
-      setError(null);
+      reset();
       setTarget(next);
     },
     /** Escape or Vazgeç while the cancel is on its way would hide its outcome. */
@@ -110,6 +144,14 @@ function usePeerCancelForm<T>(
     reason,
     setReason,
     reasonMax: PEER_CANCEL_REASON_MAX,
+    category,
+    /** Takes the value of a category radio; anything that is not a category a student may pick is ignored. */
+    selectCategory: (value: string) => {
+      if (isOneOf(PEER_SESSION_CANCEL_CATEGORIES, value)) {
+        setCategory(value);
+        setError(null);
+      }
+    },
     confirm,
     error,
     isCancelling: mutation.isPending,
@@ -125,27 +167,40 @@ export type PeerCancelForm = Omit<
 export function usePeerMentoringEnd() {
   return usePeerCancelForm<PeerMentoringRequest>(
     "iaIskur.cancel.mentoring",
-    (request, reason) => cancelPeerMentoring(request.id, reason),
+    (request, { reason }) => cancelPeerMentoring(request.id, reason),
   );
 }
 
-/** "Randevuyu iptal et" on one booked peer session, for either student; the mentoring goes on. */
+/**
+ * "Randevuyu iptal et" on one booked peer session, for either student; the mentoring goes on. A reason category is
+ * required, the note goes only to the program's staff, and a cancel under 24 hours before the start is said to be
+ * late before it is confirmed.
+ */
 export function usePeerSessionCancel() {
   const t = useTranslations("iaIskur.cancel.session");
   const { showToast } = useToast();
   const form = usePeerCancelForm<Appointment>(
     "iaIskur.cancel.session",
-    (appointment, reason) => cancelPeerSession(appointment.id, reason),
-    true,
+    (appointment, { reason, category }) => {
+      // confirm() refuses an empty category before it gets here.
+      if (category === null) throw new Error(t("categoryRequired"));
+      return cancelPeerSession(appointment.id, { category, note: reason });
+    },
+    { toastErrors: true, requireCategory: true },
   );
+  const [late, setLate] = useState(false);
   return {
     ...form,
+    categories: PEER_SESSION_CANCEL_CATEGORIES,
+    /** Whether the cancel will be recorded as late, as of when the dialog opened; the backend decides for good. */
+    late,
     ask: (appointment: Appointment) => {
       // The card was drawn a while ago; a session that has started since is no longer the student's to call off.
       if (!canCancelPeerSession(appointment, new Date())) {
         showToast({ message: t("started"), tone: ToastTone.Error });
         return;
       }
+      setLate(isLatePeerCancel(appointment.startsAt, new Date()));
       form.ask(appointment);
     },
   };

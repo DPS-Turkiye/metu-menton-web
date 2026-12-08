@@ -749,6 +749,18 @@
   "cancel": {
     "reasonLabel": "Reason (optional)",
     "reasonPlaceholder": "A short note for the other person",
+    "noteLabel": "Note (optional)",
+    "noteHint": "Only the program's coordinators and admins read the note; the other person sees only the reason.",
+    "late": "The session starts in less than 24 hours. This cancel is recorded as a late cancel.",
+    "category": {
+      "legend": "Reason for cancelling",
+      "options": {
+        "EXAM_OR_CLASS": "Exam or class",
+        "PERSONAL": "Personal",
+        "MENTOR_UNAVAILABLE": "Mentor unavailable",
+        "OTHER": "Other"
+      }
+    },
     "keep": "Keep it",
     "mentoring": {
       "button": "End mentoring",
@@ -767,6 +779,7 @@
       "confirming": "Cancelling…",
       "done": "The session was cancelled.",
       "failed": "The session could not be cancelled. Try again.",
+      "categoryRequired": "Pick a reason for cancelling.",
       "started": "The session has started, so it can no longer be cancelled."
     }
   }

@@ -34,7 +34,9 @@ import {
   hoursByDays,
   iskurBadgePending,
   iskurHomeMode,
+  isLatePeerCancel,
   isPeerRequestAppointment,
+  isRecordedLateCancel,
   latestGateAward,
   levelsFor,
   matchesPeerSearch,
@@ -1027,5 +1029,31 @@ describe("iskurBadgePending", () => {
         isLoading: true,
       }),
     ).toBe(false);
+  });
+});
+
+describe("isLatePeerCancel", () => {
+  const now = new Date("2026-11-09T09:00:00.000Z");
+
+  it("is late under 24 hours before the start, and not from 24 hours on", () => {
+    expect(isLatePeerCancel("2026-11-10T08:59:59.000Z", now)).toBe(true);
+    expect(isLatePeerCancel("2026-11-09T09:30:00.000Z", now)).toBe(true);
+    expect(isLatePeerCancel("2026-11-10T09:00:00.000Z", now)).toBe(false);
+    expect(isLatePeerCancel("2026-11-12T09:00:00.000Z", now)).toBe(false);
+  });
+});
+
+describe("isRecordedLateCancel", () => {
+  it("counts a late flag only on a cancel that was recorded", () => {
+    expect(
+      isRecordedLateCancel({ cancelledAt: "2026-11-10T08:00:00Z", late: true }),
+    ).toBe(true);
+    expect(
+      isRecordedLateCancel({
+        cancelledAt: "2026-11-10T08:00:00Z",
+        late: false,
+      }),
+    ).toBe(false);
+    expect(isRecordedLateCancel({ cancelledAt: null, late: true })).toBe(false);
   });
 });

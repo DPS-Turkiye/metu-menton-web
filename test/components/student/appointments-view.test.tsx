@@ -8,7 +8,10 @@ import {
   AppointmentSide,
   AppointmentStatus,
 } from "@/interfaces/appointment";
-import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
+import {
+  PeerSessionCancelCategory,
+  PeerTopicCategory,
+} from "@/interfaces/peer-mentoring";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { withdrawMentorRequest } from "@/lib/client/mentor-requests";
 import { cancelPeerSession } from "@/lib/client/peer-mentoring";
@@ -477,21 +480,72 @@ describe("StudentAppointmentsView", () => {
         "Zeynep Demir ile Sal 10 Kas 14:00 görüşmen iptal edilir. Mentorluk devam eder ve yeni bir görüşme planlanabilir.",
       );
 
-      await userEvent.type(
-        within(dialog).getByRole("textbox", { name: "Sebep (isteğe bağlı)" }),
-        "  Sınavım\nçakıştı  ",
+      expect(
+        within(dialog).queryByText(
+          "Görüşmeye 24 saatten az kaldı. Bu iptal geç iptal olarak kaydedilir.",
+        ),
+      ).not.toBeInTheDocument();
+
+      await userEvent.click(
+        within(dialog).getByRole("radio", { name: "Sınav / ders" }),
       );
+      const note = within(dialog).getByRole("textbox", {
+        name: "Açıklama (isteğe bağlı)",
+      });
+      expect(note).toHaveAccessibleDescription(
+        "Açıklamayı yalnızca programın koordinatörleri ve yöneticiler görür; karşı taraf yalnızca iptal nedenini görür.",
+      );
+      await userEvent.type(note, "  Sınavım\nçakıştı  ");
       await userEvent.click(
         within(dialog).getByRole("button", { name: "Görüşmeyi iptal et" }),
       );
 
-      expect(cancelPeerSession).toHaveBeenCalledWith(
-        "meeting-1",
-        "Sınavım\nçakıştı",
-      );
+      expect(cancelPeerSession).toHaveBeenCalledWith("meeting-1", {
+        category: PeerSessionCancelCategory.ExamOrClass,
+        note: "Sınavım\nçakıştı",
+      });
       expect(await screen.findByText("Görüşme iptal edildi.")).toBeVisible();
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
       expect(getStudentAppointments).toHaveBeenCalledTimes(2);
+    });
+
+    it("needs a reason category before it cancels", async () => {
+      await userEvent.click(await cancelButton());
+      const dialog = screen.getByRole("dialog");
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Görüşmeyi iptal et" }),
+      );
+
+      expect(within(dialog).getByRole("alert")).toHaveTextContent(
+        "Bir iptal nedeni seç.",
+      );
+      expect(cancelPeerSession).not.toHaveBeenCalled();
+
+      await userEvent.click(
+        within(dialog).getByRole("radio", { name: "Kişisel" }),
+      );
+      expect(within(dialog).queryByRole("alert")).not.toBeInTheDocument();
+      expect(
+        within(dialog).queryByRole("radio", { name: /Sağlık/ }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("says before confirming that a cancel under 24 hours before the start is a late cancel", async () => {
+      // 23 hours after the clock's 9 Nov 09:00.
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        {
+          ...session,
+          startsAt: "2026-11-10T08:00:00.000Z",
+          endsAt: "2026-11-10T08:45:00.000Z",
+        },
+      ]);
+      await userEvent.click(await cancelButton());
+
+      expect(
+        within(screen.getByRole("dialog")).getByText(
+          "Görüşmeye 24 saatten az kaldı. Bu iptal geç iptal olarak kaydedilir.",
+        ),
+      ).toBeVisible();
     });
 
     it("offers it to the peer mentor too", async () => {
@@ -499,13 +553,18 @@ describe("StudentAppointmentsView", () => {
         { ...session, side: AppointmentSide.Mentor },
       ]);
       await userEvent.click(await cancelButton());
+      const dialog = screen.getByRole("dialog");
       await userEvent.click(
-        within(screen.getByRole("dialog")).getByRole("button", {
-          name: "Görüşmeyi iptal et",
-        }),
+        within(dialog).getByRole("radio", { name: "Mentör müsait değil" }),
+      );
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Görüşmeyi iptal et" }),
       );
 
-      expect(cancelPeerSession).toHaveBeenCalledWith("meeting-1", null);
+      expect(cancelPeerSession).toHaveBeenCalledWith("meeting-1", {
+        category: PeerSessionCancelCategory.MentorUnavailable,
+        note: null,
+      });
     });
 
     it("keeps the dialog open with the reason the backend gave", async () => {
@@ -514,6 +573,9 @@ describe("StudentAppointmentsView", () => {
       );
       await userEvent.click(await cancelButton());
       const dialog = screen.getByRole("dialog");
+      await userEvent.click(
+        within(dialog).getByRole("radio", { name: "Diğer" }),
+      );
       await userEvent.click(
         within(dialog).getByRole("button", { name: "Görüşmeyi iptal et" }),
       );
@@ -533,6 +595,11 @@ describe("StudentAppointmentsView", () => {
       vi.mocked(getStudentAppointments).mockResolvedValue([
         { ...session, status: AppointmentStatus.Cancelled },
       ]);
+      await userEvent.click(
+        within(screen.getByRole("dialog")).getByRole("radio", {
+          name: "Diğer",
+        }),
+      );
       await userEvent.click(
         within(screen.getByRole("dialog")).getByRole("button", {
           name: "Görüşmeyi iptal et",

@@ -749,6 +749,18 @@
   "cancel": {
     "reasonLabel": "Sebep (isteğe bağlı)",
     "reasonPlaceholder": "Karşı tarafa iletilecek kısa bir not",
+    "noteLabel": "Açıklama (isteğe bağlı)",
+    "noteHint": "Açıklamayı yalnızca programın koordinatörleri ve yöneticiler görür; karşı taraf yalnızca iptal nedenini görür.",
+    "late": "Görüşmeye 24 saatten az kaldı. Bu iptal geç iptal olarak kaydedilir.",
+    "category": {
+      "legend": "İptal nedeni",
+      "options": {
+        "EXAM_OR_CLASS": "Sınav / ders",
+        "PERSONAL": "Kişisel",
+        "MENTOR_UNAVAILABLE": "Mentör müsait değil",
+        "OTHER": "Diğer"
+      }
+    },
     "keep": "Vazgeç",
     "mentoring": {
       "button": "Mentorluğu sonlandır",
@@ -767,6 +779,7 @@
       "confirming": "İptal ediliyor…",
       "done": "Görüşme iptal edildi.",
       "failed": "Görüşme iptal edilemedi. Tekrar dene.",
+      "categoryRequired": "Bir iptal nedeni seç.",
       "started": "Görüşme başladı; artık iptal edilemez."
     }
   }

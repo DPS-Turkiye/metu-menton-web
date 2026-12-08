@@ -1,3 +1,5 @@
+import type { PeerSessionCancelCategory } from "@/interfaces/peer-mentoring";
+
 /** Mentees' post-meeting ratings for a program, as numbers only. Averages are null until someone rates. */
 export type ProgramMeetingRatings = {
   programId: string;
@@ -57,4 +59,31 @@ export type ProgramSessions = {
   to: string;
   mentors: ProgramSessionsRow[];
   students: ProgramSessionsRow[];
+};
+
+/**
+ * One meeting of the program that was called off. The cancel fields are null for a meeting cancelled before they
+ * were kept, or whose canceller's account was erased; late is then false and means nothing.
+ */
+export type ProgramCancelledSession = {
+  meetingId: string;
+  scheduledAt: string;
+  durationMinutes: number;
+  mentorName: string | null;
+  /** The student who asked for the mentoring (a team's name for a team meeting). */
+  menteeName: string | null;
+  cancelledAt: string | null;
+  cancelledByName: string | null;
+  category: PeerSessionCancelCategory | null;
+  /** The canceller's note; only the program's coordinators and admins get it. */
+  note: string | null;
+  late: boolean;
+};
+
+/** Meetings called off that were to start between two yyyy-mm-dd days, both inclusive, latest first. */
+export type ProgramCancelledSessions = {
+  programId: string;
+  from: string;
+  to: string;
+  sessions: ProgramCancelledSession[];
 };
