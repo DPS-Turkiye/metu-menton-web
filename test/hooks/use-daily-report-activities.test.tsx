@@ -1,0 +1,117 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { useDailyReport } from "@/hooks/use-daily-report";
+import { PeerActivityType } from "@/interfaces/peer-reports";
+import { ToastTone } from "@/interfaces/toast";
+import { getReceivedPeerRequests } from "@/lib/client/peer-mentoring";
+import { addPeerActivity, getPeerDailyReport } from "@/lib/client/peer-reports";
+import type { ToastInput } from "@/stores/toast-store";
+import { peerDailyReportFixture } from "@test/fixtures/peer-reports";
+import { createTestQueryClient } from "@test/test-utils";
+
+const showToast = vi.fn<(toast: ToastInput) => void>();
+
+vi.mock("@/stores/toast-store", () => ({
+  useToast: () => ({ showToast, dismiss: vi.fn() }),
+}));
+vi.mock("@/lib/client/peer-mentoring", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/client/peer-mentoring")>()),
+  getReceivedPeerRequests: vi.fn(),
+}));
+vi.mock("@/lib/client/peer-reports", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/client/peer-reports")>()),
+  getPeerDailyReport: vi.fn(),
+  addPeerActivity: vi.fn(),
+  deletePeerActivity: vi.fn(),
+}));
+
+const DAY = "2026-11-12";
+const TYPED_ACTIVITY = {
+  title: "Mülakat soruları listesi",
+  durationMinutes: "45",
+};
+
+async function renderLoaded() {
+  const queryClient = createTestQueryClient();
+  function wrapper({ children }: { children: ReactNode }) {
+    return (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+  }
+
+  const { result } = renderHook(() => useDailyReport(DAY), { wrapper });
+  await waitFor(() => expect(result.current.report).toBeDefined());
+  return result;
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.mocked(getReceivedPeerRequests).mockResolvedValue([]);
+  vi.mocked(getPeerDailyReport).mockResolvedValue(peerDailyReportFixture());
+});
+
+describe("useDailyReport activities", () => {
+  it("shows the error and keeps the form open with what was typed when adding fails", async () => {
+    vi.mocked(addPeerActivity).mockRejectedValue(
+      new Error("Sunucuya ulaşılamadı."),
+    );
+    const result = await renderLoaded();
+
+    act(() => result.current.openActivity());
+    act(() => result.current.updateActivity(TYPED_ACTIVITY));
+    act(() => result.current.submitActivity());
+
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith({
+        message: "Sunucuya ulaşılamadı.",
+        tone: ToastTone.Error,
+      }),
+    );
+    expect(addPeerActivity).toHaveBeenCalledWith({
+      activityDate: DAY,
+      type: PeerActivityType.ResourcePrep,
+      title: "Mülakat soruları listesi",
+      durationMinutes: 45,
+      menteeId: null,
+      description: null,
+    });
+    expect(result.current.activityForm).toEqual({
+      type: PeerActivityType.ResourcePrep,
+      title: "Mülakat soruları listesi",
+      activityDate: DAY,
+      durationMinutes: "45",
+      menteeId: "",
+      description: "",
+    });
+  });
+
+  it("does not send an incomplete activity, names its wrong fields and starts clean when opened again", async () => {
+    const result = await renderLoaded();
+
+    act(() => result.current.openActivity());
+    await act(async () => result.current.submitActivity());
+
+    expect(addPeerActivity).not.toHaveBeenCalled();
+    expect(result.current.activityErrors).toEqual({
+      title: true,
+      activityDate: false,
+      durationMinutes: true,
+    });
+
+    act(() => result.current.closeActivity());
+    act(() => result.current.openActivity());
+
+    expect(result.current.activityErrors).toBeNull();
+    expect(result.current.activityForm).toEqual({
+      type: PeerActivityType.ResourcePrep,
+      title: "",
+      activityDate: DAY,
+      durationMinutes: "",
+      menteeId: "",
+      description: "",
+    });
+  });
+});
