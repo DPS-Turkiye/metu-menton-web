@@ -277,6 +277,8 @@ describe("Mentorluk Al › Aldığım mentorluklar", () => {
     expect(dialog).toHaveTextContent(
       "Zeynep Demir ile mentorluğun sona erer ve planlı görüşmeleriniz iptal edilir.",
     );
+    // Ending a mentoring asks for no reason category; that is a session cancel's.
+    expect(within(dialog).queryByRole("radio")).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Vazgeç" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(cancelPeerMentoring).not.toHaveBeenCalled();

@@ -43,9 +43,12 @@ export function PeerCancelDialog({
   const titleId = `${id}-title`;
   const reasonId = `${id}-reason`;
   const noteHintId = `${id}-note-hint`;
+  const lateId = `${id}-late`;
+  const categoryErrorId = `${id}-category-error`;
   return (
     <ModalDialog
       labelledBy={titleId}
+      describedBy={session?.late ? lateId : undefined}
       onClose={form.dismiss}
       panelClassName="w-full max-w-[520px] rounded-[28px] bg-background-surface p-7 shadow-modal outline-none"
     >
@@ -64,10 +67,17 @@ export function PeerCancelDialog({
           <p className="type-body-sm text-text-secondary">{body}</p>
         </div>
         {session?.late ? (
-          <InlineAlert tone={StatusTone.Warning} title={t("late")} />
+          <div id={lateId}>
+            <InlineAlert tone={StatusTone.Warning} title={t("late")} />
+          </div>
         ) : null}
         {session ? (
-          <fieldset className="flex flex-col gap-2">
+          <fieldset
+            className="flex flex-col gap-2"
+            aria-describedby={
+              form.categoryMissing ? categoryErrorId : undefined
+            }
+          >
             <legend className="type-label text-text-primary">
               {t("category.legend")}
             </legend>
@@ -82,15 +92,22 @@ export function PeerCancelDialog({
                     name={`${id}-category`}
                     value={category}
                     checked={form.category === category}
-                    onChange={(event) =>
-                      form.selectCategory(event.target.value)
-                    }
+                    onChange={() => form.selectCategory(category)}
                     className="accent-current"
                   />
                   {t(`category.options.${category}`)}
                 </label>
               ))}
             </div>
+            {form.categoryMissing ? (
+              <p
+                id={categoryErrorId}
+                role="alert"
+                className="type-body-sm text-status-error-text"
+              >
+                {t("session.categoryRequired")}
+              </p>
+            ) : null}
           </fieldset>
         ) : null}
         <div className="flex flex-col gap-2">

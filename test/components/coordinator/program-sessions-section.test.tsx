@@ -138,6 +138,18 @@ describe("ProgramSessionsSection", () => {
             note: null,
             late: true,
           },
+          {
+            meetingId: "meeting-3",
+            scheduledAt: "2026-11-05T07:00:00Z",
+            durationMinutes: 45,
+            mentorName: "Zeynep Şahin",
+            menteeName: "Ayşe Yıldız",
+            cancelledAt: "2026-11-01T10:00:00Z",
+            cancelledByName: "Ayşe Yıldız",
+            category: PeerSessionCancelCategory.MentoringEnded,
+            note: null,
+            late: false,
+          },
         ],
       });
       renderWithQueryClient(<ProgramSessionsSection programId="program-1" />);
@@ -150,13 +162,14 @@ describe("ProgramSessionsSection", () => {
         "2026-11-01",
         "2026-11-30",
       );
-      const [, recorded, unknown] = within(table).getAllByRole("row");
+      const [, recorded, unknown, ended] = within(table).getAllByRole("row");
+      expect(ended).toHaveTextContent("Mentorluk sonlandırıldı");
       expect(recorded).toHaveTextContent("Sınav / ders");
       expect(recorded).toHaveTextContent("Vize sınavı");
       expect(recorded).toHaveTextContent("Geç iptal");
       expect(unknown).toHaveTextContent("Bilinmiyor");
       expect(unknown).not.toHaveTextContent("Geç iptal");
-      expect(screen.getByText("2 iptal, 1 geç iptal")).toBeInTheDocument();
+      expect(screen.getByText("3 iptal, 1 geç iptal")).toBeInTheDocument();
     });
 
     it("says when nothing was cancelled in the range", async () => {

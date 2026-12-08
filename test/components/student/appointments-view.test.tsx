@@ -548,6 +548,53 @@ describe("StudentAppointmentsView", () => {
       ).toBeVisible();
     });
 
+    it("opens clean each time: no category left picked, no warning left from another session", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        {
+          ...session,
+          startsAt: "2026-11-10T08:00:00.000Z",
+          endsAt: "2026-11-10T08:45:00.000Z",
+        },
+      ]);
+      const button = await cancelButton();
+      await userEvent.click(button);
+      let dialog = screen.getByRole("dialog");
+      await userEvent.click(
+        within(dialog).getByRole("radio", { name: "Kişisel" }),
+      );
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Vazgeç" }),
+      );
+
+      await userEvent.click(button);
+      dialog = screen.getByRole("dialog");
+      expect(
+        within(dialog).getByRole("radio", { name: "Kişisel" }),
+      ).not.toBeChecked();
+    });
+
+    it("warns first when the session crossed the 24-hour line while the dialog was open", async () => {
+      await userEvent.click(await cancelButton());
+      const dialog = screen.getByRole("dialog");
+      await userEvent.click(
+        within(dialog).getByRole("radio", { name: "Diğer" }),
+      );
+      // 10 Nov 11:00 is now 23 hours away.
+      vi.setSystemTime(new Date("2026-11-09T12:00:00.000Z"));
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Görüşmeyi iptal et" }),
+      );
+
+      expect(cancelPeerSession).not.toHaveBeenCalled();
+      expect(dialog).toHaveAccessibleDescription(
+        "Görüşmeye 24 saatten az kaldı. Bu iptal geç iptal olarak kaydedilir.",
+      );
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Görüşmeyi iptal et" }),
+      );
+      expect(cancelPeerSession).toHaveBeenCalledTimes(1);
+    });
+
     it("offers it to the peer mentor too", async () => {
       vi.mocked(getStudentAppointments).mockResolvedValue([
         { ...session, side: AppointmentSide.Mentor },

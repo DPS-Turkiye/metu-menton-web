@@ -29,12 +29,12 @@ import {
   cancelPeerMentoring,
   cancelPeerSession,
 } from "@/lib/client/peer-mentoring";
-import { isOneOf } from "@/lib/enum";
 import {
   canCancelPeerSession,
   isLatePeerCancel,
   PEER_CANCEL_REASON_MAX,
   PEER_SESSION_CANCEL_CATEGORIES,
+  type SelectablePeerSessionCancelCategory,
 } from "@/lib/peer-mentoring";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
@@ -88,6 +88,7 @@ function usePeerCancelForm<T>(
   const [category, setCategory] = useState<PeerSessionCancelCategory | null>(
     null,
   );
+  const [categoryMissing, setCategoryMissing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const mutation = useMutation({
     mutationFn: (input: { target: T } & CancelInput) =>
@@ -100,6 +101,7 @@ function usePeerCancelForm<T>(
   const reset = () => {
     setReason("");
     setCategory(null);
+    setCategoryMissing(false);
     setError(null);
   };
 
@@ -111,7 +113,7 @@ function usePeerCancelForm<T>(
   const confirm = async () => {
     if (target === null || mutation.isPending) return;
     if (options.requireCategory && category === null) {
-      setError(t("categoryRequired"));
+      setCategoryMissing(true);
       return;
     }
     setError(null);
@@ -145,12 +147,11 @@ function usePeerCancelForm<T>(
     setReason,
     reasonMax: PEER_CANCEL_REASON_MAX,
     category,
-    /** Takes the value of a category radio; anything that is not a category a student may pick is ignored. */
-    selectCategory: (value: string) => {
-      if (isOneOf(PEER_SESSION_CANCEL_CATEGORIES, value)) {
-        setCategory(value);
-        setError(null);
-      }
+    /** Confirm was pressed with no reason category picked. */
+    categoryMissing,
+    selectCategory: (next: SelectablePeerSessionCancelCategory) => {
+      setCategory(next);
+      setCategoryMissing(false);
     },
     confirm,
     error,
@@ -188,19 +189,41 @@ export function usePeerSessionCancel() {
     },
     { toastErrors: true, requireCategory: true },
   );
-  const [late, setLate] = useState(false);
+  // The session the late warning was shown for, so it never outlives its dialog.
+  const [lateFor, setLateFor] = useState<string | null>(null);
+  const late = form.target !== null && form.target.id === lateFor;
   return {
     ...form,
     categories: PEER_SESSION_CANCEL_CATEGORIES,
-    /** Whether the cancel will be recorded as late, as of when the dialog opened; the backend decides for good. */
+    /** Whether the cancel will be recorded as late; the backend decides for good. */
     late,
+    /**
+     * A dialog left open can cross the 24-hour line: then the warning appears first, and a second press confirms, so
+     * nobody makes a late cancel without being told.
+     */
+    confirm: async () => {
+      const target = form.target;
+      if (
+        target !== null &&
+        !late &&
+        isLatePeerCancel(target.startsAt, new Date())
+      ) {
+        setLateFor(target.id);
+        return;
+      }
+      await form.confirm();
+    },
     ask: (appointment: Appointment) => {
       // The card was drawn a while ago; a session that has started since is no longer the student's to call off.
       if (!canCancelPeerSession(appointment, new Date())) {
         showToast({ message: t("started"), tone: ToastTone.Error });
         return;
       }
-      setLate(isLatePeerCancel(appointment.startsAt, new Date()));
+      setLateFor(
+        isLatePeerCancel(appointment.startsAt, new Date())
+          ? appointment.id
+          : null,
+      );
       form.ask(appointment);
     },
   };
