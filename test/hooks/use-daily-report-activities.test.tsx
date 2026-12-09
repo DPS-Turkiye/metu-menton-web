@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useDailyReport } from "@/hooks/use-daily-report";
-import { PeerActivityType } from "@/interfaces/peer-reports";
+import { PeerActivityType, type PeerActivity } from "@/interfaces/peer-reports";
 import { ToastTone } from "@/interfaces/toast";
 import { getReceivedPeerRequests } from "@/lib/client/peer-mentoring";
 import { addPeerActivity, getPeerDailyReport } from "@/lib/client/peer-reports";
@@ -135,5 +135,21 @@ describe("useDailyReport activities", () => {
     expect(result.current.activityForm).toBeNull();
     await waitFor(() => expect(getPeerDailyReport).toHaveBeenCalledTimes(2));
     expect(getPeerDailyReport).toHaveBeenLastCalledWith(DAY);
+  });
+
+  it("ignores a second add while the first is on its way", async () => {
+    const pendingAdd = Promise.withResolvers<PeerActivity>();
+    vi.mocked(addPeerActivity).mockReturnValue(pendingAdd.promise);
+    const result = await renderLoaded();
+
+    act(() => result.current.openActivity());
+    act(() => result.current.updateActivity(TYPED_ACTIVITY));
+    act(() => result.current.submitActivity());
+    await waitFor(() => expect(result.current.activityBusy).toBe(true));
+    await act(async () => result.current.submitActivity());
+
+    expect(addPeerActivity).toHaveBeenCalledOnce();
+    act(() => pendingAdd.resolve(peerDailyReportFixture().activities[0]));
+    await waitFor(() => expect(result.current.activityBusy).toBe(false));
   });
 });
