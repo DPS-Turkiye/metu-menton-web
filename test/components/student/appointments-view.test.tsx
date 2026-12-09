@@ -493,8 +493,13 @@ describe("StudentAppointmentsView", () => {
         name: "Açıklama (isteğe bağlı)",
       });
       expect(note).toHaveAccessibleDescription(
-        "Açıklamayı yalnızca programın koordinatörleri ve yöneticiler görür; karşı taraf yalnızca iptal nedenini görür.",
+        "Açıklamayı yalnızca programın koordinatörleri ve yöneticiler görür; karşı taraf yalnızca iptal nedenini görür. Sağlıkla ilgili ayrıntı yazma.",
       );
+      expect(
+        within(dialog).getByRole("radiogroup", {
+          name: "İptal nedeni (zorunlu)",
+        }),
+      ).toBeRequired();
       await userEvent.type(note, "  Sınavım\nçakıştı  ");
       await userEvent.click(
         within(dialog).getByRole("button", { name: "Görüşmeyi iptal et" }),
@@ -593,6 +598,23 @@ describe("StudentAppointmentsView", () => {
         within(dialog).getByRole("button", { name: "Görüşmeyi iptal et" }),
       );
       expect(cancelPeerSession).toHaveBeenCalledTimes(1);
+    });
+
+    it("says both at once when the 24-hour line passed and no reason is picked", async () => {
+      await userEvent.click(await cancelButton());
+      const dialog = screen.getByRole("dialog");
+      vi.setSystemTime(new Date("2026-11-09T12:00:00.000Z"));
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Görüşmeyi iptal et" }),
+      );
+
+      expect(within(dialog).getByRole("alert")).toHaveTextContent(
+        "Bir iptal nedeni seç.",
+      );
+      expect(dialog).toHaveAccessibleDescription(
+        "Görüşmeye 24 saatten az kaldı. Bu iptal geç iptal olarak kaydedilir.",
+      );
+      expect(cancelPeerSession).not.toHaveBeenCalled();
     });
 
     it("offers it to the peer mentor too", async () => {

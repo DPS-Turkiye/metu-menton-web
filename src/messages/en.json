@@ -4691,7 +4691,7 @@
     "cancelled": {
       "title": "Cancelled sessions",
       "hint": "Sessions in this range that were called off. Only the program's coordinators and admins see the notes.",
-      "summary": "{count, plural, one {# cancelled} other {# cancelled}}, {late, plural, one {# late} other {# late}}",
+      "summary": "{count} cancelled, {late} late",
       "session": "Session",
       "mentor": "Mentor",
       "mentee": "Mentee",

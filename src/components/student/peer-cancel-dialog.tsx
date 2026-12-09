@@ -45,6 +45,7 @@ export function PeerCancelDialog({
   const noteHintId = `${id}-note-hint`;
   const lateId = `${id}-late`;
   const categoryErrorId = `${id}-category-error`;
+  const legendId = `${id}-category-legend`;
   return (
     <ModalDialog
       labelledBy={titleId}
@@ -78,10 +79,15 @@ export function PeerCancelDialog({
               form.categoryMissing ? categoryErrorId : undefined
             }
           >
-            <legend className="type-label text-text-primary">
+            <legend id={legendId} className="type-label text-text-primary">
               {t("category.legend")}
             </legend>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div
+              role="radiogroup"
+              aria-labelledby={legendId}
+              aria-required="true"
+              className="mt-2 flex flex-wrap gap-2"
+            >
               {session.categories.map((category) => (
                 <label
                   key={category}
