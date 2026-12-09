@@ -114,4 +114,26 @@ describe("useDailyReport activities", () => {
       description: "",
     });
   });
+
+  it("closes the form, says the activity was added and loads the day again after a successful add", async () => {
+    vi.mocked(addPeerActivity).mockResolvedValue(
+      peerDailyReportFixture().activities[0],
+    );
+    const result = await renderLoaded();
+    expect(getPeerDailyReport).toHaveBeenCalledOnce();
+
+    act(() => result.current.openActivity());
+    act(() => result.current.updateActivity(TYPED_ACTIVITY));
+    act(() => result.current.submitActivity());
+
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith({
+        message: "Faaliyet eklendi.",
+        tone: ToastTone.Success,
+      }),
+    );
+    expect(result.current.activityForm).toBeNull();
+    await waitFor(() => expect(getPeerDailyReport).toHaveBeenCalledTimes(2));
+    expect(getPeerDailyReport).toHaveBeenLastCalledWith(DAY);
+  });
 });
