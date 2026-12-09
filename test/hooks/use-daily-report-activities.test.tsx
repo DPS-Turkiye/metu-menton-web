@@ -7,7 +7,11 @@ import { useDailyReport } from "@/hooks/use-daily-report";
 import { PeerActivityType, type PeerActivity } from "@/interfaces/peer-reports";
 import { ToastTone } from "@/interfaces/toast";
 import { getReceivedPeerRequests } from "@/lib/client/peer-mentoring";
-import { addPeerActivity, getPeerDailyReport } from "@/lib/client/peer-reports";
+import {
+  addPeerActivity,
+  deletePeerActivity,
+  getPeerDailyReport,
+} from "@/lib/client/peer-reports";
 import type { ToastInput } from "@/stores/toast-store";
 import { peerDailyReportFixture } from "@test/fixtures/peer-reports";
 import { createTestQueryClient } from "@test/test-utils";
@@ -151,5 +155,26 @@ describe("useDailyReport activities", () => {
     expect(addPeerActivity).toHaveBeenCalledOnce();
     act(() => pendingAdd.resolve(peerDailyReportFixture().activities[0]));
     await waitFor(() => expect(result.current.activityBusy).toBe(false));
+  });
+
+  it("shows the error and keeps the activity in the list when deleting fails", async () => {
+    vi.mocked(deletePeerActivity).mockRejectedValue(
+      new Error("Faaliyet silinemedi."),
+    );
+    const result = await renderLoaded();
+
+    act(() => result.current.deleteActivity("activity-1"));
+
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith({
+        message: "Faaliyet silinemedi.",
+        tone: ToastTone.Error,
+      }),
+    );
+    expect(deletePeerActivity).toHaveBeenCalledWith("activity-1");
+    expect(result.current.activityRows.map((row) => row.id)).toEqual([
+      "activity-1",
+    ]);
+    expect(result.current.deletingActivityId).toBeNull();
   });
 });
