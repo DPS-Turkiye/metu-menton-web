@@ -33,6 +33,17 @@ vi.mock("@/lib/client/peer-reports", async (importOriginal) => ({
 }));
 
 const DAY = "2026-11-12";
+const ADDED_ACTIVITY: PeerActivity = {
+  id: "activity-2",
+  activityDate: DAY,
+  type: PeerActivityType.ResourcePrep,
+  title: "Mülakat soruları listesi",
+  durationMinutes: 45,
+  menteeId: null,
+  menteeName: null,
+  description: null,
+  createdAt: "2026-11-12T13:00:00Z",
+};
 const TYPED_ACTIVITY = {
   title: "Mülakat soruları listesi",
   durationMinutes: "45",
@@ -120,9 +131,7 @@ describe("useDailyReport activities", () => {
   });
 
   it("closes the form, says the activity was added and loads the day again after a successful add", async () => {
-    vi.mocked(addPeerActivity).mockResolvedValue(
-      peerDailyReportFixture().activities[0],
-    );
+    vi.mocked(addPeerActivity).mockResolvedValue(ADDED_ACTIVITY);
     const result = await renderLoaded();
     expect(getPeerDailyReport).toHaveBeenCalledOnce();
 
@@ -153,7 +162,7 @@ describe("useDailyReport activities", () => {
     await act(async () => result.current.submitActivity());
 
     expect(addPeerActivity).toHaveBeenCalledOnce();
-    act(() => pendingAdd.resolve(peerDailyReportFixture().activities[0]));
+    act(() => pendingAdd.resolve(ADDED_ACTIVITY));
     await waitFor(() => expect(result.current.activityBusy).toBe(false));
   });
 
