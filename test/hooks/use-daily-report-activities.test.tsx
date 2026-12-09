@@ -177,4 +177,20 @@ describe("useDailyReport activities", () => {
     ]);
     expect(result.current.deletingActivityId).toBeNull();
   });
+
+  it("ignores a second delete while the first is on its way", async () => {
+    const pendingDelete = Promise.withResolvers<void>();
+    vi.mocked(deletePeerActivity).mockReturnValue(pendingDelete.promise);
+    const result = await renderLoaded();
+
+    act(() => result.current.deleteActivity("activity-1"));
+    await waitFor(() =>
+      expect(result.current.deletingActivityId).toBe("activity-1"),
+    );
+    await act(async () => result.current.deleteActivity("activity-1"));
+
+    expect(deletePeerActivity).toHaveBeenCalledOnce();
+    act(() => pendingDelete.resolve());
+    await waitFor(() => expect(result.current.deletingActivityId).toBeNull());
+  });
 });
