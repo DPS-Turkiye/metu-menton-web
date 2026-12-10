@@ -9,6 +9,7 @@ import {
   IskurAnnouncementMail,
   IskurAnnouncementState,
   IskurTeamRole,
+  IskurWarning,
 } from "@/interfaces/iskur-workspace";
 import { createIskurGroupTask } from "@/lib/client/iskur-group-tasks";
 import { getIskurInterns } from "@/lib/client/iskur-interns";
@@ -40,7 +41,7 @@ import {
   iskurPlacement,
   iskurWorkspace,
 } from "@test/fixtures/iskur-workspace";
-import { renderWithQueryClient } from "@test/test-utils";
+import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/components/coordinator/program-detail-frame", () => ({
   ProgramDetailFrame: ({
@@ -643,7 +644,7 @@ describe("IskurWorkspaceView", () => {
     first.unmount();
 
     vi.mocked(placeIskurIntern).mockRejectedValue(
-      new Error("Bu ekibin zaten iki lideri var."),
+      new Error("Bu ekibin zaten üç lideri var."),
     );
     await renderView();
     await user.click(
@@ -653,7 +654,122 @@ describe("IskurWorkspaceView", () => {
     await user.click(within(dialog).getByLabelText("Ekip lideri"));
     await user.click(within(dialog).getByRole("button", { name: "Kaydet" }));
     expect(
-      await within(dialog).findByText("Bu ekibin zaten iki lideri var."),
+      await within(dialog).findByText("Bu ekibin zaten üç lideri var."),
+    ).toBeInTheDocument();
+  });
+
+  it("places a third leader, renders the non-blocking warning, and offers all three leaders to members", async () => {
+    const user = userEvent.setup();
+    const [unit] = workspace.units;
+    const [medya, dijital] = unit?.teams ?? [];
+    if (!unit || !medya || !dijital) throw new Error("fixture has no teams");
+    const secondLeader = iskurPlacement({
+      userId: "u-leader2",
+      fullName: "Ece Kurt",
+      role: IskurTeamRole.Leader,
+    });
+    const thirdLeader = iskurPlacement({
+      userId: "u-pool",
+      fullName: "Deniz Arslan",
+      role: IskurTeamRole.Leader,
+    });
+    const withTwoLeaders = iskurWorkspace({
+      units: [
+        {
+          ...unit,
+          teams: [
+            { ...medya, people: [...medya.people, secondLeader] },
+            dijital,
+          ],
+        },
+      ],
+    });
+    const withThreeLeaders = iskurWorkspace({
+      units: [
+        {
+          ...unit,
+          teams: [
+            {
+              ...medya,
+              people: [...medya.people, secondLeader, thirdLeader],
+              warnings: [IskurWarning.TeamSize, IskurWarning.ExtraLeader],
+            },
+            dijital,
+          ],
+        },
+      ],
+      pool: [],
+      counts: { interns: 4, placed: 4, finalized: 1, leaders: 3 },
+    });
+    vi.mocked(getIskurWorkspace).mockResolvedValue(withTwoLeaders);
+    vi.mocked(placeIskurIntern).mockResolvedValueOnce(withThreeLeaders);
+
+    await renderView();
+    await user.click(
+      screen.getByRole("button", { name: "Deniz Arslan kişisini yerleştir" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByLabelText("Ekip lideri"));
+    await user.click(within(dialog).getByRole("button", { name: "Kaydet" }));
+    expect(placeIskurIntern).toHaveBeenCalledWith("p1", "u-pool", {
+      teamId: "t1",
+      role: IskurTeamRole.Leader,
+      leaderId: null,
+      weeklyDays: null,
+      mentoringMinutes: null,
+    });
+
+    const media = await screen.findByRole("region", {
+      name: /^Medya ve Kreatif Üretim/,
+    });
+    expect(
+      within(media).getByText("Ekipte 3 lider var (planlanan 2)"),
+    ).toBeInTheDocument();
+
+    // Opening a member's placement dialog lists all three leaders.
+    await user.click(
+      screen.getByRole("button", { name: "Burak Tan yerleşimini düzenle" }),
+    );
+    const editDialog = await screen.findByRole("dialog");
+    const leaderSelect =
+      within(editDialog).getByLabelText("Bağlı olduğu lider");
+    for (const leaderName of ["Ayşe Yıldız", "Ece Kurt", "Deniz Arslan"]) {
+      expect(
+        within(leaderSelect).getByRole("option", { name: leaderName }),
+      ).toBeInTheDocument();
+    }
+  });
+
+  it("renders the third-leader warning in English", async () => {
+    const [unit] = workspace.units;
+    const [medya, dijital] = unit?.teams ?? [];
+    if (!unit || !medya || !dijital) throw new Error("fixture has no teams");
+    vi.mocked(getIskurWorkspace).mockResolvedValue(
+      iskurWorkspace({
+        units: [
+          {
+            ...unit,
+            teams: [
+              {
+                ...medya,
+                warnings: [IskurWarning.TeamSize, IskurWarning.ExtraLeader],
+              },
+              dijital,
+            ],
+          },
+        ],
+      }),
+    );
+    renderWithQueryClient(
+      <InLocale locale="en">
+        <IskurWorkspaceView programId="p1" />
+      </InLocale>,
+    );
+    const media = await screen.findByRole("region", {
+      name: /^Medya ve Kreatif Üretim/,
+    });
+    expect(
+      within(media).getByText("Team has 3 leaders (2 planned)"),
     ).toBeInTheDocument();
   });
 

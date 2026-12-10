@@ -7330,6 +7330,7 @@
       "TEAM_SIZE": "Ekip 9 kişi değil",
       "SUBGROUP_SIZE": "Bir liderin 4’ten fazla üyesi var",
       "NO_LEADER": "Ekibin lideri yok",
+      "EXTRA_LEADER": "Ekipte 3 lider var (planlanan 2)",
       "LEADER_FEW_DAYS": "Lider haftada 2 günden az çalışıyor",
       "NO_LEADER_ASSIGNED": "Lideri atanmadı",
       "DAYS_MISSING": "Görev günü yok"
