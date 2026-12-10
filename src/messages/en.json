@@ -7350,6 +7350,7 @@
       "TEAM_SIZE": "Team is not 9 people",
       "SUBGROUP_SIZE": "A leader has more than 4 members",
       "NO_LEADER": "Team has no leader",
+      "EXTRA_LEADER": "Team has 3 leaders (2 planned)",
       "LEADER_FEW_DAYS": "Leader works fewer than 2 days a week",
       "NO_LEADER_ASSIGNED": "No leader assigned",
       "DAYS_MISSING": "No work days"
