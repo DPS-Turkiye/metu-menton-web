@@ -62,7 +62,7 @@ export type ProgramSessions = {
 };
 
 /**
- * One meeting of the program that was called off. The cancel fields are null for a meeting cancelled before they
+ * One peer session of the program that was called off. The cancel fields are null for a session cancelled before they
  * were kept, or whose canceller's account was erased; late is then false and means nothing.
  */
 export type ProgramCancelledSession = {
@@ -70,7 +70,7 @@ export type ProgramCancelledSession = {
   scheduledAt: string;
   durationMinutes: number;
   mentorName: string | null;
-  /** The student who asked for the mentoring (a team's name for a team meeting). */
+  /** The student who asked for the mentoring. */
   menteeName: string | null;
   cancelledAt: string | null;
   cancelledByName: string | null;
@@ -80,7 +80,7 @@ export type ProgramCancelledSession = {
   late: boolean;
 };
 
-/** Meetings called off that were to start between two yyyy-mm-dd days, both inclusive, latest first. */
+/** Peer sessions called off that were to start between two yyyy-mm-dd days, both inclusive, latest first. */
 export type ProgramCancelledSessions = {
   programId: string;
   from: string;
