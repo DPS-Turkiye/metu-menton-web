@@ -4690,6 +4690,28 @@
       "downloadCsv": "CSV indir",
       "exportFailed": "Rapor dosyası hazırlanamadı."
     },
+    "cancelled": {
+      "title": "İptal edilen görüşmeler",
+      "hint": "Bu aralıkta yapılacakken iptal edilen görüşmeler. Açıklamaları yalnızca programın koordinatörleri ve yöneticiler görür.",
+      "summary": "{count} iptal, {late} geç iptal",
+      "session": "Görüşme",
+      "mentor": "Mentor",
+      "mentee": "Mentee",
+      "cancelledBy": "İptal eden",
+      "cancelledAt": "İptal zamanı",
+      "reason": "Neden",
+      "note": "Açıklama",
+      "late": "Geç iptal",
+      "unknown": "Bilinmiyor",
+      "empty": "Bu aralıkta iptal edilen görüşme yok.",
+      "categories": {
+        "EXAM_OR_CLASS": "Sınav / ders",
+        "PERSONAL": "Kişisel",
+        "MENTOR_UNAVAILABLE": "Mentör müsait değil",
+        "OTHER": "Diğer",
+        "MENTORING_ENDED": "Mentorluk sonlandırıldı"
+      }
+    },
     "attendance": {
       "title": "Haftalık katılım",
       "hint": "Katılımcıların Süreç'ten işaretlediği haftalar. Tarih seçmezseniz programın başından bugüne kadar.",

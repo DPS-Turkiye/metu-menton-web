@@ -1,11 +1,13 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProgramSessionsSection } from "@/components/coordinator/program-sessions-section";
+import { PeerSessionCancelCategory } from "@/interfaces/peer-mentoring";
 import { SessionsExportFormat } from "@/interfaces/program-report";
 import {
   downloadProgramSessions,
+  getProgramCancelledSessions,
   getProgramSessions,
 } from "@/lib/client/program-report";
 import { useToastStore } from "@/stores/toast-store";
@@ -14,6 +16,7 @@ import { renderWithQueryClient } from "@test/test-utils";
 vi.mock("@/lib/client/program-report", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/client/program-report")>()),
   getProgramSessions: vi.fn(),
+  getProgramCancelledSessions: vi.fn(),
   downloadProgramSessions: vi.fn(),
 }));
 
@@ -35,6 +38,12 @@ describe("ProgramSessionsSection", () => {
         },
       ],
       students: [],
+    });
+    vi.mocked(getProgramCancelledSessions).mockResolvedValue({
+      programId: "program-1",
+      from: "2026-11-01",
+      to: "2026-11-30",
+      sessions: [],
     });
   });
 
@@ -96,5 +105,79 @@ describe("ProgramSessionsSection", () => {
       ),
     );
     expect(screen.getByRole("button", { name: "CSV indir" })).toBeDisabled();
+  });
+
+  describe("cancelled sessions", () => {
+    it("lists who cancelled, when, why and whether late, with the staff note, for the same range", async () => {
+      vi.mocked(getProgramCancelledSessions).mockResolvedValue({
+        programId: "program-1",
+        from: "2026-11-01",
+        to: "2026-11-30",
+        sessions: [
+          {
+            meetingId: "meeting-1",
+            scheduledAt: "2026-11-20T07:00:00Z",
+            durationMinutes: 45,
+            mentorName: "Zeynep Şahin",
+            menteeName: "Mehmet Kaya",
+            cancelledAt: "2026-11-20T04:00:00Z",
+            cancelledByName: "Mehmet Kaya",
+            category: PeerSessionCancelCategory.ExamOrClass,
+            note: "Vize sınavı",
+            late: true,
+          },
+          {
+            meetingId: "meeting-2",
+            scheduledAt: "2026-11-12T07:00:00Z",
+            durationMinutes: 45,
+            mentorName: "Zeynep Şahin",
+            menteeName: "Ali Can",
+            cancelledAt: null,
+            cancelledByName: null,
+            category: null,
+            note: null,
+            late: true,
+          },
+          {
+            meetingId: "meeting-3",
+            scheduledAt: "2026-11-05T07:00:00Z",
+            durationMinutes: 45,
+            mentorName: "Zeynep Şahin",
+            menteeName: "Ayşe Yıldız",
+            cancelledAt: "2026-11-01T10:00:00Z",
+            cancelledByName: "Ayşe Yıldız",
+            category: PeerSessionCancelCategory.MentoringEnded,
+            note: null,
+            late: false,
+          },
+        ],
+      });
+      renderWithQueryClient(<ProgramSessionsSection programId="program-1" />);
+
+      const table = await screen.findByRole("table", {
+        name: "İptal edilen görüşmeler",
+      });
+      expect(getProgramCancelledSessions).toHaveBeenCalledWith(
+        "program-1",
+        "2026-11-01",
+        "2026-11-30",
+      );
+      const [, recorded, unknown, ended] = within(table).getAllByRole("row");
+      expect(ended).toHaveTextContent("Mentorluk sonlandırıldı");
+      expect(recorded).toHaveTextContent("Sınav / ders");
+      expect(recorded).toHaveTextContent("Vize sınavı");
+      expect(recorded).toHaveTextContent("Geç iptal");
+      expect(unknown).toHaveTextContent("Bilinmiyor");
+      expect(unknown).not.toHaveTextContent("Geç iptal");
+      expect(screen.getByText("3 iptal, 1 geç iptal")).toBeInTheDocument();
+    });
+
+    it("says when nothing was cancelled in the range", async () => {
+      renderWithQueryClient(<ProgramSessionsSection programId="program-1" />);
+
+      expect(
+        await screen.findByText("Bu aralıkta iptal edilen görüşme yok."),
+      ).toBeInTheDocument();
+    });
   });
 });

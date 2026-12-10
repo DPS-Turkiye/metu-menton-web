@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
+import {
+  PeerSessionCancelCategory,
+  PeerTopicCategory,
+} from "@/interfaces/peer-mentoring";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { UserRole } from "@/interfaces/session";
 import { backendHttp } from "@/lib/client/backend-http";
@@ -223,12 +226,17 @@ const calls: ClientCall[] = [
     ],
   },
   {
-    title: "cancelPeerSession posts the reason to the session's cancellation",
-    call: () => cancelPeerSession("meeting-1", null),
+    title:
+      "cancelPeerSession posts the reason category and the note to the session's cancellation",
+    call: () =>
+      cancelPeerSession("meeting-1", {
+        category: PeerSessionCancelCategory.ExamOrClass,
+        note: null,
+      }),
     method: "post",
     args: [
       "/api/peer-mentoring/appointments/meeting-1/cancellation",
-      { reason: null },
+      { category: PeerSessionCancelCategory.ExamOrClass, note: null },
     ],
     returnsNothing: true,
   },
