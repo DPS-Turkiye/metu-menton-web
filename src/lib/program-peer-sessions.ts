@@ -1,19 +1,9 @@
-import type { AdminProgram } from "@/interfaces/admin-overview";
-import { ProgramFeature, ProgramType } from "@/interfaces/program";
 import type {
   ProgramPeerSessionPerson,
   ProgramPeerSessionsFilter,
 } from "@/interfaces/program-report";
+import { isValidDayRange } from "@/lib/coordinator-calendar";
 import { DayRangeProblem } from "@/types/program-peer-sessions";
-
-/** Whether the program runs peer mentoring, so its report has a Görüşmeler list. */
-export function hasPeerSessions(program: AdminProgram | undefined) {
-  if (!program) return false;
-  return (
-    program.type === ProgramType.PeerMentoring ||
-    program.features.includes(ProgramFeature.PeerMentoring)
-  );
-}
 
 /** The filters as query parameters; one left empty is left out, so it matches everyone. */
 export function peerSessionsQuery(filter: ProgramPeerSessionsFilter) {
@@ -39,7 +29,7 @@ export function dayRangeProblem(filter: {
   to: string;
 }): DayRangeProblem | null {
   if (!filter.from || !filter.to) return DayRangeProblem.Missing;
-  if (filter.from > filter.to) return DayRangeProblem.EndBeforeStart;
+  if (!isValidDayRange(filter)) return DayRangeProblem.EndBeforeStart;
   if (filter.to > aYearAfter(filter.from)) return DayRangeProblem.TooLong;
   return null;
 }

@@ -107,10 +107,12 @@ describe("ProgramPeerSessionsSection", () => {
     expect(noShow).toHaveTextContent("Silinmiş hesap");
     expect(noShow).toHaveTextContent("Gelmedi");
     expect(screen.getByText("41 görüşme")).toBeInTheDocument();
-    expect(screen.getByText("Sayfa 1/3")).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Görüşme sayfaları" }),
+    ).toHaveTextContent("1 / 3");
   });
 
-  it("filters by mentee and status, back on the first page", async () => {
+  it("filters by mentor, mentee and status, back on the first page", async () => {
     const user = userEvent.setup();
     renderWithQueryClient(<ProgramPeerSessionsSection programId="program-1" />);
     await screen.findByRole("table", { name: "Görüşmeler" });
@@ -123,6 +125,7 @@ describe("ProgramPeerSessionsSection", () => {
         1,
       ),
     );
+    await user.selectOptions(screen.getByLabelText("Mentor"), "Mert Demir");
     await user.selectOptions(
       screen.getByLabelText("Mentee"),
       screen.getByRole("option", { name: "Ece Yılmaz" }),
@@ -132,16 +135,25 @@ describe("ProgramPeerSessionsSection", () => {
     await waitFor(() =>
       expect(getProgramPeerSessions).toHaveBeenLastCalledWith(
         "program-1",
-        { ...MONTH, menteeId: "mentee-2", state: PeerSessionState.NoShow },
+        {
+          ...MONTH,
+          mentorId: "mentor-1",
+          menteeId: "mentee-2",
+          state: PeerSessionState.NoShow,
+        },
         0,
       ),
     );
   });
 
-  it("downloads every matching row and shows why when the file cannot be prepared", async () => {
+  it("downloads every row the filters match and shows why when the file cannot be prepared", async () => {
     const user = userEvent.setup();
     renderWithQueryClient(<ProgramPeerSessionsSection programId="program-1" />);
     await screen.findByRole("table", { name: "Görüşmeler" });
+    await user.selectOptions(
+      screen.getByLabelText("Mentee"),
+      screen.getByRole("option", { name: "Ece Yılmaz" }),
+    );
 
     await user.click(
       screen.getByRole("button", { name: "Görüşmeleri CSV olarak indir" }),
@@ -149,7 +161,7 @@ describe("ProgramPeerSessionsSection", () => {
     await waitFor(() =>
       expect(downloadProgramPeerSessions).toHaveBeenCalledWith(
         "program-1",
-        MONTH,
+        { ...MONTH, menteeId: "mentee-2" },
         SessionsExportFormat.Csv,
       ),
     );
@@ -274,7 +286,9 @@ describe("ProgramPeerSessionsSection", () => {
     expect(
       await screen.findByText("Bu filtrelerle görüşme yok."),
     ).toBeInTheDocument();
-    expect(screen.getByText("Sayfa 1/1")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sonraki" })).toBeDisabled();
+    // One page needs no paging.
+    expect(
+      screen.queryByRole("navigation", { name: "Görüşme sayfaları" }),
+    ).not.toBeInTheDocument();
   });
 });

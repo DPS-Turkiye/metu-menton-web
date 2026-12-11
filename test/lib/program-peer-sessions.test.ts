@@ -1,40 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { ProgramFeature, ProgramType } from "@/interfaces/program";
 import { PeerSessionState } from "@/interfaces/program-report";
 import {
   dayRangeProblem,
-  hasPeerSessions,
   peerSessionsQuery,
   withoutMissingPeople,
 } from "@/lib/program-peer-sessions";
 import { DayRangeProblem } from "@/types/program-peer-sessions";
-import { reportOverview } from "@test/fixtures/program-report";
-
-function program(type: ProgramType, features: ProgramFeature[]) {
-  const [base] = reportOverview().programs;
-  return base ? { ...base, type, features } : undefined;
-}
 
 describe("program peer sessions", () => {
-  it("lists peer sessions only for a program that runs peer mentoring", () => {
-    expect(hasPeerSessions(undefined)).toBe(false);
-    expect(hasPeerSessions(program(ProgramType.StartupMentoring, []))).toBe(
-      false,
-    );
-    expect(
-      hasPeerSessions(
-        program(ProgramType.Semester, [ProgramFeature.OfficeHours]),
-      ),
-    ).toBe(false);
-    expect(
-      hasPeerSessions(
-        program(ProgramType.Semester, [ProgramFeature.PeerMentoring]),
-      ),
-    ).toBe(true);
-    expect(hasPeerSessions(program(ProgramType.PeerMentoring, []))).toBe(true);
-  });
-
   it("leaves an empty filter out of the query", () => {
     expect(
       peerSessionsQuery({

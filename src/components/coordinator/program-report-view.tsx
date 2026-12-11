@@ -12,8 +12,8 @@ import { ProgramPeerSessionsSection } from "@/components/coordinator/program-pee
 import { ProgramSessionsSection } from "@/components/coordinator/program-sessions-section";
 import { useProgramNavigation } from "@/hooks/use-program-navigation";
 import { useProgramReport } from "@/hooks/use-program-report";
-import { ProgramStatus } from "@/interfaces/program";
-import { hasPeerSessions } from "@/lib/program-peer-sessions";
+import { ProgramFeature, ProgramStatus } from "@/interfaces/program";
+import { hasFeature } from "@/lib/program-features";
 
 /** Program raporu: the admin Raporlama numbers, for this one program. */
 export function ProgramReportView({ programId }: { programId: string }) {
@@ -59,7 +59,7 @@ export function ProgramReportView({ programId }: { programId: string }) {
 
       <ProgramSessionsSection programId={programId} />
 
-      {hasPeerSessions(program) ? (
+      {program && hasFeature(program, ProgramFeature.PeerMentoring) ? (
         <ProgramPeerSessionsSection programId={programId} />
       ) : null}
 

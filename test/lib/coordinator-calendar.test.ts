@@ -6,11 +6,13 @@ import { MeetingProposalStatus } from "@/interfaces/meeting-proposal";
 import {
   CalendarView,
   conflictSummary,
+  currentMonthRange,
   emptyEventDraft,
   eventDraftError,
   eventInput,
   fullRecordingCount,
   isoDay,
+  isValidDayRange,
   itemsOnDay,
   mentorshipHref,
   placeDayItems,
@@ -276,3 +278,22 @@ describe.each(BROWSER_TIME_ZONES)(
     });
   },
 );
+
+describe("report day ranges", () => {
+  it("starts on the current month, first to last day", () => {
+    expect(currentMonthRange(new Date(2026, 1, 14))).toEqual({
+      from: "2026-02-01",
+      to: "2026-02-28",
+    });
+  });
+
+  it("takes a range only with both days, the first not after the last", () => {
+    expect(isValidDayRange({ from: "2026-12-01", to: "2026-12-01" })).toBe(
+      true,
+    );
+    expect(isValidDayRange({ from: "2026-12-02", to: "2026-12-01" })).toBe(
+      false,
+    );
+    expect(isValidDayRange({ from: "", to: "2026-12-01" })).toBe(false);
+  });
+});

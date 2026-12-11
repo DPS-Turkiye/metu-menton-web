@@ -13,7 +13,7 @@ import {
   downloadProgramPeerSessions,
   getProgramPeerSessions,
 } from "@/lib/client/program-report";
-import { isoDay } from "@/lib/coordinator-calendar";
+import { currentMonthRange } from "@/lib/coordinator-calendar";
 import {
   dayRangeProblem,
   withoutMissingPeople,
@@ -21,10 +21,9 @@ import {
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 
-function currentMonthFilter(now = new Date()): ProgramPeerSessionsFilter {
+function currentMonthFilter(): ProgramPeerSessionsFilter {
   return {
-    from: isoDay(new Date(now.getFullYear(), now.getMonth(), 1)),
-    to: isoDay(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
+    ...currentMonthRange(),
     mentorId: "",
     menteeId: "",
     state: null,
@@ -80,13 +79,11 @@ export function useProgramPeerSessions(programId: string) {
     total: query.data?.sessions.totalElements ?? 0,
     mentors: query.data?.mentors ?? [],
     mentees: query.data?.mentees ?? [],
-    page,
+    /** The page as people count it, from 1, as the shared pagination takes it. */
+    pageNumber: page + 1,
     totalPages,
-    hasPrevious: page > 0,
-    hasNext: page + 1 < totalPages,
-    previous: () => setPage((current) => Math.max(0, current - 1)),
-    next: () =>
-      setPage((current) => (current + 1 < totalPages ? current + 1 : current)),
+    goToPage: (pageNumber: number) =>
+      setPage(Math.min(Math.max(pageNumber, 1), Math.max(totalPages, 1)) - 1),
     update: (change: Partial<ProgramPeerSessionsFilter>) => {
       setFilter((current) => ({ ...current, ...change }));
       setPage(0);

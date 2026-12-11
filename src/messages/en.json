@@ -4732,9 +4732,7 @@
       "unknown": "Deleted account",
       "minutes": "{count} min",
       "total": "{count, plural, one {# session} other {# sessions}}",
-      "page": "Page {page} of {pages}",
-      "previous": "Previous",
-      "next": "Next",
+      "pages": "Session pages",
       "empty": "No sessions match these filters.",
       "rangeProblems": {
         "MISSING": "Pick a start and an end date.",

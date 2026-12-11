@@ -1,8 +1,9 @@
 import { screen } from "@testing-library/react";
 import { usePathname } from "next/navigation";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProgramReportView } from "@/components/coordinator/program-report-view";
+import { ProgramType } from "@/interfaces/program";
 import {
   meetingFeedbackState,
   programMeetingRatings,
@@ -26,9 +27,13 @@ vi.mock("@/components/coordinator/program-peer-sessions-section", () => ({
   ),
 }));
 
+const report = vi.hoisted(() => ({
+  overview: undefined as ReturnType<typeof reportOverview> | undefined,
+}));
+
 vi.mock("@/hooks/use-program-report", () => ({
   useProgramReport: () => ({
-    data: reportOverview(),
+    data: report.overview,
     isLoading: false,
     error: null,
   }),
@@ -41,6 +46,10 @@ vi.mock("@/hooks/use-program-report", () => ({
 }));
 
 describe("coordinator Program raporu", () => {
+  beforeEach(() => {
+    report.overview = reportOverview();
+  });
+
   it("shows the report for this one program only", () => {
     renderWithQueryClient(<ProgramReportView programId="program-1" />);
 
@@ -64,6 +73,20 @@ describe("coordinator Program raporu", () => {
     expect(
       screen.queryByTestId("program-peer-sessions"),
     ).not.toBeInTheDocument();
+  });
+
+  it("lists the peer sessions of a program that runs peer mentoring", () => {
+    const [startup] = reportOverview().programs;
+    report.overview = reportOverview({
+      programs: startup
+        ? [{ ...startup, type: ProgramType.PeerMentoring }]
+        : [],
+    });
+    renderWithQueryClient(<ProgramReportView programId="program-1" />);
+
+    expect(screen.getByTestId("program-peer-sessions")).toHaveTextContent(
+      "program-1",
+    );
   });
 
   it("keeps an admin's breadcrumbs in the admin workspace", () => {

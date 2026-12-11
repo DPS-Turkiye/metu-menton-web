@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { EmptyNote, Panel, QueryNotice } from "@/components/admin/admin-ui";
+import { ListPagination } from "@/components/common/list-pagination";
 import { useProgramPeerSessions } from "@/hooks/use-program-peer-sessions";
 import {
   PeerSessionState,
@@ -222,32 +223,14 @@ export function ProgramPeerSessionsSection({
               </table>
             </div>
           )}
-          <div className="flex items-center justify-between gap-3 border-t border-[#e9ecef] px-5 py-3 text-[12.5px] text-[#676e78]">
+          <div className="border-t border-[#e9ecef] px-5 py-3 text-[12.5px] text-[#676e78]">
             <span>{t("total", { count: list.total })}</span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={!list.hasPrevious}
-                onClick={list.previous}
-                className={buttonClass}
-              >
-                {t("previous")}
-              </button>
-              <span>
-                {t("page", {
-                  page: list.page + 1,
-                  pages: Math.max(list.totalPages, 1),
-                })}
-              </span>
-              <button
-                type="button"
-                disabled={!list.hasNext}
-                onClick={list.next}
-                className={buttonClass}
-              >
-                {t("next")}
-              </button>
-            </div>
+            <ListPagination
+              page={list.pageNumber}
+              totalPages={list.totalPages}
+              onPageChange={list.goToPage}
+              label={t("pages")}
+            />
           </div>
         </Panel>
       )}

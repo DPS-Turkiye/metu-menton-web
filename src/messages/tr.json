@@ -4734,9 +4734,7 @@
       "unknown": "Silinmiş hesap",
       "minutes": "{count} dk",
       "total": "{count} görüşme",
-      "page": "Sayfa {page}/{pages}",
-      "previous": "Önceki",
-      "next": "Sonraki",
+      "pages": "Görüşme sayfaları",
       "empty": "Bu filtrelerle görüşme yok.",
       "rangeProblems": {
         "MISSING": "Başlangıç ve bitiş tarihini seç.",
