@@ -136,7 +136,8 @@
       "meetingEmpty": "—",
       "total": "Akran Mentörlüğü’ne eklenecek: {hours, plural, =0 {} other {# sa }}{minutes} dk",
       "hint": "Süreler takvimden önerilir; gerçek süreyi düzeltebilirsin."
-    }
+    },
+    "outcomeLabel": "Görüşme durumu"
   },
   "skills": {
     "ACTIVE_LISTENING": "Aktif dinleme",

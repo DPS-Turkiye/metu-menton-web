@@ -8,6 +8,7 @@ import {
   PeerMeetingTopic,
   PeerReportStatus,
 } from "@/interfaces/peer-reports";
+import { setMeetingHeld } from "@/lib/client/meetings";
 import {
   getPeerMeetingReport,
   savePeerMeetingReport,
@@ -22,6 +23,11 @@ import { renderWithQueryClient } from "@test/test-utils";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("@/lib/client/meetings", () => ({
+  setMeetingHeld: vi.fn(),
+  setMeetingNoShow: vi.fn(),
+  postMeetingFeedback: vi.fn(),
+}));
 vi.mock("@/lib/client/peer-reports", () => ({
   getPeerMeetingReport: vi.fn(),
   savePeerMeetingReport: vi.fn(),
@@ -282,6 +288,9 @@ describe("MeetingReportScreen", () => {
     expect(screen.getByLabelText(/Görüşmede neler konuştunuz/)).toHaveAttribute(
       "readonly",
     );
+    expect(
+      screen.queryByRole("button", { name: "Gelmedi, Ayşe Yıldız" }),
+    ).not.toBeInTheDocument();
     await user.click(
       screen.getByRole("checkbox", {
         name: "1. adımı tamamlandı olarak işaretle",
@@ -479,6 +488,29 @@ describe("MeetingReportScreen", () => {
 
     expect(
       await screen.findByText("Bu görüşmenin raporu bulunamadı."),
+    ).toBeInTheDocument();
+  });
+
+  it("lets the mentor mark the meeting held from the report, and shows it once marked", async () => {
+    vi.mocked(getPeerMeetingReport)
+      .mockResolvedValueOnce(peerMeetingReportFixture())
+      .mockResolvedValue(
+        peerMeetingReportFixture({ heldConfirmedAt: "2026-11-12T09:00:00Z" }),
+      );
+    renderScreen();
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Görüşme yapıldı, Ayşe Yıldız",
+      }),
+    );
+
+    expect(setMeetingHeld).toHaveBeenCalledWith("meeting-1", true);
+    expect(
+      await screen.findByText("Yapıldı olarak işaretlendi"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Geri al, Ayşe Yıldız" }),
     ).toBeInTheDocument();
   });
 });

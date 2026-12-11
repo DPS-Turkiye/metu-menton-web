@@ -123,6 +123,9 @@ export type PeerMeetingReport = {
   submittedAt: string | null;
   revisionNote: string | null;
   updatedAt: string | null;
+  /** The mentor's "Görüşme yapıldı" and "Gelmedi" on the meeting; never both set. Absent from older backends. */
+  heldConfirmedAt?: string | null | undefined;
+  noShowAt?: string | null | undefined;
 };
 
 export type SavePeerReportActionInput = {

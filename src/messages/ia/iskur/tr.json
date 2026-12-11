@@ -785,5 +785,39 @@
       "categoryRequired": "Bir iptal nedeni seç.",
       "started": "Görüşme başladı; artık iptal edilemez."
     }
+  },
+  "session": {
+    "outcome": {
+      "held": "Görüşme yapıldı",
+      "noShow": "Gelmedi",
+      "markedHeld": "Yapıldı olarak işaretlendi",
+      "markedNoShow": "Gelmedi olarak işaretlendi",
+      "undo": "Geri al",
+      "changed": "Bu görüşme az önce başka bir şekilde işaretlendi. Güncel hâlini gösteriyoruz.",
+      "failed": "İşaretlenemedi. Tekrar dene.",
+      "menteeNoShow": "Mentorun bu görüşmeyi “Gelmedi” olarak işaretledi. Bir yanlışlık varsa mentorunla veya koordinatörünle iletişime geç."
+    },
+    "rating": {
+      "button": "Görüşmeyi değerlendir",
+      "rated": "Değerlendirildi",
+      "title": "Görüşmeyi değerlendir",
+      "body": "{name} ile görüşmen nasıl geçti? Değerlendirmeni yalnızca bir kez gönderebilirsin.",
+      "starsLegend": "Puanın",
+      "star": "{count, plural, one {# yıldız} other {# yıldız}}",
+      "benefitsLegend": "Sana ne kattı? (isteğe bağlı)",
+      "benefits": {
+        "clarity": "Ne yapacağım netleşti",
+        "resources": "Kaynak ya da bağlantı önerisi aldım",
+        "perspective": "Yeni bir bakış açısı kazandım",
+        "motivation": "Motivasyonum arttı"
+      },
+      "starsRequired": "Göndermeden önce 1–5 arasında bir puan seç.",
+      "cancel": "Vazgeç",
+      "send": "Gönder",
+      "sending": "Gönderiliyor…",
+      "failed": "Değerlendirme gönderilemedi. Tekrar dene.",
+      "visibility": "Puanını programın koordinatörleri adınla birlikte görür. Mentorun yalnızca tüm görüşmelerinin ortalamasını görür.",
+      "alreadyRated": "Bu görüşmeyi zaten değerlendirmişsin."
+    }
   }
 }
