@@ -4,6 +4,7 @@ import { SessionsExportFormat } from "@/interfaces/program-report";
 import {
   attendanceExportFilename,
   sessionsExportFilename,
+  statisticsExportFilename,
 } from "@/lib/report-export";
 
 describe("report file names", () => {
@@ -26,5 +27,14 @@ describe("report file names", () => {
     expect(attendanceExportFilename(null, SessionsExportFormat.Csv)).toBe(
       "katilim-tum.csv",
     );
+  });
+
+  it("names the participant statistics file after the Istanbul day and format", () => {
+    expect(
+      statisticsExportFilename("2026-12-11", SessionsExportFormat.Xlsx),
+    ).toBe("istatistikler-2026-12-11.xlsx");
+    expect(
+      statisticsExportFilename("2026-12-11", SessionsExportFormat.Csv),
+    ).toBe("istatistikler-2026-12-11.csv");
   });
 });

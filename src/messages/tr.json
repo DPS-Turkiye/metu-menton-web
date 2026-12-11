@@ -4732,6 +4732,53 @@
       "absent": "Katılmadı",
       "rate": "Haftalık katılım oranı",
       "percent": "%{rate}"
+    },
+    "statistics": {
+      "title": "Katılımcı istatistikleri",
+      "hint": "Programa kayıtlı her öğrencinin ve akran mentorunun talep, görüşme, toplam süre ve mentor yükü özeti. Süre yalnızca mentorun onayladığı görüşmelerden hesaplanır.",
+      "downloadXlsx": "Excel (.xlsx) indir",
+      "downloadCsv": "CSV indir",
+      "exportFailed": "İstatistik dosyası hazırlanamadı.",
+      "searchLabel": "Katılımcı ara",
+      "searchPlaceholder": "Ad, e-posta veya bölüm ara…",
+      "empty": "Bu programa kayıtlı katılımcı yok.",
+      "noMatches": "Arama ve filtrelere uyan katılımcı bulunamadı.",
+      "minutesValue": "{minutes} dk",
+      "hoursValue": "{hours} saat",
+      "loadWithCapacity": "{active} / {capacity} mentee",
+      "loadNoCapacity": "{active} mentee",
+      "incomingOpen": "{count} bekleyen talep",
+      "paused": "Talep kapalı",
+      "requestsBreakdown": "{accepted} kabul · {declined} red · {open} açık",
+      "sessionsHeldCount": "{held} gerçekleşti",
+      "sessionsBreakdown": "{scheduled} planlı · {cancelled} iptal",
+      "kpi": {
+        "participantsTitle": "Kayıtlı katılımcılar",
+        "participantsDetail": "{students} öğrenci · {mentors} akran mentoru",
+        "requestsTitle": "Gönderilen talepler",
+        "requestsDetail": "{accepted} kabul · {declined} red · {open} açık",
+        "sessionsTitle": "Gerçekleşen görüşmeler",
+        "sessionsDetail": "{scheduled} planlı · {cancelled} iptal",
+        "durationTitle": "Toplam görüşme süresi"
+      },
+      "filters": {
+        "ALL": "Tümü",
+        "STUDENTS": "Öğrenciler",
+        "PEER_MENTORS": "Akran Mentorları"
+      },
+      "roles": {
+        "STUDENT": "Öğrenci",
+        "PEER_MENTOR": "Akran Mentoru"
+      },
+      "columns": {
+        "participant": "Katılımcı",
+        "role": "Rol",
+        "requests": "Talepler",
+        "sessions": "Görüşmeler",
+        "minutes": "Toplam süre",
+        "lastSession": "Son görüşme",
+        "mentorLoad": "Mentor yükü"
+      }
     }
   },
   "programDetail": {

@@ -4730,6 +4730,53 @@
       "absent": "Did not attend",
       "rate": "Weekly attendance rate",
       "percent": "{rate}%"
+    },
+    "statistics": {
+      "title": "Participant statistics",
+      "hint": "Requests, sessions, total held minutes and peer-mentor load for everyone enrolled in the program. Duration counts only mentor-confirmed sessions.",
+      "downloadXlsx": "Download Excel (.xlsx)",
+      "downloadCsv": "Download CSV",
+      "exportFailed": "Could not prepare the statistics file.",
+      "searchLabel": "Search participants",
+      "searchPlaceholder": "Search by name, email or department…",
+      "empty": "No participants are enrolled in this program yet.",
+      "noMatches": "No participants match the current search and filter.",
+      "minutesValue": "{minutes} min",
+      "hoursValue": "{hours} hrs",
+      "loadWithCapacity": "{active} / {capacity} mentees",
+      "loadNoCapacity": "{active, plural, one {# mentee} other {# mentees}}",
+      "incomingOpen": "{count, plural, one {# open request} other {# open requests}}",
+      "paused": "Paused",
+      "requestsBreakdown": "{accepted} accepted · {declined} declined · {open} open",
+      "sessionsHeldCount": "{held} held",
+      "sessionsBreakdown": "{scheduled} scheduled · {cancelled} cancelled",
+      "kpi": {
+        "participantsTitle": "Enrolled participants",
+        "participantsDetail": "{students, plural, one {# student} other {# students}} · {mentors, plural, one {# peer mentor} other {# peer mentors}}",
+        "requestsTitle": "Requests sent",
+        "requestsDetail": "{accepted} accepted · {declined} declined · {open} open",
+        "sessionsTitle": "Held sessions",
+        "sessionsDetail": "{scheduled} scheduled · {cancelled} cancelled",
+        "durationTitle": "Total session duration"
+      },
+      "filters": {
+        "ALL": "All",
+        "STUDENTS": "Students",
+        "PEER_MENTORS": "Peer Mentors"
+      },
+      "roles": {
+        "STUDENT": "Student",
+        "PEER_MENTOR": "Peer Mentor"
+      },
+      "columns": {
+        "participant": "Participant",
+        "role": "Role",
+        "requests": "Requests",
+        "sessions": "Sessions",
+        "minutes": "Total duration",
+        "lastSession": "Last session",
+        "mentorLoad": "Mentor load"
+      }
     }
   },
   "programDetail": {

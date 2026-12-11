@@ -9,9 +9,11 @@ import { ProgramReporting } from "@/components/admin/reporting-view";
 import { ProgramAttendanceSection } from "@/components/coordinator/program-attendance-section";
 import { ProgramGlyph } from "@/components/coordinator/program-glyph";
 import { ProgramSessionsSection } from "@/components/coordinator/program-sessions-section";
+import { ProgramStatisticsSection } from "@/components/coordinator/program-statistics-section";
 import { useProgramNavigation } from "@/hooks/use-program-navigation";
 import { useProgramReport } from "@/hooks/use-program-report";
-import { ProgramStatus } from "@/interfaces/program";
+import { ProgramFeature, ProgramStatus } from "@/interfaces/program";
+import { hasFeature } from "@/lib/program-features";
 
 /** Program raporu: the admin Raporlama numbers, for this one program. */
 export function ProgramReportView({ programId }: { programId: string }) {
@@ -54,6 +56,11 @@ export function ProgramReportView({ programId }: { programId: string }) {
       </header>
 
       <ProgramReporting data={data} fixedProgram />
+
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {program && hasFeature(program, ProgramFeature.PeerMentoring) ? (
+        <ProgramStatisticsSection programId={programId} />
+      ) : null}
 
       <ProgramSessionsSection programId={programId} />
 
