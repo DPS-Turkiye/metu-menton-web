@@ -11,8 +11,10 @@ import {
   isRatedPeerSession,
   markablePeerSessionOutcome,
   meetingReportOutcome,
+  PEER_SESSION_BENEFIT_IDS,
   peerSessionFeedback,
 } from "@/lib/peer-session-outcome";
+import tr from "@/messages/ia/iskur/tr.json";
 import { PeerSessionOutcome } from "@/types/peer-session-outcome";
 import { peerAppointment } from "@test/fixtures/student-appointments";
 
@@ -133,5 +135,15 @@ describe("peerSessionFeedback", () => {
       ratings: [5],
       benefits: ["Ne yapacağım netleşti", "Motivasyonum arttı"],
     });
+  });
+});
+
+describe("the saved benefit texts", () => {
+  // The backend reads these exact texts as benefits (MeetingFeedbackAnswers.MENTEE_QUALITIES); any other text is a note.
+  it("are the ones the form shows in Turkish", () => {
+    const all = new Set(PEER_SESSION_BENEFIT_IDS);
+    expect(peerSessionFeedback(5, all).benefits).toEqual(
+      PEER_SESSION_BENEFIT_IDS.map((id) => tr.session.rating.benefits[id]),
+    );
   });
 });

@@ -288,6 +288,9 @@ describe("MeetingReportScreen", () => {
     expect(screen.getByLabelText(/Görüşmede neler konuştunuz/)).toHaveAttribute(
       "readonly",
     );
+    expect(
+      screen.queryByRole("button", { name: "Gelmedi, Ayşe Yıldız" }),
+    ).not.toBeInTheDocument();
     await user.click(
       screen.getByRole("checkbox", {
         name: "1. adımı tamamlandı olarak işaretle",
