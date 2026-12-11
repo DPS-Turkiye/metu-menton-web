@@ -72,6 +72,7 @@ import {
   PEER_ERASMUS_MAX,
   PEER_HELP_WITH_MAX,
   PEER_HELP_WITH_MIN,
+  PEER_MEETING_PLACE_MAX,
   PEER_MENTOR_GIVE_HREF,
   PEER_MENTOR_TRAINING_HREF,
   PEER_PROFILE_TEXT_MAX,
@@ -89,7 +90,12 @@ import {
   toggleInterestTopic,
   withVisibleSubtopics,
 } from "@/lib/student-interests";
-import { errorMessage, initials, typedUrlOrNull } from "@/lib/utils";
+import {
+  errorMessage,
+  initials,
+  isPlainText,
+  typedUrlOrNull,
+} from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 import {
   PeerCapacityNote,
@@ -365,6 +371,8 @@ type WizardDraft = {
   linkedinUrl: string;
   levels: PeerTopicLevels;
   experiences: Keyed<PeerExperienceCard>[];
+  /** Null only for a draft saved before drafts kept the place: publishing then keeps the saved place. */
+  meetingPlace: string | null;
 };
 
 const EMPTY_DRAFT: WizardDraft = {
@@ -377,6 +385,7 @@ const EMPTY_DRAFT: WizardDraft = {
   linkedinUrl: "",
   levels: {},
   experiences: [],
+  meetingPlace: "",
 };
 
 /** A new peer mentor starts with no weekly hours, three mentees and 30-minute sessions. */
@@ -406,6 +415,7 @@ function toDraft(profile: PeerMentorProfile): WizardDraft {
     linkedinUrl: profile.linkedinUrl ?? "",
     levels: profile.levels,
     experiences: withKeys(profile.experiences),
+    meetingPlace: profile.meetingPlace ?? "",
   };
 }
 
@@ -422,6 +432,7 @@ export function toPeerMentorProfileInput(
     linkedinUrl: webAddress(draft.linkedinUrl),
     levels: levelsFor(draft.levels, draft.topics),
     experiences: withoutKeys(draft.experiences),
+    meetingPlace: draft.meetingPlace?.trim() ?? null,
   };
 }
 
@@ -475,6 +486,7 @@ export function toProfileDraft(
     linkedinUrl: draft.linkedinUrl,
     levels: levelsFor(draft.levels, draft.topics),
     experiences: withoutKeys(draft.experiences),
+    meetingPlace: draft.meetingPlace,
   };
 }
 
@@ -508,6 +520,7 @@ function fromProfileDraft(saved: PeerMentorProfileDraft): WizardDraft {
           : [],
       ),
     ),
+    meetingPlace: saved.meetingPlace,
   };
 }
 
@@ -642,6 +655,13 @@ export function usePeerMentorWizard() {
     ) {
       return t("errors.link");
     }
+    if (
+      current === PeerMentorWizardStep.Availability &&
+      draft.meetingPlace &&
+      !isPlainText(draft.meetingPlace)
+    ) {
+      return t("errors.place");
+    }
     return null;
   };
 
@@ -742,6 +762,10 @@ export function usePeerMentorWizard() {
     erasmusMax: PEER_ERASMUS_MAX,
     previewHelpWith: draft.helpWith.trim(),
     previewLinkedin: webAddress(draft.linkedinUrl),
+    meetingPlace: draft.meetingPlace ?? existing?.meetingPlace ?? "",
+    meetingPlaceMax: PEER_MEETING_PLACE_MAX,
+    setMeetingPlace: (value: string) =>
+      change((current) => ({ ...current, meetingPlace: value })),
     isFirst: step === PeerMentorWizardStep.Categories,
     isLast: step === PeerMentorWizardStep.Preview,
     toggleTopic: (id: PeerTopicCategory) =>
@@ -786,12 +810,28 @@ export function usePeerMentorWizard() {
       setError(null);
       moveStep(-1);
     },
-    publish: () => publish.mutate(),
+    publish: () => {
+      // A draft can reopen past the hours step with a place that isn't plain text.
+      const problem = stepError(PeerMentorWizardStep.Availability);
+      if (problem) {
+        setError(problem);
+        setStep(PeerMentorWizardStep.Availability);
+        return;
+      }
+      publish.mutate();
+    },
     isPublishing: publish.isPending,
     saveDraft: () => {
       // The open card isn't part of the draft yet; saving now would drop it without a word.
       if (experienceCards.form !== null) {
         setError(t("errors.experienceOpen"));
+        return;
+      }
+      // The server refuses a draft whose place isn't plain text, so say why on the step that holds it.
+      const problem = stepError(PeerMentorWizardStep.Availability);
+      if (problem) {
+        setError(problem);
+        setStep(PeerMentorWizardStep.Availability);
         return;
       }
       setError(null);

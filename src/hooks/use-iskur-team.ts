@@ -10,6 +10,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useIskurReviewQueue } from "@/hooks/use-iskur-review";
+import { ISKUR_TEAM_GROUP_TASKS_KEY } from "@/hooks/use-iskur-team-group-tasks";
+import type { IskurTeamGroupTask } from "@/interfaces/iskur-group-tasks";
 import {
   IskurTaskKind,
   type IskurTask,
@@ -25,6 +27,7 @@ import {
   editIskurTask,
   getIskurTeamTasks,
 } from "@/lib/client/iskur-tasks";
+import { groupTaskAssignForm } from "@/lib/iskur-group-tasks";
 import {
   assignableMembers,
   assignInput,
@@ -140,6 +143,12 @@ export function useIskurTeam() {
         });
       }
       queryClient.setQueryData(iskurTeamTasksQueryKey(data.weekStart), data);
+      // A task made from the coordinator's adds to that task's count of person tasks.
+      if (sent.groupTaskId) {
+        void queryClient.invalidateQueries({
+          queryKey: [ISKUR_TEAM_GROUP_TASKS_KEY],
+        });
+      }
       // A task due in another week shows there, so the leader sees what they assigned.
       setWeekStart(data.weekStart);
       setShownId(sent.assigneeId);
@@ -161,6 +170,10 @@ export function useIskurTeam() {
     onSuccess: async (data: IskurTeamTasks, task) => {
       await queryClient.invalidateQueries({ queryKey: [ISKUR_TEAM_TASKS_KEY] });
       queryClient.setQueryData(iskurTeamTasksQueryKey(data.weekStart), data);
+      // It may have been made from the coordinator's task, whose count of person tasks drops.
+      void queryClient.invalidateQueries({
+        queryKey: [ISKUR_TEAM_GROUP_TASKS_KEY],
+      });
       setCancelling(null);
       if (edited?.task.id === task.id) closeForm();
       showToast({ message: t("cancelled"), tone: ToastTone.Success });
@@ -220,6 +233,13 @@ export function useIskurTeam() {
       setShownId(userId);
       setDraft({ ...emptyAssignForm(team, today), assigneeId: userId });
     },
+    /** "Göreve dönüştür" on the coordinator's task: the form filled from it, for the default person. */
+    startFromGroupTask: (task: IskurTeamGroupTask) => {
+      setEdited(null);
+      setDraft(groupTaskAssignForm(emptyAssignForm(team, today), task, today));
+    },
+    /** The task stays as written but no longer counts toward the coordinator's. */
+    unlinkGroupTask: () => update({ groupTask: null }),
     startEdit: (task: IskurTask) => startEdit(task, IskurAssignMode.Edit),
     startReassign: (task: IskurTask) =>
       startEdit(task, IskurAssignMode.Reassign),

@@ -15,7 +15,9 @@
       "labelDay": {
         "today": "Your next appointment · today",
         "tomorrow": "Your next appointment · tomorrow"
-      }
+      },
+      "length": "{minutes} min",
+      "linkComing": "The meeting link isn't in yet; a “Join the meeting” button appears here once it is."
     },
     "quick": {
       "label": "Quick actions",
@@ -93,6 +95,7 @@
       "proposed": "Proposed"
     },
     "rejectReason": "Reason: {reason}",
+    "peerRequest": "Mentoring request · first meeting suggested for {time} · {topic}",
     "counterpartMessage": "The academician's message: {message}",
     "calendar": {
       "today": "Today",
@@ -114,7 +117,12 @@
       "proposed": "Proposed: {time}",
       "asked": "You asked for: {time}",
       "notSetYet": "The appointment isn't set until you accept.",
-      "openDay": "Open the day"
+      "openDay": "Open the day",
+      "format": {
+        "online": "Online",
+        "linkSoon": "Online · the meeting link isn't in yet; a “Join the meeting” button appears once it is",
+        "inPerson": "In person · {place}"
+      }
     },
     "colors": {
       "title": "Colours",
@@ -135,7 +143,68 @@
       "awaitingYou": "Waiting for your answer",
       "awaitingThem": "Waiting for an answer"
     },
-    "statusHint": "Awaiting approval: no answer yet. Alternative time: not set until you accept. Approved: on both calendars."
+    "statusHint": "Awaiting approval: no answer yet. Alternative time: not set until you accept. Approved: on both calendars.",
+    "format": {
+      "ONLINE": "online",
+      "IN_PERSON": "in person"
+    },
+    "meetLink": {
+      "label": "Google Meet link",
+      "placeholder": "https://meet.google.com/abc-defg-hij",
+      "hint": "Create a Google Meet link for the session and paste it here; you both join from here.",
+      "save": "Save the link",
+      "invalid": "Enter a Google Meet link (meet.google.com/…).",
+      "failed": "The link couldn't be saved. Try again."
+    },
+    "recording": {
+      "title": "Session recording",
+      "consent": "If you agree, a recording bot joins this online session. What is said is written down by an outside speech-to-text service, and the transcript is sent to an outside AI service (through OpenRouter) to write a report. In this system the transcript and report are open to the two of you only, and they are deleted from here 90 days after the session. It is recorded only if you both agree; you can take your consent back until the bot joins.",
+      "toggle": "I agree to this session being recorded",
+      "theirsYes": "{name} has agreed.",
+      "theirsNo": "{name} hasn't agreed yet.",
+      "both": "You have both agreed: the recording bot joins as the session starts.",
+      "needsLink": "The recording bot can only join the session's Google Meet link; it joins once a link is added.",
+      "outsideHours": "The recording bot doesn't run at this session's time, so this session can't be recorded.",
+      "sharedRoom": "This Google Meet link is also used by another meeting close to this one. So that other meetings don't end up in the recording, this session needs a link of its own.",
+      "recorded": "This session is being recorded.",
+      "notRecorded": "This session isn't recorded.",
+      "missed": "The recording bot couldn't join this session, so it wasn't recorded.",
+      "transcriptRetrying": "The session's transcript couldn't be fetched yet; it will be tried again over the next few days.",
+      "transcriptFailed": "The session's transcript couldn't be fetched, so this session has no transcript or report.",
+      "expired": "This session's recording was deleted because its retention period (90 days) is over.",
+      "stopped": "The recording bot was stopped during the session; what it recorded until then is kept.",
+      "deleted": "This session's recording was deleted.",
+      "view": "See the transcript and report",
+      "inRoom": "The recording bot is in the session. Stop the recording or wait until the session ends to change the link or the time.",
+      "stop": "Stop recording",
+      "stopFailed": "The recording couldn't be stopped. Try again.",
+      "delete": "Delete recording",
+      "deleteConfirm": "The transcript and report will be deleted for both of you. This can't be undone.",
+      "deleteYes": "Yes, delete",
+      "deleteNo": "Cancel",
+      "deleteFailed": "The recording couldn't be deleted. Try again.",
+      "failed": "Your consent couldn't be saved. Try again.",
+      "screen": {
+        "back": "My appointments",
+        "title": "Session transcript and report",
+        "deletedAfter": "This transcript and report are open to the two of you only and are deleted from here 90 days after the session.",
+        "loading": "Loading the recording…",
+        "failed": "The recording couldn't be opened.",
+        "report": "AI report",
+        "noReport": "There is no report for this session.",
+        "transcript": "Transcript",
+        "noTranscript": "There is no transcript for this session.",
+        "topics": "Topics discussed",
+        "decisions": "Decisions",
+        "actions": "To do",
+        "nextSteps": "Next steps",
+        "risks": "Risks and blockers"
+      }
+    },
+    "join": {
+      "action": "Join the meeting",
+      "actionWith": "Join the meeting with {name}"
+    }
   },
   "officeHours": {
     "list": {

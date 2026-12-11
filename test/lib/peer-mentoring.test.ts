@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { AppointmentSide, AppointmentStatus } from "@/interfaces/appointment";
+import {
+  AppointmentKind,
+  AppointmentSide,
+  AppointmentStatus,
+} from "@/interfaces/appointment";
 import { BadgeCode, BadgeStatus } from "@/interfaces/badges";
 import { Weekday } from "@/interfaces/mentor";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
@@ -10,12 +14,16 @@ import {
   PeerTopicCategory,
   PeerTopicLevel,
 } from "@/interfaces/peer-mentoring";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import type { ProfileCompletionCategory } from "@/interfaces/student-profile-completion";
 import { TrainingState } from "@/interfaces/training";
 import { PROFILE_COMPLETION_CATEGORIES } from "@/lib/client/fixtures/student-profile-completion";
 import {
+  canCancelPeerSession,
   canWithdrawPeerRequest,
+  canWithdrawPeerRequestAppointment,
   chosenSubtopics,
+  CLOSED_PEER_REQUEST_STATUSES,
   EMPTY_EXPERIENCE_FORM,
   experienceCardProblem,
   experienceProblemField,
@@ -26,6 +34,9 @@ import {
   hoursByDays,
   iskurBadgePending,
   iskurHomeMode,
+  isLatePeerCancel,
+  isPeerRequestAppointment,
+  isRecordedLateCancel,
   latestGateAward,
   levelsFor,
   matchesPeerSearch,
@@ -40,6 +51,7 @@ import {
   peerMentoringSide,
   peerMentorProfileHref,
   peerRequestAvailability,
+  peerRequestFormats,
   peerTakeTab,
   splitPeerRequests,
   splitRecommended,
@@ -104,6 +116,21 @@ describe("heldProposedTime", () => {
         proposedStartsAt: null,
       }),
     ).toBeNull();
+  });
+});
+
+describe("peerRequestFormats", () => {
+  it("offers online always and face to face only when the mentor named a place", () => {
+    expect(peerRequestFormats({ meetingPlace: null })).toEqual([
+      PeerMeetingFormat.Online,
+    ]);
+    expect(peerRequestFormats({ meetingPlace: "  " })).toEqual([
+      PeerMeetingFormat.Online,
+    ]);
+    expect(peerRequestFormats({ meetingPlace: "Kütüphane" })).toEqual([
+      PeerMeetingFormat.Online,
+      PeerMeetingFormat.InPerson,
+    ]);
   });
 });
 
@@ -707,6 +734,125 @@ describe("experience cards", () => {
   });
 });
 
+describe("isPeerRequestAppointment", () => {
+  const sent = {
+    id: "request-1",
+    requestId: "request-1",
+    kind: AppointmentKind.PeerMentoring,
+    side: AppointmentSide.Mentee,
+    status: AppointmentStatus.Pending,
+  };
+
+  it("is a sent peer request at its held time: pending, as the mentee, under the request's own id", () => {
+    expect(isPeerRequestAppointment(sent)).toBe(true);
+  });
+
+  it("is not a meeting, a request on the mentor's side, another status or Office Hours", () => {
+    expect(isPeerRequestAppointment({ ...sent, id: "meeting-1" })).toBe(false);
+    expect(
+      isPeerRequestAppointment({ ...sent, side: AppointmentSide.Mentor }),
+    ).toBe(false);
+    expect(
+      isPeerRequestAppointment({
+        ...sent,
+        status: AppointmentStatus.Confirmed,
+      }),
+    ).toBe(false);
+    expect(
+      isPeerRequestAppointment({
+        ...sent,
+        kind: AppointmentKind.OfficeHours,
+        requestId: null,
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("canWithdrawPeerRequestAppointment", () => {
+  it("offers the withdraw only while the held time is ahead", () => {
+    const row = {
+      id: "request-1",
+      requestId: "request-1",
+      kind: AppointmentKind.PeerMentoring,
+      side: AppointmentSide.Mentee,
+      status: AppointmentStatus.Pending,
+      startsAt: "2026-11-10T09:00:00.000Z",
+      endsAt: "2026-11-10T09:30:00.000Z",
+      alternative: null,
+    };
+    expect(
+      canWithdrawPeerRequestAppointment(
+        row,
+        new Date("2026-11-09T09:00:00.000Z"),
+      ),
+    ).toBe(true);
+    expect(
+      canWithdrawPeerRequestAppointment(
+        row,
+        new Date("2026-11-11T09:00:00.000Z"),
+      ),
+    ).toBe(false);
+  });
+});
+
+describe("canCancelPeerSession", () => {
+  const now = new Date("2026-11-09T09:00:00.000Z");
+  const session = {
+    id: "meeting-1",
+    requestId: "request-1",
+    kind: AppointmentKind.PeerMentoring,
+    status: AppointmentStatus.Confirmed,
+    startsAt: "2026-11-09T09:30:00.000Z",
+  };
+
+  it("offers the cancel on a booked peer session until it starts", () => {
+    expect(canCancelPeerSession(session, now)).toBe(true);
+    expect(
+      canCancelPeerSession(session, new Date("2026-11-09T09:30:00.000Z")),
+    ).toBe(false);
+  });
+
+  it("offers it on nothing but a booked peer session", () => {
+    expect(
+      canCancelPeerSession(
+        { ...session, status: AppointmentStatus.Cancelled },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      canCancelPeerSession(
+        { ...session, kind: AppointmentKind.OfficeHours, requestId: null },
+        now,
+      ),
+    ).toBe(false);
+    // A sent request is listed under its own id; it is withdrawn, not cancelled.
+    expect(
+      canCancelPeerSession(
+        {
+          ...session,
+          id: "request-1",
+          status: AppointmentStatus.Pending,
+        },
+        now,
+      ),
+    ).toBe(false);
+    expect(canCancelPeerSession({ ...session, id: "request-1" }, now)).toBe(
+      false,
+    );
+  });
+});
+
+describe("CLOSED_PEER_REQUEST_STATUSES", () => {
+  it("counts an ended mentorship as closed, so another mentor is offered", () => {
+    expect(CLOSED_PEER_REQUEST_STATUSES).toContain(
+      MentorshipRequestStatus.Cancelled,
+    );
+    expect(CLOSED_PEER_REQUEST_STATUSES).not.toContain(
+      MentorshipRequestStatus.Accepted,
+    );
+  });
+});
+
 describe("nextSessionsByRequest", () => {
   const now = new Date("2026-11-09T09:00:00.000Z");
   const session = (
@@ -714,6 +860,9 @@ describe("nextSessionsByRequest", () => {
     startsAt: string,
     status = AppointmentStatus.Confirmed,
   ) => ({
+    id: `meeting-${requestId ?? "none"}`,
+    kind: AppointmentKind.PeerMentoring,
+    side: AppointmentSide.Mentee,
     requestId,
     status,
     startsAt,
@@ -739,6 +888,14 @@ describe("nextSessionsByRequest", () => {
       now,
     );
     expect(next.size).toBe(0);
+  });
+
+  it("skips a sent request's held time: it is not a meeting yet", () => {
+    const held = {
+      ...session("r6", "2026-11-10T09:00:00.000Z", AppointmentStatus.Pending),
+      id: "r6",
+    };
+    expect(nextSessionsByRequest([held], now).size).toBe(0);
   });
 
   it("keeps a request whose asked-for time passed while the proposed time is still ahead", () => {
@@ -872,5 +1029,31 @@ describe("iskurBadgePending", () => {
         isLoading: true,
       }),
     ).toBe(false);
+  });
+});
+
+describe("isLatePeerCancel", () => {
+  const now = new Date("2026-11-09T09:00:00.000Z");
+
+  it("is late under 24 hours before the start, and not from 24 hours on", () => {
+    expect(isLatePeerCancel("2026-11-10T08:59:59.000Z", now)).toBe(true);
+    expect(isLatePeerCancel("2026-11-09T09:30:00.000Z", now)).toBe(true);
+    expect(isLatePeerCancel("2026-11-10T09:00:00.000Z", now)).toBe(false);
+    expect(isLatePeerCancel("2026-11-12T09:00:00.000Z", now)).toBe(false);
+  });
+});
+
+describe("isRecordedLateCancel", () => {
+  it("counts a late flag only on a cancel that was recorded", () => {
+    expect(
+      isRecordedLateCancel({ cancelledAt: "2026-11-10T08:00:00Z", late: true }),
+    ).toBe(true);
+    expect(
+      isRecordedLateCancel({
+        cancelledAt: "2026-11-10T08:00:00Z",
+        late: false,
+      }),
+    ).toBe(false);
+    expect(isRecordedLateCancel({ cancelledAt: null, late: true })).toBe(false);
   });
 });

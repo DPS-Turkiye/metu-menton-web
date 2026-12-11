@@ -5,7 +5,8 @@
     "COUNTER_PROPOSED": "New proposal",
     "ACCEPTED": "Accepted",
     "DECLINED": "Declined",
-    "WITHDRAWN": "Withdrawn"
+    "WITHDRAWN": "Withdrawn",
+    "CANCELLED": "Ended"
   },
   "give": {
     "loading": "Loading…",
@@ -120,7 +121,11 @@
         "cancel": "Cancel",
         "confirm": "Decline and tell them"
       },
-      "proposed": "Proposed first meeting: {time} (from your free times)"
+      "proposed": "Proposed first meeting: {time} (from your free times)",
+      "format": {
+        "ONLINE": "Meeting format: Online",
+        "IN_PERSON": "Meeting format: In person"
+      }
     },
     "mentees": {
       "empty": "You haven't accepted a request yet.",
@@ -418,13 +423,20 @@
       "helpWith": "This text must be at least {min} characters.",
       "link": "Enter a valid link (e.g. linkedin.com/in/yourname).",
       "experienceOpen": "Save or cancel the open experience first.",
-      "experienceStart": "Edit the experiences that have no start month."
+      "experienceStart": "Edit the experiences that have no start month.",
+      "place": "Write the place as plain text, without HTML."
     },
     "draftSaved": "Draft saved.",
     "draftSaveFailed": "The draft couldn't be saved.",
     "draftSavedAt": "Draft saved · {time}",
     "savingDraft": "Saving…",
-    "discardDraft": "Delete draft"
+    "discardDraft": "Delete draft",
+    "place": {
+      "title": "Meeting in person",
+      "label": "Where you meet in person (optional)",
+      "placeholder": "e.g. Library, 2nd floor study area",
+      "hint": "If you name a place, students can also pick an in-person meeting when they send a request. Left empty, only online meetings can be picked."
+    }
   },
   "take": {
     "title": "Peer mentoring",
@@ -516,6 +528,14 @@
         "loadError": "The free times couldn't be loaded. Try again in a moment.",
         "none": "{name} has no free time open right now. You can send a request once they open some, or look at another mentor.",
         "required": "Pick a meeting time."
+      },
+      "format": {
+        "label": "Meeting format",
+        "ONLINE": "Online",
+        "IN_PERSON": "In person · {place}",
+        "onlineHint": "If you pick online, the link shows in My appointments once the mentor accepts.",
+        "inPersonHint": "You meet in person at {place}.",
+        "onlineOnly": "{name} meets online only."
       }
     },
     "sent": {
@@ -724,6 +744,43 @@
     "suggested": {
       "title": "Suggested from your work hours",
       "body": "The recommended {target} of weekly mentoring is spread over your work days. Save it as it is, or change the hours."
+    }
+  },
+  "cancel": {
+    "reasonLabel": "Reason (optional)",
+    "reasonPlaceholder": "A short note for the other person",
+    "noteLabel": "Note (optional)",
+    "noteHint": "Only the program's coordinators and admins read the note; the other person sees only the reason. Don't write health details.",
+    "late": "The session starts in less than 24 hours. This cancel is recorded as a late cancel.",
+    "category": {
+      "legend": "Reason for cancelling (required)",
+      "options": {
+        "EXAM_OR_CLASS": "Exam or class",
+        "PERSONAL": "Personal",
+        "MENTOR_UNAVAILABLE": "Mentor unavailable",
+        "OTHER": "Other"
+      }
+    },
+    "keep": "Keep it",
+    "mentoring": {
+      "button": "End mentoring",
+      "title": "End this mentoring?",
+      "body": "Your mentoring with {name} ends and your planned sessions are cancelled. Past sessions and their reports stay. {name} is told in the app and by e-mail.",
+      "confirm": "End mentoring",
+      "confirming": "Ending…",
+      "done": "The mentoring has ended.",
+      "failed": "The mentoring could not be ended. Try again."
+    },
+    "session": {
+      "button": "Cancel appointment",
+      "title": "Cancel this session?",
+      "body": "Your session with {name} on {time} is cancelled. The mentoring goes on, and a new session can be planned. {name} is told in the app and by e-mail.",
+      "confirm": "Cancel session",
+      "confirming": "Cancelling…",
+      "done": "The session was cancelled.",
+      "failed": "The session could not be cancelled. Try again.",
+      "categoryRequired": "Pick a reason for cancelling.",
+      "started": "The session has started, so it can no longer be cancelled."
     }
   }
 }

@@ -10,6 +10,10 @@ import {
 } from "@/components/student/ia/ui";
 import { AppointmentStatus, type Appointment } from "@/interfaces/appointment";
 import { currentTime } from "@/lib/appointments";
+import {
+  formatProposedTime,
+  isPeerRequestAppointment,
+} from "@/lib/peer-mentoring";
 import { appointmentProfileHref } from "@/lib/peer-profile-links";
 import { titledName } from "@/lib/profile-completion";
 import { appointmentPersonId } from "@/lib/student-appointments";
@@ -80,7 +84,10 @@ function Notes({ appointment }: { appointment: Appointment }) {
   );
 }
 
-/** One line of Randevularım's lists (Figma 3.6): who, which kind, when and about what, with its status. */
+/**
+ * One line of Randevularım's lists (Figma 3.6): who, which kind, when and about what, with its status. A sent peer
+ * request reads "Mentorluk talebi · ilk görüşme önerisi …" with its topic only, as the frame shows it.
+ */
 export function AppointmentRow({
   appointment,
   actions,
@@ -93,7 +100,9 @@ export function AppointmentRow({
   outcome?: boolean;
   tourAnchor?: string | undefined;
 }) {
+  const t = useTranslations("iaStudent.appointments");
   const tKind = useTranslations("iaStudent.common.kind");
+  const tTopic = useTranslations("peerTopics");
   const locale = useLocale();
   const time = currentTime(appointment);
   const subject = useSubject(appointment);
@@ -104,10 +113,21 @@ export function AppointmentRow({
     >
       <Person appointment={appointment}>
         {[
-          tKind(appointment.kind),
-          formatWeekdayDayMonth(time.startsAt, locale),
-          `${formatTurkishTime(time.startsAt, locale)} – ${formatTurkishTime(time.endsAt, locale)}`,
-          subject,
+          isPeerRequestAppointment(appointment)
+            ? t("peerRequest", {
+                time: formatProposedTime(time.startsAt, locale),
+                topic: appointment.category
+                  ? tTopic(appointment.category)
+                  : appointment.topic,
+              })
+            : [
+                tKind(appointment.kind),
+                formatWeekdayDayMonth(time.startsAt, locale),
+                `${formatTurkishTime(time.startsAt, locale)} – ${formatTurkishTime(time.endsAt, locale)}`,
+                subject,
+              ].join(" · "),
+          // "… · çevrim içi" / "… · yüz yüze", as Figma 7.2 lists them.
+          ...(appointment.format ? [t(`format.${appointment.format}`)] : []),
         ].join(" · ")}
       </Person>
       {outcome ? (

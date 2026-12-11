@@ -78,10 +78,7 @@
     "help": "Cannot sign in? Get help",
     "odtuIntro": "If you are a METU student or academic, sign in with your METU account. No separate sign-up is needed.",
     "staffQuestion": "Do you have a coordinator, admin or startup program account?",
-    "emailLogin": "Sign in with e-mail",
-    "afterTitle": "After you sign in",
-    "afterIskur": "The İŞKUR role is assigned by the program coordinators; you do not pick it here.",
-    "afterBoth": "With one account you can be both a mentee and a peer mentor."
+    "emailLogin": "Sign in with e-mail"
   },
   "otgLogin": {
     "signingIn": "Signing you in with your ODTÜ TEKNOKENT Girişimcilik account…",
@@ -1439,7 +1436,8 @@
       "DECLINED": "Not available",
       "MORE_INFO_REQUESTED": "More info requested",
       "PENDING": "Awaiting reply",
-      "WITHDRAWN": "Withdrawn"
+      "WITHDRAWN": "Withdrawn",
+      "CANCELLED": "Ended"
     },
     "short": {
       "ACCEPTED": "Accepted",
@@ -1447,7 +1445,8 @@
       "DECLINED": "Not available",
       "MORE_INFO_REQUESTED": "More info requested",
       "PENDING": "Awaiting reply",
-      "WITHDRAWN": "Withdrawn"
+      "WITHDRAWN": "Withdrawn",
+      "CANCELLED": "Ended"
     },
     "long": {
       "ACCEPTED": "Accepted",
@@ -1455,7 +1454,8 @@
       "DECLINED": "The mentor isn't available",
       "MORE_INFO_REQUESTED": "The mentor asked for more info",
       "PENDING": "Waiting for the mentor's reply",
-      "WITHDRAWN": "Withdrawn"
+      "WITHDRAWN": "Withdrawn",
+      "CANCELLED": "Ended"
     }
   },
   "requestSent": {
@@ -3145,7 +3145,8 @@
         "ACCEPTED": "Accepted",
         "DECLINED": "Declined",
         "MORE_INFO_REQUESTED": "More info requested",
-        "WITHDRAWN": "Withdrawn"
+        "WITHDRAWN": "Withdrawn",
+        "CANCELLED": "Ended"
       }
     }
   },
@@ -4686,6 +4687,28 @@
       "downloadXlsx": "Download Excel (.xlsx)",
       "downloadCsv": "Download CSV",
       "exportFailed": "Could not prepare the report file."
+    },
+    "cancelled": {
+      "title": "Cancelled sessions",
+      "hint": "Sessions in this range that were called off. Only the program's coordinators and admins see the notes.",
+      "summary": "{count} cancelled, {late} late",
+      "session": "Session",
+      "mentor": "Mentor",
+      "mentee": "Mentee",
+      "cancelledBy": "Cancelled by",
+      "cancelledAt": "Cancelled at",
+      "reason": "Reason",
+      "note": "Note",
+      "late": "Late cancel",
+      "unknown": "Unknown",
+      "empty": "No sessions were cancelled in this range.",
+      "categories": {
+        "EXAM_OR_CLASS": "Exam or class",
+        "PERSONAL": "Personal",
+        "MENTOR_UNAVAILABLE": "Mentor unavailable",
+        "OTHER": "Other",
+        "MENTORING_ENDED": "Mentoring ended"
+      }
     },
     "attendance": {
       "title": "Weekly attendance",
@@ -7327,6 +7350,7 @@
       "TEAM_SIZE": "Team is not 9 people",
       "SUBGROUP_SIZE": "A leader has more than 4 members",
       "NO_LEADER": "Team has no leader",
+      "EXTRA_LEADER": "Team has 3 leaders (2 planned)",
       "LEADER_FEW_DAYS": "Leader works fewer than 2 days a week",
       "NO_LEADER_ASSIGNED": "No leader assigned",
       "DAYS_MISSING": "No work days"
@@ -7392,7 +7416,63 @@
     "confirmDelete": "Delete",
     "supportPool": "Support activity pool",
     "badgePending": "Badge pending",
-    "badgePendingHint": "Hasn't finished the peer mentor training yet. They can be placed and work in their team; once the badge comes they can mentor too."
+    "badgePendingHint": "Hasn't finished the peer mentor training yet. They can be placed and work in their team; once the badge comes they can mentor too.",
+    "giveUnitTask": "Give weekly task",
+    "giveTeamTask": "Give weekly task",
+    "groupTasks": {
+      "title": "Weekly tasks",
+      "hint": "Give units and teams their tasks for this week. A task goes to the team leaders, who split it among their members in My team and mark it done for their team. Only the person tasks leaders assign count toward team time.",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "copyPreviousWeek": "Copy last week's tasks",
+      "copied": "{count, plural, one {# task copied.} other {# tasks copied.}}",
+      "copiedNone": "No new tasks to copy.",
+      "copyFailed": "The tasks could not be copied.",
+      "loading": "Loading weekly tasks…",
+      "loadFailed": "The weekly tasks could not be loaded.",
+      "empty": "No tasks for this week. Add one with \"Give weekly task\" on a unit or a team.",
+      "emptyPast": "No tasks were given for this week.",
+      "forUnit": "Unit: {unit}",
+      "forTeam": "Team: {team} · {unit}",
+      "estimateGuide": "~{duration} per person",
+      "due": "due {day}",
+      "needsOutput": "output expected",
+      "edit": "Edit",
+      "delete": "Delete",
+      "progress": "{done}/{total} teams done",
+      "noTeams": "This unit has no teams yet.",
+      "teamDone": "{team}: done · {count} person tasks",
+      "teamOpen": "{team}: open · {count} person tasks",
+      "output": "Output",
+      "dialogTitle": "Weekly task for {name}",
+      "editTitle": "Edit task · {name}",
+      "dialogUnitHint": "{week}. The task goes to the leaders of every team in the unit.",
+      "dialogTeamHint": "{week}. The task goes to the team's leaders.",
+      "task": "Task",
+      "taskPlaceholder": "E.g. poster ideas for the Science Talks",
+      "kind": "Kind",
+      "estimate": "Estimated time (per person)",
+      "estimateHint": "A guide for the leaders; it does not count as anyone's time.",
+      "noEstimate": "None",
+      "clearEstimate": "Remove",
+      "less": "Less time",
+      "more": "More time",
+      "dueDate": "Due date (optional)",
+      "needsOutputField": "An output is to be handed in",
+      "description": "Description",
+      "cancel": "Cancel",
+      "submit": "Give task",
+      "save": "Save",
+      "footnote": "The leaders are notified. The unit or team and the week cannot change later.",
+      "created": "Task given; the leaders were notified.",
+      "edited": "Task updated.",
+      "saveFailed": "The task could not be saved.",
+      "deleteTitle": "Delete \"{title}\"?",
+      "deleteBody": "The leaders are notified. Person tasks the leaders assigned from it stay with the members.",
+      "confirmDelete": "Delete",
+      "deleted": "Task deleted.",
+      "deleteFailed": "The task could not be deleted."
+    }
   },
   "iskurTeam": {
     "loading": "Loading your team…",
@@ -7457,7 +7537,9 @@
       "save": "Save",
       "otherProject": "{name} already has a contribution project ({title}); a second one cannot be opened.",
       "changed": "{name} is told when you save.",
-      "reassignNote": "The task starts afresh for the new member; the time the previous one logged is kept."
+      "reassignNote": "The task starts afresh for the new member; the time the previous one logged is kept.",
+      "fromGroupTask": "From the coordinator's task: {title}",
+      "unlinkGroupTask": "Unlink"
     },
     "roster": {
       "title": "People in the team",
@@ -7504,7 +7586,40 @@
     "edited": "Task updated.",
     "cancelled": "Task cancelled.",
     "cancelFailed": "The task could not be cancelled.",
-    "assignToName": "{action} · {name}"
+    "assignToName": "{action} · {name}",
+    "groupTasks": {
+      "title": "The coordinator's tasks this week",
+      "hintLeader": "Tasks the coordinator gave your team or unit. Split them among your members with \"Turn into a task\", and mark them done for your team when the work is finished. Only the person tasks you assign count toward team time.",
+      "hintMember": "Tasks the coordinator gave your team or unit. Your leaders turn them into person tasks.",
+      "loadFailed": "The coordinator's tasks could not be loaded.",
+      "forUnit": "Unit task",
+      "forTeam": "Team task",
+      "from": "From: {name}",
+      "estimateGuide": "~{duration} per person",
+      "due": "due {day}",
+      "needsOutput": "output expected",
+      "personTasks": "{count, plural, =0 {No person tasks yet} one {# person task} other {# person tasks}}",
+      "open": "Open",
+      "done": "Done",
+      "doneBy": "Marked done by {name}",
+      "output": "Output",
+      "convert": "Turn into a task",
+      "markDone": "Done",
+      "reopen": "Undo",
+      "doneTitle": "\"{title}\" is done",
+      "doneHint": "Add an output link or a note if you like; the coordinator sees it.",
+      "doneHintRequired": "This task expects an output: add a link or a note.",
+      "outputLink": "Output link",
+      "outputLinkPlaceholder": "https://…",
+      "linkInvalid": "The link must start with https://.",
+      "outputNote": "Note",
+      "cancel": "Cancel",
+      "confirmDone": "Mark as done",
+      "markedDone": "The task is marked done for your team.",
+      "doneFailed": "The task could not be marked done.",
+      "reopened": "The task is open again.",
+      "reopenFailed": "The task could not be reopened."
+    }
   },
   "iskurTask": {
     "loading": "Loading the task…",
@@ -7715,16 +7830,13 @@
     "days": {
       "title": "How many days a week can you come?",
       "intro": "In İŞKUR you choose days, not hours. Pick 1, 2 or 3 days a week around your timetable.",
-      "countTitle": "Days per week",
+      "countTitle": "1 · Weekly duty time",
       "option": "{days}-day equivalent",
       "optionHours": "{hours} hours / week",
       "leaderHint": "To be a team leader you need at least 2 days; leaders run the weekly review and team meeting.",
-      "hoursTitle": "Which days, which hours?",
-      "tally": "{done} / {target} h",
-      "tallyOk": "{done} / {target} h ✓",
+      "hoursTitle": "2 · Spread your hours over calendar days",
       "hoursIntro": "Write your own hours. You can spread one day over several days (e.g. Mon 10:00–14:00 + Tue 10:00–13:30 = 1 full day). The total must equal the days you chose.",
-      "entryTitle": "Write the hours you will work",
-      "noDays": "First pick the days you will work above.",
+      "noDays": "No days added yet. Start with “Add day” below.",
       "short": {
         "MONDAY": "Mon",
         "TUESDAY": "Tue",
@@ -7744,15 +7856,16 @@
         "SUNDAY": "Sunday"
       },
       "dayHours": "{hours} h",
-      "dayEmpty": "—",
-      "start": "{day} start time",
-      "end": "{day} end time",
-      "removeRange": "Remove the {day} range",
-      "addRange": "+ Add a range",
-      "totalOk": "Total {hours} h = {days} full days ✓",
-      "totalOff": "Total {hours} h",
-      "target": "Target: {days} days · {hours} h",
-      "totalHint": "If the total does not match, the missing or extra time shows here and “Continue” stays off. Lunch and breaks do not count.",
+      "timePlaceholder": "hh:mm",
+      "addDayPick": "Day to add",
+      "addDay": "Add day ({days})",
+      "removeDay": "Remove {day}",
+      "calendarDays": "{count, plural, one {# calendar day} other {# calendar days}}",
+      "start": "{range, plural, =1 {{day} start time} other {{day} range # start time}}",
+      "end": "{range, plural, =1 {{day} end time} other {{day} range # end time}}",
+      "removeRange": "Remove {day} range {range}",
+      "addRange": "Add range",
+      "totalHint": "If the total does not add up, “Continue” stays off; the Weekly summary shows the total. Lunch and breaks do not count.",
       "overlap": "Time ranges on the same day overlap.",
       "alertTitle": "Your hours are confirmed by the authorised unit",
       "alertBody": "Make sure they match the work schedule you filled in before.",
@@ -7837,8 +7950,7 @@
           "projects": "Project planning and tracking"
         }
       },
-      "showExamples": "See example work",
-      "hideExamples": "Hide example work"
+      "examplesFor": "{unit}: example work"
     },
     "documents": {
       "title": "Your documents",
@@ -8024,9 +8136,16 @@
     },
     "changesSent": "Your changes are sent.",
     "profileCard": {
-      "title": "My İŞKUR form",
-      "body": "You can edit your form until your coordinator places you in a team.",
-      "action": "View my form"
+      "form": {
+        "title": "My İŞKUR form",
+        "body": "You can edit your form until your coordinator places you in a team.",
+        "action": "View my form"
+      },
+      "hours": {
+        "title": "My work hours",
+        "body": "If your İŞKUR hours change, update your work hours here; the weekly total stays the same.",
+        "action": "Change my hours"
+      }
     },
     "badgeCard": {
       "status": "Badge pending",
@@ -8329,7 +8448,15 @@
     "profileTitle": "Finish signing up",
     "profileIntro": "A few details are left for {email}.",
     "department": "Department",
-    "departmentPlaceholder": "e.g. Computer Engineering",
+    "departmentPlaceholder": "Choose your department",
+    "departmentGroups": {
+      "ARCHITECTURE": "Faculty of Architecture",
+      "ARTS_AND_SCIENCES": "Faculty of Arts and Sciences",
+      "ECONOMIC_AND_ADMINISTRATIVE": "Faculty of Economic and Administrative Sciences",
+      "EDUCATION": "Faculty of Education",
+      "ENGINEERING": "Faculty of Engineering",
+      "GRADUATE_SCHOOLS": "Graduate schools"
+    },
     "year": "Year",
     "yearPlaceholder": "Choose",
     "years": {
@@ -8596,5 +8723,35 @@
     "title": "This mentor's profile isn't open to you",
     "body": "This mentor isn't in any of your programs, or their profile isn't published yet.",
     "back": "Back to the Mentor Pool"
+  },
+  "iskurHours": {
+    "title": "My work hours",
+    "intro": "When your İŞKUR working hours change, update your Hocam hours here too.",
+    "loading": "Loading your hours…",
+    "loadFailed": "Your hours could not be loaded.",
+    "retry": "Try again",
+    "notPlaced": "You are not placed in a team yet; you can change your hours in your placement form.",
+    "formFirst": "Send your placement form first; your hours come from it, and you can change them here afterwards.",
+    "openForm": "Open my form",
+    "scheduleTitle": "Spread your hours over calendar days",
+    "scheduleIntro": "Your weekly duty time is {days, plural, one {# day equivalent} other {# day equivalents}} ({hours} h). You can change the days and times; the total must stay the same.",
+    "totalOk": "Total {done} / {target} h ✓",
+    "totalOff": "Total {done} / {target} h: you can save once the total matches.",
+    "notice": "When you save, your coordinator is told your previous and new hours.",
+    "save": "Save my hours",
+    "saving": "Saving…",
+    "reset": "Cancel",
+    "saved": "Your hours are updated; your coordinator has been told.",
+    "saveFailed": "Your hours could not be saved.",
+    "dayCount": {
+      "title": "Days a week",
+      "current": "You work {days, plural, one {# day equivalent} other {# day equivalents}} a week now.",
+      "intro": "The number of days changes your mentoring time and your İŞKUR terms, so your coordinator decides. Pick the number you want and we pass it on.",
+      "pick": "Days you want",
+      "send": "Send to my coordinator",
+      "sending": "Sending…",
+      "sent": "Your request was sent to your coordinator.",
+      "failed": "Your request could not be sent."
+    }
   }
 }

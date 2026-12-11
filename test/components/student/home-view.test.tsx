@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { StudentHomeView } from "@/components/student/home-view";
 import { useStudentHome } from "@/hooks/use-student-home";
-import { AppointmentKind, AppointmentStatus } from "@/interfaces/appointment";
+import {
+  AppointmentKind,
+  AppointmentSide,
+  AppointmentStatus,
+} from "@/interfaces/appointment";
 import { ProgramFeature } from "@/interfaces/program";
 import { getMyProgramFeatures } from "@/lib/client/program-features";
 import { itemAt } from "@test/fixtures/list-assertions";
@@ -30,6 +34,9 @@ const officeHours = peerAppointment({
   requestId: null,
   kind: AppointmentKind.OfficeHours,
   category: null,
+  // Office Hours slots name no format; a room is their place.
+  format: null,
+  onlineUrl: null,
   topic: "Ders seçimi ve staj planı",
   counterpart: {
     userId: "academician-1",
@@ -102,6 +109,105 @@ describe("StudentHomeView", () => {
     expect(
       within(card).getByRole("link", { name: "Görüşmeyi Gör" }),
     ).toHaveAttribute("href", "/student/appointments");
+  });
+
+  it("gives an online peer session its length, format and the join button, highlighted near the start", () => {
+    const session = peerAppointment();
+    homeReturns({
+      next: session,
+      nextDay: "today",
+      nextMinutes: 45,
+      nextJoin: { href: "https://meet.google.com/abc-defg-hij", live: false },
+    });
+    const { unmount } = renderWithQueryClient(<StudentHomeView />);
+
+    const card = screen.getByRole("region", {
+      name: "Sıradaki randevun · bugün",
+    });
+    expect(
+      within(card).getByText("Akran Mentörlüğü · 45 dk · çevrim içi"),
+    ).toBeVisible();
+    const join = within(card).getByRole("link", {
+      name: "Zeynep Demir ile görüşmeye katıl",
+    });
+    expect(join).toHaveAttribute(
+      "href",
+      "https://meet.google.com/abc-defg-hij",
+    );
+    expect(join.className).not.toContain("bg-action-primary-bg");
+    unmount();
+
+    homeReturns({
+      next: session,
+      nextDay: "today",
+      nextJoin: { href: "https://meet.google.com/abc-defg-hij", live: true },
+    });
+    renderWithQueryClient(<StudentHomeView />);
+    expect(screen.getByRole("link", { name: "Görüşmeyi Gör" })).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: /görüşmeye katıl/i }).className,
+    ).toContain("bg-action-primary-bg");
+  });
+
+  it("tells the mentee the join button follows while the session's link is still to come", () => {
+    homeReturns({
+      next: peerAppointment({ onlineUrl: null }),
+      nextAwaitsLink: true,
+    });
+    renderWithQueryClient(<StudentHomeView />);
+
+    const card = screen.getByRole("region", { name: "Sıradaki randevun" });
+    expect(
+      within(card).getByText(
+        "Görüşme bağlantısı henüz eklenmedi; eklenince “Görüşmeye katıl” düğmesi burada çıkar.",
+      ),
+    ).toBeVisible();
+    expect(
+      within(card).queryByRole("link", { name: /görüşmeye katıl/i }),
+    ).toBeNull();
+  });
+
+  it("lets the peer mentor set the Meet link and either side give recording consent on the card", () => {
+    homeReturns({
+      next: peerAppointment({
+        side: AppointmentSide.Mentor,
+        onlineUrl: null,
+        recording: {
+          changeable: true,
+          withinHours: true,
+          sharedRoom: false,
+          mine: false,
+          theirs: false,
+          transcriptReady: false,
+          reportReady: false,
+          missed: false,
+          expired: false,
+          stoppable: false,
+          stopped: false,
+          deletable: false,
+          deleted: false,
+          transcriptRetrying: false,
+          transcriptFailed: false,
+        },
+      }),
+      nextCanSetLink: true,
+    });
+    renderWithQueryClient(<StudentHomeView />);
+
+    const card = screen.getByRole("region", { name: "Sıradaki randevun" });
+    expect(
+      within(card).getByRole("textbox", { name: "Google Meet bağlantısı" }),
+    ).toBeVisible();
+    expect(within(card).queryByText(/henüz eklenmedi/)).toBeNull();
+    expect(within(card).getByText("Görüşme kaydı")).toBeVisible();
+    expect(
+      within(card).getByRole("switch", {
+        name: "Bu görüşmenin kaydedilmesine onay veriyorum",
+      }),
+    ).toBeVisible();
+    expect(
+      within(card).queryByRole("link", { name: /görüşmeye katıl/i }),
+    ).toBeNull();
   });
 
   it("asks for an answer to another offered time, old and new side by side", () => {

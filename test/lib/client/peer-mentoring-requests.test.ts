@@ -1,9 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
+import {
+  PeerSessionCancelCategory,
+  PeerTopicCategory,
+} from "@/interfaces/peer-mentoring";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { UserRole } from "@/interfaces/session";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
+  cancelPeerMentoring,
+  cancelPeerSession,
   createPeerMentoringRequest,
   deletePeerMentorDraft,
   getPeerCategories,
@@ -36,6 +42,7 @@ const request = {
   category: PeerTopicCategory.CareerInternship,
   message: "Staj başvurusu için yardım",
   slotId: "slot-1",
+  format: PeerMeetingFormat.InPerson,
 };
 const profile = {
   categories: [PeerTopicCategory.TechnicalDigital],
@@ -47,6 +54,7 @@ const profile = {
   linkedinUrl: "",
   levels: {},
   experiences: [],
+  meetingPlace: "Kütüphane, 2. kat",
 };
 
 const draftBody = {
@@ -60,6 +68,7 @@ const draftBody = {
   linkedinUrl: null,
   levels: null,
   experiences: null,
+  meetingPlace: null,
 };
 
 const calls: ClientCall[] = [
@@ -206,6 +215,30 @@ const calls: ClientCall[] = [
     call: () => createPeerMentoringRequest(request),
     method: "post",
     args: ["/api/peer-mentoring/requests", request],
+  },
+  {
+    title: "cancelPeerMentoring posts the reason to the request's cancellation",
+    call: () => cancelPeerMentoring("request 1", "Dönem bitti"),
+    method: "post",
+    args: [
+      "/api/peer-mentoring/requests/request%201/cancellation",
+      { reason: "Dönem bitti" },
+    ],
+  },
+  {
+    title:
+      "cancelPeerSession posts the reason category and the note to the session's cancellation",
+    call: () =>
+      cancelPeerSession("meeting-1", {
+        category: PeerSessionCancelCategory.ExamOrClass,
+        note: null,
+      }),
+    method: "post",
+    args: [
+      "/api/peer-mentoring/appointments/meeting-1/cancellation",
+      { category: PeerSessionCancelCategory.ExamOrClass, note: null },
+    ],
+    returnsNothing: true,
   },
   {
     title: "getReceivedPeerRequests lists requests sent to the peer mentor",

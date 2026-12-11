@@ -108,6 +108,7 @@ const PROFILE: PeerMentorProfile = {
   acceptingRequests: true,
   levels: {},
   experiences: [],
+  meetingPlace: null,
 };
 
 function received(
@@ -125,6 +126,8 @@ function received(
     createdAt: "2026-11-08T17:52:00Z",
     acceptedAt: null,
     proposedStartsAt: null,
+    format: null,
+    cancellation: null,
   };
 }
 

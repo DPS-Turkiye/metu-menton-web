@@ -23,6 +23,7 @@ import type {
   PeerMentorCard,
   PeerMentoringRequest,
 } from "@/interfaces/peer-mentoring";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import {
   formatProposedTime,
   PEER_MENTORSHIPS_HREF,
@@ -156,6 +157,7 @@ export function PeerMentorRequestDialog({
           })}
         </p>
         <SlotStep form={form} mentorName={mentor.fullName} />
+        <FormatStep form={form} mentorName={mentor.fullName} />
         {form.error ? (
           <InlineAlert tone={StatusTone.Error} title={form.error} />
         ) : null}
@@ -176,6 +178,60 @@ export function PeerMentorRequestDialog({
 }
 
 type RequestForm = ReturnType<typeof usePeerMentorRequestForm>;
+
+/** Online, or face to face at the mentor's place when they name one (the Office Hours "Görüşme biçimi", Figma 3.5). */
+function FormatStep({
+  form,
+  mentorName,
+}: {
+  form: RequestForm;
+  mentorName: string;
+}) {
+  const t = useTranslations("iaIskur.take.dialog.format");
+  const { format } = form;
+  const place = format.place ?? "";
+  const hint =
+    format.options.length === 1
+      ? t("onlineOnly", { name: mentorName })
+      : format.selected === PeerMeetingFormat.InPerson
+        ? t("inPersonHint", { place })
+        : t("onlineHint");
+  return (
+    // TEST UI: placeholder until the design team's screen; replace when it arrives.
+    <div
+      role="group"
+      aria-labelledby="peer-request-format"
+      aria-describedby="peer-request-format-hint"
+      className="flex flex-col gap-2"
+    >
+      <p id="peer-request-format" className="type-label text-text-primary">
+        {t("label")}{" "}
+        <span aria-hidden className="text-text-accent">
+          *
+        </span>
+      </p>
+      {format.options.length > 1 ? (
+        <div className="flex flex-wrap gap-2">
+          {format.options.map((option) => (
+            <ToggleChip
+              key={option}
+              label={t(option, { place })}
+              pressed={format.selected === option}
+              onToggle={() => format.pick(option)}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="type-body-sm text-text-primary">
+          {t(PeerMeetingFormat.Online)}
+        </p>
+      )}
+      <p id="peer-request-format-hint" className="type-caption text-text-muted">
+        {hint}
+      </p>
+    </div>
+  );
+}
 
 /** The third step: a day, then one of that day's free times (Figma 4.3 "İlk görüşme için saat öner"). */
 function SlotStep({
@@ -248,6 +304,7 @@ function RequestSent({
   onClose: () => void;
 }) {
   const t = useTranslations("iaIskur.take.sent");
+  const tFormat = useTranslations("iaIskur.take.dialog.format");
   const tTopic = useTranslations("peerTopics");
   const locale = useLocale();
   const next = [
@@ -280,6 +337,16 @@ function RequestSent({
             </dt>
             <dd className="type-body-sm text-text-primary">
               {formatProposedTime(request.proposedStartsAt, locale)}
+            </dd>
+          </div>
+        ) : null}
+        {request.format ? (
+          <div className="flex items-center justify-between gap-4">
+            <dt className="type-body-sm text-text-secondary">
+              {tFormat("label")}
+            </dt>
+            <dd className="type-body-sm break-words text-text-primary">
+              {tFormat(request.format, { place: mentor.meetingPlace ?? "" })}
             </dd>
           </div>
         ) : null}

@@ -6,30 +6,34 @@ import Image from "next/image";
 import type { IskurFormStep } from "@/lib/iskur-onboarding";
 import { IskurStepState } from "@/types/iskur-onboarding";
 
-/** "Adımlar" (Figma 02–04): the form's five steps beside it; an answered step can be opened again. */
+/**
+ * "Adımlar" (Figma 02–04): the form's five steps beside it, in place while the step scrolls. Steps go in order: one
+ * that cannot be opened yet is disabled.
+ */
 export function OnboardingStepper({
   steps,
   onSelect,
 }: {
-  steps: { step: IskurFormStep; state: IskurStepState }[];
+  steps: { step: IskurFormStep; state: IskurStepState; selectable: boolean }[];
   onSelect: (step: IskurFormStep) => void;
 }) {
   const t = useTranslations("iskurOnboarding.steps");
   return (
     <aside
       aria-label={t("label")}
-      className="flex w-full flex-col gap-1 rounded-card border border-border-subtle bg-background-surface p-4 lg:w-[300px] lg:shrink-0"
+      className="flex w-full flex-col gap-1 rounded-card border border-border-subtle bg-background-surface p-4 lg:sticky lg:top-6 lg:w-[300px] lg:shrink-0"
     >
       <ol className="flex flex-col gap-1">
-        {steps.map(({ step, state }, index) => (
+        {steps.map(({ step, state, selectable }, index) => (
           <li key={step}>
             <button
               type="button"
+              disabled={!selectable}
               onClick={() => onSelect(step)}
               aria-current={
                 state === IskurStepState.Current ? "step" : undefined
               }
-              className={`flex w-full items-center gap-3 rounded-[8px] px-2 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-border-selected ${
+              className={`flex w-full items-center gap-3 rounded-[8px] px-2 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-border-selected disabled:cursor-not-allowed disabled:opacity-50 ${
                 state === IskurStepState.Current
                   ? "border-r-4 border-border-selected"
                   : ""

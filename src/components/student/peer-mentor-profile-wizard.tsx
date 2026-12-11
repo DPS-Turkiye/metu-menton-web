@@ -149,6 +149,10 @@ export function PeerMentorProfileWizard() {
                 />
               </Card>
             ) : null}
+            {step === PeerMentorWizardStep.Availability &&
+            !wizard.dutyHours.isLoading ? (
+              <MeetingPlaceCard wizard={wizard} />
+            ) : null}
             {step === PeerMentorWizardStep.Preview ? (
               <PreviewStep wizard={wizard} />
             ) : null}
@@ -683,6 +687,36 @@ function HelpWithStep({ wizard }: { wizard: Wizard }) {
         })}
       </p>
     </div>
+  );
+}
+
+/** Where the mentor meets face to face; with none, students can pick online only. */
+function MeetingPlaceCard({ wizard }: { wizard: Wizard }) {
+  const t = useTranslations("iaIskur.wizard.place");
+  return (
+    // TEST UI: placeholder until the design team's screen; replace when it arrives.
+    <Card>
+      <h2 className="mb-4 type-title-card text-text-primary">{t("title")}</h2>
+      <label className="block space-y-2">
+        <span className="type-label text-text-primary">{t("label")}</span>
+        <input
+          type="text"
+          className={ISKUR_FIELD_CLASS}
+          value={wizard.meetingPlace}
+          maxLength={wizard.meetingPlaceMax}
+          placeholder={t("placeholder")}
+          aria-describedby="meeting-place-hint"
+          onChange={(event) => wizard.setMeetingPlace(event.target.value)}
+        />
+      </label>
+      <p
+        id="meeting-place-hint"
+        className="mt-2 flex items-start gap-1.5 type-caption text-text-muted"
+      >
+        <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+        {t("hint")}
+      </p>
+    </Card>
   );
 }
 

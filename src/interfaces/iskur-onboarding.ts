@@ -98,6 +98,8 @@ export interface IskurOnboardingContext {
   answerMaxLength: number;
   /** False once a sent form's intern is placed. */
   editable: boolean;
+  /** Once placed: the work days a week the intern's hours must add up to, as the coordinators set them; else null. */
+  placedWeeklyDays: number | null;
 }
 
 export interface IskurOnboarding {

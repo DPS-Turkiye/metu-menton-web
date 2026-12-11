@@ -72,6 +72,12 @@ export function PeerRequestCard({
           {t("proposed", { time: formatProposedTime(proposed, locale) })}
         </p>
       ) : null}
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {request.format ? (
+        <p className="type-body-sm text-text-secondary">
+          {t(`format.${request.format}`)}
+        </p>
+      ) : null}
       {children}
     </article>
   );

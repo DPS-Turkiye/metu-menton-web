@@ -1,7 +1,12 @@
 import type { ComponentProps } from "react";
 
 import type { StatusChip } from "@/components/admin/admin-ui";
-import { AppointmentSide, type Appointment } from "@/interfaces/appointment";
+import {
+  AppointmentKind,
+  AppointmentSide,
+  AppointmentStatus,
+  type Appointment,
+} from "@/interfaces/appointment";
 import {
   BadgeCode,
   BadgeStatus,
@@ -17,6 +22,7 @@ import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import {
   PeerExperienceKind,
   PeerMentorGateState,
+  PeerSessionCancelCategory,
   PeerTopicLevel,
   type PeerExperienceCard,
   type PeerMentorCard,
@@ -24,7 +30,10 @@ import {
   type PeerMentoringRequest,
   type PeerTopicCategory,
   type PeerTopicLevels,
+  type WithdrawablePeerRequest,
 } from "@/interfaces/peer-mentoring";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
+import type { ProgramCancelledSession } from "@/interfaces/program-report";
 import type { ProfileCompletionCategory } from "@/interfaces/student-profile-completion";
 import { TrainingState } from "@/interfaces/training";
 import { currentTime, isUpcoming } from "@/lib/appointments";
@@ -52,6 +61,7 @@ export const PEER_REQUEST_STATUS_TONE: Record<MentorshipRequestStatus, Tone> = {
   [MentorshipRequestStatus.Accepted]: "green",
   [MentorshipRequestStatus.Declined]: "red",
   [MentorshipRequestStatus.Withdrawn]: "neutral",
+  [MentorshipRequestStatus.Cancelled]: "neutral",
 };
 
 /** A mentee may not send a second request to a mentor while one is still open. */
@@ -101,6 +111,15 @@ export function heldProposedTime(
   return OPEN_PEER_REQUEST_STATUSES.includes(request.status)
     ? request.proposedStartsAt
     : null;
+}
+
+/** The formats a student may pick for a peer request: online always, face to face only where the mentor names a place. */
+export function peerRequestFormats(
+  mentor: Pick<PeerMentorCard, "meetingPlace">,
+): PeerMeetingFormat[] {
+  return mentor.meetingPlace?.trim()
+    ? [PeerMeetingFormat.Online, PeerMeetingFormat.InPerson]
+    : [PeerMeetingFormat.Online];
 }
 
 /** "Çar 18 Kas · 17:00": a picked first-meeting time in Turkey time (Figma 4.3b, 4.4, 7.1). */
@@ -236,6 +255,8 @@ export const PEER_HELP_WITH_MIN = 20;
 export const PEER_HELP_WITH_MAX = 2000;
 export const PEER_PROFILE_TEXT_MAX = 2000;
 export const PEER_ERASMUS_MAX = 500;
+/** The backend keeps a face-to-face place of up to 200 characters. */
+export const PEER_MEETING_PLACE_MAX = 200;
 
 /** The backend's limit on how many sub-topics a peer mentor offers (the catalogue has more). */
 export const PEER_SUBTOPICS_MAX = 20;
@@ -378,9 +399,13 @@ export function hasPeerMentorBadge(badges: readonly PublicBadge[]) {
   return badges.some((badge) => badge.code === BadgeCode.PeerMentor);
 }
 
-/** A request that ended without a mentorship; Mentorluklarım offers "Başka Mentor Bul" on it. */
+/** A request that ended without a mentorship, or a mentorship that was ended; Mentorluklarım offers "Başka Mentor Bul" on it. */
 export const CLOSED_PEER_REQUEST_STATUSES: readonly MentorshipRequestStatus[] =
-  [MentorshipRequestStatus.Declined, MentorshipRequestStatus.Withdrawn];
+  [
+    MentorshipRequestStatus.Declined,
+    MentorshipRequestStatus.Withdrawn,
+    MentorshipRequestStatus.Cancelled,
+  ];
 
 /** Mentorluklarım: accepted requests are the active mentorships; the rest are "Taleplerim". */
 export function splitPeerRequests<
@@ -602,19 +627,129 @@ export function experienceProblemField(
 }
 
 /**
+ * A peer request the student sent that still holds its picked time: Randevularım lists it at that time until the
+ * mentor answers, the student withdraws it, or the hold runs out (Figma 3.6). It is a request, not a meeting.
+ */
+export function isPeerRequestAppointment(
+  appointment: Pick<
+    Appointment,
+    "id" | "requestId" | "kind" | "side" | "status"
+  >,
+) {
+  return (
+    appointment.kind === AppointmentKind.PeerMentoring &&
+    appointment.status === AppointmentStatus.Pending &&
+    appointment.side === AppointmentSide.Mentee &&
+    // The backend lists it under the request's own id; a meeting has its own.
+    appointment.id === appointment.requestId
+  );
+}
+
+/** The backend keeps up to this many characters of the reason given for ending a mentoring or cancelling a session. */
+export const PEER_CANCEL_REASON_MAX = 500;
+
+/** The reasons a student picks from when cancelling one session, in the order the dialog lists them. */
+export const PEER_SESSION_CANCEL_CATEGORIES = [
+  PeerSessionCancelCategory.ExamOrClass,
+  PeerSessionCancelCategory.Personal,
+  PeerSessionCancelCategory.MentorUnavailable,
+  PeerSessionCancelCategory.Other,
+] as const;
+
+export type SelectablePeerSessionCancelCategory =
+  (typeof PEER_SESSION_CANCEL_CATEGORIES)[number];
+
+/** A cancel closer to the start than this is recorded as a late cancel; the backend decides for good. */
+const LATE_CANCEL_MS = 24 * 60 * 60 * 1000;
+
+/** Whether a cancelled session in the staff report counts as late: only one whose cancel was recorded. */
+export function isRecordedLateCancel(
+  session: Pick<ProgramCancelledSession, "cancelledAt" | "late">,
+) {
+  return session.cancelledAt !== null && session.late;
+}
+
+/** Whether cancelling now, a session starting at {@link startsAt}, would be a late cancel. */
+export function isLatePeerCancel(startsAt: string, now: Date) {
+  return Date.parse(startsAt) - now.getTime() < LATE_CANCEL_MS;
+}
+
+/**
+ * "Randevuyu iptal et" on a booked peer session that has not started; either student may. The backend checks again,
+ * so a session that started in the meantime is refused there.
+ */
+export function canCancelPeerSession(
+  appointment: Pick<
+    Appointment,
+    "id" | "requestId" | "kind" | "status" | "startsAt"
+  >,
+  now: Date,
+) {
+  return (
+    appointment.kind === AppointmentKind.PeerMentoring &&
+    appointment.status === AppointmentStatus.Confirmed &&
+    appointment.requestId !== null &&
+    // A request row carries the request's own id (see isPeerRequestAppointment); a session has its own.
+    appointment.id !== appointment.requestId &&
+    Date.parse(appointment.startsAt) > now.getTime()
+  );
+}
+
+/** "Talebi geri çek" on a Randevularım request row, while its time is still ahead (a passed one is in Geçmiş). */
+export function canWithdrawPeerRequestAppointment(
+  appointment: Pick<
+    Appointment,
+    | "id"
+    | "requestId"
+    | "kind"
+    | "side"
+    | "status"
+    | "startsAt"
+    | "endsAt"
+    | "alternative"
+  >,
+  now: Date,
+) {
+  return isPeerRequestAppointment(appointment) && isUpcoming(appointment, now);
+}
+
+/** The request behind a Randevularım row, as withdrawing it needs it. */
+export function withdrawablePeerRequest(
+  appointment: Pick<Appointment, "id" | "counterpart">,
+): WithdrawablePeerRequest {
+  return {
+    // A request row's id is the request's (see isPeerRequestAppointment).
+    id: appointment.id,
+    mentor: { fullName: appointment.counterpart.fullName },
+  };
+}
+
+/**
  * Each peer request's next meeting: the earliest one still to come (not refused, called off or over). A cancelled or
- * past meeting is never "Sıradaki görüşme". A meeting with another time proposed counts at that time, as Randevularım
- * sorts it.
+ * past meeting is never "Sıradaki görüşme", and a request's held time is not a meeting yet. A meeting with another
+ * time proposed counts at that time, as Randevularım sorts it.
  */
 export function nextSessionsByRequest<
   T extends Pick<
     Appointment,
-    "requestId" | "status" | "startsAt" | "endsAt" | "alternative"
+    | "id"
+    | "kind"
+    | "side"
+    | "requestId"
+    | "status"
+    | "startsAt"
+    | "endsAt"
+    | "alternative"
   >,
 >(appointments: readonly T[], now: Date): Map<string, T> {
   const next = new Map<string, T>();
   for (const item of appointments) {
-    if (!item.requestId || !isUpcoming(item, now)) continue;
+    if (
+      !item.requestId ||
+      isPeerRequestAppointment(item) ||
+      !isUpcoming(item, now)
+    )
+      continue;
     const current = next.get(item.requestId);
     if (
       !current ||

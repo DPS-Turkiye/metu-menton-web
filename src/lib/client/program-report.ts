@@ -1,6 +1,7 @@
 import type { AdminOverview } from "@/interfaces/admin-overview";
 import type { PageResponse } from "@/interfaces/page-response";
 import type {
+  ProgramCancelledSessions,
   ProgramMeetingFeedback,
   ProgramMeetingRatings,
   ProgramSessions,
@@ -67,6 +68,20 @@ export async function getProgramSessions(
       {
         params: { from, to },
       },
+    ),
+  );
+}
+
+/** The program's meetings called off in the range, with who, when, why and the staff-only note. */
+export async function getProgramCancelledSessions(
+  programId: string,
+  from: string,
+  to: string,
+) {
+  return requireSuccess(
+    await backendHttp.get<ProgramCancelledSessions>(
+      `${programUrl(programId)}/cancelled-sessions`,
+      { params: { from, to } },
     ),
   );
 }

@@ -5,9 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { QueryNotice } from "@/components/admin/admin-ui";
-import { ModalDialog } from "@/components/common/modal-dialog";
 import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
-import { InlineAlert } from "@/components/ia/inline-alert";
 import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
 import { ProfilePictureLink } from "@/components/people/profile-picture-link";
 import {
@@ -18,12 +16,12 @@ import {
   InitialsAvatar,
   RequestStatusBadge,
 } from "@/components/student/iskur-ui";
+import { PeerCancelDialog } from "@/components/student/peer-cancel-dialog";
 import { NameSuffix } from "@/components/student/peer-mentor-directory";
+import { PeerRequestWithdrawDialog } from "@/components/student/peer-request-withdraw-dialog";
 import { PeerSessionBookingDialog } from "@/components/student/peer-session-booking-dialog";
-import {
-  useMyPeerMentorships,
-  type usePeerRequestWithdrawal,
-} from "@/hooks/use-peer-mentoring";
+import { usePeerMentoringEnd } from "@/hooks/use-peer-cancellation";
+import { useMyPeerMentorships } from "@/hooks/use-peer-mentoring";
 import type { Appointment } from "@/interfaces/appointment";
 import type { PeerMentoringRequest } from "@/interfaces/peer-mentoring";
 import { currentTime } from "@/lib/appointments";
@@ -50,7 +48,10 @@ export function PeerMentoringRequests({
   onFindAnother: () => void;
 }) {
   const t = useTranslations("iaIskur.take.mine");
+  const tEnd = useTranslations("iaIskur.cancel.mentoring");
   const mine = useMyPeerMentorships();
+  const end = usePeerMentoringEnd();
+  const ending = end.target;
 
   return (
     <div className="space-y-8">
@@ -84,6 +85,7 @@ export function PeerMentoringRequests({
                       session={mine.sessionOf(request.id)}
                       sessionsLoading={mine.sessionsLoading}
                       onBook={() => mine.openBooking(request)}
+                      onEnd={() => end.ask(request)}
                     />
                   </li>
                 ))}
@@ -136,59 +138,22 @@ export function PeerMentoringRequests({
         />
       ) : null}
       {mine.withdrawal.pending ? (
-        <WithdrawDialog
+        <PeerRequestWithdrawDialog
           request={mine.withdrawal.pending}
           withdrawal={mine.withdrawal}
         />
       ) : null}
+      {ending ? (
+        <PeerCancelDialog
+          id="peer-end-mentoring"
+          title={tEnd("title")}
+          body={tEnd("body", { name: ending.mentor.fullName })}
+          confirmLabel={tEnd("confirm")}
+          confirmingLabel={tEnd("confirming")}
+          form={end}
+        />
+      ) : null}
     </div>
-  );
-}
-
-// TEST UI: placeholder until the design team's screen; replace when it arrives.
-function WithdrawDialog({
-  request,
-  withdrawal,
-}: {
-  request: PeerMentoringRequest;
-  withdrawal: ReturnType<typeof usePeerRequestWithdrawal>;
-}) {
-  const t = useTranslations("iaIskur.take.withdraw");
-  return (
-    <ModalDialog
-      labelledBy="peer-withdraw-title"
-      onClose={withdrawal.dismiss}
-      panelClassName="w-full max-w-[480px] rounded-[28px] bg-background-surface p-7 shadow-modal outline-none"
-    >
-      <div className="flex flex-col gap-5">
-        <div className="space-y-2">
-          <h2 id="peer-withdraw-title" className="type-h3 text-text-primary">
-            {t("title")}
-          </h2>
-          <p className="type-body-sm text-text-secondary">
-            {t("body", { name: request.mentor.fullName })}
-          </p>
-        </div>
-        {withdrawal.error ? (
-          <InlineAlert tone={StatusTone.Error} title={withdrawal.error} />
-        ) : null}
-        <div className="flex flex-wrap justify-end gap-3">
-          <Button
-            variant={ButtonVariant.Secondary}
-            onClick={withdrawal.dismiss}
-            disabled={withdrawal.isWithdrawing}
-          >
-            {t("keep")}
-          </Button>
-          <Button
-            onClick={() => void withdrawal.confirm()}
-            disabled={withdrawal.isWithdrawing}
-          >
-            {withdrawal.isWithdrawing ? t("confirming") : t("confirm")}
-          </Button>
-        </div>
-      </div>
-    </ModalDialog>
   );
 }
 
@@ -262,13 +227,17 @@ function ActiveMentorship({
   session,
   sessionsLoading,
   onBook,
+  onEnd,
 }: {
   request: PeerMentoringRequest;
   session: Appointment | null;
   sessionsLoading: boolean;
   onBook: () => void;
+  /** "Mentorluğu sonlandır", behind a confirmation. */
+  onEnd: () => void;
 }) {
   const t = useTranslations("iaIskur.take.mine");
+  const tEnd = useTranslations("iaIskur.cancel.mentoring");
   const tTopic = useTranslations("peerTopics");
   const locale = useLocale();
   const since = (acceptedAt: string) => {
@@ -332,6 +301,11 @@ function ActiveMentorship({
         </div>
       ) : null}
       <div className="flex flex-wrap justify-end gap-3">
+        {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        <Button variant={ButtonVariant.Ghost} onClick={onEnd}>
+          {tEnd("button")}
+          <NameSuffix name={request.mentor.fullName} />
+        </Button>
         <Button
           href={peerMentorProfileHref(request.mentor.userId)}
           variant={ButtonVariant.Ghost}

@@ -100,6 +100,15 @@ describe("mentor duty hours", () => {
               endsAt: "2030-01-09T11:15:00Z",
             },
           }),
+          // A request the student sent holds its time for them too: Friday 11 Jan, 15:00–15:30.
+          peerAppointment({
+            id: "request-1",
+            requestId: "request-1",
+            status: AppointmentStatus.Pending,
+            startsAt: "2030-01-11T12:00:00Z",
+            endsAt: "2030-01-11T12:30:00Z",
+            onlineUrl: null,
+          }),
           peerAppointment({
             status: AppointmentStatus.Cancelled,
             startsAt: "2030-01-10T07:00:00Z",
@@ -115,6 +124,7 @@ describe("mentor duty hours", () => {
     ).toEqual([
       { day: Weekday.Monday, start: "10:00", end: "11:00" },
       { day: Weekday.Wednesday, start: "13:30", end: "14:15" },
+      { day: Weekday.Friday, start: "15:00", end: "15:30" },
     ]);
   });
 

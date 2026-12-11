@@ -4,16 +4,23 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  STUDENT_HOME_QUERY_KEY,
   STUDENT_PROFILE_COMPLETION_HREF,
   useStudentHome,
 } from "@/hooks/use-student-home";
-import { AppointmentStatus } from "@/interfaces/appointment";
+import {
+  AppointmentKind,
+  AppointmentSide,
+  AppointmentStatus,
+} from "@/interfaces/appointment";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { fetchInstitutionRecord } from "@/lib/client/institution";
 import {
   getPeerMentoringRequests,
   getPeerMentors,
 } from "@/lib/client/peer-mentoring";
 import { getStudentHome } from "@/lib/client/student-home";
+import { POLL_INTERVAL } from "@/lib/poll";
 import {
   PEER_MENTORS_FIXTURE,
   peerMentoringRequestsFixture,
@@ -55,9 +62,20 @@ const confirmed = peerAppointment({
 });
 const pending = peerAppointment({
   id: "pending",
+  requestId: null,
+  kind: AppointmentKind.OfficeHours,
+  category: null,
   status: AppointmentStatus.Pending,
   startsAt: "2026-11-13T08:00:00.000Z",
   endsAt: "2026-11-13T08:30:00.000Z",
+});
+/** A sent peer request at its held time: Ana Sayfa lists it with the peer requests, not as an appointment. */
+const sentPeerRequest = peerAppointment({
+  id: "request-1",
+  status: AppointmentStatus.Pending,
+  startsAt: "2026-11-11T08:00:00.000Z",
+  endsAt: "2026-11-11T08:45:00.000Z",
+  onlineUrl: null,
 });
 
 beforeEach(() => {
@@ -68,7 +86,7 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({
       profileCompleted: false,
-      appointments: [pending, confirmed],
+      appointments: [sentPeerRequest, pending, confirmed],
     });
   vi.mocked(fetchInstitutionRecord)
     .mockReset()
@@ -114,8 +132,114 @@ describe("useStudentHome", () => {
 
     expect(result.current.next?.id).toBe(confirmed.id);
     expect(result.current.confirmedCount).toBe(1);
+    // The sent peer request is counted once, among the peer requests.
     expect(result.current.awaiting.map((item) => item.id)).toEqual(["pending"]);
     expect(result.current.requestCount).toBe(2);
+  });
+
+  it("works out the next session's length, join button and the mentor's link field", async () => {
+    vi.mocked(getStudentHome).mockResolvedValue({
+      profileCompleted: true,
+      appointments: [
+        peerAppointment({
+          side: AppointmentSide.Mentor,
+          // Ten minutes after APPOINTMENTS_NOW: the join button is the main action already.
+          startsAt: "2026-11-09T09:10:00.000Z",
+          endsAt: "2026-11-09T09:55:00.000Z",
+        }),
+      ],
+    });
+    const { result } = renderHook(() => useStudentHome(), { wrapper });
+    await waitFor(() => expect(result.current.next).not.toBeNull());
+
+    expect(result.current.nextMinutes).toBe(45);
+    expect(result.current.nextJoin).toEqual({
+      href: "https://meet.google.com/abc-defg-hij",
+      live: true,
+    });
+    expect(result.current.nextCanSetLink).toBe(true);
+  });
+
+  it("offers no join button or link field for a session in person, or without a next one", async () => {
+    vi.mocked(getStudentHome).mockResolvedValue({
+      profileCompleted: true,
+      appointments: [
+        peerAppointment({
+          format: PeerMeetingFormat.InPerson,
+          place: "Kütüphane",
+        }),
+      ],
+    });
+    const { result } = renderHook(() => useStudentHome(), { wrapper });
+    await waitFor(() => expect(result.current.next).not.toBeNull());
+    expect(result.current.nextJoin).toBeNull();
+    expect(result.current.nextCanSetLink).toBe(false);
+
+    vi.mocked(getStudentHome).mockResolvedValue({
+      profileCompleted: true,
+      appointments: [],
+    });
+    const empty = renderHook(() => useStudentHome(), { wrapper });
+    await waitFor(() => expect(empty.result.current.ready).toBe(true));
+    expect(empty.result.current.nextMinutes).toBeNull();
+    expect(empty.result.current.nextJoin).toBeNull();
+    expect(empty.result.current.nextCanSetLink).toBe(false);
+  });
+
+  it("polls while the next online session waits on its link, and tells only the mentee the button follows", async () => {
+    const queryClient = createTestQueryClient();
+    const withClient = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>
+        <InLocale locale="tr">{children}</InLocale>
+      </QueryClientProvider>
+    );
+    // Three hours after APPOINTMENTS_NOW: within the day before the start, so the link is polled for.
+    const waiting = peerAppointment({
+      onlineUrl: null,
+      startsAt: "2026-11-09T12:00:00.000Z",
+      endsAt: "2026-11-09T12:45:00.000Z",
+    });
+    vi.mocked(getStudentHome).mockResolvedValue({
+      profileCompleted: true,
+      appointments: [waiting],
+    });
+    const mentee = renderHook(() => useStudentHome(), { wrapper: withClient });
+    await waitFor(() => expect(mentee.result.current.next).not.toBeNull());
+
+    expect(mentee.result.current.nextAwaitsLink).toBe(true);
+    const query = queryClient
+      .getQueryCache()
+      .find({ queryKey: [...STUDENT_HOME_QUERY_KEY, true] });
+    const interval = query?.observers[0]?.options.refetchInterval;
+    expect(typeof interval === "function" && query && interval(query)).toBe(
+      POLL_INTERVAL.meetLink,
+    );
+
+    vi.mocked(getStudentHome).mockResolvedValue({
+      profileCompleted: true,
+      appointments: [{ ...waiting, side: AppointmentSide.Mentor }],
+    });
+    const mentor = renderHook(() => useStudentHome(), { wrapper });
+    await waitFor(() => expect(mentor.result.current.next).not.toBeNull());
+    // The peer mentor sees the link field instead, and once the session is under way, neither.
+    expect(mentor.result.current.nextAwaitsLink).toBe(false);
+    expect(mentor.result.current.nextCanSetLink).toBe(true);
+
+    vi.mocked(getStudentHome).mockResolvedValue({
+      profileCompleted: true,
+      appointments: [
+        {
+          ...waiting,
+          side: AppointmentSide.Mentor,
+          startsAt: "2026-11-09T08:50:00.000Z",
+          endsAt: "2026-11-09T09:35:00.000Z",
+        },
+      ],
+    });
+    const underWay = renderHook(() => useStudentHome(), { wrapper });
+    await waitFor(() => expect(underWay.result.current.next).not.toBeNull());
+    expect(underWay.result.current.nextAwaitsLink).toBe(false);
+    expect(underWay.result.current.nextCanSetLink).toBe(false);
   });
 
   it("sends an unfinished profile to the completion steps and asks the unfiltered mentor list", async () => {

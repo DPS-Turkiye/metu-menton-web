@@ -98,6 +98,7 @@ export function emptyAssignForm(
     dueDate: today,
     needsOutput: false,
     description: "",
+    groupTask: null,
   };
 }
 
@@ -111,6 +112,7 @@ export function editAssignForm(task: IskurTask): IskurAssignForm {
     dueDate: task.dueDate,
     needsOutput: task.needsOutput,
     description: task.description ?? "",
+    groupTask: null,
   };
 }
 
@@ -164,6 +166,7 @@ export function assignInput(form: IskurAssignForm): IskurTaskInput | null {
     dueDate: form.dueDate,
     needsOutput: form.needsOutput,
     description: description || null,
+    groupTaskId: form.groupTask?.id ?? null,
   };
 }
 

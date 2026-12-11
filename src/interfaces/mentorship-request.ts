@@ -1,5 +1,7 @@
 export enum MentorshipRequestStatus {
   Accepted = "ACCEPTED",
+  /** An accepted peer mentoring that the mentor or the mentee ended. */
+  Cancelled = "CANCELLED",
   CounterProposed = "COUNTER_PROPOSED",
   Declined = "DECLINED",
   MoreInfoRequested = "MORE_INFO_REQUESTED",

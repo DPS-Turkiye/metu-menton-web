@@ -2,11 +2,16 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useIskurTeam } from "@/hooks/use-iskur-team";
+import { ISKUR_TEAM_GROUP_TASKS_KEY } from "@/hooks/use-iskur-team-group-tasks";
 import { IskurTaskKind } from "@/interfaces/iskur-tasks";
 import { ClientApiError } from "@/lib/client/api";
 import { createIskurTask, getIskurTeamTasks } from "@/lib/client/iskur-tasks";
 import { useToastStore } from "@/stores/toast-store";
-import { IskurTeamTab } from "@/types/iskur-tasks";
+import { IskurAssignMode, IskurTeamTab } from "@/types/iskur-tasks";
+import {
+  createIskurTeamGroupTask,
+  GROUP_TASK_ID,
+} from "@test/fixtures/iskur-group-tasks";
 import {
   createIskurTeamTasks,
   LEADER_ID,
@@ -81,6 +86,7 @@ describe("useIskurTeam", () => {
       dueDate: "2026-11-24",
       needsOutput: true,
       description: "A3",
+      groupTaskId: null,
     });
     expect(
       queryClient.getQueryData(["iskur-team-tasks", "2026-11-23"]),
@@ -88,6 +94,38 @@ describe("useIskurTeam", () => {
     expect(useToastStore.getState().toasts.at(-1)?.message).toBe(
       "Görev atandı.",
     );
+  });
+
+  it("turns the coordinator's task into a person task and refreshes its count", async () => {
+    vi.mocked(createIskurTask).mockResolvedValue(createIskurTeamTasks());
+    const { result, queryClient } = await renderLoaded();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+    const groupTask = createIskurTeamGroupTask({ dueDate: null });
+
+    act(() => result.current.startFromGroupTask(groupTask));
+    expect(result.current.form).toMatchObject({
+      title: groupTask.title,
+      kind: groupTask.kind,
+      assigneeId: MEMBER_ID,
+      needsOutput: true,
+      groupTask: { id: GROUP_TASK_ID, title: groupTask.title },
+    });
+    expect(result.current.mode).toBe(IskurAssignMode.Create);
+
+    act(() => result.current.submit());
+    await waitFor(() => expect(result.current.form.groupTask).toBeNull());
+    expect(createIskurTask).toHaveBeenCalledWith(
+      expect.objectContaining({ groupTaskId: GROUP_TASK_ID }),
+    );
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: [ISKUR_TEAM_GROUP_TASKS_KEY],
+    });
+
+    // Unlinked, the task keeps what was written but leaves the coordinator's count alone.
+    act(() => result.current.startFromGroupTask(groupTask));
+    act(() => result.current.unlinkGroupTask());
+    expect(result.current.form.groupTask).toBeNull();
+    expect(result.current.form.title).toBe(groupTask.title);
   });
 
   it("shows the backend's refusal and keeps the form", async () => {

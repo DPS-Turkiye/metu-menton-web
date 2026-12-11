@@ -25,6 +25,7 @@ describe("profile links", () => {
     [MentorshipRequestStatus.Accepted, true],
     [MentorshipRequestStatus.Declined, false],
     [MentorshipRequestStatus.Withdrawn, false],
+    [MentorshipRequestStatus.Cancelled, false],
   ])("opens the mentee of a %s request: %s", (status, opens) => {
     expect(requestMenteeHref({ mentee: person, status })).toBe(
       opens ? peerMenteeHref(person.userId) : null,

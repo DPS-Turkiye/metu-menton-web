@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Info,
   MapPin,
+  Video,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -25,11 +26,16 @@ import {
   AppointmentReplyCard,
   AppointmentRow,
 } from "@/components/student/ia/appointment-list-card";
+import { JoinMeetingButton } from "@/components/student/ia/join-meeting-button";
 import {
   OfficeHoursAlternativeActions,
   OfficeHoursWithdrawAction,
 } from "@/components/student/ia/office-hours-alternative-actions";
 import { OfficeHoursCancelAction } from "@/components/student/ia/office-hours-cancel-action";
+import { PeerRequestWithdrawAction } from "@/components/student/ia/peer-request-withdraw-action";
+import { PeerSessionCancelAction } from "@/components/student/ia/peer-session-cancel-action";
+import { SessionMeetLinkField } from "@/components/student/ia/session-meet-link-field";
+import { SessionRecordingCard } from "@/components/student/ia/session-recording-card";
 import {
   AppointmentStatusBadge,
   InitialsAvatar,
@@ -46,10 +52,17 @@ import {
   type Appointment,
   type AppointmentTime,
 } from "@/interfaces/appointment";
-import { currentTime } from "@/lib/appointments";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
+import { appointmentJoin } from "@/lib/appointment-join";
+import { currentTime, isUpcoming } from "@/lib/appointments";
 import { monthName } from "@/lib/calendar";
+import {
+  canCancelPeerSession,
+  canWithdrawPeerRequestAppointment,
+} from "@/lib/peer-mentoring";
 import { appointmentProfileHref } from "@/lib/peer-profile-links";
 import { titledName } from "@/lib/profile-completion";
+import { canSetSessionLink } from "@/lib/session-recording";
 import {
   appointmentPersonId,
   calendarTitle,
@@ -63,7 +76,7 @@ import {
   offeredTimes,
 } from "@/lib/student-office-hours";
 import { formatTurkishTime } from "@/lib/turkey-time";
-import { formatWeekdayDayMonth } from "@/lib/utils";
+import { formatWeekdayDayMonth, httpUrlOrNull } from "@/lib/utils";
 import {
   AppointmentRequestGroup,
   AppointmentsTab,
@@ -93,24 +106,40 @@ function tabAfterKey(current: AppointmentsTab, key: string) {
 
 type RenderActions = ((appointment: Appointment) => ReactNode) | undefined;
 
-/** The card's buttons: Office Hours' own answer to a proposed time or its cancel, then whatever an edition adds. */
+/**
+ * The card's buttons: Office Hours' own answer to a proposed time, cancelling a booked meeting (Office Hours or a peer
+ * session), withdrawing a sent request, then whatever an edition adds.
+ */
 function actionsFor(
   appointment: Appointment,
   renderActions: RenderActions,
   now: Date,
+  clock: Date,
 ) {
+  // The minute clock, not the load time: the button lights up 15 minutes before the start without a refetch.
+  const join = appointmentJoin(appointment, clock);
   const answer = canAnswerAlternative(appointment) ? (
     <OfficeHoursAlternativeActions appointment={appointment} />
   ) : null;
   const cancel = canCancelOfficeHours(appointment, now) ? (
     <OfficeHoursCancelAction appointment={appointment} />
+  ) : canCancelPeerSession(appointment, now) ? (
+    <PeerSessionCancelAction appointment={appointment} />
   ) : null;
   const withdraw = canWithdrawOfficeHours(appointment) ? (
     <OfficeHoursWithdrawAction appointment={appointment} />
+  ) : canWithdrawPeerRequestAppointment(appointment, now) ? (
+    <PeerRequestWithdrawAction appointment={appointment} />
   ) : null;
   const own =
-    answer || cancel || withdraw ? (
+    join || answer || cancel || withdraw ? (
       <>
+        {join ? (
+          <JoinMeetingButton
+            join={join}
+            name={appointment.counterpart.fullName}
+          />
+        ) : null}
         {answer}
         {withdraw}
         {cancel}
@@ -264,7 +293,7 @@ function ListView({
   const t = useTranslations("iaStudent.appointments");
   const { tab, requestGroups } = appointments;
   const actions = (item: Appointment) =>
-    actionsFor(item, renderActions, appointments.now);
+    actionsFor(item, renderActions, appointments.now, appointments.clock);
   return (
     <div className="flex flex-col gap-8">
       <div
@@ -509,11 +538,14 @@ function CalendarView({
             <DayList appointments={appointments} />
           ) : appointments.selected ? (
             <AppointmentDetail
+              key={appointments.selected.id}
               appointment={appointments.selected}
+              clock={appointments.clock}
               actions={actionsFor(
                 appointments.selected,
                 renderActions,
                 appointments.now,
+                appointments.clock,
               )}
             />
           ) : (
@@ -533,9 +565,12 @@ const SIDE_CARD =
 
 function AppointmentDetail({
   appointment,
+  clock,
   actions,
 }: {
   appointment: Appointment;
+  /** The minute clock the list's join buttons go by, so the panel turns at the same moment. */
+  clock: Date;
   actions: ReactNode;
 }) {
   const t = useTranslations("iaStudent.appointments.calendar");
@@ -605,15 +640,32 @@ function AppointmentDetail({
           {when(appointment)}
         </p>
       )}
-      {appointment.place ? (
+      {appointment.place && appointment.format !== PeerMeetingFormat.Online ? (
         <p className="flex items-center gap-2 type-body-sm break-words text-text-secondary">
           <MapPin
             aria-hidden
             className="size-4 shrink-0 text-icon-default"
             strokeWidth={1.5}
           />
-          {appointment.place}
+          {appointment.format === PeerMeetingFormat.InPerson
+            ? t("format.inPerson", { place: appointment.place })
+            : appointment.place}
         </p>
+      ) : null}
+      {appointment.format === PeerMeetingFormat.Online &&
+      isUpcoming(appointment, clock) ? (
+        // TEST UI: placeholder until the design team's screen; replace when it arrives.
+        <OnlineLine hasLink={httpUrlOrNull(appointment.onlineUrl) !== null} />
+      ) : null}
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {canSetSessionLink(appointment, clock) ? (
+        <SessionMeetLinkField key={appointment.id} appointment={appointment} />
+      ) : null}
+      {appointment.recording ? (
+        <SessionRecordingCard
+          appointment={appointment}
+          recording={appointment.recording}
+        />
       ) : null}
       {appointment.counterpartMessage ? (
         <p className="type-body-sm break-words text-text-secondary">
@@ -627,6 +679,21 @@ function AppointmentDetail({
       ) : null}
       {actions ? <div className="flex flex-wrap gap-3">{actions}</div> : null}
     </section>
+  );
+}
+
+/** "Çevrim içi", or that the link is still to come (Figma 3.7b); the join button sits with the actions below. */
+function OnlineLine({ hasLink }: { hasLink: boolean }) {
+  const t = useTranslations("iaStudent.appointments.calendar.format");
+  return (
+    <p className="flex flex-wrap items-center gap-2 type-body-sm text-text-secondary">
+      <Video
+        aria-hidden
+        className="size-4 shrink-0 text-icon-default"
+        strokeWidth={1.5}
+      />
+      {hasLink ? t("online") : t("linkSoon")}
+    </p>
   );
 }
 

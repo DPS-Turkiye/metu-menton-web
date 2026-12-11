@@ -4,11 +4,14 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IskurWorkspaceView } from "@/components/coordinator/iskur-workspace-view";
+import { IskurGroupTaskScope } from "@/interfaces/iskur-group-tasks";
 import {
   IskurAnnouncementMail,
   IskurAnnouncementState,
   IskurTeamRole,
+  IskurWarning,
 } from "@/interfaces/iskur-workspace";
+import { createIskurGroupTask } from "@/lib/client/iskur-group-tasks";
 import { getIskurInterns } from "@/lib/client/iskur-interns";
 import {
   downloadIskurApplicationDocument,
@@ -38,7 +41,7 @@ import {
   iskurPlacement,
   iskurWorkspace,
 } from "@test/fixtures/iskur-workspace";
-import { renderWithQueryClient } from "@test/test-utils";
+import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/components/coordinator/program-detail-frame", () => ({
   ProgramDetailFrame: ({
@@ -92,6 +95,19 @@ vi.mock("@/lib/client/iskur-tasks", () => ({
     tasks: [],
   }),
   downloadIskurProgramTaskOutput: vi.fn(),
+}));
+
+// No tasks of the week, so their "Düzenle" and "Sil" stay out of the unit and team buttons.
+vi.mock("@/lib/client/iskur-group-tasks", () => ({
+  getIskurGroupTasks: vi.fn(async (_programId: string, weekStart: string) => ({
+    weekStart,
+    editable: true,
+    tasks: [],
+  })),
+  createIskurGroupTask: vi.fn(),
+  editIskurGroupTask: vi.fn(),
+  deleteIskurGroupTask: vi.fn(),
+  copyIskurGroupTasks: vi.fn(),
 }));
 
 vi.mock("@/lib/client/iskur-onboarding", () => ({
@@ -370,6 +386,70 @@ describe("IskurWorkspaceView", () => {
     });
   });
 
+  it("gives a unit or one team a task of the week", async () => {
+    vi.mocked(createIskurGroupTask).mockImplementation(async (_p, input) => ({
+      weekStart: input.weekStart,
+      editable: true,
+      tasks: [],
+    }));
+    const user = userEvent.setup();
+    await renderView();
+    expect(
+      await screen.findByRole("heading", { name: "Haftalık görevler" }),
+    ).toBeVisible();
+
+    const media = screen.getByRole("region", {
+      name: /^Medya ve Kreatif Üretim/,
+    });
+    await user.click(
+      within(media).getByRole("button", { name: "Haftalık görev ver" }),
+    );
+    let dialog = await screen.findByRole("dialog", {
+      name: "Medya ve Kreatif Üretim için haftalık görev",
+    });
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Görev" }),
+      "Afiş",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Görevi ver" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(createIskurGroupTask).toHaveBeenLastCalledWith(
+      "p1",
+      expect.objectContaining({
+        scope: IskurGroupTaskScope.Team,
+        targetId: "t1",
+        title: "Afiş",
+      }),
+    );
+
+    // The unit's own button is the first one; each team has its own after it.
+    const [unitButton] = screen.getAllByRole("button", {
+      name: "Haftalık görev ver",
+    });
+    await user.click(unitButton!);
+    dialog = await screen.findByRole("dialog", {
+      name: "Kreatif ve Dijital Üretim için haftalık görev",
+    });
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Görev" }),
+      "Plan",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Görevi ver" }),
+    );
+    await waitFor(() =>
+      expect(createIskurGroupTask).toHaveBeenLastCalledWith(
+        "p1",
+        expect.objectContaining({
+          scope: IskurGroupTaskScope.Unit,
+          targetId: "unit1",
+        }),
+      ),
+    );
+  });
+
   it("finalizes and deletes after a confirmation", async () => {
     const user = userEvent.setup();
     await renderView();
@@ -564,7 +644,7 @@ describe("IskurWorkspaceView", () => {
     first.unmount();
 
     vi.mocked(placeIskurIntern).mockRejectedValue(
-      new Error("Bu ekibin zaten iki lideri var."),
+      new Error("Bu ekibin zaten üç lideri var."),
     );
     await renderView();
     await user.click(
@@ -574,7 +654,122 @@ describe("IskurWorkspaceView", () => {
     await user.click(within(dialog).getByLabelText("Ekip lideri"));
     await user.click(within(dialog).getByRole("button", { name: "Kaydet" }));
     expect(
-      await within(dialog).findByText("Bu ekibin zaten iki lideri var."),
+      await within(dialog).findByText("Bu ekibin zaten üç lideri var."),
+    ).toBeInTheDocument();
+  });
+
+  it("places a third leader, renders the non-blocking warning, and offers all three leaders to members", async () => {
+    const user = userEvent.setup();
+    const [unit] = workspace.units;
+    const [medya, dijital] = unit?.teams ?? [];
+    if (!unit || !medya || !dijital) throw new Error("fixture has no teams");
+    const secondLeader = iskurPlacement({
+      userId: "u-leader2",
+      fullName: "Ece Kurt",
+      role: IskurTeamRole.Leader,
+    });
+    const thirdLeader = iskurPlacement({
+      userId: "u-pool",
+      fullName: "Deniz Arslan",
+      role: IskurTeamRole.Leader,
+    });
+    const withTwoLeaders = iskurWorkspace({
+      units: [
+        {
+          ...unit,
+          teams: [
+            { ...medya, people: [...medya.people, secondLeader] },
+            dijital,
+          ],
+        },
+      ],
+    });
+    const withThreeLeaders = iskurWorkspace({
+      units: [
+        {
+          ...unit,
+          teams: [
+            {
+              ...medya,
+              people: [...medya.people, secondLeader, thirdLeader],
+              warnings: [IskurWarning.TeamSize, IskurWarning.ExtraLeader],
+            },
+            dijital,
+          ],
+        },
+      ],
+      pool: [],
+      counts: { interns: 4, placed: 4, finalized: 1, leaders: 3 },
+    });
+    vi.mocked(getIskurWorkspace).mockResolvedValue(withTwoLeaders);
+    vi.mocked(placeIskurIntern).mockResolvedValueOnce(withThreeLeaders);
+
+    await renderView();
+    await user.click(
+      screen.getByRole("button", { name: "Deniz Arslan kişisini yerleştir" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByLabelText("Ekip lideri"));
+    await user.click(within(dialog).getByRole("button", { name: "Kaydet" }));
+    expect(placeIskurIntern).toHaveBeenCalledWith("p1", "u-pool", {
+      teamId: "t1",
+      role: IskurTeamRole.Leader,
+      leaderId: null,
+      weeklyDays: null,
+      mentoringMinutes: null,
+    });
+
+    const media = await screen.findByRole("region", {
+      name: /^Medya ve Kreatif Üretim/,
+    });
+    expect(
+      within(media).getByText("Ekipte 3 lider var (planlanan 2)"),
+    ).toBeInTheDocument();
+
+    // Opening a member's placement dialog lists all three leaders.
+    await user.click(
+      screen.getByRole("button", { name: "Burak Tan yerleşimini düzenle" }),
+    );
+    const editDialog = await screen.findByRole("dialog");
+    const leaderSelect =
+      within(editDialog).getByLabelText("Bağlı olduğu lider");
+    for (const leaderName of ["Ayşe Yıldız", "Ece Kurt", "Deniz Arslan"]) {
+      expect(
+        within(leaderSelect).getByRole("option", { name: leaderName }),
+      ).toBeInTheDocument();
+    }
+  });
+
+  it("renders the third-leader warning in English", async () => {
+    const [unit] = workspace.units;
+    const [medya, dijital] = unit?.teams ?? [];
+    if (!unit || !medya || !dijital) throw new Error("fixture has no teams");
+    vi.mocked(getIskurWorkspace).mockResolvedValue(
+      iskurWorkspace({
+        units: [
+          {
+            ...unit,
+            teams: [
+              {
+                ...medya,
+                warnings: [IskurWarning.TeamSize, IskurWarning.ExtraLeader],
+              },
+              dijital,
+            ],
+          },
+        ],
+      }),
+    );
+    renderWithQueryClient(
+      <InLocale locale="en">
+        <IskurWorkspaceView programId="p1" />
+      </InLocale>,
+    );
+    const media = await screen.findByRole("region", {
+      name: /^Medya ve Kreatif Üretim/,
+    });
+    expect(
+      within(media).getByText("Team has 3 leaders (2 planned)"),
     ).toBeInTheDocument();
   });
 

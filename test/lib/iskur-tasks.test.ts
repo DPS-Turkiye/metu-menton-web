@@ -68,6 +68,7 @@ describe("İŞKUR task helpers", () => {
       dueDate: task.dueDate,
       needsOutput: false,
       description: "",
+      groupTask: null,
     });
     const member = createIskurTeamMember({ plannedMinutes: 720 });
     expect(planPreview(member, 180, task)?.after).toBe(780);
@@ -128,6 +129,7 @@ describe("İŞKUR task helpers", () => {
       dueDate: "2026-11-19",
       needsOutput: false,
       description: "",
+      groupTask: null,
     });
     const onlyLeader = createIskurTeamTasks({
       members: [
@@ -159,8 +161,16 @@ describe("İŞKUR task helpers", () => {
       dueDate: "2026-11-19",
       needsOutput: false,
       description: "A3",
+      groupTaskId: null,
     });
     expect(assignInput({ ...base, title: "Afiş" })?.description).toBeNull();
+    expect(
+      assignInput({
+        ...base,
+        title: "Afiş",
+        groupTask: { id: "g1", title: "Afişler" },
+      })?.groupTaskId,
+    ).toBe("g1");
   });
 
   it("previews the assignee's plan against their target", () => {

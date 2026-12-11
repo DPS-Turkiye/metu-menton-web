@@ -74,6 +74,7 @@ export function academicianAppointment(
     },
     place: "A-204",
     onlineUrl: null,
+    format: null,
     alternative: null,
     rejectReason: null,
     courseName: null,
