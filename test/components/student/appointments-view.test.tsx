@@ -1298,7 +1298,7 @@ describe("StudentAppointmentsView", () => {
       expect(setMeetingHeld).not.toHaveBeenCalled();
     });
 
-    it("says so when the session was marked another way meanwhile", async () => {
+    it("says why a mark was refused, or that the session was marked another way meanwhile", async () => {
       vi.mocked(getStudentAppointments).mockResolvedValue([
         peerAppointment({
           ...past,
@@ -1306,17 +1306,29 @@ describe("StudentAppointmentsView", () => {
           outcome: unmarked,
         }),
       ]);
-      vi.mocked(setMeetingHeld).mockRejectedValue(
-        new ClientApiError("The meeting is marked as a no-show.", 409),
+      vi.mocked(setMeetingNoShow).mockRejectedValue(
+        new ClientApiError(
+          'Öğrenci bu görüşmeyi değerlendirdi, bu yüzden "Gelmedi" olarak işaretlenemez.',
+          409,
+        ),
       );
+      vi.mocked(setMeetingHeld).mockRejectedValue(new ClientApiError("", 409));
       const card = await pastCard();
+
+      await userEvent.click(
+        within(card).getByRole("button", { name: "Gelmedi, Zeynep Demir" }),
+      );
+      expect(
+        await screen.findByText(
+          'Öğrenci bu görüşmeyi değerlendirdi, bu yüzden "Gelmedi" olarak işaretlenemez.',
+        ),
+      ).toBeVisible();
 
       await userEvent.click(
         within(card).getByRole("button", {
           name: "Görüşme yapıldı, Zeynep Demir",
         }),
       );
-
       expect(
         await screen.findByText(
           "Bu görüşme az önce başka bir şekilde işaretlendi. Güncel hâlini gösteriyoruz.",
@@ -1416,41 +1428,62 @@ describe("StudentAppointmentsView", () => {
       ).toBeVisible();
     });
 
-    it("tells who sees the rating, keeps the form while it sends, and says so when it was rated already", async () => {
-      vi.mocked(getStudentAppointments).mockResolvedValue([
-        peerAppointment({ ...past, outcome: unmarked }),
-      ]);
-      let refuse: (error: Error) => void = () => undefined;
-      vi.mocked(postMeetingFeedback).mockReturnValue(
-        new Promise((_, reject) => {
-          refuse = reject;
-        }),
-      );
+    async function openRating() {
       const card = await pastCard();
-
       await userEvent.click(
         within(card).getByRole("button", {
           name: "Görüşmeyi değerlendir, Zeynep Demir",
         }),
       );
-      const dialog = screen.getByRole("dialog", {
-        name: "Görüşmeyi değerlendir",
-      });
-      expect(
-        within(dialog).getByText(/koordinatörleri adınla birlikte görür/),
-      ).toBeVisible();
+      return screen.getByRole("dialog", { name: "Görüşmeyi değerlendir" });
+    }
+
+    async function sendFiveStars(dialog: HTMLElement) {
       await userEvent.click(
         within(dialog).getByRole("radio", { name: "5 yıldız" }),
       );
       await userEvent.click(
         within(dialog).getByRole("button", { name: "Gönder" }),
       );
+    }
+
+    it("tells the mentee who sees their rating", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({ ...past, outcome: unmarked }),
+      ]);
+
+      const dialog = await openRating();
+
+      expect(
+        within(dialog).getByText(/koordinatörleri adınla birlikte görür/),
+      ).toBeVisible();
+    });
+
+    it("keeps the rating form open while it sends", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({ ...past, outcome: unmarked }),
+      ]);
+      vi.mocked(postMeetingFeedback).mockReturnValue(new Promise(() => {}));
+
+      const dialog = await openRating();
+      await sendFiveStars(dialog);
       await userEvent.click(
         within(dialog).getByRole("button", { name: "Vazgeç" }),
       );
-      expect(screen.getByRole("dialog")).toBeVisible();
 
-      refuse(new ClientApiError("Feedback already submitted.", 409));
+      expect(screen.getByRole("dialog")).toBeVisible();
+    });
+
+    it("says so when the session was rated already", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({ ...past, outcome: unmarked }),
+      ]);
+      vi.mocked(postMeetingFeedback).mockRejectedValue(
+        new ClientApiError("Feedback already submitted.", 409),
+      );
+
+      await sendFiveStars(await openRating());
+
       await waitFor(() =>
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
       );
@@ -1459,6 +1492,28 @@ describe("StudentAppointmentsView", () => {
           useToastStore.getState().toasts.map((toast) => toast.message),
         ).toContain("Bu görüşmeyi zaten değerlendirmişsin."),
       );
+    });
+
+    it("tells the mentee about a no-show even when they rated before the mark", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({
+          ...past,
+          outcome: {
+            ...unmarked,
+            rated: true,
+            noShowAt: "2026-11-08T09:00:00.000Z",
+          },
+        }),
+      ]);
+
+      const card = await pastCard();
+
+      expect(
+        within(card).getByText(/“Gelmedi” olarak işaretledi/),
+      ).toBeVisible();
+      expect(
+        within(card).queryByText("Değerlendirildi"),
+      ).not.toBeInTheDocument();
     });
   });
 });

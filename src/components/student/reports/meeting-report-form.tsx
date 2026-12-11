@@ -100,16 +100,19 @@ export function MeetingReportScreen({ meetingId }: { meetingId: string }) {
           <ReportPill report={report} />
         </div>
         <p className="type-body text-text-secondary">{t("intro")}</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="type-label text-text-primary">
-            {t("outcomeLabel")}
-          </span>
-          <PeerSessionOutcomeActions
-            meetingId={report.meetingId}
-            outcome={meetingReportOutcome(report)}
-            name={report.mentee.fullName}
-          />
-        </div>
+        {/* A sent report already counted the session in the hours; the backend refuses a mark after it too. */}
+        {readOnly ? null : (
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="type-label text-text-primary">
+              {t("outcomeLabel")}
+            </span>
+            <PeerSessionOutcomeActions
+              meetingId={report.meetingId}
+              outcome={meetingReportOutcome(report)}
+              name={report.mentee.fullName}
+            />
+          </div>
+        )}
         <InlineAlert tone={StatusTone.Info} title={t("leaderPrivacy.title")}>
           {t("leaderPrivacy.body")}
         </InlineAlert>

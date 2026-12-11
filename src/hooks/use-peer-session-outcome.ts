@@ -10,6 +10,7 @@ import { useState } from "react";
 
 import { PEER_REPORTS_QUERY_KEY } from "@/hooks/peer-report-queries";
 import { iskurAssessmentQueryKey } from "@/hooks/use-iskur-assessment-statement";
+import { ISKUR_WORKSPACE_KEY } from "@/hooks/use-iskur-workspace";
 import { STUDENT_APPOINTMENTS_QUERY_KEY } from "@/hooks/use-student-appointments";
 import { STUDENT_HOME_QUERY_KEY } from "@/hooks/use-student-home";
 import { ToastTone } from "@/interfaces/toast";
@@ -42,7 +43,7 @@ function invalidateAfterOutcome(queryClient: QueryClient) {
       STUDENT_HOME_QUERY_KEY,
       PEER_REPORTS_QUERY_KEY,
       [ISKUR_WEEK_KEY],
-      ["iskur-workspace"],
+      [ISKUR_WORKSPACE_KEY],
       iskurAssessmentQueryKey,
     ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   );
@@ -79,9 +80,13 @@ export function usePeerSessionOutcome(
     mutationFn: (mark: PeerSessionMark) => sendMark(meetingId, mark, current),
     onSuccess: () => invalidateAfterOutcome(queryClient),
     onError: (error) => {
-      // A 409: the session was marked the other way meanwhile (another tab); the refetch shows how.
+      // A 409: marked the other way meanwhile (another tab), or the mentee rated it; the backend says which, and
+      // the refetch shows the current state.
       if (isConflictError(error)) {
-        showToast({ message: t("changed"), tone: ToastTone.Error });
+        showToast({
+          message: errorMessage(error, "") || t("changed"),
+          tone: ToastTone.Error,
+        });
         void invalidateAfterOutcome(queryClient);
         return;
       }
@@ -138,7 +143,6 @@ export function usePeerSessionRating(meetingId: string) {
     benefits,
     error,
     submitting: mutation.isPending,
-    canSubmit: stars > 0 && !mutation.isPending,
     start: () => setOpen(true),
     // While it sends, the form stays: its answer, or its error, belongs to this form and not to the next one.
     close: () => {
@@ -165,5 +169,3 @@ export function usePeerSessionRating(meetingId: string) {
     },
   };
 }
-
-export type PeerSessionRatingForm = ReturnType<typeof usePeerSessionRating>;

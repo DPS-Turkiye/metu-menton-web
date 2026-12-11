@@ -186,8 +186,9 @@ function peerSessionFollowUp(appointment: Appointment, now: Date) {
   if (canRatePeerSession(appointment, now)) {
     return <PeerSessionRatingAction meetingId={appointment.id} name={name} />;
   }
-  if (isRatedPeerSession(appointment)) return <PeerSessionRated />;
+  // The mark comes first: it says the session didn't count, whatever the mentee did before it.
   if (isNoShowForMentee(appointment)) return <PeerSessionMarkedNoShow />;
+  if (isRatedPeerSession(appointment)) return <PeerSessionRated />;
   return null;
 }
 
