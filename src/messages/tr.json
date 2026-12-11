@@ -4716,6 +4716,44 @@
         "MENTORING_ENDED": "Mentorluk sonlandırıldı"
       }
     },
+    "peerSessions": {
+      "title": "Görüşmeler",
+      "hint": "Bu aralıktaki tüm akran görüşmeleri, birer satır. Öğrencilerin yazdığı metinler burada yer almaz.",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "mentor": "Mentor",
+      "mentee": "Mentee",
+      "state": "Durum",
+      "everyone": "Herkes",
+      "allStates": "Tüm durumlar",
+      "when": "Görüşme",
+      "category": "Kategori",
+      "format": "Biçim",
+      "duration": "Süre",
+      "rating": "Puan",
+      "unknown": "Silinmiş hesap",
+      "minutes": "{count} dk",
+      "total": "{count} görüşme",
+      "page": "Sayfa {page}/{pages}",
+      "previous": "Önceki",
+      "next": "Sonraki",
+      "empty": "Bu filtrelerle görüşme yok.",
+      "rangeInvalid": "Bitiş tarihi başlangıçtan önce olamaz.",
+      "downloadXlsx": "Excel (.xlsx) indir",
+      "downloadCsv": "CSV indir",
+      "exportFailed": "Görüşme dosyası hazırlanamadı.",
+      "states": {
+        "PLANNED": "Planlı",
+        "HELD": "Yapıldı",
+        "NO_SHOW": "Gelmedi",
+        "UNMARKED": "İşaretlenmedi",
+        "CANCELLED": "İptal edildi"
+      },
+      "formats": {
+        "ONLINE": "Çevrim içi",
+        "IN_PERSON": "Yüz yüze"
+      }
+    },
     "attendance": {
       "title": "Haftalık katılım",
       "hint": "Katılımcıların Süreç'ten işaretlediği haftalar. Tarih seçmezseniz programın başından bugüne kadar.",

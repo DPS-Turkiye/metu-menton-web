@@ -20,6 +20,12 @@ vi.mock("@/components/coordinator/program-sessions-section", () => ({
   ),
 }));
 
+vi.mock("@/components/coordinator/program-peer-sessions-section", () => ({
+  ProgramPeerSessionsSection: ({ programId }: { programId: string }) => (
+    <div data-testid="program-peer-sessions">{programId}</div>
+  ),
+}));
+
 vi.mock("@/hooks/use-program-report", () => ({
   useProgramReport: () => ({
     data: reportOverview(),
@@ -54,6 +60,10 @@ describe("coordinator Program raporu", () => {
     expect(screen.getByTestId("program-sessions")).toHaveTextContent(
       "program-1",
     );
+    // A startup program has no peer sessions to list.
+    expect(
+      screen.queryByTestId("program-peer-sessions"),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps an admin's breadcrumbs in the admin workspace", () => {

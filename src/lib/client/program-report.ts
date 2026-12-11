@@ -4,16 +4,25 @@ import type {
   ProgramCancelledSessions,
   ProgramMeetingFeedback,
   ProgramMeetingRatings,
+  ProgramPeerSessions,
+  ProgramPeerSessionsFilter,
   ProgramSessions,
   SessionsExportFormat,
 } from "@/interfaces/program-report";
 import { requireSuccess } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
 import { downloadBackendFile } from "@/lib/client/download";
-import { sessionsExportFilename } from "@/lib/report-export";
+import { peerSessionsQuery } from "@/lib/program-peer-sessions";
+import {
+  peerSessionsExportFilename,
+  sessionsExportFilename,
+} from "@/lib/report-export";
 
 /** Meeting feedback rows a page, as the screen always showed them; the backend caps the size too. */
 const MEETING_FEEDBACK_PAGE_SIZE = 20;
+
+/** Peer sessions a page; the backend allows up to 100. */
+const PEER_SESSIONS_PAGE_SIZE = 20;
 
 function programUrl(programId: string) {
   return `/api/coordinator/programs/${encodeURIComponent(programId)}`;
@@ -95,5 +104,38 @@ export async function downloadProgramSessions(
     `${programUrl(programId)}/sessions/export`,
     range,
     sessionsExportFilename(range, range.format),
+  );
+}
+
+/** One page of the program's peer sessions, with the filters set. */
+export async function getProgramPeerSessions(
+  programId: string,
+  filter: ProgramPeerSessionsFilter,
+  page: number,
+) {
+  return requireSuccess(
+    await backendHttp.get<ProgramPeerSessions>(
+      `${programUrl(programId)}/peer-sessions`,
+      {
+        params: {
+          ...peerSessionsQuery(filter),
+          page,
+          size: PEER_SESSIONS_PAGE_SIZE,
+        },
+      },
+    ),
+  );
+}
+
+/** Fetches every peer session the filters match as one file and saves it. */
+export async function downloadProgramPeerSessions(
+  programId: string,
+  filter: ProgramPeerSessionsFilter,
+  format: SessionsExportFormat,
+) {
+  await downloadBackendFile(
+    `${programUrl(programId)}/peer-sessions/export`,
+    { ...peerSessionsQuery(filter), format },
+    peerSessionsExportFilename(filter, format),
   );
 }

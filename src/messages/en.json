@@ -4714,6 +4714,44 @@
         "MENTORING_ENDED": "Mentoring ended"
       }
     },
+    "peerSessions": {
+      "title": "Sessions",
+      "hint": "Every peer session in this range, one row each. Nothing the students wrote is shown here.",
+      "from": "From",
+      "to": "To",
+      "mentor": "Mentor",
+      "mentee": "Mentee",
+      "state": "Status",
+      "everyone": "Everyone",
+      "allStates": "All statuses",
+      "when": "Session",
+      "category": "Category",
+      "format": "Format",
+      "duration": "Length",
+      "rating": "Rating",
+      "unknown": "Deleted account",
+      "minutes": "{count} min",
+      "total": "{count, plural, one {# session} other {# sessions}}",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next",
+      "empty": "No sessions match these filters.",
+      "rangeInvalid": "The end date cannot be before the start date.",
+      "downloadXlsx": "Download Excel (.xlsx)",
+      "downloadCsv": "Download CSV",
+      "exportFailed": "The sessions file could not be prepared.",
+      "states": {
+        "PLANNED": "Planned",
+        "HELD": "Held",
+        "NO_SHOW": "No-show",
+        "UNMARKED": "Not marked",
+        "CANCELLED": "Cancelled"
+      },
+      "formats": {
+        "ONLINE": "Online",
+        "IN_PERSON": "In person"
+      }
+    },
     "attendance": {
       "title": "Weekly attendance",
       "hint": "The weeks participants checked in on Süreç. Without dates, from the program's start to today.",
