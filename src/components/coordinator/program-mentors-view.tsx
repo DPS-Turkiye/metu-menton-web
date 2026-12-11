@@ -1,8 +1,15 @@
 "use client";
 
-import { Check, Plus, ShieldCheck, X } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Plus,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import {
   Avatar,
@@ -25,6 +32,7 @@ import {
 import { MentorPoolStatus, type MentorPoolRow } from "@/interfaces/mentor-pool";
 import { ProgramTab } from "@/lib/coordinator-program-detail";
 import { isEnumValue } from "@/lib/enum";
+import { occurrenceKeys } from "@/lib/keyed-list";
 import {
   CapacityFilter,
   loadShare,
@@ -181,7 +189,6 @@ function PoolRow({
   archived: boolean;
 }) {
   const t = useTranslations("programMentors");
-  const optionLabel = useOptionLabel();
   const note = poolRowNote(row, t);
   const name = row.fullName ?? row.email;
   const hasLoad =
@@ -216,18 +223,7 @@ function PoolRow({
         </StatusChip>
       </td>
       <td className="px-4 py-4">
-        <span className="flex flex-wrap gap-1.5">
-          {row.expertise.length === 0
-            ? "—"
-            : row.expertise.slice(0, 2).map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full border border-[#e9ecef] px-2.5 py-1 text-[12px] text-[#22262b]"
-                >
-                  {optionLabel("mentorTopic", tag)}
-                </span>
-              ))}
-        </span>
+        <ExpertiseTags expertise={row.expertise} mentorName={name} />
       </td>
       <td className="px-4 py-4 text-[#22262b]">
         {row.programs.length > 0 ? row.programs.join(", ") : "—"}
@@ -623,6 +619,77 @@ function Pref({ label, value }: { label: string; value: string }) {
     <div className="flex justify-between gap-4">
       <dt className="text-[#676e78]">{label}</dt>
       <dd className="text-right text-[#22262b]">{value}</dd>
+    </div>
+  );
+}
+
+const VISIBLE_EXPERTISE_LIMIT = 2;
+
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
+/** First two expertise tags in a pool row, with a toggle button when the mentor has more. */
+function ExpertiseTags({
+  expertise,
+  mentorName,
+}: {
+  expertise: readonly string[];
+  mentorName: string;
+}) {
+  const t = useTranslations("programMentors");
+  const optionLabel = useOptionLabel();
+  const [expanded, setExpanded] = useState(false);
+  const listId = useId();
+
+  if (expertise.length === 0) {
+    return <span>—</span>;
+  }
+
+  const hiddenCount = Math.max(0, expertise.length - VISIBLE_EXPERTISE_LIMIT);
+  const visible =
+    expanded || hiddenCount === 0
+      ? expertise
+      : expertise.slice(0, VISIBLE_EXPERTISE_LIMIT);
+  const keys = occurrenceKeys(visible);
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span id={listId} className="flex flex-wrap gap-1.5">
+        {visible.map((tag, index) => (
+          <span
+            key={keys[index] ?? tag}
+            className="rounded-full border border-[#e9ecef] px-2.5 py-1 text-[12px] text-[#22262b]"
+          >
+            {optionLabel("mentorTopic", tag)}
+          </span>
+        ))}
+      </span>
+      {hiddenCount > 0 ? (
+        // TEST UI: placeholder until the design team's screen; replace when it arrives.
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={listId}
+          onClick={() => setExpanded((open) => !open)}
+          className="inline-flex items-center gap-1 rounded-full border border-[#d6dce2] bg-[#f8f9fa] px-2.5 py-1 text-[12px] font-medium text-[#22262b] transition hover:bg-[#eef1f4] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#22262b]"
+        >
+          {expanded ? (
+            <>
+              {t("lessTags")}
+              <span className="sr-only">
+                {t("nameSuffix", { name: mentorName })}
+              </span>
+              <ChevronUp aria-hidden className="size-3.5 shrink-0" />
+            </>
+          ) : (
+            <>
+              {t("moreTags", { count: hiddenCount })}{" "}
+              <span className="sr-only">
+                {t("moreTagsSuffix", { count: hiddenCount, name: mentorName })}
+              </span>
+              <ChevronDown aria-hidden className="size-3.5 shrink-0" />
+            </>
+          )}
+        </button>
+      ) : null}
     </div>
   );
 }

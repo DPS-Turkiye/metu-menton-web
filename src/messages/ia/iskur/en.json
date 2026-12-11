@@ -478,7 +478,10 @@
       "trained": "Training badge",
       "freeThisWeek": "Has a free hour this week",
       "noFreeThisWeek": "No free hour this week",
-      "capacityFull": "No places left · takes no new requests"
+      "capacityFull": "No places left · takes no new requests",
+      "moreTags": "+{count}",
+      "moreTagsSuffix": "{count, plural, one {more tag} other {more tags}}, {name}",
+      "lessTags": "Show less"
     },
     "profile": {
       "back": "Peer mentoring",
