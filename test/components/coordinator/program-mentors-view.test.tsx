@@ -313,4 +313,113 @@ describe("ProgramMentorsView", () => {
       true,
     );
   });
+
+  it("expands and collapses extra expertise tags per row in the mentor pool table", async () => {
+    const secondMentor: MentorPoolRow = {
+      ...active,
+      mentorId: "mentor-3",
+      fullName: "Barış Çelik",
+      email: "baris@example.invalid",
+      expertise: ["Finans", "Satış", "Büyüme"],
+    };
+    const exactTwo: MentorPoolRow = {
+      ...awaiting,
+      expertise: ["Hukuk", "Yatırım"],
+    };
+    vi.mocked(getMentorPool).mockResolvedValue([
+      {
+        ...active,
+        expertise: ["UX/UI Design", "Hukuk", "Yatırım", "Pazarlama"],
+      },
+      secondMentor,
+      exactTwo,
+    ]);
+    const user = userEvent.setup();
+    renderWithQueryClient(<ProgramMentorsView programId="program-1" />);
+
+    const nihanRow = await screen.findByRole("row", { name: /Nihan Öztürk/ });
+    const barisRow = screen.getByRole("row", { name: /Barış Çelik/ });
+    const zeynepRow = screen.getByRole("row", { name: /Zeynep Arslan/ });
+
+    // Mentor with exactly 2 expertise tags shows both and has no toggle button.
+    expect(within(zeynepRow).getByText("Hukuk")).toBeInTheDocument();
+    expect(within(zeynepRow).getByText("Yatırım")).toBeInTheDocument();
+    expect(within(zeynepRow).queryByRole("button", { name: /^\+/ })).toBeNull();
+
+    // Mentor with 4 expertise tags shows first 2 and a +2 toggle button wired via aria-controls.
+    expect(within(nihanRow).getByText("UX/UI Design")).toBeInTheDocument();
+    expect(within(nihanRow).getByText("Hukuk")).toBeInTheDocument();
+    expect(within(nihanRow).queryByText("Yatırım")).toBeNull();
+    expect(within(nihanRow).queryByText("Pazarlama")).toBeNull();
+
+    const expand = within(nihanRow).getByRole("button", {
+      name: "+2 etiket daha göster, Nihan Öztürk",
+    });
+    expect(expand).toHaveAttribute("aria-expanded", "false");
+    const controlsId = expand.getAttribute("aria-controls");
+    const controlled = controlsId ? document.getElementById(controlsId) : null;
+    if (!controlled) throw new Error("controlled expertise container missing");
+
+    // Expanding Nihan reveals tags inside the controlled container without expanding Barış.
+    await user.click(expand);
+    expect(within(controlled).getByText("Yatırım")).toBeInTheDocument();
+    expect(within(controlled).getByText("Pazarlama")).toBeInTheDocument();
+    const collapse = within(nihanRow).getByRole("button", {
+      name: "Daha az göster, Nihan Öztürk",
+    });
+    expect(collapse).toHaveAttribute("aria-expanded", "true");
+    const barisExpand = within(barisRow).getByRole("button", {
+      name: "+1 etiket daha göster, Barış Çelik",
+    });
+    expect(barisExpand).toHaveAttribute("aria-expanded", "false");
+    expect(within(barisRow).queryByText("Büyüme")).toBeNull();
+
+    // Collapsing restores aria-expanded=false and the +2 button.
+    await user.click(collapse);
+    expect(within(nihanRow).queryByText("Yatırım")).toBeNull();
+    expect(within(nihanRow).queryByText("Pazarlama")).toBeNull();
+    expect(
+      within(nihanRow).getByRole("button", {
+        name: "+2 etiket daha göster, Nihan Öztürk",
+      }),
+    ).toHaveAttribute("aria-expanded", "false");
+
+    // Keyboard activation (Enter and Space) toggles tags on Barış's row.
+    barisExpand.focus();
+    await user.keyboard("{Enter}");
+    expect(within(barisRow).getByText("Büyüme")).toBeInTheDocument();
+    await user.keyboard(" ");
+    expect(within(barisRow).queryByText("Büyüme")).toBeNull();
+  });
+
+  it("renders English singular and plural expertise tag toggles", async () => {
+    vi.mocked(getMentorPool).mockResolvedValue([
+      {
+        ...active,
+        expertise: ["UX/UI Design", "Hukuk", "Yatırım", "Pazarlama"],
+      },
+      {
+        ...awaiting,
+        expertise: ["Hukuk", "Yatırım", "Pazarlama"],
+      },
+    ]);
+    const user = userEvent.setup();
+    renderWithQueryClient(
+      <InLocale locale="en">
+        <ProgramMentorsView programId="program-1" />
+      </InLocale>,
+    );
+
+    const nihanToggle = await screen.findByRole("button", {
+      name: "+2 more tags, Nihan Öztürk",
+    });
+    expect(
+      screen.getByRole("button", { name: "+1 more tag, Zeynep Arslan" }),
+    ).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(nihanToggle);
+    expect(
+      screen.getByRole("button", { name: "Show less, Nihan Öztürk" }),
+    ).toHaveAttribute("aria-expanded", "true");
+  });
 });

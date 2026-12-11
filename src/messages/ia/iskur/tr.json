@@ -478,7 +478,10 @@
       "trained": "Eğitim rozeti",
       "freeThisWeek": "Bu hafta boş saati var",
       "noFreeThisWeek": "Bu hafta boş saati yok",
-      "capacityFull": "Kapasitesi dolu · yeni talep almıyor"
+      "capacityFull": "Kapasitesi dolu · yeni talep almıyor",
+      "moreTags": "+{count}",
+      "moreTagsSuffix": "{count, plural, other {etiket daha göster}}, {name}",
+      "lessTags": "Daha az göster"
     },
     "profile": {
       "back": "Akran Mentörlüğü",

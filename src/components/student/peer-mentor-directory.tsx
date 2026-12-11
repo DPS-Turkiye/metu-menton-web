@@ -1,8 +1,15 @@
 "use client";
 
-import { AlarmClock, Check, Search, X } from "lucide-react";
+import {
+  AlarmClock,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Search,
+  X,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { QueryNotice } from "@/components/admin/admin-ui";
 import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
@@ -205,13 +212,10 @@ export function PeerMentorDirectory({
                 className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-5"
               >
                 <MentorHeading mentor={mentor} />
-                {mentor.categories.length > 0 ? (
-                  <p className="flex flex-wrap gap-1.5">
-                    {mentor.categories.map((category) => (
-                      <Chip key={category}>{tTopic(category)}</Chip>
-                    ))}
-                  </p>
-                ) : null}
+                <MentorTags
+                  categories={mentor.categories}
+                  mentorName={mentor.fullName}
+                />
                 <div className="lg:w-48">
                   <AvailabilityLine
                     mentor={mentor}
@@ -416,4 +420,73 @@ export function RequestButton({
 export function NameSuffix({ name }: { name: string }) {
   const t = useTranslations("iaIskur.take.discover");
   return <span className="sr-only">{t("nameSuffix", { name })}</span>;
+}
+
+const VISIBLE_TAG_LIMIT = 2;
+
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
+/** First two category tags on a directory row, with a toggle button when the mentor has more. */
+function MentorTags({
+  categories,
+  mentorName,
+}: {
+  categories: readonly PeerTopicCategory[];
+  mentorName: string;
+}) {
+  const t = useTranslations("iaIskur.take.discover");
+  const tTopic = useTranslations("peerTopics");
+  const [expanded, setExpanded] = useState(false);
+  const listId = useId();
+
+  if (categories.length === 0) return null;
+
+  const hiddenCount = Math.max(0, categories.length - VISIBLE_TAG_LIMIT);
+  const visible =
+    expanded || hiddenCount === 0
+      ? categories
+      : categories.slice(0, VISIBLE_TAG_LIMIT);
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <div id={listId} className="flex flex-wrap gap-1.5">
+        {visible.map((category) => (
+          <Chip key={category}>{tTopic(category)}</Chip>
+        ))}
+      </div>
+      {hiddenCount > 0 ? (
+        // TEST UI: placeholder until the design team's screen; replace when it arrives.
+        <Button
+          variant={ButtonVariant.Tertiary}
+          size={ButtonSize.Small}
+          aria-expanded={expanded}
+          aria-controls={listId}
+          onClick={() => setExpanded((open) => !open)}
+        >
+          {expanded ? (
+            <>
+              {t("lessTags")}
+              <NameSuffix name={mentorName} />
+              <ChevronUp
+                aria-hidden
+                className="size-3.5 shrink-0"
+                strokeWidth={1.5}
+              />
+            </>
+          ) : (
+            <>
+              {t("moreTags", { count: hiddenCount })}{" "}
+              <span className="sr-only">
+                {t("moreTagsSuffix", { count: hiddenCount, name: mentorName })}
+              </span>
+              <ChevronDown
+                aria-hidden
+                className="size-3.5 shrink-0"
+                strokeWidth={1.5}
+              />
+            </>
+          )}
+        </Button>
+      ) : null}
+    </div>
+  );
 }
