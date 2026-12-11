@@ -14,7 +14,10 @@ import {
   getProgramPeerSessions,
 } from "@/lib/client/program-report";
 import { isoDay } from "@/lib/coordinator-calendar";
-import { isValidDayRange } from "@/lib/program-peer-sessions";
+import {
+  dayRangeProblem,
+  withoutMissingPeople,
+} from "@/lib/program-peer-sessions";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 
@@ -37,7 +40,8 @@ export function useProgramPeerSessions(programId: string) {
   const { showToast } = useToast();
   const [filter, setFilter] = useState(() => currentMonthFilter());
   const [page, setPage] = useState(0);
-  const valid = isValidDayRange(filter);
+  const rangeProblem = dayRangeProblem(filter);
+  const valid = rangeProblem === null;
   const query = useQuery({
     queryKey: ["program-peer-sessions", programId, filter, page],
     queryFn: () => getProgramPeerSessions(programId, filter, page),
@@ -54,11 +58,24 @@ export function useProgramPeerSessions(programId: string) {
       });
     },
   });
+  // New days can drop the picked person from the choices; drop them from the filter too, during render as React
+  // suggests for state that follows a fetch, so "Herkes" on screen is what the rows and the file use.
+  if (query.data && !query.isPlaceholderData) {
+    const kept = withoutMissingPeople(
+      filter,
+      query.data.mentors,
+      query.data.mentees,
+    );
+    if (kept !== filter) setFilter(kept);
+  }
   const totalPages = query.data?.sessions.totalPages ?? 0;
   return {
     filter,
     valid,
+    rangeProblem,
     query,
+    /** The rows on screen are the previous filter's while the new one loads. */
+    updating: query.isPlaceholderData,
     rows: query.data?.sessions.content ?? [],
     total: query.data?.sessions.totalElements ?? 0,
     mentors: query.data?.mentors ?? [],

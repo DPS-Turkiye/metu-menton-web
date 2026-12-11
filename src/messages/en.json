@@ -4736,9 +4736,16 @@
       "previous": "Previous",
       "next": "Next",
       "empty": "No sessions match these filters.",
-      "rangeInvalid": "The end date cannot be before the start date.",
+      "rangeProblems": {
+        "MISSING": "Pick a start and an end date.",
+        "END_BEFORE_START": "The end date cannot be before the start.",
+        "TOO_LONG": "The date range can be at most one year."
+      },
+      "updating": "Updating…",
       "downloadXlsx": "Download Excel (.xlsx)",
       "downloadCsv": "Download CSV",
+      "downloadXlsxLabel": "Download the sessions as Excel (.xlsx)",
+      "downloadCsvLabel": "Download the sessions as CSV",
       "exportFailed": "The sessions file could not be prepared.",
       "states": {
         "PLANNED": "Planned",

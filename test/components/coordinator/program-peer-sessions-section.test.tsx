@@ -143,7 +143,9 @@ describe("ProgramPeerSessionsSection", () => {
     renderWithQueryClient(<ProgramPeerSessionsSection programId="program-1" />);
     await screen.findByRole("table", { name: "Görüşmeler" });
 
-    await user.click(screen.getByRole("button", { name: "CSV indir" }));
+    await user.click(
+      screen.getByRole("button", { name: "Görüşmeleri CSV olarak indir" }),
+    );
     await waitFor(() =>
       expect(downloadProgramPeerSessions).toHaveBeenCalledWith(
         "program-1",
@@ -154,7 +156,9 @@ describe("ProgramPeerSessionsSection", () => {
 
     vi.mocked(downloadProgramPeerSessions).mockRejectedValue(new Error("down"));
     await user.click(
-      screen.getByRole("button", { name: "Excel (.xlsx) indir" }),
+      screen.getByRole("button", {
+        name: "Görüşmeleri Excel (.xlsx) olarak indir",
+      }),
     );
     await waitFor(() =>
       expect(
@@ -174,7 +178,83 @@ describe("ProgramPeerSessionsSection", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Bitiş tarihi başlangıçtan önce olamaz.",
     );
-    expect(screen.getByRole("button", { name: "CSV indir" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Görüşmeleri CSV olarak indir" }),
+    ).toBeDisabled();
+  });
+
+  it("says what is wrong with the days: an empty one or more than a year", async () => {
+    renderWithQueryClient(<ProgramPeerSessionsSection programId="program-1" />);
+    await screen.findByRole("table", { name: "Görüşmeler" });
+
+    fireEvent.change(screen.getByLabelText("Bitiş"), { target: { value: "" } });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Başlangıç ve bitiş tarihini seç.",
+    );
+
+    fireEvent.change(screen.getByLabelText("Bitiş"), {
+      target: { value: "2028-01-01" },
+    });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Tarih aralığı en fazla bir yıl olabilir.",
+    );
+  });
+
+  it("drops a picked mentor the new days don't have, so the list and the file aren't filtered by them", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<ProgramPeerSessionsSection programId="program-1" />);
+    await screen.findByRole("table", { name: "Görüşmeler" });
+    await user.selectOptions(screen.getByLabelText("Mentor"), "Mert Demir");
+    await waitFor(() =>
+      expect(getProgramPeerSessions).toHaveBeenLastCalledWith(
+        "program-1",
+        { ...MONTH, mentorId: "mentor-1" },
+        0,
+      ),
+    );
+
+    vi.mocked(getProgramPeerSessions).mockResolvedValue(
+      sessions({ mentors: [{ id: "mentor-2", name: "Kemal Arslan" }] }),
+    );
+    fireEvent.change(screen.getByLabelText("Başlangıç"), {
+      target: { value: "2026-11-01" },
+    });
+
+    await waitFor(() =>
+      expect(getProgramPeerSessions).toHaveBeenLastCalledWith(
+        "program-1",
+        { ...MONTH, from: "2026-11-01" },
+        0,
+      ),
+    );
+    expect(screen.getByLabelText("Mentor")).toHaveValue("");
+    await user.click(
+      screen.getByRole("button", { name: "Görüşmeleri CSV olarak indir" }),
+    );
+    await waitFor(() =>
+      expect(downloadProgramPeerSessions).toHaveBeenLastCalledWith(
+        "program-1",
+        { ...MONTH, from: "2026-11-01" },
+        SessionsExportFormat.Csv,
+      ),
+    );
+  });
+
+  it("shows that the rows are the previous filter's while the new one loads", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<ProgramPeerSessionsSection programId="program-1" />);
+    await screen.findByRole("table", { name: "Görüşmeler" });
+    vi.mocked(getProgramPeerSessions).mockReturnValue(new Promise(() => {}));
+
+    await user.selectOptions(screen.getByLabelText("Durum"), "Gelmedi");
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Güncelleniyor…",
+    );
+    expect(screen.getByRole("table", { name: "Görüşmeler" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
   });
 
   it("says so when no session matches", async () => {

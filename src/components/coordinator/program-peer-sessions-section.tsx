@@ -127,6 +127,7 @@ export function ProgramPeerSessionsSection({
           type="button"
           disabled={!list.canExport}
           onClick={() => list.exportFile(SessionsExportFormat.Xlsx)}
+          aria-label={t("downloadXlsxLabel")}
           className={buttonClass}
         >
           {t("downloadXlsx")}
@@ -135,15 +136,16 @@ export function ProgramPeerSessionsSection({
           type="button"
           disabled={!list.canExport}
           onClick={() => list.exportFile(SessionsExportFormat.Csv)}
+          aria-label={t("downloadCsvLabel")}
           className={buttonClass}
         >
           {t("downloadCsv")}
         </button>
       </div>
 
-      {!list.valid ? (
+      {list.rangeProblem ? (
         <p role="alert" className="text-sm text-[#d9464b]">
-          {t("rangeInvalid")}
+          {t(`rangeProblems.${list.rangeProblem}`)}
         </p>
       ) : !list.query.data ? (
         <QueryNotice
@@ -152,12 +154,18 @@ export function ProgramPeerSessionsSection({
         />
       ) : (
         <Panel>
+          {list.updating ? (
+            <p role="status" className="px-5 pt-3 text-[12px] text-[#858c96]">
+              {t("updating")}
+            </p>
+          ) : null}
           {list.rows.length === 0 ? (
             <EmptyNote>{t("empty")}</EmptyNote>
           ) : (
             <div className="overflow-x-auto">
               <table
                 aria-labelledby={titleId}
+                aria-busy={list.updating}
                 className="w-full min-w-[880px] text-left text-[13px]"
               >
                 <thead className="text-[12px] text-[#858c96]">
