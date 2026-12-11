@@ -795,7 +795,7 @@
       "undo": "Geri al",
       "changed": "Bu görüşme az önce başka bir şekilde işaretlendi. Güncel hâlini gösteriyoruz.",
       "failed": "İşaretlenemedi. Tekrar dene.",
-      "menteeNoShow": "Mentorun bu görüşmeyi “Gelmedi” olarak işaretledi. Bir yanlışlık varsa mentoruna yaz."
+      "menteeNoShow": "Mentorun bu görüşmeyi “Gelmedi” olarak işaretledi. Bir yanlışlık varsa mentorunla veya koordinatörünle iletişime geç."
     },
     "rating": {
       "button": "Görüşmeyi değerlendir",

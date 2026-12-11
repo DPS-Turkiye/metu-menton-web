@@ -1467,9 +1467,9 @@ describe("StudentAppointmentsView", () => {
 
       const dialog = await openRating();
       await sendFiveStars(dialog);
-      await userEvent.click(
-        within(dialog).getByRole("button", { name: "Vazgeç" }),
-      );
+      const cancel = within(dialog).getByRole("button", { name: "Vazgeç" });
+      expect(cancel).toBeDisabled();
+      await userEvent.click(cancel);
 
       expect(screen.getByRole("dialog")).toBeVisible();
     });

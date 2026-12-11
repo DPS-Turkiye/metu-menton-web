@@ -146,6 +146,7 @@ export function PeerSessionRatingAction({
                 type="button"
                 variant={ButtonVariant.Ghost}
                 onClick={form.close}
+                disabled={form.submitting}
               >
                 {t("cancel")}
               </Button>
