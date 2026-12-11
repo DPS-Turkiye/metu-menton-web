@@ -13,6 +13,12 @@ import {
   PeerTopicCategory,
 } from "@/interfaces/peer-mentoring";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
+import { ClientApiError } from "@/lib/client/api";
+import {
+  postMeetingFeedback,
+  setMeetingHeld,
+  setMeetingNoShow,
+} from "@/lib/client/meetings";
 import { withdrawMentorRequest } from "@/lib/client/mentor-requests";
 import { cancelPeerSession } from "@/lib/client/peer-mentoring";
 import { getStudentAppointments } from "@/lib/client/student-appointments";
@@ -40,6 +46,12 @@ vi.mock("@/lib/client/mentor-requests", () => ({
 vi.mock("@/lib/client/peer-mentoring", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/client/peer-mentoring")>()),
   cancelPeerSession: vi.fn(),
+}));
+vi.mock("@/lib/client/meetings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/client/meetings")>()),
+  postMeetingFeedback: vi.fn(),
+  setMeetingHeld: vi.fn(),
+  setMeetingNoShow: vi.fn(),
 }));
 vi.mock("@/lib/client/student-office-hours", () => ({
   answerOfficeHoursAlternative: vi.fn(),
@@ -1213,5 +1225,191 @@ describe("StudentAppointmentsView", () => {
     vi.mocked(getStudentAppointments).mockResolvedValue([]);
     await userEvent.click(screen.getByRole("button", { name: "Tekrar dene" }));
     expect(await screen.findByText("Henüz randevun yok")).toBeVisible();
+  });
+
+  describe("after a peer session", () => {
+    // Sun 8 Nov, the day before the test's "now": the session has started and sits under Geçmiş.
+    const past = {
+      startsAt: "2026-11-08T08:00:00.000Z",
+      endsAt: "2026-11-08T08:45:00.000Z",
+    };
+    const unmarked = { heldAt: null, noShowAt: null, rated: false };
+
+    beforeEach(() => {
+      vi.mocked(setMeetingHeld).mockReset();
+      vi.mocked(setMeetingNoShow).mockReset();
+      vi.mocked(postMeetingFeedback).mockReset();
+    });
+
+    async function pastCard() {
+      renderWithQueryClient(<StudentAppointmentsView />);
+      await userEvent.click(await screen.findByRole("tab", { name: /Geçmiş/ }));
+      return within(await panel()).getByRole("article");
+    }
+
+    it("lets the mentor mark it held or a no-show, then reloads the list", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({
+          ...past,
+          side: AppointmentSide.Mentor,
+          outcome: unmarked,
+        }),
+      ]);
+      const card = await pastCard();
+
+      expect(
+        within(card).getByRole("button", {
+          name: "Görüşme yapıldı, Zeynep Demir",
+        }),
+      ).toBeVisible();
+      await userEvent.click(
+        within(card).getByRole("button", { name: "Gelmedi, Zeynep Demir" }),
+      );
+
+      expect(setMeetingNoShow).toHaveBeenCalledWith("meeting-1", true);
+      expect(setMeetingHeld).not.toHaveBeenCalled();
+      await waitFor(() =>
+        expect(getStudentAppointments).toHaveBeenCalledTimes(2),
+      );
+    });
+
+    it("shows what the mentor marked and undoes that one", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({
+          ...past,
+          side: AppointmentSide.Mentor,
+          outcome: { ...unmarked, noShowAt: "2026-11-08T09:00:00.000Z" },
+        }),
+      ]);
+      const card = await pastCard();
+
+      expect(
+        within(card).getByText("Gelmedi olarak işaretlendi"),
+      ).toBeVisible();
+      expect(
+        within(card).queryByRole("button", { name: /Görüşme yapıldı/ }),
+      ).not.toBeInTheDocument();
+      await userEvent.click(
+        within(card).getByRole("button", { name: "Geri al, Zeynep Demir" }),
+      );
+
+      expect(setMeetingNoShow).toHaveBeenCalledWith("meeting-1", false);
+      expect(setMeetingHeld).not.toHaveBeenCalled();
+    });
+
+    it("says so when the session was marked another way meanwhile", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({
+          ...past,
+          side: AppointmentSide.Mentor,
+          outcome: unmarked,
+        }),
+      ]);
+      vi.mocked(setMeetingHeld).mockRejectedValue(
+        new ClientApiError("The meeting is marked as a no-show.", 409),
+      );
+      const card = await pastCard();
+
+      await userEvent.click(
+        within(card).getByRole("button", {
+          name: "Görüşme yapıldı, Zeynep Demir",
+        }),
+      );
+
+      expect(
+        await screen.findByText(
+          "Bu görüşme az önce başka bir şekilde işaretlendi. Güncel hâlini gösteriyoruz.",
+        ),
+      ).toBeVisible();
+    });
+
+    it("lets the mentee rate it once, with stars and the benefits they pick", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({ ...past, outcome: unmarked }),
+      ]);
+      vi.mocked(postMeetingFeedback).mockResolvedValue({
+        id: "feedback-1",
+        meetingId: "meeting-1",
+        authorId: "student-1",
+        ratings: [4],
+        benefits: ["Motivasyonum arttı"],
+        createdAt: "2026-11-09T09:00:00.000Z",
+      });
+      const card = await pastCard();
+
+      await userEvent.click(
+        within(card).getByRole("button", {
+          name: "Görüşmeyi değerlendir, Zeynep Demir",
+        }),
+      );
+      const dialog = screen.getByRole("dialog", {
+        name: "Görüşmeyi değerlendir",
+      });
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Gönder" }),
+      );
+      expect(
+        within(dialog).getByText("Göndermeden önce 1–5 arasında bir puan seç."),
+      ).toBeVisible();
+      expect(postMeetingFeedback).not.toHaveBeenCalled();
+
+      await userEvent.click(
+        within(dialog).getByRole("radio", { name: "4 yıldız" }),
+      );
+      await userEvent.click(
+        within(dialog).getByRole("checkbox", { name: "Motivasyonum arttı" }),
+      );
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Gönder" }),
+      );
+
+      expect(postMeetingFeedback).toHaveBeenCalledWith("meeting-1", {
+        ratings: [4],
+        benefits: ["Motivasyonum arttı"],
+      });
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+      expect(getStudentAppointments).toHaveBeenCalledTimes(2);
+    });
+
+    it("shows a rated session as rated, with no second rating", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({ ...past, outcome: { ...unmarked, rated: true } }),
+      ]);
+      const card = await pastCard();
+
+      expect(within(card).getByText("Değerlendirildi")).toBeVisible();
+      expect(
+        within(card).queryByRole("button", { name: /değerlendir/ }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("offers no rating on a no-show and no buttons before the start", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({
+          ...past,
+          outcome: { ...unmarked, noShowAt: "2026-11-08T09:00:00.000Z" },
+        }),
+        peerAppointment({
+          id: "meeting-2",
+          side: AppointmentSide.Mentor,
+          startsAt: "2026-11-10T08:00:00.000Z",
+          endsAt: "2026-11-10T08:45:00.000Z",
+          outcome: unmarked,
+        }),
+      ]);
+      renderWithQueryClient(<StudentAppointmentsView />);
+
+      const upcoming = within(await panel()).getByRole("article");
+      expect(
+        within(upcoming).queryByRole("button", { name: /Görüşme yapıldı/ }),
+      ).not.toBeInTheDocument();
+      await userEvent.click(screen.getByRole("tab", { name: /Geçmiş/ }));
+      const noShow = within(await panel()).getByRole("article");
+      expect(
+        within(noShow).queryByRole("button", { name: /değerlendir/ }),
+      ).not.toBeInTheDocument();
+    });
   });
 });

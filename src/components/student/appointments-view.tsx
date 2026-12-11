@@ -34,6 +34,11 @@ import {
 import { OfficeHoursCancelAction } from "@/components/student/ia/office-hours-cancel-action";
 import { PeerRequestWithdrawAction } from "@/components/student/ia/peer-request-withdraw-action";
 import { PeerSessionCancelAction } from "@/components/student/ia/peer-session-cancel-action";
+import { PeerSessionOutcomeActions } from "@/components/student/ia/peer-session-outcome-actions";
+import {
+  PeerSessionRated,
+  PeerSessionRatingAction,
+} from "@/components/student/ia/peer-session-rating";
 import { SessionMeetLinkField } from "@/components/student/ia/session-meet-link-field";
 import { SessionRecordingCard } from "@/components/student/ia/session-recording-card";
 import {
@@ -61,6 +66,11 @@ import {
   canWithdrawPeerRequestAppointment,
 } from "@/lib/peer-mentoring";
 import { appointmentProfileHref } from "@/lib/peer-profile-links";
+import {
+  canRatePeerSession,
+  isRatedPeerSession,
+  markablePeerSessionOutcome,
+} from "@/lib/peer-session-outcome";
 import { titledName } from "@/lib/profile-completion";
 import { canSetSessionLink } from "@/lib/session-recording";
 import {
@@ -131,8 +141,9 @@ function actionsFor(
   ) : canWithdrawPeerRequestAppointment(appointment, now) ? (
     <PeerRequestWithdrawAction appointment={appointment} />
   ) : null;
+  const outcome = peerSessionFollowUp(appointment, now);
   const own =
-    join || answer || cancel || withdraw ? (
+    join || answer || cancel || withdraw || outcome ? (
       <>
         {join ? (
           <JoinMeetingButton
@@ -143,6 +154,7 @@ function actionsFor(
         {answer}
         {withdraw}
         {cancel}
+        {outcome}
       </>
     ) : null;
   const extra = renderActions?.(appointment) ?? null;
@@ -152,6 +164,28 @@ function actionsFor(
       {extra}
     </>
   ) : null;
+}
+
+/**
+ * After a peer session: the mentor marks how it went, the mentee rates it once and then sees that they did.
+ */
+function peerSessionFollowUp(appointment: Appointment, now: Date) {
+  const name = appointment.counterpart.fullName;
+  const markable = markablePeerSessionOutcome(appointment, now);
+  if (markable) {
+    return (
+      <PeerSessionOutcomeActions
+        meetingId={appointment.id}
+        outcome={markable}
+        name={name}
+      />
+    );
+  }
+  if (canRatePeerSession(appointment, now)) {
+    return <PeerSessionRatingAction meetingId={appointment.id} name={name} />;
+  }
+  if (isRatedPeerSession(appointment)) return <PeerSessionRated />;
+  return null;
 }
 
 /**
