@@ -36,6 +36,7 @@ import { PeerRequestWithdrawAction } from "@/components/student/ia/peer-request-
 import { PeerSessionCancelAction } from "@/components/student/ia/peer-session-cancel-action";
 import { PeerSessionOutcomeActions } from "@/components/student/ia/peer-session-outcome-actions";
 import {
+  PeerSessionMarkedNoShow,
   PeerSessionRated,
   PeerSessionRatingAction,
 } from "@/components/student/ia/peer-session-rating";
@@ -68,6 +69,7 @@ import {
 import { appointmentProfileHref } from "@/lib/peer-profile-links";
 import {
   canRatePeerSession,
+  isNoShowForMentee,
   isRatedPeerSession,
   markablePeerSessionOutcome,
 } from "@/lib/peer-session-outcome";
@@ -185,6 +187,7 @@ function peerSessionFollowUp(appointment: Appointment, now: Date) {
     return <PeerSessionRatingAction meetingId={appointment.id} name={name} />;
   }
   if (isRatedPeerSession(appointment)) return <PeerSessionRated />;
+  if (isNoShowForMentee(appointment)) return <PeerSessionMarkedNoShow />;
   return null;
 }
 

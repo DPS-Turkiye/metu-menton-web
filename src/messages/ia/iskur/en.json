@@ -794,7 +794,8 @@
       "markedNoShow": "Marked as didn't show",
       "undo": "Undo",
       "changed": "This session was just marked another way. Showing its current state.",
-      "failed": "Couldn't mark it. Try again."
+      "failed": "Couldn't mark it. Try again.",
+      "menteeNoShow": "Your mentor marked this session as a no-show. If that's a mistake, message your mentor."
     },
     "rating": {
       "button": "Rate the session",
@@ -814,7 +815,9 @@
       "cancel": "Cancel",
       "send": "Send",
       "sending": "Sending…",
-      "failed": "Couldn't send your rating. Try again."
+      "failed": "Couldn't send your rating. Try again.",
+      "visibility": "The program's coordinators see your rating with your name. Your mentor only sees the average of all their sessions.",
+      "alreadyRated": "You have already rated this session."
     }
   }
 }

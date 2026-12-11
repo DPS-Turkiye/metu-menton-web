@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { PEER_REPORTS_QUERY_KEY } from "@/hooks/peer-report-queries";
+import { iskurAssessmentQueryKey } from "@/hooks/use-iskur-assessment-statement";
 import { STUDENT_APPOINTMENTS_QUERY_KEY } from "@/hooks/use-student-appointments";
 import { STUDENT_HOME_QUERY_KEY } from "@/hooks/use-student-home";
 import { ToastTone } from "@/interfaces/toast";
@@ -18,6 +19,7 @@ import {
   setMeetingHeld,
   setMeetingNoShow,
 } from "@/lib/client/meetings";
+import { ISKUR_WEEK_KEY } from "@/lib/iskur-weeks";
 import {
   peerSessionFeedback,
   type PeerSessionBenefitId,
@@ -29,13 +31,19 @@ import {
   PeerSessionOutcome,
 } from "@/types/peer-session-outcome";
 
-/** Both sides' appointment cards and the home page's sessions show the outcome; the report cards count held ones. */
+/**
+ * Both sides' appointment cards and the home page's sessions show the outcome. The reports and the İŞKUR hours count
+ * only sessions that took place, so a no-show or its undo changes them too.
+ */
 function invalidateAfterOutcome(queryClient: QueryClient) {
   return Promise.all(
     [
       STUDENT_APPOINTMENTS_QUERY_KEY,
       STUDENT_HOME_QUERY_KEY,
       PEER_REPORTS_QUERY_KEY,
+      [ISKUR_WEEK_KEY],
+      ["iskur-workspace"],
+      iskurAssessmentQueryKey,
     ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   );
 }
@@ -93,13 +101,14 @@ export function usePeerSessionOutcome(
 export function usePeerSessionRating(meetingId: string) {
   const t = useTranslations("iaIskur.session.rating");
   const queryClient = useQueryClient();
+  const { showToast } = useToast();
   const [open, setOpen] = useState(false);
   const [stars, setStars] = useState(0);
   const [benefits, setBenefits] = useState<ReadonlySet<PeerSessionBenefitId>>(
     () => new Set(),
   );
   const [error, setError] = useState<string | null>(null);
-  const close = () => {
+  const reset = () => {
     setOpen(false);
     setStars(0);
     setBenefits(new Set());
@@ -109,13 +118,14 @@ export function usePeerSessionRating(meetingId: string) {
     mutationFn: () =>
       postMeetingFeedback(meetingId, peerSessionFeedback(stars, benefits)),
     onSuccess: async () => {
-      close();
+      reset();
       await invalidateAfterOutcome(queryClient);
     },
     onError: async (failure) => {
       // A 409: it was rated already (another tab); the refetch turns the button into "Değerlendirildi".
       if (isConflictError(failure)) {
-        close();
+        reset();
+        showToast({ message: t("alreadyRated"), tone: ToastTone.Error });
         await invalidateAfterOutcome(queryClient);
         return;
       }
@@ -130,7 +140,10 @@ export function usePeerSessionRating(meetingId: string) {
     submitting: mutation.isPending,
     canSubmit: stars > 0 && !mutation.isPending,
     start: () => setOpen(true),
-    close,
+    // While it sends, the form stays: its answer, or its error, belongs to this form and not to the next one.
+    close: () => {
+      if (!mutation.isPending) reset();
+    },
     setStars,
     toggleBenefit: (id: PeerSessionBenefitId) =>
       setBenefits((picked) => {

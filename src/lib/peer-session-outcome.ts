@@ -103,6 +103,15 @@ export function canRatePeerSession(appointment: OutcomeAppointment, now: Date) {
   );
 }
 
+/** Whether the mentor marked the mentee's session as a no-show; the mentee is told instead of offered a rating. */
+export function isNoShowForMentee(appointment: OutcomeAppointment) {
+  return (
+    appointment.side === AppointmentSide.Mentee &&
+    appointment.kind === AppointmentKind.PeerMentoring &&
+    Boolean(appointment.outcome?.noShowAt)
+  );
+}
+
 /** The payload for `/feedback`: one rating of 1–5 and the picked benefits, in the form's order. */
 export function peerSessionFeedback(
   stars: number,

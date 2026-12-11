@@ -26,6 +26,7 @@ import {
   answerOfficeHoursAlternative,
   cancelStudentOfficeHoursAppointment,
 } from "@/lib/client/student-office-hours";
+import { useToastStore } from "@/stores/toast-store";
 import {
   APPOINTMENTS_NOW,
   peerAppointment,
@@ -1410,6 +1411,54 @@ describe("StudentAppointmentsView", () => {
       expect(
         within(noShow).queryByRole("button", { name: /değerlendir/ }),
       ).not.toBeInTheDocument();
+      expect(
+        within(noShow).getByText(/“Gelmedi” olarak işaretledi/),
+      ).toBeVisible();
+    });
+
+    it("tells who sees the rating, keeps the form while it sends, and says so when it was rated already", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({ ...past, outcome: unmarked }),
+      ]);
+      let refuse: (error: Error) => void = () => undefined;
+      vi.mocked(postMeetingFeedback).mockReturnValue(
+        new Promise((_, reject) => {
+          refuse = reject;
+        }),
+      );
+      const card = await pastCard();
+
+      await userEvent.click(
+        within(card).getByRole("button", {
+          name: "Görüşmeyi değerlendir, Zeynep Demir",
+        }),
+      );
+      const dialog = screen.getByRole("dialog", {
+        name: "Görüşmeyi değerlendir",
+      });
+      expect(
+        within(dialog).getByText(/koordinatörleri adınla birlikte görür/),
+      ).toBeVisible();
+      await userEvent.click(
+        within(dialog).getByRole("radio", { name: "5 yıldız" }),
+      );
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Gönder" }),
+      );
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Vazgeç" }),
+      );
+      expect(screen.getByRole("dialog")).toBeVisible();
+
+      refuse(new ClientApiError("Feedback already submitted.", 409));
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+      await waitFor(() =>
+        expect(
+          useToastStore.getState().toasts.map((toast) => toast.message),
+        ).toContain("Bu görüşmeyi zaten değerlendirmişsin."),
+      );
     });
   });
 });
