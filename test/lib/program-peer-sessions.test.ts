@@ -32,7 +32,7 @@ describe("program peer sessions", () => {
       to: "2026-12-31",
       mentorId: "m-1",
       menteeId: "s-1",
-      status: "NO_SHOW",
+      state: "NO_SHOW",
     });
   });
 

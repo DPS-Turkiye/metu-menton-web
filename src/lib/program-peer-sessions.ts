@@ -10,7 +10,7 @@ export function peerSessionsQuery(filter: ProgramPeerSessionsFilter) {
   const query: Record<string, string> = { from: filter.from, to: filter.to };
   if (filter.mentorId) query.mentorId = filter.mentorId;
   if (filter.menteeId) query.menteeId = filter.menteeId;
-  if (filter.state) query.status = filter.state;
+  if (filter.state) query.state = filter.state;
   return query;
 }
 
