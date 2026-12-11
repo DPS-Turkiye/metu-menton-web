@@ -795,7 +795,7 @@
       "undo": "Undo",
       "changed": "This session was just marked another way. Showing its current state.",
       "failed": "Couldn't mark it. Try again.",
-      "menteeNoShow": "Your mentor marked this session as a no-show. If that's a mistake, message your mentor."
+      "menteeNoShow": "Your mentor marked this session as a no-show. If that's a mistake, contact your mentor or your coordinator."
     },
     "rating": {
       "button": "Rate the session",
