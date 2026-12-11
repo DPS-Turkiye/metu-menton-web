@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ProgramLifecycle } from "@/interfaces/coordinator-program";
 import { ProgramType } from "@/interfaces/program";
 import {
+  hasTabContent,
   odtuProgramHeaderLine,
   odtuProgramTabs,
   programSwitcherOptions,
@@ -55,6 +56,25 @@ describe("ODTÜ program header", () => {
       ProgramTab.Reports,
       ProgramTab.Settings,
     ]);
+  });
+
+  it("opens Raporlar on the mentor reports, and keeps a startup program on its numbers", () => {
+    const reportsHref = (type: ProgramType) =>
+      odtuProgramTabs(detail(type), "p").find(
+        (tab) => tab.id === ProgramTab.Reports,
+      )?.href;
+    expect(reportsHref(ProgramType.PeerMentoring)).toBe(
+      "/coordinator/programs/p/peer-reports",
+    );
+    expect(reportsHref(ProgramType.StartupMentoring)).toBe(
+      "/coordinator/programs/p/report",
+    );
+    expect(
+      hasTabContent(detail(ProgramType.PeerMentoring), ProgramTab.Reports),
+    ).toBe(true);
+    expect(
+      hasTabContent(detail(ProgramType.OfficeHours), ProgramTab.Reports),
+    ).toBe(false);
   });
 
   it("says Office Hours runs university-wide and gives a peer program its months", () => {
