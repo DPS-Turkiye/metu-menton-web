@@ -20,6 +20,16 @@ export function PeerSessionRated() {
   return <span className="type-label text-text-secondary">{t("rated")}</span>;
 }
 
+/** Told to the mentee in place of the rating when their mentor marked the session as a no-show. */
+export function PeerSessionMarkedNoShow() {
+  const t = useTranslations("iaIskur.session.outcome");
+  return (
+    <span className="type-body-sm text-text-secondary">
+      {t("menteeNoShow")}
+    </span>
+  );
+}
+
 /** The mentee's "Görüşmeyi değerlendir" on a past peer session, and its short form: stars and optional benefits. */
 // TEST UI: placeholder until the design team's screen; replace when it arrives.
 export function PeerSessionRatingAction({
@@ -65,6 +75,9 @@ export function PeerSessionRatingAction({
               </h2>
               <p className="type-body-sm text-text-secondary">
                 {t("body", { name })}
+              </p>
+              <p className="type-body-sm text-text-secondary">
+                {t("visibility")}
               </p>
             </div>
             <fieldset className="flex flex-col gap-2">

@@ -794,7 +794,8 @@
       "markedNoShow": "Gelmedi olarak işaretlendi",
       "undo": "Geri al",
       "changed": "Bu görüşme az önce başka bir şekilde işaretlendi. Güncel hâlini gösteriyoruz.",
-      "failed": "İşaretlenemedi. Tekrar dene."
+      "failed": "İşaretlenemedi. Tekrar dene.",
+      "menteeNoShow": "Mentorun bu görüşmeyi “Gelmedi” olarak işaretledi. Bir yanlışlık varsa mentoruna yaz."
     },
     "rating": {
       "button": "Görüşmeyi değerlendir",
@@ -814,7 +815,9 @@
       "cancel": "Vazgeç",
       "send": "Gönder",
       "sending": "Gönderiliyor…",
-      "failed": "Değerlendirme gönderilemedi. Tekrar dene."
+      "failed": "Değerlendirme gönderilemedi. Tekrar dene.",
+      "visibility": "Puanını programın koordinatörleri adınla birlikte görür. Mentorun yalnızca tüm görüşmelerinin ortalamasını görür.",
+      "alreadyRated": "Bu görüşmeyi zaten değerlendirmişsin."
     }
   }
 }

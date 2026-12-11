@@ -7,6 +7,7 @@ import {
 } from "@/interfaces/appointment";
 import {
   canRatePeerSession,
+  isNoShowForMentee,
   isRatedPeerSession,
   markablePeerSessionOutcome,
   meetingReportOutcome,
@@ -87,6 +88,26 @@ describe("isRatedPeerSession", () => {
     expect(
       isRatedPeerSession(
         peerAppointment({ side: AppointmentSide.Mentor, outcome: rated }),
+      ),
+    ).toBe(false);
+  });
+});
+
+describe("isNoShowForMentee", () => {
+  it("is the mentee's own peer session that the mentor marked as a no-show", () => {
+    const noShow = { ...UNMARKED, noShowAt: STARTED };
+    expect(isNoShowForMentee(peerAppointment({ outcome: noShow }))).toBe(true);
+    expect(isNoShowForMentee(peerAppointment({ outcome: UNMARKED }))).toBe(
+      false,
+    );
+    expect(
+      isNoShowForMentee(
+        peerAppointment({ side: AppointmentSide.Mentor, outcome: noShow }),
+      ),
+    ).toBe(false);
+    expect(
+      isNoShowForMentee(
+        peerAppointment({ kind: AppointmentKind.OfficeHours, outcome: noShow }),
       ),
     ).toBe(false);
   });
