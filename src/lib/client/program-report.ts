@@ -7,10 +7,15 @@ import type {
   ProgramSessions,
   SessionsExportFormat,
 } from "@/interfaces/program-report";
+import type { ProgramStatistics } from "@/interfaces/program-statistics";
 import { requireSuccess } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
 import { downloadBackendFile } from "@/lib/client/download";
-import { sessionsExportFilename } from "@/lib/report-export";
+import {
+  sessionsExportFilename,
+  statisticsExportFilename,
+} from "@/lib/report-export";
+import { toTurkishDate } from "@/lib/turkey-time";
 
 /** Meeting feedback rows a page, as the screen always showed them; the backend caps the size too. */
 const MEETING_FEEDBACK_PAGE_SIZE = 20;
@@ -95,5 +100,27 @@ export async function downloadProgramSessions(
     `${programUrl(programId)}/sessions/export`,
     range,
     sessionsExportFilename(range, range.format),
+  );
+}
+
+/** Per-participant activity statistics for a peer-mentoring program. */
+export async function getProgramStatistics(programId: string) {
+  return requireSuccess(
+    await backendHttp.get<ProgramStatistics>(
+      `${programUrl(programId)}/statistics`,
+    ),
+  );
+}
+
+/** Fetches the participant statistics file (XLSX or CSV) and saves it. */
+export async function downloadProgramStatistics(
+  programId: string,
+  format: SessionsExportFormat,
+  today = toTurkishDate(new Date()),
+) {
+  await downloadBackendFile(
+    `${programUrl(programId)}/statistics/export`,
+    { format },
+    statisticsExportFilename(today, format),
   );
 }
