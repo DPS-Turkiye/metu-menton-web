@@ -7,7 +7,7 @@ import {
   PeerReportStatus,
   type PeerWeeklyReport,
 } from "@/interfaces/peer-reports";
-import { ClientApiError } from "@/lib/client/api";
+import { isConflictError } from "@/lib/client/api";
 import {
   ALL_UNITS,
   ReviewStatusFilter,
@@ -138,5 +138,5 @@ export function canDecide(week: PeerWeeklyReport | null) {
 
 /** A 409 on a decision: another coordinator, or the seven-day auto approval, decided the week first. */
 export function isAlreadyDecided(error: unknown) {
-  return error instanceof ClientApiError && error.status === 409;
+  return isConflictError(error);
 }

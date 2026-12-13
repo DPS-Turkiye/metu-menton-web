@@ -73,6 +73,16 @@ export type AppointmentRecording = {
   transcriptFailed: boolean;
 };
 
+/**
+ * How a peer session went, as far as anyone said. `heldAt`: the mentor's "Görüşme yapıldı"; `noShowAt`: the mentor's
+ * "Gelmedi" (never both). `rated`: the viewer has rated the session, which they may do once.
+ */
+export type AppointmentOutcome = {
+  heldAt: string | null;
+  noShowAt: string | null;
+  rated: boolean;
+};
+
 export type Appointment = AppointmentTime & {
   id: string;
   /** The peer-mentoring request the session was booked on; null for Office Hours. */
@@ -106,4 +116,6 @@ export type Appointment = AppointmentTime & {
   canCancel?: boolean | undefined;
   /** Peer sessions: null where the session can't be recorded and nothing recorded is stored; absent for Office Hours. */
   recording?: AppointmentRecording | null | undefined;
+  /** Peer sessions: null for a sent request that is not a session yet; absent for Office Hours and older backends. */
+  outcome?: AppointmentOutcome | null | undefined;
 };

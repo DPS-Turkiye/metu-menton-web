@@ -101,6 +101,16 @@ export async function setMeetingHeld(id: string, held: boolean) {
   );
 }
 
+/** The mentor's "Gelmedi" (true) or its undo (false); the backend refuses it on a meeting marked held. */
+export async function setMeetingNoShow(id: string, noShow: boolean) {
+  const url = `/api/meetings/${encodeURIComponent(id)}/no-show`;
+  return requireSuccess(
+    noShow
+      ? await backendHttp.post<MeetingItem>(url)
+      : await backendHttp.delete<MeetingItem>(url),
+  );
+}
+
 export async function getMeetingRoom(id: string) {
   return requireSuccess(
     await backendHttp.get<MeetingItem[]>(

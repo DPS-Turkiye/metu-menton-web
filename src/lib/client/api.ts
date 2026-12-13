@@ -89,6 +89,11 @@ function rateLimitMessage(response: AxiosResponse) {
   return clientText("rateLimit", { minutes });
 }
 
+/** A 409 from the backend: someone changed the thing first, or it was already done. */
+export function isConflictError(error: unknown) {
+  return error instanceof ClientApiError && error.status === 409;
+}
+
 export function requireSuccess<T>(response: AxiosResponse<T>): T {
   if (response.status >= 200 && response.status < 300) return response.data;
   const body = response.data as unknown;
