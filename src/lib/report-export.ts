@@ -29,3 +29,11 @@ export function peerSessionsExportFilename(
 ) {
   return `akran-gorusmeleri-${range.from}-${range.to}.${extension(format)}`;
 }
+
+/** The name the backend gives the participant statistics file for the given yyyy-mm-dd day. */
+export function statisticsExportFilename(
+  today: string,
+  format: SessionsExportFormat,
+) {
+  return `istatistikler-${today}.${extension(format)}`;
+}
