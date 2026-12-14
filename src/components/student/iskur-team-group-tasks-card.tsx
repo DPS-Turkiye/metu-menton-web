@@ -46,7 +46,9 @@ export function IskurTeamGroupTasksCard({
     <Card labelledBy={titleId} className="space-y-4">
       <div className="space-y-1">
         <h2 id={titleId} className="type-title-card text-text-primary">
-          {t("title")}
+          {state.isThisWeek
+            ? t("title")
+            : t("titleForWeek", { week: state.weekLabel })}
         </h2>
         <p className="type-body-sm text-text-secondary">
           {t(onConvert ? "hintLeader" : "hintMember")}

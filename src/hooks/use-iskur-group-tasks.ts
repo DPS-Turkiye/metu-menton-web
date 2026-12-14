@@ -69,6 +69,15 @@ export function useIskurGroupTasks(programId: string) {
     queryKey: iskurGroupTasksQueryKey(programId, weekStart),
     queryFn: () => getIskurGroupTasks(programId, weekStart),
     placeholderData: keepPreviousData,
+    // Leaders mark tasks done meanwhile; coming back to the tab shows where the teams stand.
+    refetchOnWindowFocus: true,
+  });
+  // This week's answer says whether tasks can be given at all: an archived program takes none. Shared with the
+  // query above while this week is shown.
+  const thisWeekQuery = useQuery({
+    queryKey: iskurGroupTasksQueryKey(programId, thisWeek),
+    queryFn: () => getIskurGroupTasks(programId, thisWeek),
+    refetchOnWindowFocus: true,
   });
   const week = query.data ?? null;
   // The last week stays on screen while the next loads, but nothing in it can be changed until it is there.
@@ -130,9 +139,11 @@ export function useIskurGroupTasks(programId: string) {
   });
 
   const copy = useMutation({
-    mutationFn: () => copyIskurGroupTasks(programId, weekStart),
-    onSuccess: (data) => {
-      const added = Math.max(0, data.tasks.length - (week?.tasks.length ?? 0));
+    // The count before is taken with the week it is for, so moving to another week meanwhile does not skew it.
+    mutationFn: ({ into }: { into: string; before: number }) =>
+      copyIskurGroupTasks(programId, into),
+    onSuccess: (data, { before }) => {
+      const added = Math.max(0, data.tasks.length - before);
       store(data);
       showToast({
         message: added > 0 ? t("copied", { count: added }) : t("copiedNone"),
@@ -164,9 +175,14 @@ export function useIskurGroupTasks(programId: string) {
     previousWeek: () => setWeekStart((shown) => shiftReportWeek(shown, -1)),
     nextWeek: () => setWeekStart((shown) => shiftReportWeek(shown, 1)),
 
-    /** "Haftalık görev ver" on a unit or team; a past week shown jumps to this one, where tasks can still be set. */
+    /** False until this week is known to take tasks, and for good in an archived program: the buttons stay away. */
+    canGive: thisWeekQuery.data?.editable ?? false,
+    /**
+     * "Haftalık görev ver" on a unit or team: for the week shown when it takes tasks (or is still loading), otherwise
+     * for this week.
+     */
     open: (target: IskurGroupTaskTarget) => {
-      if (!editable) setWeekStart(thisWeek);
+      if (!loadingWeek && !editable) setWeekStart(thisWeek);
       setDraft(null);
       setDialog({ target, task: null });
     },
@@ -215,7 +231,9 @@ export function useIskurGroupTasks(programId: string) {
     isDeleting: remove.isPending,
 
     copyPreviousWeek: () => {
-      if (!copy.isPending) copy.mutate();
+      if (!copy.isPending && week) {
+        copy.mutate({ into: weekStart, before: week.tasks.length });
+      }
     },
     copying: copy.isPending,
   };

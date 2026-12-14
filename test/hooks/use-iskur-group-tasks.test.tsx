@@ -133,10 +133,66 @@ describe("useIskurGroupTasks", () => {
   it("opens on this week when a past week is shown", async () => {
     const { result } = await renderLoaded();
     act(() => result.current.previousWeek());
-    await waitFor(() => expect(result.current.editable).toBe(false));
+    await waitFor(() => expect(result.current.loadingWeek).toBe(false));
+    expect(result.current.editable).toBe(false);
     act(() => result.current.open(UNIT));
     expect(result.current.weekStart).toBe(GROUP_WEEK);
     expect(result.current.dialogTarget).toEqual(UNIT);
+  });
+
+  it("gives a task for a later week still loading, not this week", async () => {
+    const { result } = await renderLoaded();
+    vi.mocked(getIskurGroupTasks).mockImplementationOnce(
+      () =>
+        new Promise(() => {
+          // The later week never answers here.
+        }),
+    );
+    act(() => result.current.nextWeek());
+    expect(result.current.loadingWeek).toBe(true);
+    act(() => result.current.open(UNIT));
+    expect(result.current.weekStart).toBe("2026-12-14");
+  });
+
+  it("offers tasks only once this week takes them, never in an archived program", async () => {
+    const { result } = await renderLoaded();
+    expect(result.current.canGive).toBe(true);
+
+    vi.mocked(getIskurGroupTasks).mockResolvedValue(
+      createIskurGroupTasks({ editable: false, tasks: [] }),
+    );
+    const { wrapper } = queryWrapper();
+    const archived = renderHook(() => useIskurGroupTasks(PROGRAM), {
+      wrapper,
+    });
+    await waitFor(() => expect(archived.result.current.isLoading).toBe(false));
+    expect(archived.result.current.canGive).toBe(false);
+  });
+
+  it("counts the copied tasks against the week they went to", async () => {
+    let answer: (
+      value: ReturnType<typeof createIskurGroupTasks>,
+    ) => void = () => undefined;
+    vi.mocked(copyIskurGroupTasks).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const { result } = await renderLoaded();
+    act(() => result.current.copyPreviousWeek());
+    // Moving to last week, which has no tasks, while the copy runs.
+    act(() => result.current.previousWeek());
+    await waitFor(() => expect(result.current.loadingWeek).toBe(false));
+    act(() =>
+      answer(
+        createIskurGroupTasks({
+          tasks: [groupTask(), groupTask({ id: "a" })],
+        }),
+      ),
+    );
+    await waitFor(() => expect(lastToast()).toBe("1 görev kopyalandı."));
+    expect(copyIskurGroupTasks).toHaveBeenCalledWith(PROGRAM, GROUP_WEEK);
   });
 
   it("edits a task only once something changed, and can drop the guide", async () => {

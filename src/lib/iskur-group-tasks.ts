@@ -101,28 +101,31 @@ export function groupTaskProgress(task: IskurGroupTask) {
 
 /**
  * "Göreve dönüştür": the leader's Görev ata form filled from the coordinator's task. The person stays the form's
- * default, the guide stays two hours when the coordinator gave none, and a date already past becomes today.
+ * default, the guide stays two hours when the coordinator gave none, and the date is the task's own (or its week's
+ * Monday), never before today.
  */
 export function groupTaskAssignForm(
   base: IskurAssignForm,
   task: IskurTeamGroupTask,
+  weekStart: string,
   today: string,
 ): IskurAssignForm {
+  const due = task.dueDate ?? weekStart;
   return {
     ...base,
     title: task.title,
     kind: task.kind,
     estimatedMinutes: task.estimatedMinutes ?? base.estimatedMinutes,
-    dueDate: task.dueDate && task.dueDate >= today ? task.dueDate : today,
+    dueDate: due >= today ? due : today,
     needsOutput: task.needsOutput,
     description: task.description ?? "",
     groupTask: { id: task.id, title: task.title },
   };
 }
 
-/** A leader acts on this week's and last week's tasks, and on those set ahead; older weeks stay a record. */
+/** A leader acts on this week's and last week's tasks; older weeks stay a record, and a later week waits for its start. */
 export function leaderCanActOn(weekStart: string, thisWeek: string) {
-  return weekStart >= shiftReportWeek(thisWeek, -1);
+  return weekStart >= shiftReportWeek(thisWeek, -1) && weekStart <= thisWeek;
 }
 
 /**
