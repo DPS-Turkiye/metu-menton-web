@@ -1,14 +1,19 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CoordinatorPeerMatchesView } from "@/components/coordinator/peer-matches-view";
 import { ProgramType } from "@/interfaces/program";
 import { PeerSessionState } from "@/interfaces/program-report";
-import { getCoordinatorPeerMatches } from "@/lib/client/coordinator-peer-matches";
+import {
+  endPeerMatch,
+  getCoordinatorPeerMatches,
+  getPeerHandMatchCandidates,
+} from "@/lib/client/coordinator-peer-matches";
 import { getCoordinatorPrograms } from "@/lib/client/coordinator-programs";
 import {
   coordinatorPeerMatch,
+  handMatchCandidates,
   peerMatchSession,
 } from "@test/fixtures/coordinator-peer-matches";
 import { coordinatorProgram } from "@test/fixtures/coordinator-programs";
@@ -16,6 +21,10 @@ import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/coordinator-peer-matches", () => ({
   getCoordinatorPeerMatches: vi.fn(),
+  getPeerHandMatchCandidates: vi.fn(),
+  getPeerHandMatchSlots: vi.fn(),
+  createPeerHandMatch: vi.fn(),
+  endPeerMatch: vi.fn(),
 }));
 
 vi.mock("@/lib/client/coordinator-programs", () => ({
@@ -27,6 +36,13 @@ const unscheduled = coordinatorPeerMatch({
   requestId: "request-2",
   mentee: { id: "mentee-2", name: "Can Kaya" },
   sessions: [],
+});
+const handMade = coordinatorPeerMatch({
+  requestId: "request-5",
+  mentee: { id: "mentee-5", name: "Selin Ak" },
+  sessions: [],
+  matchedByCoordinator: true,
+  proposedAt: "2026-12-20T09:00:00Z",
 });
 const held = coordinatorPeerMatch({
   requestId: "request-3",
@@ -199,5 +215,117 @@ describe("CoordinatorPeerMatchesView", () => {
     );
     expect(row.getByText("No session yet")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Ended 1" })).toBeInTheDocument();
+  });
+
+  it("marks a hand-made match and shows the time still waiting for both students", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getCoordinatorPeerMatches).mockResolvedValue([handMade]);
+    renderWithQueryClient(<CoordinatorPeerMatchesView />);
+
+    const row = within(
+      (await screen.findByText("Mert Demir ↔ Selin Ak")).closest("li") ??
+        document.body,
+    );
+    expect(row.getByText("Koordinatör eşleştirdi")).toBeInTheDocument();
+    expect(
+      row.getByText("Saat onayı bekleniyor: 20 Aralık 2026 12:00"),
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Mert Demir ↔ Selin Ak incele" }),
+    );
+    const drawer = within(screen.getByRole("dialog"));
+    expect(drawer.getByText("Koordinatör")).toBeInTheDocument();
+    expect(
+      drawer.getByText(
+        "20 Aralık 2026 12:00 · iki öğrencinin onayı bekleniyor",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("opens Yeni eşleşme on the program picked", async () => {
+    vi.mocked(getPeerHandMatchCandidates).mockResolvedValue(
+      handMatchCandidates(),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<CoordinatorPeerMatchesView />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "Yeni eşleşme" }),
+    );
+
+    const dialog = within(screen.getByRole("dialog", { name: "Yeni eşleşme" }));
+    expect(dialog.getByRole("combobox", { name: "Program" })).toHaveValue(
+      "program-peer",
+    );
+    await waitFor(() =>
+      expect(getPeerHandMatchCandidates).toHaveBeenCalledWith("program-peer"),
+    );
+    await user.click(dialog.getByRole("button", { name: "Vazgeç" }));
+    expect(
+      screen.queryByRole("dialog", { name: "Yeni eşleşme" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("offers no Yeni eşleşme without a program whose peer mentoring the caller runs", async () => {
+    vi.mocked(getCoordinatorPrograms).mockResolvedValue([]);
+    renderWithQueryClient(<CoordinatorPeerMatchesView />);
+    await screen.findByText("Mert Demir ↔ Ayşe Yıldız");
+
+    expect(
+      screen.queryByRole("button", { name: "Yeni eşleşme" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("ends an ongoing match from its drawer after a confirmation, and never an ended one", async () => {
+    vi.mocked(endPeerMatch).mockResolvedValue();
+    const user = userEvent.setup();
+    renderWithQueryClient(<CoordinatorPeerMatchesView />);
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Mert Demir ↔ Ayşe Yıldız incele",
+      }),
+    );
+    const drawer = within(screen.getByRole("dialog"));
+    await user.click(
+      drawer.getByRole("button", { name: "Eşleşmeyi sonlandır" }),
+    );
+    const reason = drawer.getByRole("textbox", {
+      name: "Sebep (isteğe bağlı)",
+    });
+    expect(reason).toHaveFocus();
+    // Escape first leaves the confirmation, not the drawer.
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(
+      drawer.getByRole("button", { name: "Eşleşmeyi sonlandır" }),
+    ).toHaveFocus();
+
+    await user.click(
+      drawer.getByRole("button", { name: "Eşleşmeyi sonlandır" }),
+    );
+    await user.type(
+      drawer.getByRole("textbox", { name: "Sebep (isteğe bağlı)" }),
+      "Yanlış eşleşme",
+    );
+    await user.click(drawer.getByRole("button", { name: "Sonlandır" }));
+
+    await waitFor(() =>
+      expect(endPeerMatch).toHaveBeenCalledWith("request-1", "Yanlış eşleşme"),
+    );
+    expect(
+      await screen.findByText("Eşleşme sonlandırıldı."),
+    ).toBeInTheDocument();
+
+    await user.click(drawer.getByRole("button", { name: "Kapat" }));
+    await user.click(
+      screen.getByRole("button", { name: "Mert Demir ↔ Elif Su incele" }),
+    );
+    expect(
+      within(screen.getByRole("dialog")).queryByRole("button", {
+        name: "Eşleşmeyi sonlandır",
+      }),
+    ).not.toBeInTheDocument();
   });
 });

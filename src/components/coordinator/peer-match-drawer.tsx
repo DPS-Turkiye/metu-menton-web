@@ -3,11 +3,19 @@
 // TEST UI: placeholder until the design team's screen; replace when it arrives.
 import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import { Avatar, StatusChip } from "@/components/admin/admin-ui";
 import { PeerSessionStateChip } from "@/components/coordinator/peer-session-state-chip";
+import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
+import { InlineAlert } from "@/components/ia/inline-alert";
+import { StatusTone } from "@/components/ia/status-badge";
+import {
+  usePeerMatchEnd,
+  type PeerMatchEnd,
+} from "@/hooks/use-peer-hand-match";
 import type { CoordinatorPeerMatch } from "@/interfaces/coordinator-peer-match";
+import { HAND_MATCH_NOTE_MAX } from "@/lib/coordinator-peer-matches";
 import { formatDateTime, formatShortDate, initials } from "@/lib/utils";
 
 /** One peer match: the pair, what they were matched on, and every session booked on it in Istanbul time. */
@@ -23,6 +31,17 @@ export function PeerMatchDrawer({
   const tTopic = useTranslations("peerTopics");
   const locale = useLocale();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const end = usePeerMatchEnd(match);
+  /** Escape or the backdrop first leaves an open end confirmation, and does nothing while the end is on its way. */
+  const dismiss = () => {
+    if (end.isEnding) return;
+    if (end.confirming) end.cancel();
+    else onClose();
+  };
+  const dismissRef = useRef(dismiss);
+  useEffect(() => {
+    dismissRef.current = dismiss;
+  });
 
   // Keyboard users land in the dialog and go back to the row's button when it closes.
   useEffect(() => {
@@ -36,18 +55,18 @@ export function PeerMatchDrawer({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") dismissRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-[#22262b]/20">
       <button
         type="button"
         aria-label={t("drawer.close")}
-        onClick={onClose}
+        onClick={dismiss}
         className="absolute inset-0 cursor-default"
       />
       <section
@@ -84,6 +103,7 @@ export function PeerMatchDrawer({
           <button
             ref={closeRef}
             type="button"
+            disabled={end.isEnding}
             onClick={onClose}
             aria-label={t("drawer.close")}
             className="grid size-9 place-items-center rounded-full text-[#676e78] hover:bg-[#f4f5f7]"
@@ -105,6 +125,18 @@ export function PeerMatchDrawer({
             <Fact label={t("drawer.matchedAt")}>
               {match.matchedAt ? formatShortDate(match.matchedAt, locale) : "—"}
             </Fact>
+            <Fact label={t("drawer.matchedBy")}>
+              {match.matchedByCoordinator
+                ? t("drawer.matchedByCoordinator")
+                : t("drawer.matchedByStudents")}
+            </Fact>
+            {match.proposedAt ? (
+              <Fact label={t("drawer.proposedAt")}>
+                {t("drawer.proposedAtValue", {
+                  when: formatDateTime(match.proposedAt, locale),
+                })}
+              </Fact>
+            ) : null}
             {match.ended && match.endedAt ? (
               <Fact label={t("ended")}>
                 {t("endedOn", {
@@ -146,9 +178,96 @@ export function PeerMatchDrawer({
               </ul>
             )}
           </section>
+
+          <EndMatch end={end} onEnded={() => closeRef.current?.focus()} />
         </div>
       </section>
     </div>
+  );
+}
+
+/** "Eşleşmeyi sonlandır": the coordinator ends a match of their program, with an optional reason both students see. */
+function EndMatch({
+  end,
+  onEnded,
+}: {
+  end: PeerMatchEnd;
+  onEnded: () => void;
+}) {
+  const t = useTranslations("coordinatorPeerMatches.end");
+  const reasonHintId = useId();
+  const actionRef = useRef<HTMLButtonElement>(null);
+  const reasonRef = useRef<HTMLTextAreaElement>(null);
+  const before = useRef({ confirming: false, canEnd: end.canEnd });
+
+  // Focus follows the confirmation: into its reason when it opens, back to its button when it is left, and to the
+  // drawer's close button once the refreshed list says the match ended.
+  useEffect(() => {
+    const was = before.current;
+    if (end.confirming && !was.confirming) reasonRef.current?.focus();
+    else if (!end.canEnd && was.canEnd) onEnded();
+    else if (!end.confirming && was.confirming) actionRef.current?.focus();
+    before.current = { confirming: end.confirming, canEnd: end.canEnd };
+  });
+
+  if (!end.canEnd) return null;
+  if (!end.confirming) {
+    return (
+      <Button
+        ref={actionRef}
+        size={ButtonSize.Small}
+        variant={ButtonVariant.Ghost}
+        onClick={end.ask}
+      >
+        {t("action")}
+      </Button>
+    );
+  }
+  return (
+    <section
+      aria-label={t("action")}
+      className="space-y-3 rounded-[18px] border border-[#eef0f2] p-4"
+    >
+      <p className="text-[13px] text-[#22262b]">{t("body")}</p>
+      <label className="block text-[12.5px] text-[#676e78]">
+        {t("reason")}
+        <textarea
+          ref={reasonRef}
+          value={end.reason}
+          rows={2}
+          disabled={end.isEnding}
+          aria-invalid={end.reasonTooLong}
+          aria-describedby={end.reasonTooLong ? reasonHintId : undefined}
+          onChange={(event) => end.setReason(event.target.value)}
+          className="mt-1 w-full rounded-xl border border-[#e9ecef] px-3 py-2 text-[13px] text-[#22262b] outline-none"
+        />
+      </label>
+      {end.reasonTooLong ? (
+        <p id={reasonHintId} className="text-[12px] text-status-error-text">
+          {t("reasonTooLong", { max: HAND_MATCH_NOTE_MAX })}
+        </p>
+      ) : null}
+      {end.error ? (
+        <InlineAlert tone={StatusTone.Error} title={end.error} />
+      ) : null}
+      <div className="flex justify-end gap-2">
+        <Button
+          size={ButtonSize.Small}
+          variant={ButtonVariant.Ghost}
+          disabled={end.isEnding}
+          onClick={end.cancel}
+        >
+          {t("cancel")}
+        </Button>
+        <Button
+          size={ButtonSize.Small}
+          disabled={end.isEnding || end.reasonTooLong}
+          onClick={() => void end.confirm()}
+        >
+          {t("confirm")}
+        </Button>
+      </div>
+    </section>
   );
 }
 
