@@ -23,6 +23,7 @@ import { PeerSessionBookingDialog } from "@/components/student/peer-session-book
 import { usePeerMentoringEnd } from "@/hooks/use-peer-cancellation";
 import { useMyPeerMentorships } from "@/hooks/use-peer-mentoring";
 import type { Appointment } from "@/interfaces/appointment";
+import type { MeetingProposal } from "@/interfaces/meeting-proposal";
 import type { PeerMentoringRequest } from "@/interfaces/peer-mentoring";
 import { currentTime } from "@/lib/appointments";
 import {
@@ -83,6 +84,7 @@ export function PeerMentoringRequests({
                     <ActiveMentorship
                       request={request}
                       session={mine.sessionOf(request.id)}
+                      proposal={mine.proposalOf(request.id)}
                       sessionsLoading={mine.sessionsLoading}
                       onBook={() => mine.openBooking(request)}
                       onEnd={() => end.ask(request)}
@@ -225,12 +227,15 @@ function RequestSummary({ request }: { request: PeerMentoringRequest }) {
 function ActiveMentorship({
   request,
   session,
+  proposal,
   sessionsLoading,
   onBook,
   onEnd,
 }: {
   request: PeerMentoringRequest;
   session: Appointment | null;
+  /** A proposed time still waiting for an answer: it replaces "Randevu al". */
+  proposal: MeetingProposal | null;
   sessionsLoading: boolean;
   onBook: () => void;
   /** "Mentorluğu sonlandır", behind a confirmation. */
@@ -284,6 +289,19 @@ function ActiveMentorship({
           {t("active")}
         </StatusBadge>
       </div>
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {!session && proposal ? (
+        <p className="flex items-center gap-3 rounded-xl bg-background-subtle px-4 py-3 type-label text-text-primary">
+          <CalendarDays
+            aria-hidden
+            className="size-5 shrink-0 text-icon-default"
+            strokeWidth={1.5}
+          />
+          {t("awaitingTime", {
+            when: `${formatWeekdayDayMonth(proposal.scheduledAt, locale)} · ${formatTurkishTime(proposal.scheduledAt, locale)}`,
+          })}
+        </p>
+      ) : null}
       {session && time ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-background-subtle px-4 py-3">
           <CalendarDays
@@ -315,6 +333,8 @@ function ActiveMentorship({
         </Button>
         {session ? (
           <Button href={APPOINTMENTS_HREF}>{t("seeAppointment")}</Button>
+        ) : proposal ? (
+          <Button href={APPOINTMENTS_HREF}>{t("seeProposal")}</Button>
         ) : sessionsLoading ? null : (
           <Button onClick={onBook}>
             <CalendarDays aria-hidden className="size-5" strokeWidth={1.5} />

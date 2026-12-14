@@ -5,13 +5,19 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { useMeetingProposals } from "@/hooks/use-meeting-proposals";
 import type { MeetingProposal } from "@/interfaces/meeting-proposal";
-import { proposalWhen } from "@/lib/meeting-proposals";
+import { isPeerProposal, proposalWhen } from "@/lib/meeting-proposals";
 
-/** "Görüşme önerileri" on the mentor and team homes (from the coordinator or the other side); hidden when empty. */
+/**
+ * "Görüşme önerileri" on the mentor and team homes (from the coordinator or the other side); hidden when empty. A peer
+ * match's time is answered on Randevularım instead.
+ */
 export function MeetingProposalCards() {
   const t = useTranslations("meetingProposals");
   const proposals = useMeetingProposals();
-  if (!proposals.proposals.length) return null;
+  const shown = proposals.proposals.filter(
+    (proposal) => !isPeerProposal(proposal),
+  );
+  if (!shown.length) return null;
   return (
     <section
       aria-label={t("title")}
@@ -26,7 +32,7 @@ export function MeetingProposalCards() {
         </p>
       ) : null}
       <ul className="mt-3 space-y-3">
-        {proposals.proposals.map((proposal) => (
+        {shown.map((proposal) => (
           <ProposalCard
             key={proposal.id}
             proposal={proposal}

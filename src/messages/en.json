@@ -8947,5 +8947,29 @@
       "sent": "Your request was sent to your coordinator.",
       "failed": "Your request could not be sent."
     }
+  },
+  "peerSessionProposals": {
+    "title": "Proposed session times",
+    "pair": "{mentor} ↔ {mentee}",
+    "when": "{when} · {minutes} min",
+    "proposedBy": "Proposed by {name}",
+    "sides": "Mentor: {mentor} · Mentee: {mentee}",
+    "accepted": "Accepted",
+    "awaiting": "Awaiting reply",
+    "accept": "Accept",
+    "decline": "I can't make it",
+    "reasonLabel": "Why can't you make it? (optional)",
+    "reasonPlaceholder": "E.g. I have a class then",
+    "sendDecline": "Send",
+    "cancel": "Cancel",
+    "suggest": "Suggest another time",
+    "suggested": "New time suggested; waiting for the other student to confirm.",
+    "suggestDialog": {
+      "title": "Suggest another time",
+      "subtitle": "Pick one of the mentor's free times that suits you both. The session is set once the other student confirms.",
+      "loading": "Loading free times…",
+      "empty": "There are no free times to pick right now.",
+      "close": "Close"
+    }
   }
 }

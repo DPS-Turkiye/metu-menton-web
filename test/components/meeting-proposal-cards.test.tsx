@@ -42,6 +42,19 @@ describe("MeetingProposalCards", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("leaves a peer match's time to Randevularım", () => {
+    mockProposals({
+      proposals: [
+        meetingProposal({
+          mentorshipId: null,
+          mentorshipRequestId: "request-1",
+        }),
+      ],
+    });
+    const { container } = render(<MeetingProposalCards />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it("reads in English", () => {
     mockProposals({
       proposals: [

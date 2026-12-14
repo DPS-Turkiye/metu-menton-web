@@ -20,6 +20,7 @@ export function meetingProposal(
     mentorName: "Ayşe Demir",
     organizationId: "org-1",
     organizationName: "Lumen",
+    menteeName: null,
     proposedByName: "Elif Demir",
     scheduledAt: "2026-10-01T07:30:00Z",
     durationMinutes: 45,

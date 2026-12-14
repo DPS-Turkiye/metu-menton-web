@@ -37,6 +37,23 @@ export function proposalWhenLabel(
   });
 }
 
+/** A peer match's session time, which the two students answer, not a mentor and a team. */
+export function isPeerProposal(proposal: MeetingProposal) {
+  return proposal.mentorshipRequestId !== null;
+}
+
+/** Each peer match's pending time, by its request id. */
+export function pendingPeerProposals(proposals: MeetingProposal[]) {
+  return new Map(
+    proposals.flatMap((proposal) =>
+      proposal.status === MeetingProposalStatus.Pending &&
+      proposal.mentorshipRequestId
+        ? [[proposal.mentorshipRequestId, proposal] as const]
+        : [],
+    ),
+  );
+}
+
 export function openProposal(proposals: MeetingProposal[]) {
   return (
     proposals.find(

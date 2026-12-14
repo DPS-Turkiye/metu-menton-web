@@ -593,7 +593,9 @@
       "pendingTitle": "Pending request",
       "closedTitle": "Past",
       "active": "Active",
-      "proposed": "Proposed first meeting: {time}"
+      "proposed": "Proposed first meeting: {time}",
+      "awaitingTime": "Waiting for the time to be confirmed: {when}",
+      "seeProposal": "See the proposal"
     },
     "match": {
       "entry": {

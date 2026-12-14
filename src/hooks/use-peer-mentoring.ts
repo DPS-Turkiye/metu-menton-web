@@ -10,6 +10,7 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 
+import { useMyMeetingProposalsQuery } from "@/hooks/use-meeting-proposals";
 import { usePeerRequestSessions } from "@/hooks/use-peer-session-booking";
 import { STUDENT_APPOINTMENTS_QUERY_KEY } from "@/hooks/use-student-appointments";
 import {
@@ -42,6 +43,7 @@ import {
   getProfileCompletionCategories,
   getStudentProfileCompletion,
 } from "@/lib/client/student-profile-completion";
+import { pendingPeerProposals } from "@/lib/meeting-proposals";
 import {
   canWithdrawPeerRequest,
   chosenSubtopics,
@@ -448,6 +450,11 @@ export function useMyPeerMentorships() {
   const requests = usePeerMentoringRequests();
   const sessions = usePeerRequestSessions();
   const withdrawal = usePeerRequestWithdrawal();
+  const proposals = useMyMeetingProposalsQuery();
+  const pendingTimes = useMemo(
+    () => pendingPeerProposals(proposals.data ?? []),
+    [proposals.data],
+  );
   const [booking, setBooking] = useState<PeerMentoringRequest | null>(null);
   const split = splitPeerRequests(requests.data ?? []);
   return {
@@ -467,6 +474,8 @@ export function useMyPeerMentorships() {
       CLOSED_PEER_REQUEST_STATUSES.includes(request.status),
     ),
     sessionOf: (requestId: string) => sessions.byRequest.get(requestId) ?? null,
+    /** A time proposed for the match and not yet confirmed; it is answered on Randevularım, not booked anew. */
+    proposalOf: (requestId: string) => pendingTimes.get(requestId) ?? null,
     sessionsLoading: sessions.isLoading,
     withdrawal,
   };

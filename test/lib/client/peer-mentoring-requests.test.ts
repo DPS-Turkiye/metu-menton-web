@@ -22,10 +22,12 @@ import {
   getPeerMentorProfile,
   getPeerMentors,
   getPeerMentorSlots,
+  getPeerProposalSlots,
   getReceivedPeerRequests,
   savePeerMentorDraft,
   savePeerMentorIntake,
   savePeerMentorProfile,
+  suggestPeerSessionTime,
 } from "@/lib/client/peer-mentoring";
 import {
   itSendsEachClientCall,
@@ -237,6 +239,24 @@ const calls: ClientCall[] = [
     args: [
       "/api/peer-mentoring/appointments/meeting-1/cancellation",
       { category: PeerSessionCancelCategory.ExamOrClass, note: null },
+    ],
+    returnsNothing: true,
+  },
+  {
+    title:
+      "getPeerProposalSlots lists the times the match's students may suggest",
+    call: () => getPeerProposalSlots("request/1"),
+    method: "get",
+    args: ["/api/peer-mentoring/requests/request%2F1/proposals/slots"],
+  },
+  {
+    title:
+      "suggestPeerSessionTime posts the picked slot to the match's proposals",
+    call: () => suggestPeerSessionTime("request-1", "slot-1"),
+    method: "post",
+    args: [
+      "/api/peer-mentoring/requests/request-1/proposals",
+      { slotId: "slot-1" },
     ],
     returnsNothing: true,
   },
