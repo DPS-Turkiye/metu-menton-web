@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SessionsExportFormat } from "@/interfaces/program-report";
+import {
+  ParticipantActivityFilter,
+  ProgramParticipantRole,
+} from "@/interfaces/program-statistics";
 import { backendHttp } from "@/lib/client/backend-http";
 import { downloadBackendFile } from "@/lib/client/download";
 import {
@@ -120,15 +124,18 @@ describe("program report client", () => {
     await downloadProgramStatistics(
       "prog/1",
       SessionsExportFormat.Xlsx,
-      { role: "PEER_MENTOR", activity: "NOT_GIVING" },
+      {
+        role: ProgramParticipantRole.PeerMentor,
+        activity: ParticipantActivityFilter.NotGiving,
+      },
       "2026-12-14",
     );
 
     expect(downloadBackendFile).toHaveBeenCalledWith(
       `${P}/statistics/export`,
       {
-        role: "PEER_MENTOR",
-        activity: "NOT_GIVING",
+        role: ProgramParticipantRole.PeerMentor,
+        activity: ParticipantActivityFilter.NotGiving,
         format: SessionsExportFormat.Xlsx,
       },
       "istatistikler-2026-12-14.xlsx",

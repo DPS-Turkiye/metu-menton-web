@@ -5,6 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProgramStatisticsSection } from "@/components/coordinator/program-statistics-section";
 import { SessionsExportFormat } from "@/interfaces/program-report";
 import {
+  ParticipantActivityFilter,
+  ProgramParticipantRole,
+} from "@/interfaces/program-statistics";
+import {
   downloadProgramStatistics,
   getProgramStatistics,
 } from "@/lib/client/program-report";
@@ -162,7 +166,9 @@ describe("ProgramStatisticsSection", () => {
 
       expect(names(table)).toEqual(["Mentor Beta", "Öğrenci Zero"]);
       expect(screen.getByRole("status")).toHaveTextContent("2 / 3 katılımcı");
-      expect(screen.getByText(/“Gelmedi” işaretlenen/)).toBeInTheDocument();
+      expect(
+        screen.getByRole("group", { name: "Mentorluk durumuna göre filtrele" }),
+      ).toHaveAccessibleDescription(/“Gelmedi” işaretlenen/);
     });
 
     it("lists people with no session at all for 'İkisi de yok'", async () => {
@@ -188,6 +194,21 @@ describe("ProgramStatisticsSection", () => {
       expect(screen.getByRole("status")).toHaveTextContent("0 / 3 katılımcı");
     });
 
+    it("counts search matches and says the download ignores the search", async () => {
+      const { user, table } = await renderStats();
+      expect(
+        screen.queryByText(/İndirilen dosya aramaya uymaz/),
+      ).not.toBeInTheDocument();
+
+      await user.type(screen.getByLabelText("Katılımcı ara"), "Zero");
+
+      expect(names(table)).toEqual(["Öğrenci Zero"]);
+      expect(screen.getByRole("status")).toHaveTextContent("1 / 3 katılımcı");
+      expect(
+        screen.getByText(/İndirilen dosya aramaya uymaz/),
+      ).toBeInTheDocument();
+    });
+
     it("downloads only the people the role and activity pills select", async () => {
       const { user } = await renderStats();
 
@@ -201,7 +222,10 @@ describe("ProgramStatisticsSection", () => {
         expect(downloadProgramStatistics).toHaveBeenCalledWith(
           "program-1",
           SessionsExportFormat.Csv,
-          { role: "STUDENT", activity: "NOT_TAKING" },
+          {
+            role: ProgramParticipantRole.Student,
+            activity: ParticipantActivityFilter.NotTaking,
+          },
         ),
       );
     });

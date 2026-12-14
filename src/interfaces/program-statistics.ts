@@ -48,6 +48,12 @@ export enum ParticipantActivityFilter {
   Neither = "NEITHER",
 }
 
+/** The statistics export's optional query: absent means everyone. */
+export type ProgramStatisticsExportFilter = {
+  role?: ProgramParticipantRole;
+  activity?: ParticipantActivityFilter;
+};
+
 export type ProgramStatisticsMentorLoad = {
   activeMentees: number;
   menteeCapacity: number | null;

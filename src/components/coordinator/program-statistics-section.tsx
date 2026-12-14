@@ -237,6 +237,7 @@ function ParticipantStatisticsRow({
 export function ProgramStatisticsSection({ programId }: { programId: string }) {
   const t = useTranslations("programReport.statistics");
   const titleId = useId();
+  const activityHintId = useId();
   const stats = useProgramStatistics(programId);
   const data = stats.data;
 
@@ -322,6 +323,9 @@ export function ProgramStatisticsSection({ programId }: { programId: string }) {
                 <div
                   role="group"
                   aria-label={t("activityFilterLabel")}
+                  aria-describedby={
+                    stats.isActivityFiltered ? activityHintId : undefined
+                  }
                   className="flex flex-wrap items-center gap-2"
                 >
                   {ACTIVITY_FILTERS.map((filter) => {
@@ -341,6 +345,7 @@ export function ProgramStatisticsSection({ programId }: { programId: string }) {
                 </div>
                 <p
                   role="status"
+                  aria-atomic="true"
                   className="text-[12.5px] font-medium text-[#22262b]"
                 >
                   {t("shownCount", {
@@ -349,9 +354,14 @@ export function ProgramStatisticsSection({ programId }: { programId: string }) {
                   })}
                 </p>
               </div>
-              {stats.activity !== ParticipantActivityFilter.All ? (
-                <p className="text-[11.5px] text-[#676e78]">
+              {stats.isActivityFiltered ? (
+                <p id={activityHintId} className="text-[11.5px] text-[#676e78]">
                   {t("activityHint")}
+                </p>
+              ) : null}
+              {stats.isSearching ? (
+                <p className="text-[11.5px] text-[#676e78]">
+                  {t("exportIgnoresSearch")}
                 </p>
               ) : null}
             </div>

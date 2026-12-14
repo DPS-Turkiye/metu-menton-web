@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useProgramStatistics } from "@/hooks/use-program-statistics";
 import { SessionsExportFormat } from "@/interfaces/program-report";
-import { ParticipantActivityFilter } from "@/interfaces/program-statistics";
+import {
+  ParticipantActivityFilter,
+  ProgramParticipantRole,
+} from "@/interfaces/program-statistics";
 import {
   downloadProgramStatistics,
   getProgramStatistics,
@@ -68,9 +71,11 @@ describe("useProgramStatistics", () => {
 
     await waitFor(() => expect(result.current.data).toBeDefined());
     expect(result.current.activity).toBe(ParticipantActivityFilter.All);
+    expect(result.current.isActivityFiltered).toBe(false);
     expect(result.current.totalCount).toBe(3);
 
     act(() => result.current.setActivity(ParticipantActivityFilter.NotTaking));
+    expect(result.current.isActivityFiltered).toBe(true);
     expect(result.current.participants.map((row) => row.userId)).toEqual([
       "mentor-1",
       "student-2",
@@ -103,7 +108,34 @@ describe("useProgramStatistics", () => {
       expect(downloadProgramStatistics).toHaveBeenCalledWith(
         "program-1",
         SessionsExportFormat.Csv,
-        { role: "PEER_MENTOR", activity: "NEITHER" },
+        {
+          role: ProgramParticipantRole.PeerMentor,
+          activity: ParticipantActivityFilter.Neither,
+        },
+      ),
+    );
+  });
+
+  it("leaves the search out of the export and says it is searching", async () => {
+    vi.mocked(downloadProgramStatistics).mockResolvedValue(undefined);
+    const { result } = renderHook(() => useProgramStatistics("program-1"), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.canExport).toBe(true));
+    expect(result.current.isSearching).toBe(false);
+
+    act(() => {
+      result.current.setSearch("  Zero ");
+      result.current.setActivity(ParticipantActivityFilter.NotTaking);
+    });
+    expect(result.current.isSearching).toBe(true);
+    act(() => result.current.exportFile(SessionsExportFormat.Xlsx));
+
+    await waitFor(() =>
+      expect(downloadProgramStatistics).toHaveBeenCalledWith(
+        "program-1",
+        SessionsExportFormat.Xlsx,
+        { activity: ParticipantActivityFilter.NotTaking },
       ),
     );
   });

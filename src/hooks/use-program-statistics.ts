@@ -78,6 +78,8 @@ export function useProgramStatistics(programId: string) {
     activity,
     setActivity,
     totalCount: data?.participants.length ?? 0,
+    isActivityFiltered: activity !== ParticipantActivityFilter.All,
+    isSearching: search.trim() !== "",
     canExport,
     isExporting: download.isPending,
     exportFile: (format: SessionsExportFormat) => {

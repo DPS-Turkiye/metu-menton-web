@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { ParticipantActivityFilter } from "@/interfaces/program-statistics";
+import {
+  ParticipantActivityFilter,
+  ProgramParticipantRole,
+} from "@/interfaces/program-statistics";
 import {
   filterProgramStatisticsParticipants,
   isMentorAtCapacity,
@@ -167,19 +170,31 @@ describe("program statistics helpers", () => {
         ParticipantRoleFilter.Students,
         ParticipantActivityFilter.NotTaking,
       ),
-    ).toEqual({ role: "STUDENT", activity: "NOT_TAKING" });
+    ).toEqual({
+      role: ProgramParticipantRole.Student,
+      activity: ParticipantActivityFilter.NotTaking,
+    });
     expect(
       statisticsExportFilter(
         ParticipantRoleFilter.PeerMentors,
         ParticipantActivityFilter.Neither,
       ),
-    ).toEqual({ role: "PEER_MENTOR", activity: "NEITHER" });
+    ).toEqual({
+      role: ProgramParticipantRole.PeerMentor,
+      activity: ParticipantActivityFilter.Neither,
+    });
+    expect(
+      statisticsExportFilter(
+        ParticipantRoleFilter.PeerMentors,
+        ParticipantActivityFilter.All,
+      ),
+    ).toEqual({ role: ProgramParticipantRole.PeerMentor });
     expect(
       statisticsExportFilter(
         ParticipantRoleFilter.All,
         ParticipantActivityFilter.NotGiving,
       ),
-    ).toEqual({ activity: "NOT_GIVING" });
+    ).toEqual({ activity: ParticipantActivityFilter.NotGiving });
   });
 
   it("identifies when a peer mentor reached mentee capacity", () => {

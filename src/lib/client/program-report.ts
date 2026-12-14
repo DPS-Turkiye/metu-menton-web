@@ -9,7 +9,10 @@ import type {
   ProgramSessions,
   SessionsExportFormat,
 } from "@/interfaces/program-report";
-import type { ProgramStatistics } from "@/interfaces/program-statistics";
+import type {
+  ProgramStatistics,
+  ProgramStatisticsExportFilter,
+} from "@/interfaces/program-statistics";
 import { requireSuccess } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
 import { downloadBackendFile } from "@/lib/client/download";
@@ -156,7 +159,7 @@ export async function getProgramStatistics(programId: string) {
 export async function downloadProgramStatistics(
   programId: string,
   format: SessionsExportFormat,
-  filter: Record<string, string> = {},
+  filter: ProgramStatisticsExportFilter = {},
   today = toTurkishDate(new Date()),
 ) {
   await downloadBackendFile(

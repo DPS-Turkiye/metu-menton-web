@@ -1,6 +1,7 @@
 import {
   ParticipantActivityFilter,
   ProgramParticipantRole,
+  type ProgramStatisticsExportFilter,
   type ProgramStatisticsMentorLoad,
   type ProgramStatisticsRow,
 } from "@/interfaces/program-statistics";
@@ -12,20 +13,6 @@ export enum ParticipantRoleFilter {
   PeerMentors = "PEER_MENTORS",
 }
 
-function matchesRole(
-  role: ProgramParticipantRole,
-  filter: ParticipantRoleFilter,
-) {
-  switch (filter) {
-    case ParticipantRoleFilter.All:
-      return true;
-    case ParticipantRoleFilter.Students:
-      return role === ProgramParticipantRole.Student;
-    case ParticipantRoleFilter.PeerMentors:
-      return role === ProgramParticipantRole.PeerMentor;
-  }
-}
-
 const ROLE_OF_FILTER: Record<
   ParticipantRoleFilter,
   ProgramParticipantRole | null
@@ -35,11 +22,19 @@ const ROLE_OF_FILTER: Record<
   [ParticipantRoleFilter.PeerMentors]: ProgramParticipantRole.PeerMentor,
 };
 
+function matchesRole(
+  role: ProgramParticipantRole,
+  filter: ParticipantRoleFilter,
+): boolean {
+  const wanted = ROLE_OF_FILTER[filter];
+  return wanted === null || role === wanted;
+}
+
 /** The backend's export applies the same rule (`ProgramStatisticsService.matches`); keep the two in step. */
 function matchesActivity(
   row: ProgramStatisticsRow,
   filter: ParticipantActivityFilter,
-) {
+): boolean {
   const { sessionsTaken, sessionsGiven } = row.mentoring;
   switch (filter) {
     case ParticipantActivityFilter.All:
@@ -92,12 +87,12 @@ export function filterProgramStatisticsParticipants(
 export function statisticsExportFilter(
   role: ParticipantRoleFilter,
   activity: ParticipantActivityFilter,
-): Record<string, string> {
-  const params: Record<string, string> = {};
+): ProgramStatisticsExportFilter {
   const backendRole = ROLE_OF_FILTER[role];
-  if (backendRole) params.role = backendRole;
-  if (activity !== ParticipantActivityFilter.All) params.activity = activity;
-  return params;
+  return {
+    ...(backendRole === null ? {} : { role: backendRole }),
+    ...(activity === ParticipantActivityFilter.All ? {} : { activity }),
+  };
 }
 
 /** True when a peer mentor has set a mentee cap and reached or exceeded it. */

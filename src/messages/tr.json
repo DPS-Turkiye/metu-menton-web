@@ -4835,7 +4835,8 @@
         "NOT_GIVING": "Mentorluk vermeyenler",
         "NEITHER": "İkisi de yok"
       },
-      "activityHint": "Planlı, gerçekleşen ve henüz işaretlenmemiş her görüşme sayılır; iptal edilen ve “Gelmedi” işaretlenen görüşmeler sayılmaz. İndirilen dosya rol ve bu filtreye uyar, aramaya uymaz.",
+      "activityHint": "Planlı, gerçekleşen ve henüz işaretlenmemiş her görüşme sayılır; iptal edilen ve “Gelmedi” işaretlenen görüşmeler sayılmaz. “Mentorluk vermeyenler” yalnızca akran mentorlarını gösterir. İndirilen dosya rol ve bu filtreye uyar.",
+      "exportIgnoresSearch": "İndirilen dosya aramaya uymaz: rol ve mentorluk filtresine uyan herkesi içerir.",
       "shownCount": "{shown} / {total} katılımcı",
       "mentoringTaken": "{count} görüşme aldı",
       "mentoringGiven": "{count} görüşme verdi"
