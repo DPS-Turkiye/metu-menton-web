@@ -22,6 +22,14 @@ export function attendanceExportFilename(
   return `katilim-${days}.${extension(format)}`;
 }
 
+/** The name the backend gives the peer sessions file. */
+export function peerSessionsExportFilename(
+  range: { from: string; to: string },
+  format: SessionsExportFormat,
+) {
+  return `akran-gorusmeleri-${range.from}-${range.to}.${extension(format)}`;
+}
+
 /** The name the backend gives the participant statistics file for the given yyyy-mm-dd day. */
 export function statisticsExportFilename(
   today: string,

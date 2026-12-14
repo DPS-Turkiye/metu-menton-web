@@ -8,6 +8,7 @@ import { QueryNotice } from "@/components/admin/admin-ui";
 import { ProgramReporting } from "@/components/admin/reporting-view";
 import { ProgramAttendanceSection } from "@/components/coordinator/program-attendance-section";
 import { ProgramGlyph } from "@/components/coordinator/program-glyph";
+import { ProgramPeerSessionsSection } from "@/components/coordinator/program-peer-sessions-section";
 import { ProgramSessionsSection } from "@/components/coordinator/program-sessions-section";
 import { ProgramStatisticsSection } from "@/components/coordinator/program-statistics-section";
 import { useProgramNavigation } from "@/hooks/use-program-navigation";
@@ -63,6 +64,10 @@ export function ProgramReportView({ programId }: { programId: string }) {
       ) : null}
 
       <ProgramSessionsSection programId={programId} />
+
+      {program && hasFeature(program, ProgramFeature.PeerMentoring) ? (
+        <ProgramPeerSessionsSection programId={programId} />
+      ) : null}
 
       <ProgramAttendanceSection programId={programId} />
     </div>

@@ -4716,6 +4716,49 @@
         "MENTORING_ENDED": "Mentorluk sonlandırıldı"
       }
     },
+    "peerSessions": {
+      "title": "Görüşmeler",
+      "hint": "Bu aralıktaki tüm akran görüşmeleri, birer satır. Öğrencilerin yazdığı metinler burada yer almaz.",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "mentor": "Mentor",
+      "mentee": "Mentee",
+      "state": "Durum",
+      "everyone": "Herkes",
+      "allStates": "Tüm durumlar",
+      "when": "Görüşme",
+      "category": "Kategori",
+      "format": "Biçim",
+      "duration": "Süre",
+      "rating": "Puan",
+      "unknown": "Silinmiş hesap",
+      "minutes": "{count} dk",
+      "total": "{count} görüşme",
+      "pages": "Görüşme sayfaları",
+      "empty": "Bu filtrelerle görüşme yok.",
+      "rangeProblems": {
+        "MISSING": "Başlangıç ve bitiş tarihini seç.",
+        "END_BEFORE_START": "Bitiş tarihi başlangıçtan önce olamaz.",
+        "TOO_LONG": "Tarih aralığı en fazla bir yıl olabilir."
+      },
+      "updating": "Güncelleniyor…",
+      "downloadXlsx": "Excel (.xlsx) indir",
+      "downloadCsv": "CSV indir",
+      "downloadXlsxLabel": "Görüşmeleri Excel (.xlsx) olarak indir",
+      "downloadCsvLabel": "Görüşmeleri CSV olarak indir",
+      "exportFailed": "Görüşme dosyası hazırlanamadı.",
+      "states": {
+        "PLANNED": "Planlı",
+        "HELD": "Yapıldı",
+        "NO_SHOW": "Gelmedi",
+        "UNMARKED": "İşaretlenmedi",
+        "CANCELLED": "İptal edildi"
+      },
+      "formats": {
+        "ONLINE": "Çevrim içi",
+        "IN_PERSON": "Yüz yüze"
+      }
+    },
     "attendance": {
       "title": "Haftalık katılım",
       "hint": "Katılımcıların Süreç'ten işaretlediği haftalar. Tarih seçmezseniz programın başından bugüne kadar.",
