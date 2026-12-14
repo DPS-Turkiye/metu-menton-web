@@ -1,9 +1,19 @@
-import type {
-  ProgramPeerSessionPerson,
-  ProgramPeerSessionsFilter,
+import {
+  PeerSessionState,
+  type ProgramPeerSessionPerson,
+  type ProgramPeerSessionsFilter,
 } from "@/interfaces/program-report";
 import { isValidDayRange } from "@/lib/coordinator-calendar";
 import { DayRangeProblem } from "@/types/program-peer-sessions";
+
+/** A session state's chip colours, the same wherever a peer session is listed. */
+export const PEER_SESSION_STATE_CHIP: Record<PeerSessionState, string> = {
+  [PeerSessionState.Planned]: "bg-[#eaf5ff] text-[#1b6fb3]",
+  [PeerSessionState.Held]: "bg-[#e8f7ee] text-[#1f7a45]",
+  [PeerSessionState.NoShow]: "bg-[#fdecec] text-[#b4282e]",
+  [PeerSessionState.Unmarked]: "bg-[#fff4e5] text-[#a35c00]",
+  [PeerSessionState.Cancelled]: "bg-[#f1f3f5] text-[#676e78]",
+};
 
 /** The filters as query parameters; one left empty is left out, so it matches everyone. */
 export function peerSessionsQuery(filter: ProgramPeerSessionsFilter) {

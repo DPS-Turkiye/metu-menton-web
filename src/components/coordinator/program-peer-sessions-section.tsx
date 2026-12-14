@@ -11,6 +11,7 @@ import {
   SessionsExportFormat,
 } from "@/interfaces/program-report";
 import { isEnumValue } from "@/lib/enum";
+import { PEER_SESSION_STATE_CHIP } from "@/lib/program-peer-sessions";
 import { formatDateTime } from "@/lib/utils";
 
 const buttonClass =
@@ -18,14 +19,6 @@ const buttonClass =
 const inputClass =
   "h-9 rounded-xl border border-[#e4e7ea] bg-white px-3 text-[13px] text-[#22262b] outline-none focus:border-[#26a4ff]";
 const labelClass = "flex flex-col gap-1 text-[12px] text-[#676e78]";
-
-const STATE_CHIP: Record<PeerSessionState, string> = {
-  [PeerSessionState.Planned]: "bg-[#eaf5ff] text-[#1b6fb3]",
-  [PeerSessionState.Held]: "bg-[#e8f7ee] text-[#1f7a45]",
-  [PeerSessionState.NoShow]: "bg-[#fdecec] text-[#b4282e]",
-  [PeerSessionState.Unmarked]: "bg-[#fff4e5] text-[#a35c00]",
-  [PeerSessionState.Cancelled]: "bg-[#f1f3f5] text-[#676e78]",
-};
 
 const STATES = Object.values(PeerSessionState);
 
@@ -209,7 +202,7 @@ export function ProgramPeerSessionsSection({
                       </td>
                       <td className="px-5 py-2.5">
                         <span
-                          className={`inline-flex rounded-full px-2 py-0.5 text-[11.5px] font-medium ${STATE_CHIP[row.state]}`}
+                          className={`inline-flex rounded-full px-2 py-0.5 text-[11.5px] font-medium ${PEER_SESSION_STATE_CHIP[row.state]}`}
                         >
                           {t(`states.${row.state}`)}
                         </span>
