@@ -1,4 +1,4 @@
-import { CoordinatorMentorshipsView } from "@/components/coordinator/mentorships-view";
+import { CoordinatorMentorshipsTabs } from "@/components/coordinator/mentorships-tabs";
 
 export default async function CoordinatorMentorshipsPage({
   searchParams,
@@ -6,5 +6,5 @@ export default async function CoordinatorMentorshipsPage({
   searchParams: Promise<{ mentorship?: string }>;
 }) {
   const { mentorship } = await searchParams;
-  return <CoordinatorMentorshipsView initialSelectedId={mentorship ?? null} />;
+  return <CoordinatorMentorshipsTabs initialSelectedId={mentorship ?? null} />;
 }

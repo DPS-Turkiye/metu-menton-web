@@ -3917,6 +3917,46 @@
       "missingNotes": "Meetings without notes",
       "rules": "Program rules",
       "rulesBody": "Goal: a meeting every {frequency, plural, one {day} other {# days}} · counted as at risk after {stale, plural, one {# day} other {# days}} without a meeting."
+    },
+    "tabs": {
+      "label": "Mentorship views",
+      "PEER_MATCHES": "Peer matches",
+      "MENTORSHIPS": "Mentorships"
+    }
+  },
+  "coordinatorPeerMatches": {
+    "hint": "Accepted peer mentoring requests and their sessions. Nothing the students wrote is shown here.",
+    "filters": {
+      "ALL": "All {count}",
+      "ONGOING": "Ongoing {count}",
+      "ENDED": "Ended {count}"
+    },
+    "search": "Search mentor or mentee",
+    "program": "Program:",
+    "allPrograms": "All programs",
+    "columns": {
+      "pair": "Mentor ↔ Mentee",
+      "category": "Category",
+      "session": "Session",
+      "matchedAt": "Matched",
+      "action": "Action"
+    },
+    "next": "Next: {when}",
+    "last": "Last: {when}",
+    "none": "No session yet",
+    "ended": "Ended",
+    "endedOn": "Ended on {date}",
+    "empty": "No peer matches match these filters.",
+    "loadMore": "Load more",
+    "review": "Review",
+    "reviewLabel": "Review {pair}",
+    "drawer": {
+      "label": "Peer match details",
+      "close": "Close",
+      "program": "Program",
+      "matchedAt": "Matched on",
+      "sessions": "Sessions",
+      "noSessions": "No session has been planned for this match yet."
     }
   },
   "coordinatorMessages": {
