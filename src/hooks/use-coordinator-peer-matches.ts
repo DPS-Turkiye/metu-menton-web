@@ -47,7 +47,9 @@ export function useCoordinatorPeerMatchList() {
   const [search, setSearchState] = useState("");
   const [limit, setLimit] = useState(MENTORSHIP_PAGE_SIZE);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [handMatchOpen, setHandMatchOpen] = useState(false);
   const query = useCoordinatorPeerMatches(programId);
+  const programOptions = peerMatchPrograms(programs.data ?? []);
 
   const matches = query.data ?? [];
   const filtered = filterPeerMatches(matches, { filter, search });
@@ -60,7 +62,7 @@ export function useCoordinatorPeerMatchList() {
 
   return {
     query,
-    programOptions: peerMatchPrograms(programs.data ?? []),
+    programOptions,
     programId,
     /** Another program's list no longer holds the open match, so the drawer closes. */
     setProgramId: resetting((value: string | null) => {
@@ -79,5 +81,10 @@ export function useCoordinatorPeerMatchList() {
     selected: matches.find((match) => match.requestId === selectedId) ?? null,
     open: setSelectedId,
     close: () => setSelectedId(null),
+    /** "Yeni eşleşme" needs a program whose peer mentoring the caller runs. */
+    canHandMatch: programOptions.length > 0,
+    handMatchOpen,
+    openHandMatch: () => setHandMatchOpen(true),
+    closeHandMatch: () => setHandMatchOpen(false),
   };
 }

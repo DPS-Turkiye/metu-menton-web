@@ -1,7 +1,7 @@
 "use client";
 
 // TEST UI: placeholder until the design team's screen; replace when it arrives.
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import {
@@ -13,6 +13,7 @@ import {
   SearchField,
   StatusChip,
 } from "@/components/admin/admin-ui";
+import { PeerHandMatchDialog } from "@/components/coordinator/peer-hand-match-dialog";
 import { PeerMatchDrawer } from "@/components/coordinator/peer-match-drawer";
 import { PeerSessionStateChip } from "@/components/coordinator/peer-session-state-chip";
 import { PillSelect } from "@/components/coordinator/pill-select";
@@ -51,6 +52,16 @@ export function CoordinatorPeerMatchesView() {
             onChange={list.setSearch}
             placeholder={t("search")}
           />
+          {list.canHandMatch ? (
+            <button
+              type="button"
+              onClick={list.openHandMatch}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#22262b] px-4 text-[12.5px] font-medium text-white"
+            >
+              <Plus aria-hidden className="size-3.5" />
+              {t("newMatch")}
+            </button>
+          ) : null}
           <PillSelect
             label={t("program")}
             value={list.programId ?? ""}
@@ -105,6 +116,15 @@ export function CoordinatorPeerMatchesView() {
         </ScrollTable>
       ) : null}
 
+      {list.handMatchOpen ? (
+        <PeerHandMatchDialog
+          programOptions={list.programOptions}
+          initialProgramId={
+            list.programId ?? list.programOptions[0]?.id ?? null
+          }
+          onClose={list.closeHandMatch}
+        />
+      ) : null}
       {list.selected ? (
         <PeerMatchDrawer
           key={list.selected.requestId}
@@ -154,6 +174,9 @@ function PeerMatchRow({
             {match.ended ? (
               <StatusChip tone="neutral">{t("ended")}</StatusChip>
             ) : null}
+            {match.matchedByCoordinator ? (
+              <StatusChip tone="blue">{t("matchedByCoordinator")}</StatusChip>
+            ) : null}
           </span>
         </span>
       </span>
@@ -166,7 +189,15 @@ function PeerMatchRow({
       </span>
       <span className="flex min-w-0 flex-wrap items-center gap-2 text-[13px] text-[#22262b]">
         {summary.kind === PeerMatchSessionKind.None ? (
-          <span className="text-[#aeb4bc]">{t("none")}</span>
+          match.proposedAt ? (
+            <span className="text-[#676e78]">
+              {t("awaitingTime", {
+                when: formatDateTime(match.proposedAt, locale),
+              })}
+            </span>
+          ) : (
+            <span className="text-[#aeb4bc]">{t("none")}</span>
+          )
         ) : (
           <>
             <span>

@@ -1,14 +1,20 @@
 import type {
   CoordinatorPeerMatch,
   CoordinatorPeerMatchSession,
+  PeerHandMatchMentor,
 } from "@/interfaces/coordinator-peer-match";
 import type { CoordinatorProgram } from "@/interfaces/coordinator-program";
+import {
+  PEER_TOPIC_CATEGORIES,
+  type PeerTopicCategory,
+} from "@/interfaces/peer-mentoring";
 import { ProgramFeature, ProgramStatus } from "@/interfaces/program";
 import { PeerSessionState } from "@/interfaces/program-report";
 import { matchesSearch } from "@/lib/admin-mentorships";
 import { openFeaturesOf } from "@/lib/program-features";
 import {
   CoordinatorMentorshipsTab,
+  HandMatchWarning,
   PeerMatchFilter,
   PeerMatchSessionKind,
 } from "@/types/coordinator-peer-matches";
@@ -101,4 +107,48 @@ export function peerMatchPrograms(programs: readonly CoordinatorProgram[]) {
       program.status !== ProgramStatus.Completed &&
       openFeaturesOf(program).includes(ProgramFeature.PeerMentoring),
   );
+}
+
+/** The note's limit, as the backend keeps it. */
+export const HAND_MATCH_NOTE_MAX = 500;
+
+/** What the coordinator confirms before pairing a student with this mentor on this category; the backend checks the same. */
+export function handMatchWarnings(
+  mentor: PeerHandMatchMentor | null,
+  category: PeerTopicCategory | null,
+): HandMatchWarning[] {
+  if (!mentor) return [];
+  const warnings: HandMatchWarning[] = [];
+  if (
+    mentor.menteeCapacity !== null &&
+    mentor.activeMentees >= mentor.menteeCapacity
+  ) {
+    warnings.push(HandMatchWarning.Full);
+  }
+  if (!mentor.acceptingRequests) warnings.push(HandMatchWarning.Paused);
+  if (category && !mentor.categories.includes(category)) {
+    warnings.push(HandMatchWarning.CategoryNotListed);
+  }
+  return warnings;
+}
+
+const CATEGORY_BY_VALUE = new Map<string, PeerTopicCategory>(
+  PEER_TOPIC_CATEGORIES.map((category) => [category, category]),
+);
+
+/** A select's value as a category; anything else (the placeholder) is none. */
+export function categoryOf(value: string): PeerTopicCategory | null {
+  return CATEGORY_BY_VALUE.get(value) ?? null;
+}
+
+/** The program's mentors who list the category first, so the likely pick is at the top; each keeps its order. */
+export function mentorsForCategory(
+  mentors: readonly PeerHandMatchMentor[],
+  category: PeerTopicCategory | null,
+) {
+  if (!category) return [...mentors];
+  return [
+    ...mentors.filter((mentor) => mentor.categories.includes(category)),
+    ...mentors.filter((mentor) => !mentor.categories.includes(category)),
+  ];
 }
