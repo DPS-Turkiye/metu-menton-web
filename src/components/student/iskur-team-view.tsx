@@ -661,9 +661,14 @@ function AssignForm({ team }: { team: Team }) {
   const editing = team.mode !== IskurAssignMode.Create;
   const titleInput = useRef<HTMLInputElement>(null);
   const { focusRequest } = team;
+  // The request this form has already answered: one made before it (re)mounted, say before a week without
+  // "Görev ata" and back, does not take the focus again.
+  const handledFocus = useRef(focusRequest);
   // "Göreve dönüştür" filled the form: focus brings it into view where it sits under the list.
   useEffect(() => {
-    if (focusRequest > 0) titleInput.current?.focus();
+    if (focusRequest === handledFocus.current) return;
+    handledFocus.current = focusRequest;
+    titleInput.current?.focus();
   }, [focusRequest]);
   return (
     <Card labelledBy={ASSIGN_TITLE_ID} className="h-fit">

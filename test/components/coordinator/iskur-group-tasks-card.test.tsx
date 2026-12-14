@@ -229,4 +229,22 @@ describe("IskurGroupTasksCard", () => {
     renderWithQueryClient(<Harness />);
     expect(await screen.findByRole("alert")).toHaveTextContent("olmadı");
   });
+
+  it("still says this week could not load while another week is shown", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getIskurGroupTasks).mockImplementation((_program, weekStart) =>
+      weekStart === GROUP_WEEK
+        ? Promise.reject(new Error("olmadı"))
+        : Promise.resolve(
+            createIskurGroupTasks({ weekStart, editable: false, tasks: [] }),
+          ),
+    );
+    renderWithQueryClient(<Harness />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("olmadı");
+    await user.click(screen.getByRole("button", { name: "Önceki hafta" }));
+    expect(
+      await screen.findByText("Bu haftaya görev verilmemiş."),
+    ).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveTextContent("olmadı");
+  });
 });

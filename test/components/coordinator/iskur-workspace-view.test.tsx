@@ -36,6 +36,7 @@ import {
   updateIskurTeam,
   updateIskurUnit,
 } from "@/lib/client/iskur-workspace";
+import { reportWeekStart } from "@/lib/peer-reports";
 import { iskurInternList } from "@test/fixtures/iskur-interns";
 import { applications, KREATIF } from "@test/fixtures/iskur-onboarding";
 import { iskurTeamChange } from "@test/fixtures/iskur-team-change";
@@ -463,6 +464,30 @@ describe("IskurWorkspaceView", () => {
     expect(
       await screen.findByText("Bu haftaya görev verilmemiş."),
     ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Haftalık görev ver" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("offers no task of the week while another week loads", async () => {
+    const thisWeek = reportWeekStart(new Date());
+    vi.mocked(getIskurGroupTasks).mockImplementation((_p, weekStart) =>
+      weekStart === thisWeek
+        ? Promise.resolve({ weekStart, editable: true, tasks: [] })
+        : new Promise(() => {
+            // Any other week never answers here.
+          }),
+    );
+    const user = userEvent.setup();
+    await renderView();
+    const media = screen.getByRole("region", {
+      name: /^Medya ve Kreatif Üretim/,
+    });
+    expect(
+      await within(media).findByRole("button", { name: "Haftalık görev ver" }),
+    ).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Önceki hafta" }));
     expect(
       screen.queryByRole("button", { name: "Haftalık görev ver" }),
     ).not.toBeInTheDocument();
