@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MEETING_PROPOSALS_QUERY_KEY } from "@/hooks/use-meeting-proposals";
+import { PEER_SESSION_SLOTS_QUERY_KEY } from "@/hooks/use-peer-session-booking";
 import {
   peerProposalSlotsQueryKey,
   usePeerSessionProposals,
@@ -81,17 +82,29 @@ describe("usePeerSessionProposals", () => {
     expect(invalidate).toHaveBeenCalledWith({
       queryKey: MEETING_PROPOSALS_QUERY_KEY,
     });
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: PEER_SESSION_SLOTS_QUERY_KEY,
+    });
   });
 
-  it("opens and closes the suggest dialog for one proposal", async () => {
-    const { wrapper } = queryWrapper();
+  it("opens the suggest dialog for a live proposal and drops it once that proposal is gone", async () => {
+    const { queryClient, wrapper } = queryWrapper();
     const { result } = renderHook(() => usePeerSessionProposals(), {
       wrapper,
     });
+    await waitFor(() => expect(result.current.proposals).toHaveLength(1));
 
-    act(() => result.current.startSuggest(peer));
-    expect(result.current.suggesting).toBe(peer);
+    act(() => result.current.startSuggest("peer-proposal"));
+    expect(result.current.suggesting).toEqual(peer);
     act(() => result.current.closeSuggest());
+    expect(result.current.suggesting).toBeNull();
+
+    act(() => result.current.startSuggest("peer-proposal"));
+    vi.mocked(getMyMeetingProposals).mockResolvedValue([meetingProposal()]);
+    await act(() =>
+      queryClient.invalidateQueries({ queryKey: MEETING_PROPOSALS_QUERY_KEY }),
+    );
+    await waitFor(() => expect(result.current.proposals).toHaveLength(0));
     expect(result.current.suggesting).toBeNull();
   });
 });

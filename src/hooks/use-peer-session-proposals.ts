@@ -8,9 +8,9 @@ import {
   MEETING_PROPOSALS_QUERY_KEY,
   useMeetingProposals,
 } from "@/hooks/use-meeting-proposals";
+import { PEER_SESSION_SLOTS_QUERY_KEY } from "@/hooks/use-peer-session-booking";
 import { STUDENT_APPOINTMENTS_QUERY_KEY } from "@/hooks/use-student-appointments";
 import { STUDENT_HOME_QUERY_KEY } from "@/hooks/use-student-home";
-import type { MeetingProposal } from "@/interfaces/meeting-proposal";
 import { ToastTone } from "@/interfaces/toast";
 import {
   getPeerProposalSlots,
@@ -19,12 +19,15 @@ import {
 import { isPeerProposal } from "@/lib/meeting-proposals";
 import { useToast } from "@/stores/toast-store";
 
+/** Under the booking slots' key, so anything that frees or takes a mentor's time refreshes both. */
 export const peerProposalSlotsQueryKey = (requestId: string) =>
-  ["peer-mentoring", "proposal-slots", requestId] as const;
+  [...PEER_SESSION_SLOTS_QUERY_KEY, "proposal", requestId] as const;
 
+/** A confirmed peer time books the session and takes the mentor's slot. */
 const BOOKED_BY_AN_ANSWER = [
   STUDENT_APPOINTMENTS_QUERY_KEY,
   STUDENT_HOME_QUERY_KEY,
+  PEER_SESSION_SLOTS_QUERY_KEY,
 ] as const;
 
 /**
@@ -33,14 +36,15 @@ const BOOKED_BY_AN_ANSWER = [
  */
 export function usePeerSessionProposals() {
   const proposals = useMeetingProposals({ refreshes: BOOKED_BY_AN_ANSWER });
-  const [suggesting, setSuggesting] = useState<MeetingProposal | null>(null);
+  const [suggestingId, setSuggestingId] = useState<string | null>(null);
+  const peer = proposals.proposals.filter(isPeerProposal);
   return {
     ...proposals,
-    proposals: proposals.proposals.filter(isPeerProposal),
-    /** The proposal whose "Başka saat öner" dialog is open. */
-    suggesting,
-    startSuggest: setSuggesting,
-    closeSuggest: () => setSuggesting(null),
+    proposals: peer,
+    /** The proposal whose "Başka saat öner" dialog is open; gone once it is answered or replaced elsewhere. */
+    suggesting: peer.find((proposal) => proposal.id === suggestingId) ?? null,
+    startSuggest: (proposalId: string) => setSuggestingId(proposalId),
+    closeSuggest: () => setSuggestingId(null),
   };
 }
 

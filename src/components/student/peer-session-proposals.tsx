@@ -68,9 +68,10 @@ function ProposalItem({
     acceptedAt ? t("accepted") : t("awaiting");
   const mentee = proposal.menteeName ?? proposal.organizationName;
   const reasonId = `peer-proposal-reason-${proposal.id}`;
+  const summaryId = `peer-proposal-${proposal.id}`;
   return (
     <li className="flex flex-col gap-3 rounded-xl bg-background-subtle px-4 py-3">
-      <div>
+      <div id={summaryId}>
         <p className="type-label text-text-primary">
           {t("pair", { mentor: proposal.mentorName, mentee })}
         </p>
@@ -138,6 +139,7 @@ function ProposalItem({
             <>
               <Button
                 size={ButtonSize.Small}
+                aria-describedby={summaryId}
                 onClick={() => proposals.accept(proposal.id)}
                 disabled={proposals.accepting === proposal.id}
               >
@@ -146,6 +148,7 @@ function ProposalItem({
               <Button
                 size={ButtonSize.Small}
                 variant={ButtonVariant.Secondary}
+                aria-describedby={summaryId}
                 onClick={() => proposals.startDecline(proposal.id)}
               >
                 {t("decline")}
@@ -155,7 +158,8 @@ function ProposalItem({
           <Button
             size={ButtonSize.Small}
             variant={ButtonVariant.Ghost}
-            onClick={() => proposals.startSuggest(proposal)}
+            aria-describedby={summaryId}
+            onClick={() => proposals.startSuggest(proposal.id)}
           >
             {t("suggest")}
           </Button>
