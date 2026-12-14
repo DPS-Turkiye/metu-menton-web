@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { ProgramFeature, ProgramType } from "@/interfaces/program";
+import {
+  ProgramFeature,
+  ProgramStatus,
+  ProgramType,
+} from "@/interfaces/program";
 import { PeerSessionState } from "@/interfaces/program-report";
 import {
   COORDINATOR_MENTORSHIPS_LIST_HREF,
@@ -53,7 +57,7 @@ describe("peerMatchSessionSummary", () => {
   it("shows the newest session with its state when nothing is planned", () => {
     expect(
       peerMatchSessionSummary(
-        coordinatorPeerMatch({ sessions: [held, noShow] }),
+        coordinatorPeerMatch({ sessions: [noShow, held] }),
       ),
     ).toEqual({ kind: PeerMatchSessionKind.Last, session: noShow });
   });
@@ -122,7 +126,7 @@ describe("peerMatchFilterCounts", () => {
 });
 
 describe("peerMatchPrograms", () => {
-  it("offers only the programs whose peer mentoring the caller runs", () => {
+  it("offers only the running programs whose peer mentoring the caller runs", () => {
     const peer = coordinatorProgram({
       id: "peer",
       type: ProgramType.PeerMentoring,
@@ -140,11 +144,15 @@ describe("peerMatchPrograms", () => {
       myFeatures: [ProgramFeature.OfficeHours],
     });
     const startups = coordinatorProgram({ id: "startups" });
+    const lastTerm = coordinatorProgram({
+      id: "last-term",
+      type: ProgramType.PeerMentoring,
+      status: ProgramStatus.Completed,
+    });
 
-    expect(peerMatchPrograms([peer, mine, notMine, startups])).toEqual([
-      peer,
-      mine,
-    ]);
+    expect(
+      peerMatchPrograms([peer, mine, notMine, startups, lastTerm]),
+    ).toEqual([peer, mine]);
   });
 });
 

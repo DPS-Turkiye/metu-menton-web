@@ -3,7 +3,7 @@ import type {
   CoordinatorPeerMatchSession,
 } from "@/interfaces/coordinator-peer-match";
 import type { CoordinatorProgram } from "@/interfaces/coordinator-program";
-import { ProgramFeature } from "@/interfaces/program";
+import { ProgramFeature, ProgramStatus } from "@/interfaces/program";
 import { PeerSessionState } from "@/interfaces/program-report";
 import { matchesSearch } from "@/lib/admin-mentorships";
 import { openFeaturesOf } from "@/lib/program-features";
@@ -38,7 +38,10 @@ export function peerMatchSessionSummary(
   return { kind: PeerMatchSessionKind.None };
 }
 
-function matchesFilter(match: CoordinatorPeerMatch, filter: PeerMatchFilter) {
+function matchesFilter(
+  match: CoordinatorPeerMatch,
+  filter: PeerMatchFilter,
+): boolean {
   switch (filter) {
     case PeerMatchFilter.All:
       return true;
@@ -91,9 +94,11 @@ export function initialMentorshipsTab(
     : CoordinatorMentorshipsTab.PeerMatches;
 }
 
-/** The programs to pick from: the ones whose peer mentoring the caller runs, as the backend scopes the list. */
+/** The programs to pick from: the running ones whose peer mentoring the caller runs, as the backend scopes the list. */
 export function peerMatchPrograms(programs: readonly CoordinatorProgram[]) {
-  return programs.filter((program) =>
-    openFeaturesOf(program).includes(ProgramFeature.PeerMentoring),
+  return programs.filter(
+    (program) =>
+      program.status !== ProgramStatus.Completed &&
+      openFeaturesOf(program).includes(ProgramFeature.PeerMentoring),
   );
 }
