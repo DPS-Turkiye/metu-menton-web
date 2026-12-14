@@ -69,6 +69,9 @@ describe("ProgramStatisticsSection", () => {
 
     expect(activeTr).toHaveTextContent("Öğrenci Alpha");
     expect(activeTr).toHaveTextContent("1 kabul · 1 red · 1 açık");
+    expect(activeTr).toHaveTextContent("+2 koordinatör eşleştirmesi");
+    expect(idleTr).not.toHaveTextContent("koordinatör eşleştirmesi");
+    expect(screen.getByText("Koordinatör eşleştirmesi: 2")).toBeInTheDocument();
     expect(activeTr).toHaveTextContent("2 gerçekleşti");
     expect(activeTr).toHaveTextContent("1 planlı · 1 iptal");
     expect(activeTr).toHaveTextContent("90 dk");
@@ -242,6 +245,7 @@ describe("ProgramStatisticsSection", () => {
           requestsAccepted: 0,
           requestsDeclined: 0,
           requestsOpen: 0,
+          requestsHandMatched: 0,
           sessionsScheduled: 0,
           sessionsHeld: 0,
           sessionsCancelled: 0,

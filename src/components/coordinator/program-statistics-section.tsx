@@ -82,6 +82,12 @@ function SummaryStrip({ summary }: { summary: ProgramStatisticsSummary }) {
               declined: summary.requestsDeclined,
             })}
           </p>
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          {summary.requestsHandMatched > 0 ? (
+            <p className="mt-0.5 text-[12px] text-[#676e78]">
+              {t("kpi.handMatched", { count: summary.requestsHandMatched })}
+            </p>
+          ) : null}
         </div>
       </Panel>
       <Panel>
@@ -195,6 +201,12 @@ function ParticipantStatisticsRow({
             open: person.requests.open,
           })}
         </div>
+        {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        {person.requests.handMatched > 0 ? (
+          <div className="text-[11.5px] text-[#676e78]">
+            {t("handMatched", { count: person.requests.handMatched })}
+          </div>
+        ) : null}
       </td>
       <td className="px-4 py-2.5 text-right whitespace-nowrap">
         <div className="font-medium text-[#22262b]">

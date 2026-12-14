@@ -4837,6 +4837,7 @@
       "incomingOpen": "{count} bekleyen talep",
       "paused": "Talep kapalı",
       "requestsBreakdown": "{accepted} kabul · {declined} red · {open} açık",
+      "handMatched": "+{count} koordinatör eşleştirmesi",
       "sessionsHeldCount": "{held} gerçekleşti",
       "sessionsBreakdown": "{scheduled} planlı · {cancelled} iptal",
       "kpi": {
@@ -4844,6 +4845,7 @@
         "participantsDetail": "{students} öğrenci · {mentors} akran mentoru",
         "requestsTitle": "Gönderilen talepler",
         "requestsDetail": "{accepted} kabul · {declined} red · {open} açık",
+        "handMatched": "Koordinatör eşleştirmesi: {count}",
         "sessionsTitle": "Gerçekleşen görüşmeler",
         "sessionsDetail": "{scheduled} planlı · {cancelled} iptal",
         "durationTitle": "Toplam görüşme süresi"
