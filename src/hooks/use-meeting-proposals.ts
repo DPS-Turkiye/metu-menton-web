@@ -64,9 +64,10 @@ export function useMeetingProposals({
       void queryClient.invalidateQueries({ queryKey });
     }
   };
+  // A refused answer (409: the time was taken or the proposal settled meanwhile) refreshes too, so the card catches up.
   const accept = useMutation({
     mutationFn: acceptMeetingProposal,
-    onSuccess: refresh,
+    onSettled: refresh,
   });
   const decline = useMutation({
     mutationFn: ({ id, text }: { id: string; text: string }) =>
@@ -74,8 +75,8 @@ export function useMeetingProposals({
     onSuccess: () => {
       setDecliningId(null);
       setReason("");
-      refresh();
     },
+    onSettled: refresh,
   });
 
   return {

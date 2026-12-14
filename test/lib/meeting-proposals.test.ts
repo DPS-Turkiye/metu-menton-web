@@ -102,6 +102,9 @@ describe("meeting proposal helpers", () => {
 
     expect(isPeerProposal(peer)).toBe(true);
     expect(isPeerProposal(coordinator)).toBe(false);
+    // An older backend leaves the field out.
+    const { mentorshipRequestId: _omitted, ...older } = coordinator;
+    expect(isPeerProposal(older as typeof coordinator)).toBe(false);
     expect([
       ...pendingPeerProposals([peer, settledPeer, coordinator]).entries(),
     ]).toEqual([["request-1", peer]]);

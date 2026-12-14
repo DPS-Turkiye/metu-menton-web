@@ -87,6 +87,30 @@ describe("usePeerSessionProposals", () => {
     });
   });
 
+  it("refreshes after a refused accept, so a settled card catches up", async () => {
+    vi.mocked(acceptMeetingProposal).mockRejectedValueOnce(
+      new Error("Bu öneri artık açık değil."),
+    );
+    const { queryClient, wrapper } = queryWrapper();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+    const { result } = renderHook(() => usePeerSessionProposals(), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.proposals).toHaveLength(1));
+
+    act(() => result.current.accept("peer-proposal"));
+
+    await waitFor(() =>
+      expect(result.current.error?.message).toBe("Bu öneri artık açık değil."),
+    );
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: MEETING_PROPOSALS_QUERY_KEY,
+    });
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: PEER_SESSION_SLOTS_QUERY_KEY,
+    });
+  });
+
   it("opens the suggest dialog for a live proposal and drops it once that proposal is gone", async () => {
     const { queryClient, wrapper } = queryWrapper();
     const { result } = renderHook(() => usePeerSessionProposals(), {
@@ -140,11 +164,12 @@ describe("usePeerSuggestTime", () => {
     });
   });
 
-  it("keeps the dialog open with the error when the time was taken meanwhile", async () => {
+  it("keeps the dialog open with the error when the time was taken meanwhile, and refreshes the times", async () => {
     vi.mocked(suggestPeerSessionTime).mockRejectedValueOnce(
       new Error("Bu saat artık uygun değil."),
     );
-    const { wrapper } = queryWrapper();
+    const { queryClient, wrapper } = queryWrapper();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
     const onDone = vi.fn();
     const { result } = renderHook(
       () => usePeerSuggestTime("request-1", onDone),
@@ -160,6 +185,12 @@ describe("usePeerSuggestTime", () => {
       ),
     );
     expect(onDone).not.toHaveBeenCalled();
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: peerProposalSlotsQueryKey("request-1"),
+    });
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: MEETING_PROPOSALS_QUERY_KEY,
+    });
     act(() => result.current.suggest("slot-1"));
     await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
   });

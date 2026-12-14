@@ -2,6 +2,7 @@
 
 // TEST UI: placeholder until the design team's screen; replace when it arrives.
 import { useTranslations } from "next-intl";
+import { useId } from "react";
 
 import { ModalDialog } from "@/components/common/modal-dialog";
 import { SlotDayTimePicker } from "@/components/mentor-request/slot-day-time-picker";
@@ -21,18 +22,16 @@ export function PeerSuggestTimeDialog({
 }) {
   const t = useTranslations("peerSessionProposals.suggestDialog");
   const suggestion = usePeerSuggestTime(requestId, onClose);
+  const titleId = useId();
 
   return (
     <ModalDialog
-      labelledBy="peer-suggest-title"
+      labelledBy={titleId}
       onClose={onClose}
       panelClassName={PANEL_CLASS}
     >
       <div>
-        <h2
-          id="peer-suggest-title"
-          className="text-[19px] font-semibold text-[#22262b]"
-        >
+        <h2 id={titleId} className="text-[19px] font-semibold text-[#22262b]">
           {t("title")}
         </h2>
         <p className="mt-1 text-[12.5px] text-[#676e78]">{t("subtitle")}</p>

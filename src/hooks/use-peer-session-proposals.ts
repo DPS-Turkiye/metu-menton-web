@@ -65,15 +65,16 @@ export function usePeerSuggestTime(requestId: string, onDone: () => void) {
     onSuccess: () => {
       showToast({ message: t("suggested"), tone: ToastTone.Success });
       onDone();
+    },
+    // A refused time (taken meanwhile) leaves the list, and a proposal settled elsewhere closes the dialog.
+    onSettled: () => {
+      sending.current = false;
       void queryClient.invalidateQueries({
         queryKey: MEETING_PROPOSALS_QUERY_KEY,
       });
       void queryClient.invalidateQueries({
         queryKey: peerProposalSlotsQueryKey(requestId),
       });
-    },
-    onSettled: () => {
-      sending.current = false;
     },
   });
   return {
