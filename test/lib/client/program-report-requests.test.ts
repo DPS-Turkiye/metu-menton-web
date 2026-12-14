@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SessionsExportFormat } from "@/interfaces/program-report";
+import {
+  ParticipantActivityFilter,
+  ProgramParticipantRole,
+} from "@/interfaces/program-statistics";
 import { backendHttp } from "@/lib/client/backend-http";
 import { downloadBackendFile } from "@/lib/client/download";
 import {
@@ -105,6 +109,7 @@ describe("program report client", () => {
     await downloadProgramStatistics(
       "prog/1",
       SessionsExportFormat.Csv,
+      {},
       "2026-12-11",
     );
 
@@ -112,6 +117,28 @@ describe("program report client", () => {
       `${P}/statistics/export`,
       { format: SessionsExportFormat.Csv },
       "istatistikler-2026-12-11.csv",
+    );
+  });
+
+  it("sends the role and activity filter with the statistics download", async () => {
+    await downloadProgramStatistics(
+      "prog/1",
+      SessionsExportFormat.Xlsx,
+      {
+        role: ProgramParticipantRole.PeerMentor,
+        activity: ParticipantActivityFilter.NotGiving,
+      },
+      "2026-12-14",
+    );
+
+    expect(downloadBackendFile).toHaveBeenCalledWith(
+      `${P}/statistics/export`,
+      {
+        role: ProgramParticipantRole.PeerMentor,
+        activity: ParticipantActivityFilter.NotGiving,
+        format: SessionsExportFormat.Xlsx,
+      },
+      "istatistikler-2026-12-14.xlsx",
     );
   });
 });

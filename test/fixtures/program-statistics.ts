@@ -15,6 +15,7 @@ export function studentRow(
     role: ProgramParticipantRole.Student,
     requests: { sent: 3, accepted: 1, declined: 1, open: 1 },
     sessions: { scheduled: 1, held: 2, cancelled: 1, minutes: 90 },
+    mentoring: { sessionsTaken: 3, sessionsGiven: 0 },
     lastSessionAt: "2026-12-09T11:30:00Z",
     mentorLoad: null,
     ...overrides,
@@ -32,6 +33,7 @@ export function idleStudentRow(
     role: ProgramParticipantRole.Student,
     requests: { sent: 0, accepted: 0, declined: 0, open: 0 },
     sessions: { scheduled: 0, held: 0, cancelled: 0, minutes: 0 },
+    mentoring: { sessionsTaken: 0, sessionsGiven: 0 },
     lastSessionAt: null,
     mentorLoad: null,
     ...overrides,
@@ -49,6 +51,7 @@ export function peerMentorRow(
     role: ProgramParticipantRole.PeerMentor,
     requests: { sent: 0, accepted: 0, declined: 0, open: 0 },
     sessions: { scheduled: 1, held: 2, cancelled: 1, minutes: 90 },
+    mentoring: { sessionsTaken: 0, sessionsGiven: 4 },
     lastSessionAt: "2026-12-09T11:30:00Z",
     mentorLoad: {
       activeMentees: 2,
