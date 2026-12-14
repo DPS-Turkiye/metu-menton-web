@@ -291,6 +291,20 @@ describe("CoordinatorPeerMatchesView", () => {
     await user.click(
       drawer.getByRole("button", { name: "Eşleşmeyi sonlandır" }),
     );
+    const reason = drawer.getByRole("textbox", {
+      name: "Sebep (isteğe bağlı)",
+    });
+    expect(reason).toHaveFocus();
+    // Escape first leaves the confirmation, not the drawer.
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(
+      drawer.getByRole("button", { name: "Eşleşmeyi sonlandır" }),
+    ).toHaveFocus();
+
+    await user.click(
+      drawer.getByRole("button", { name: "Eşleşmeyi sonlandır" }),
+    );
     await user.type(
       drawer.getByRole("textbox", { name: "Sebep (isteğe bağlı)" }),
       "Yanlış eşleşme",

@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { COORDINATOR_PEER_MATCHES_QUERY_KEY } from "@/hooks/use-coordinator-peer-matches";
 import type {
@@ -63,13 +63,22 @@ export function usePeerHandMatchForm({
   const [pick, setPick] = useState<HandMatchPick>(NOTHING_PICKED);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const { studentId, mentorId, category } = pick;
+  // A second click before the first answer re-renders must not send the match twice.
+  const submitting = useRef(false);
 
   const candidates = useQuery({
     queryKey: [...PEER_HAND_MATCH_CANDIDATES_QUERY_KEY, programId],
     queryFn: () => getPeerHandMatchCandidates(programId ?? ""),
     enabled: programId !== null,
   });
+  const students = candidates.data?.students ?? [];
+  const mentors = candidates.data?.mentors ?? [];
+  // A person who dropped out of a refreshed list counts as not picked.
+  const student = students.find((one) => one.id === pick.studentId) ?? null;
+  const mentor = mentors.find((one) => one.id === pick.mentorId) ?? null;
+  const { category } = pick;
+  const studentId = student?.id ?? null;
+  const mentorId = mentor?.id ?? null;
   const pairPicked =
     programId !== null && mentorId !== null && studentId !== null;
   const slots = useQuery({
@@ -87,13 +96,11 @@ export function usePeerHandMatchForm({
     mutationFn: (input: CreatePeerHandMatchInput) => createPeerHandMatch(input),
   });
 
-  const mentors = candidates.data?.mentors ?? [];
-  const mentor = mentors.find((candidate) => candidate.id === mentorId) ?? null;
   const warnings = handMatchWarnings(mentor, category);
   const slotList = pairPicked ? (slots.data ?? []) : [];
   const slot =
     slotList.find((candidate) => candidate.id === pick.slotId) ?? null;
-  const noteTooLong = note.length > HAND_MATCH_NOTE_MAX;
+  const noteTooLong = note.trim().length > HAND_MATCH_NOTE_MAX;
   const input: CreatePeerHandMatchInput | null =
     programId !== null &&
     studentId !== null &&
@@ -113,7 +120,10 @@ export function usePeerHandMatchForm({
         }
       : null;
 
-  /** Any other pick asks for the warnings' confirmation again; another pair needs another time. */
+  /**
+   * Another student, mentor or category asks for the warnings' confirmation again (picking a time does not);
+   * another pair needs another time.
+   */
   const choose = (next: Partial<HandMatchPick>) => {
     setError(null);
     setPick((current) => {
@@ -121,35 +131,41 @@ export function usePeerHandMatchForm({
         (next.studentId !== undefined &&
           next.studentId !== current.studentId) ||
         (next.mentorId !== undefined && next.mentorId !== current.mentorId);
+      const asksAgain =
+        pairChanged ||
+        (next.category !== undefined && next.category !== current.category);
       return {
         ...current,
         ...next,
         slotId: pairChanged ? null : (next.slotId ?? current.slotId),
-        override: next.override ?? false,
+        override: next.override ?? (asksAgain ? false : current.override),
       };
     });
   };
 
   const submit = async () => {
-    if (!input || create.isPending) return;
+    if (!input || submitting.current) return;
+    submitting.current = true;
     setError(null);
     try {
       await create.mutateAsync(input);
-      await Promise.all(
-        [
-          COORDINATOR_PEER_MATCHES_QUERY_KEY,
-          PEER_HAND_MATCH_CANDIDATES_QUERY_KEY,
-          PEER_HAND_MATCH_SLOTS_QUERY_KEY,
-        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
-      );
-      showToast({ message: t("done"), tone: ToastTone.Success });
-      onDone();
     } catch (createError) {
+      submitting.current = false;
       setError(errorMessage(createError, t("failed")));
       // The time may have gone meanwhile; the picker then shows what is still free.
       void queryClient.invalidateQueries({
         queryKey: PEER_HAND_MATCH_SLOTS_QUERY_KEY,
       });
+      return;
+    }
+    showToast({ message: t("done"), tone: ToastTone.Success });
+    onDone();
+    for (const queryKey of [
+      COORDINATOR_PEER_MATCHES_QUERY_KEY,
+      PEER_HAND_MATCH_CANDIDATES_QUERY_KEY,
+      PEER_HAND_MATCH_SLOTS_QUERY_KEY,
+    ]) {
+      void queryClient.invalidateQueries({ queryKey });
     }
   };
 
@@ -163,10 +179,11 @@ export function usePeerHandMatchForm({
     },
     candidates,
     categories: candidates.data?.categories ?? [],
-    students: candidates.data?.students ?? [],
+    students,
     /** Mentors who list the chosen category first. */
     mentors: mentorsForCategory(mentors, category),
-    pick,
+    /** What is picked, with a person who left the refreshed lists cleared. */
+    pick: { ...pick, studentId, mentorId },
     chooseStudent: (id: string | null) => choose({ studentId: id }),
     chooseMentor: (id: string | null) => choose({ mentorId: id }),
     chooseCategory: (value: PeerTopicCategory | null) =>
@@ -210,24 +227,25 @@ export function usePeerMatchEnd(match: CoordinatorPeerMatch) {
   const end = useMutation({
     mutationFn: (text: string) => endPeerMatch(match.requestId, text),
   });
-  const reasonTooLong = reason.length > HAND_MATCH_NOTE_MAX;
+  const reasonTooLong = reason.trim().length > HAND_MATCH_NOTE_MAX;
 
   const confirm = async () => {
     if (end.isPending || reasonTooLong) return;
     setError(null);
     try {
       await end.mutateAsync(reason);
-      await Promise.all(
-        [
-          COORDINATOR_PEER_MATCHES_QUERY_KEY,
-          PEER_HAND_MATCH_CANDIDATES_QUERY_KEY,
-        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
-      );
-      showToast({ message: t("done"), tone: ToastTone.Success });
-      setConfirming(false);
-      setReason("");
     } catch (endError) {
       setError(errorMessage(endError, t("failed")));
+      return;
+    }
+    showToast({ message: t("done"), tone: ToastTone.Success });
+    setConfirming(false);
+    setReason("");
+    for (const queryKey of [
+      COORDINATOR_PEER_MATCHES_QUERY_KEY,
+      PEER_HAND_MATCH_CANDIDATES_QUERY_KEY,
+    ]) {
+      void queryClient.invalidateQueries({ queryKey });
     }
   };
 
@@ -254,3 +272,5 @@ export function usePeerMatchEnd(match: CoordinatorPeerMatch) {
     error,
   };
 }
+
+export type PeerMatchEnd = ReturnType<typeof usePeerMatchEnd>;

@@ -143,6 +143,67 @@ describe("usePeerHandMatchForm", () => {
     );
   });
 
+  it("keeps the confirmation when only the time changes", async () => {
+    vi.mocked(getPeerHandMatchCandidates).mockResolvedValue(
+      handMatchCandidates({
+        mentors: [handMatchMentor({ acceptingRequests: false })],
+      }),
+    );
+    const { result } = renderForm();
+    await pickPair(result);
+
+    act(() => result.current.setOverride(true));
+    act(() => result.current.chooseSlot("slot-1"));
+
+    expect(result.current.pick.override).toBe(true);
+    expect(result.current.canSubmit).toBe(true);
+  });
+
+  it("sends the match once however fast the button is pressed again", async () => {
+    let answer: (
+      value: Awaited<ReturnType<typeof createPeerHandMatch>>,
+    ) => void = () => undefined;
+    vi.mocked(createPeerHandMatch).mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const { result, onDone } = renderForm();
+    await pickPair(result);
+    act(() => result.current.chooseSlot("slot-1"));
+
+    let first: Promise<void> = Promise.resolve();
+    act(() => {
+      first = result.current.submit();
+      void result.current.submit();
+    });
+    await act(async () => {
+      answer({
+        requestId: "request-9",
+        proposalId: "proposal-9",
+        proposedAt: "2026-12-20T09:00:00Z",
+      });
+      await first;
+    });
+
+    expect(createPeerHandMatch).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it("forgets a mentor who left the refreshed list", async () => {
+    const { result, queryClient } = renderForm();
+    await pickPair(result);
+    vi.mocked(getPeerHandMatchCandidates).mockResolvedValue(
+      handMatchCandidates({ mentors: [] }),
+    );
+
+    await act(() => queryClient.invalidateQueries());
+
+    await waitFor(() => expect(result.current.pick.mentorId).toBeNull());
+    expect(result.current.slots.pairPicked).toBe(false);
+    expect(result.current.mentor).toBeNull();
+  });
+
   it("drops the chosen time for another pair and everything for another program", async () => {
     const { result } = renderForm();
     await pickPair(result);
