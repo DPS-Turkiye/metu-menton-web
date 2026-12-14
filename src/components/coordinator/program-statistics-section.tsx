@@ -85,7 +85,7 @@ function SummaryStrip({ summary }: { summary: ProgramStatisticsSummary }) {
           {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
           {summary.requestsHandMatched > 0 ? (
             <p className="mt-0.5 text-[12px] text-[#676e78]">
-              {t("kpi.handMatched", { count: summary.requestsHandMatched })}
+              {t("handMatched", { count: summary.requestsHandMatched })}
             </p>
           ) : null}
         </div>

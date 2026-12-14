@@ -69,9 +69,10 @@ describe("ProgramStatisticsSection", () => {
 
     expect(activeTr).toHaveTextContent("Öğrenci Alpha");
     expect(activeTr).toHaveTextContent("1 kabul · 1 red · 1 açık");
-    expect(activeTr).toHaveTextContent("+2 koordinatör eşleştirmesi");
+    expect(activeTr).toHaveTextContent("Koordinatör eşleştirmesi: 2");
     expect(idleTr).not.toHaveTextContent("koordinatör eşleştirmesi");
-    expect(screen.getByText("Koordinatör eşleştirmesi: 2")).toBeInTheDocument();
+    // One line under the requests KPI, one in the student's row.
+    expect(screen.getAllByText("Koordinatör eşleştirmesi: 2")).toHaveLength(2);
     expect(activeTr).toHaveTextContent("2 gerçekleşti");
     expect(activeTr).toHaveTextContent("1 planlı · 1 iptal");
     expect(activeTr).toHaveTextContent("90 dk");
@@ -297,5 +298,33 @@ describe("ProgramStatisticsSection", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("1 of 1 participant");
     expect(screen.getByText("Gave 4 sessions")).toBeInTheDocument();
+    expect(screen.getAllByText("Matched by a coordinator: 2")).toHaveLength(1);
+  });
+
+  it("hides the coordinator-match lines when nobody was matched by hand", async () => {
+    const fixture = programStatisticsFixture({
+      participants: [
+        studentRow({
+          requests: {
+            sent: 3,
+            accepted: 1,
+            declined: 1,
+            open: 1,
+            handMatched: 0,
+          },
+        }),
+      ],
+    });
+    vi.mocked(getProgramStatistics).mockResolvedValue({
+      ...fixture,
+      summary: { ...fixture.summary, requestsHandMatched: 0 },
+    });
+
+    renderWithQueryClient(<ProgramStatisticsSection programId="program-1" />);
+
+    expect(await screen.findByText("Öğrenci Alpha")).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Koordinatör eşleştirmesi/),
+    ).not.toBeInTheDocument();
   });
 });
