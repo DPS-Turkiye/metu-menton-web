@@ -31,6 +31,29 @@ export type ProgramStatisticsSessionCounts = {
   minutes: number;
 };
 
+/**
+ * Booked sessions on each side: held, still to come or past and not yet marked. Cancelled sessions and those marked
+ * "Gelmedi" are left out, so a zero means the person has had no mentoring on that side.
+ */
+export type ProgramStatisticsMentoring = {
+  sessionsTaken: number;
+  sessionsGiven: number;
+};
+
+/** Who the statistics list and its export narrow to by mentoring activity; mirrors the backend's filter. */
+export enum ParticipantActivityFilter {
+  All = "ALL",
+  NotTaking = "NOT_TAKING",
+  NotGiving = "NOT_GIVING",
+  Neither = "NEITHER",
+}
+
+/** The statistics export's optional query: absent means everyone. */
+export type ProgramStatisticsExportFilter = {
+  role?: ProgramParticipantRole;
+  activity?: ParticipantActivityFilter;
+};
+
 export type ProgramStatisticsMentorLoad = {
   activeMentees: number;
   menteeCapacity: number | null;
@@ -46,6 +69,7 @@ export type ProgramStatisticsRow = {
   role: ProgramParticipantRole;
   requests: ProgramStatisticsRequestCounts;
   sessions: ProgramStatisticsSessionCounts;
+  mentoring: ProgramStatisticsMentoring;
   lastSessionAt: string | null;
   mentorLoad: ProgramStatisticsMentorLoad | null;
 };

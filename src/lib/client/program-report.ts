@@ -9,7 +9,10 @@ import type {
   ProgramSessions,
   SessionsExportFormat,
 } from "@/interfaces/program-report";
-import type { ProgramStatistics } from "@/interfaces/program-statistics";
+import type {
+  ProgramStatistics,
+  ProgramStatisticsExportFilter,
+} from "@/interfaces/program-statistics";
 import { requireSuccess } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
 import { downloadBackendFile } from "@/lib/client/download";
@@ -152,15 +155,16 @@ export async function getProgramStatistics(programId: string) {
   );
 }
 
-/** Fetches the participant statistics file (XLSX or CSV) and saves it. */
+/** Fetches the participant statistics file (XLSX or CSV), narrowed by `filter` (see `statisticsExportFilter`), and saves it. */
 export async function downloadProgramStatistics(
   programId: string,
   format: SessionsExportFormat,
+  filter: ProgramStatisticsExportFilter = {},
   today = toTurkishDate(new Date()),
 ) {
   await downloadBackendFile(
     `${programUrl(programId)}/statistics/export`,
-    { format },
+    { ...filter, format },
     statisticsExportFilename(today, format),
   );
 }
