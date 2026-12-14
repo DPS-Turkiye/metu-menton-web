@@ -10,6 +10,7 @@ import { Card } from "@/components/ia/card";
 import { InlineAlert } from "@/components/ia/inline-alert";
 import { StatusTone } from "@/components/ia/status-badge";
 import { ProfilePictureLink } from "@/components/people/profile-picture-link";
+import { PeerSessionOutcomeActions } from "@/components/student/ia/peer-session-outcome-actions";
 import {
   InitialsAvatar,
   ISKUR_FIELD_CLASS,
@@ -49,6 +50,7 @@ import {
   meetingReportHref,
   peerReportBadge,
 } from "@/lib/peer-reports";
+import { meetingReportOutcome } from "@/lib/peer-session-outcome";
 import { formatDateTime, initials } from "@/lib/utils";
 import {
   MEETING_REPORT_SECTIONS,
@@ -98,6 +100,19 @@ export function MeetingReportScreen({ meetingId }: { meetingId: string }) {
           <ReportPill report={report} />
         </div>
         <p className="type-body text-text-secondary">{t("intro")}</p>
+        {/* A sent report already counted the session in the hours; the backend refuses a mark after it too. */}
+        {readOnly ? null : (
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="type-label text-text-primary">
+              {t("outcomeLabel")}
+            </span>
+            <PeerSessionOutcomeActions
+              meetingId={report.meetingId}
+              outcome={meetingReportOutcome(report)}
+              name={report.mentee.fullName}
+            />
+          </div>
+        )}
         <InlineAlert tone={StatusTone.Info} title={t("leaderPrivacy.title")}>
           {t("leaderPrivacy.body")}
         </InlineAlert>

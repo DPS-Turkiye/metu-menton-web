@@ -1,18 +1,31 @@
 import type { AdminOverview } from "@/interfaces/admin-overview";
 import type { PageResponse } from "@/interfaces/page-response";
 import type {
+  ProgramCancelledSessions,
   ProgramMeetingFeedback,
   ProgramMeetingRatings,
+  ProgramPeerSessions,
+  ProgramPeerSessionsFilter,
   ProgramSessions,
   SessionsExportFormat,
 } from "@/interfaces/program-report";
+import type { ProgramStatistics } from "@/interfaces/program-statistics";
 import { requireSuccess } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
 import { downloadBackendFile } from "@/lib/client/download";
-import { sessionsExportFilename } from "@/lib/report-export";
+import { peerSessionsQuery } from "@/lib/program-peer-sessions";
+import {
+  peerSessionsExportFilename,
+  sessionsExportFilename,
+  statisticsExportFilename,
+} from "@/lib/report-export";
+import { toTurkishDate } from "@/lib/turkey-time";
 
 /** Meeting feedback rows a page, as the screen always showed them; the backend caps the size too. */
 const MEETING_FEEDBACK_PAGE_SIZE = 20;
+
+/** Peer sessions a page; the backend allows up to 100. */
+const PEER_SESSIONS_PAGE_SIZE = 20;
 
 function programUrl(programId: string) {
   return `/api/coordinator/programs/${encodeURIComponent(programId)}`;
@@ -71,6 +84,20 @@ export async function getProgramSessions(
   );
 }
 
+/** The program's meetings called off in the range, with who, when, why and the staff-only note. */
+export async function getProgramCancelledSessions(
+  programId: string,
+  from: string,
+  to: string,
+) {
+  return requireSuccess(
+    await backendHttp.get<ProgramCancelledSessions>(
+      `${programUrl(programId)}/cancelled-sessions`,
+      { params: { from, to } },
+    ),
+  );
+}
+
 /** Fetches the sessions file for the range and saves it. */
 export async function downloadProgramSessions(
   programId: string,
@@ -80,5 +107,60 @@ export async function downloadProgramSessions(
     `${programUrl(programId)}/sessions/export`,
     range,
     sessionsExportFilename(range, range.format),
+  );
+}
+
+/** One page of the program's peer sessions, with the filters set. */
+export async function getProgramPeerSessions(
+  programId: string,
+  filter: ProgramPeerSessionsFilter,
+  page: number,
+) {
+  return requireSuccess(
+    await backendHttp.get<ProgramPeerSessions>(
+      `${programUrl(programId)}/peer-sessions`,
+      {
+        params: {
+          ...peerSessionsQuery(filter),
+          page,
+          size: PEER_SESSIONS_PAGE_SIZE,
+        },
+      },
+    ),
+  );
+}
+
+/** Fetches every peer session the filters match as one file and saves it. */
+export async function downloadProgramPeerSessions(
+  programId: string,
+  filter: ProgramPeerSessionsFilter,
+  format: SessionsExportFormat,
+) {
+  await downloadBackendFile(
+    `${programUrl(programId)}/peer-sessions/export`,
+    { ...peerSessionsQuery(filter), format },
+    peerSessionsExportFilename(filter, format),
+  );
+}
+
+/** Per-participant activity statistics for a peer-mentoring program. */
+export async function getProgramStatistics(programId: string) {
+  return requireSuccess(
+    await backendHttp.get<ProgramStatistics>(
+      `${programUrl(programId)}/statistics`,
+    ),
+  );
+}
+
+/** Fetches the participant statistics file (XLSX or CSV) and saves it. */
+export async function downloadProgramStatistics(
+  programId: string,
+  format: SessionsExportFormat,
+  today = toTurkishDate(new Date()),
+) {
+  await downloadBackendFile(
+    `${programUrl(programId)}/statistics/export`,
+    { format },
+    statisticsExportFilename(today, format),
   );
 }

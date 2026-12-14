@@ -50,8 +50,11 @@ import {
   type IskurPlacementPrefill,
 } from "@/types/iskur-workspace";
 
+/** Every program's workspace; invalidating it alone refreshes whichever one is open. */
+export const ISKUR_WORKSPACE_KEY = "iskur-workspace";
+
 export const iskurWorkspaceQueryKey = (programId: string) =>
-  ["iskur-workspace", programId] as const;
+  [ISKUR_WORKSPACE_KEY, programId] as const;
 
 /**
  * The coordinator's İŞKUR placement screen: one query for the whole workspace, and every change answers with the

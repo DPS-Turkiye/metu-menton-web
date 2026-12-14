@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IskurTeamView } from "@/components/student/iskur-team-view";
 import { IskurTaskKind, IskurTaskStatus } from "@/interfaces/iskur-tasks";
@@ -27,7 +27,7 @@ import {
   MEMBER_ID,
   createIskurTask as taskFixture,
 } from "@test/fixtures/iskur-tasks";
-import { renderWithQueryClient } from "@test/test-utils";
+import { freezeDate, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/iskur-team-support", () => ({
   getIskurTeamSupports: vi.fn().mockResolvedValue({
@@ -70,8 +70,13 @@ describe("IskurTeamView", () => {
       createIskurTeamGroupTasks({ weekStart, tasks: [] }),
     );
   });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it("lets a leader turn the coordinator's task into a person task and mark it done", async () => {
+    // A Tuesday, so this week is GROUP_WEEK, the week the done answer below belongs to.
+    freezeDate("2026-12-08T10:00:00Z");
     const user = userEvent.setup();
     vi.mocked(getIskurTeamGroupTasks).mockImplementation(async (weekStart) =>
       createIskurTeamGroupTasks({ weekStart }),

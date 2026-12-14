@@ -15,6 +15,7 @@ const DEFAULT_OVERLAY_CLASS =
 export function ModalDialog({
   children,
   labelledBy,
+  describedBy,
   onClose,
   panelClassName = DEFAULT_PANEL_CLASS,
   overlayClassName = DEFAULT_OVERLAY_CLASS,
@@ -22,6 +23,8 @@ export function ModalDialog({
 }: {
   children: ReactNode;
   labelledBy: string;
+  /** What a screen reader reads after the title when the dialog opens, such as a warning in it. */
+  describedBy?: string | undefined;
   onClose: () => void;
   panelClassName?: string;
   overlayClassName?: string;
@@ -82,6 +85,7 @@ export function ModalDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
         tabIndex={-1}
         className={panelClassName}
       >

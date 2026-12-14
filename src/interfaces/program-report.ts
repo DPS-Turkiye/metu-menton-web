@@ -1,3 +1,10 @@
+import type { PageResponse } from "@/interfaces/page-response";
+import type {
+  PeerSessionCancelCategory,
+  PeerTopicCategory,
+} from "@/interfaces/peer-mentoring";
+import type { PeerMeetingFormat } from "@/interfaces/peer-reports";
+
 /** Mentees' post-meeting ratings for a program, as numbers only. Averages are null until someone rates. */
 export type ProgramMeetingRatings = {
   programId: string;
@@ -57,4 +64,78 @@ export type ProgramSessions = {
   to: string;
   mentors: ProgramSessionsRow[];
   students: ProgramSessionsRow[];
+};
+
+/**
+ * One peer session of the program that was called off. The cancel fields are null for a session cancelled before they
+ * were kept, or whose canceller's account was erased; late is then false and means nothing.
+ */
+export type ProgramCancelledSession = {
+  meetingId: string;
+  scheduledAt: string;
+  durationMinutes: number;
+  mentorName: string | null;
+  /** The student who asked for the mentoring. */
+  menteeName: string | null;
+  cancelledAt: string | null;
+  cancelledByName: string | null;
+  category: PeerSessionCancelCategory | null;
+  /** The canceller's note; only the program's coordinators and admins get it. */
+  note: string | null;
+  late: boolean;
+};
+
+/** Peer sessions called off that were to start between two yyyy-mm-dd days, both inclusive, latest first. */
+export type ProgramCancelledSessions = {
+  programId: string;
+  from: string;
+  to: string;
+  sessions: ProgramCancelledSession[];
+};
+
+/** Mirrors the backend PeerSessionState: where a peer session stands, for the Görüşmeler list. */
+export enum PeerSessionState {
+  Planned = "PLANNED",
+  Held = "HELD",
+  NoShow = "NO_SHOW",
+  /** Its time has passed and the mentor has not said whether it was held. */
+  Unmarked = "UNMARKED",
+  Cancelled = "CANCELLED",
+}
+
+export type ProgramPeerSessionPerson = { id: string; name: string };
+
+/** One peer session; no free text of either student is in it. */
+export type ProgramPeerSessionRow = {
+  meetingId: string;
+  scheduledAt: string;
+  durationMinutes: number;
+  format: PeerMeetingFormat | null;
+  category: PeerTopicCategory | null;
+  /** Null when the mentor's account was erased. */
+  mentor: ProgramPeerSessionPerson | null;
+  mentee: ProgramPeerSessionPerson;
+  state: PeerSessionState;
+  /** The mentee's score, 1–5 to one decimal; null until they rate it. */
+  rating: number | null;
+};
+
+/** The program's peer sessions between two yyyy-mm-dd days, latest first, a page at a time. */
+export type ProgramPeerSessions = {
+  programId: string;
+  from: string;
+  to: string;
+  sessions: PageResponse<ProgramPeerSessionRow>;
+  /** Everyone in a session of these days, whatever the other filters, to filter by. */
+  mentors: ProgramPeerSessionPerson[];
+  mentees: ProgramPeerSessionPerson[];
+};
+
+/** The list's filters; an empty id, or a null state, matches everyone. */
+export type ProgramPeerSessionsFilter = {
+  from: string;
+  to: string;
+  mentorId: string;
+  menteeId: string;
+  state: PeerSessionState | null;
 };

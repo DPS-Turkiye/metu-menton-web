@@ -5,10 +5,12 @@ import { backendHttp } from "@/lib/client/backend-http";
 import { downloadBackendFile } from "@/lib/client/download";
 import {
   downloadProgramSessions,
+  downloadProgramStatistics,
   getProgramMeetingFeedback,
   getProgramMeetingRatings,
   getProgramReport,
   getProgramSessions,
+  getProgramStatistics,
 } from "@/lib/client/program-report";
 import {
   itSendsEachClientCall,
@@ -66,6 +68,12 @@ const calls: ClientCall[] = [
       { params: { from: "2026-11-01", to: "2026-11-30" } },
     ],
   },
+  {
+    title: "getProgramStatistics reads the encoded program's statistics",
+    call: () => getProgramStatistics("prog/1"),
+    method: "get",
+    args: [`${P}/statistics`],
+  },
 ];
 
 describe("program report client", () => {
@@ -90,6 +98,20 @@ describe("program report client", () => {
         format: SessionsExportFormat.Xlsx,
       },
       "gorusmeler-2026-11-01-2026-11-30.xlsx",
+    );
+  });
+
+  it("downloads the statistics file named as the backend names it", async () => {
+    await downloadProgramStatistics(
+      "prog/1",
+      SessionsExportFormat.Csv,
+      "2026-12-11",
+    );
+
+    expect(downloadBackendFile).toHaveBeenCalledWith(
+      `${P}/statistics/export`,
+      { format: SessionsExportFormat.Csv },
+      "istatistikler-2026-12-11.csv",
     );
   });
 });

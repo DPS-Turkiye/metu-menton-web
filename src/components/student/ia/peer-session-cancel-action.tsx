@@ -42,6 +42,7 @@ export function PeerSessionCancelAction({
           confirmLabel={t("confirm")}
           confirmingLabel={t("confirming")}
           form={cancel}
+          session={{ categories: cancel.categories, late: cancel.late }}
         />
       ) : null}
     </>

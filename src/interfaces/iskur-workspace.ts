@@ -15,6 +15,7 @@ export enum IskurWarning {
   TeamSize = "TEAM_SIZE",
   SubgroupSize = "SUBGROUP_SIZE",
   NoLeader = "NO_LEADER",
+  ExtraLeader = "EXTRA_LEADER",
   LeaderFewDays = "LEADER_FEW_DAYS",
   NoLeaderAssigned = "NO_LEADER_ASSIGNED",
   DaysMissing = "DAYS_MISSING",

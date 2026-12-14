@@ -129,6 +129,189 @@ describe("PeerMentoringView › Keşfet", () => {
     expect(
       within(all).getByRole("link", { name: "Profili gör, Zeynep Arslan" }),
     ).toHaveAttribute("href", "/student/peer-mentoring/mentors/fixture-peer-4");
+    expect(within(all).queryByRole("button", { name: /^\+/ })).toBeNull();
+  });
+
+  it("shows first two tags and expands and collapses extra tags per mentor row", async () => {
+    const { getPeerMentors } = await import("@/lib/client/peer-mentoring");
+    const base = await getPeerMentors({ category: null, query: "" });
+    const zeynep = base.find((mentor) => mentor.mentorId === "fixture-peer-4");
+    if (!zeynep) throw new Error("fixture mentor missing");
+    vi.mocked(getPeerMentors).mockResolvedValueOnce([
+      ...base.map((mentor) =>
+        mentor.mentorId === "fixture-peer-4"
+          ? {
+              ...mentor,
+              categories: [
+                PeerTopicCategory.CampusLife,
+                PeerTopicCategory.PersonalProfessional,
+                PeerTopicCategory.CareerInternship,
+                PeerTopicCategory.International,
+              ],
+            }
+          : mentor,
+      ),
+      {
+        ...zeynep,
+        mentorId: "fixture-peer-5",
+        fullName: "Barış Çelik",
+        categories: [
+          PeerTopicCategory.Entrepreneurship,
+          PeerTopicCategory.AcademicDevelopment,
+          PeerTopicCategory.TechnicalDigital,
+        ],
+      },
+      {
+        ...zeynep,
+        mentorId: "fixture-peer-6",
+        fullName: "Seda Yurt",
+        categories: [
+          PeerTopicCategory.ResearchAcademicCareer,
+          PeerTopicCategory.CampusLife,
+        ],
+      },
+    ]);
+
+    const user = userEvent.setup();
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
+    const all = await screen.findByRole("region", { name: "Tüm mentorlar" });
+    const zeynepRow = (
+      await within(all).findByRole("heading", { name: "Zeynep Arslan" })
+    ).closest("li");
+    const barisRow = within(all)
+      .getByRole("heading", { name: "Barış Çelik" })
+      .closest("li");
+    const sedaRow = within(all)
+      .getByRole("heading", { name: "Seda Yurt" })
+      .closest("li");
+    if (!zeynepRow || !barisRow || !sedaRow) {
+      throw new Error("mentor rows missing");
+    }
+
+    // Mentor with <= 2 categories shows all tags and no toggle button.
+    expect(
+      within(sedaRow).getByText("Araştırma ve Akademik Kariyer"),
+    ).toBeVisible();
+    expect(
+      within(sedaRow).getByText("Üniversite ve Kampüs Yaşamı"),
+    ).toBeVisible();
+    expect(within(sedaRow).queryByRole("button")).toBeNull();
+
+    // Mentor with 4 categories shows first 2 and a +2 toggle button.
+    expect(
+      within(zeynepRow).getByText("Üniversite ve Kampüs Yaşamı"),
+    ).toBeVisible();
+    expect(
+      within(zeynepRow).getByText("Kişisel ve Profesyonel Beceriler"),
+    ).toBeVisible();
+    expect(within(zeynepRow).queryByText("Kariyer ve Staj")).toBeNull();
+    expect(within(zeynepRow).queryByText("Uluslararası Fırsatlar")).toBeNull();
+
+    const zeynepToggle = within(zeynepRow).getByRole("button", {
+      name: "+2 etiket daha göster, Zeynep Arslan",
+    });
+    expect(zeynepToggle).toHaveAttribute("aria-expanded", "false");
+    const controlsId = zeynepToggle.getAttribute("aria-controls");
+    expect(controlsId).toBeTruthy();
+    const controlled = controlsId ? document.getElementById(controlsId) : null;
+    if (!controlled) throw new Error("controlled tags container missing");
+    expect(controlled).toBeInTheDocument();
+
+    // Expanding Zeynep reveals all 4 tags inside the controlled container without expanding Barış.
+    await user.click(zeynepToggle);
+    expect(within(controlled).getByText("Kariyer ve Staj")).toBeVisible();
+    expect(
+      within(controlled).getByText("Uluslararası Fırsatlar"),
+    ).toBeVisible();
+    const zeynepCollapse = within(zeynepRow).getByRole("button", {
+      name: "Daha az göster, Zeynep Arslan",
+    });
+    expect(zeynepCollapse).toHaveAttribute("aria-expanded", "true");
+
+    const barisToggle = within(barisRow).getByRole("button", {
+      name: "+1 etiket daha göster, Barış Çelik",
+    });
+    expect(barisToggle).toHaveAttribute("aria-expanded", "false");
+    expect(
+      within(barisRow).queryByText("Teknik ve Dijital Beceriler"),
+    ).toBeNull();
+
+    // Clicking again collapses back to the first 2 tags.
+    await user.click(zeynepCollapse);
+    expect(within(zeynepRow).queryByText("Kariyer ve Staj")).toBeNull();
+    expect(within(zeynepRow).queryByText("Uluslararası Fırsatlar")).toBeNull();
+    expect(
+      within(zeynepRow).getByRole("button", {
+        name: "+2 etiket daha göster, Zeynep Arslan",
+      }),
+    ).toHaveAttribute("aria-expanded", "false");
+
+    // Keyboard activation (Enter and Space) toggles tags.
+    barisToggle.focus();
+    await user.keyboard("{Enter}");
+    expect(
+      within(barisRow).getByText("Teknik ve Dijital Beceriler"),
+    ).toBeVisible();
+    expect(
+      within(barisRow).getByRole("button", {
+        name: "Daha az göster, Barış Çelik",
+      }),
+    ).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard(" ");
+    expect(
+      within(barisRow).queryByText("Teknik ve Dijital Beceriler"),
+    ).toBeNull();
+  });
+
+  it("renders English singular and plural expand labels for extra mentor tags", async () => {
+    const { getPeerMentors } = await import("@/lib/client/peer-mentoring");
+    const base = await getPeerMentors({ category: null, query: "" });
+    const zeynep = base.find((mentor) => mentor.mentorId === "fixture-peer-4");
+    if (!zeynep) throw new Error("fixture mentor missing");
+    vi.mocked(getPeerMentors).mockResolvedValueOnce([
+      ...base.map((mentor) =>
+        mentor.mentorId === "fixture-peer-4"
+          ? {
+              ...mentor,
+              categories: [
+                PeerTopicCategory.CampusLife,
+                PeerTopicCategory.PersonalProfessional,
+                PeerTopicCategory.CareerInternship,
+                PeerTopicCategory.International,
+              ],
+            }
+          : mentor,
+      ),
+      {
+        ...zeynep,
+        mentorId: "fixture-peer-5",
+        fullName: "Barış Çelik",
+        categories: [
+          PeerTopicCategory.Entrepreneurship,
+          PeerTopicCategory.AcademicDevelopment,
+          PeerTopicCategory.TechnicalDigital,
+        ],
+      },
+    ]);
+
+    const user = userEvent.setup();
+    renderWithQueryClient(
+      <InLocale locale="en">
+        <PeerMentoringView topicNames={peerTopicNames()} />
+      </InLocale>,
+    );
+    const all = await screen.findByRole("region", { name: "All mentors" });
+    const zeynepToggle = await within(all).findByRole("button", {
+      name: "+2 more tags, Zeynep Arslan",
+    });
+    expect(
+      within(all).getByRole("button", { name: "+1 more tag, Barış Çelik" }),
+    ).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(zeynepToggle);
+    expect(
+      within(all).getByRole("button", { name: "Show less, Zeynep Arslan" }),
+    ).toHaveAttribute("aria-expanded", "true");
   });
 
   it("offers the match questions above the search", () => {

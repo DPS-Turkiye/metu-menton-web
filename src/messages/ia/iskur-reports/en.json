@@ -136,7 +136,8 @@
       "meetingEmpty": "—",
       "total": "Added to Peer Mentoring: {hours, plural, =0 {} other {# h }}{minutes} min",
       "hint": "Times are suggested from the calendar; correct them to the real time."
-    }
+    },
+    "outcomeLabel": "Session status"
   },
   "skills": {
     "ACTIVE_LISTENING": "Active listening",

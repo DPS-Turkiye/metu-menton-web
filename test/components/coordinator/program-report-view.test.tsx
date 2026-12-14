@@ -3,11 +3,14 @@ import { usePathname } from "next/navigation";
 import { describe, expect, it, vi } from "vitest";
 
 import { ProgramReportView } from "@/components/coordinator/program-report-view";
+import { useProgramReport } from "@/hooks/use-program-report";
+import { ProgramFeature, ProgramType } from "@/interfaces/program";
 import {
   meetingFeedbackState,
   programMeetingRatings,
   reportOverview,
 } from "@test/fixtures/program-report";
+import { successQuery } from "@test/mocks/query-results";
 import { renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("next/navigation", () => ({
@@ -20,12 +23,24 @@ vi.mock("@/components/coordinator/program-sessions-section", () => ({
   ),
 }));
 
+vi.mock("@/components/coordinator/program-statistics-section", () => ({
+  ProgramStatisticsSection: ({ programId }: { programId: string }) => (
+    <div data-testid="program-statistics">{programId}</div>
+  ),
+}));
+
+vi.mock("@/components/coordinator/program-peer-sessions-section", () => ({
+  ProgramPeerSessionsSection: ({ programId }: { programId: string }) => (
+    <div data-testid="program-peer-sessions">{programId}</div>
+  ),
+}));
+
 vi.mock("@/hooks/use-program-report", () => ({
-  useProgramReport: () => ({
+  useProgramReport: vi.fn(() => ({
     data: reportOverview(),
     isLoading: false,
     error: null,
-  }),
+  })),
   useProgramMeetingRatings: () => ({
     data: programMeetingRatings(),
     isLoading: false,
@@ -51,7 +66,54 @@ describe("coordinator Program raporu", () => {
     expect(
       screen.queryByRole("button", { name: "Sistem Aktivitesi" }),
     ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("program-statistics")).not.toBeInTheDocument();
     expect(screen.getByTestId("program-sessions")).toHaveTextContent(
+      "program-1",
+    );
+    // A startup program has no peer sessions to list.
+    expect(
+      screen.queryByTestId("program-peer-sessions"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows participant statistics for peer-mentoring programs", () => {
+    const base = reportOverview();
+    const first = base.programs[0];
+    if (!first) throw new Error("missing fixture program");
+    vi.mocked(useProgramReport).mockReturnValueOnce(
+      successQuery({
+        ...base,
+        programs: [
+          {
+            ...first,
+            type: ProgramType.Semester,
+            features: [ProgramFeature.PeerMentoring],
+          },
+        ],
+      }),
+    );
+
+    renderWithQueryClient(<ProgramReportView programId="program-1" />);
+
+    expect(screen.getByTestId("program-statistics")).toHaveTextContent(
+      "program-1",
+    );
+  });
+
+  it("lists the peer sessions of a program that runs peer mentoring", () => {
+    const [startup] = reportOverview().programs;
+    vi.mocked(useProgramReport).mockReturnValueOnce(
+      successQuery(
+        reportOverview({
+          programs: startup
+            ? [{ ...startup, type: ProgramType.PeerMentoring }]
+            : [],
+        }),
+      ),
+    );
+    renderWithQueryClient(<ProgramReportView programId="program-1" />);
+
+    expect(screen.getByTestId("program-peer-sessions")).toHaveTextContent(
       "program-1",
     );
   });

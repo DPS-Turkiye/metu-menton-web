@@ -20,9 +20,10 @@ import {
   type IskurPlacementPrefill,
 } from "@/types/iskur-workspace";
 
-/** The org chart's team: two leaders and seven members. */
+/** The org chart's team: two planned leaders and seven members; up to three leaders are allowed with a warning. */
 export const ISKUR_TEAM_SIZE = 9;
 export const ISKUR_TEAM_LEADERS = 2;
+export const ISKUR_MAX_LEADERS = 3;
 export const ISKUR_WEEKLY_DAYS = [1, 2, 3] as const;
 /** The dialog's role choices, member first. */
 export const ISKUR_ROLES = [
@@ -151,8 +152,9 @@ export function announcementTotals(workspace: IskurWorkspace) {
 
 /**
  * The team to suggest from a sent form: the chosen unit with the highest skill score (ties in screen order), then its
- * first team with room (for a would-be leader, one with fewer than two leaders first), else its first team. Null
- * when no chosen unit has a team.
+ * first team with room (for a would-be leader, preferring fewer than two leaders first, then below the three-leader
+ * cap; if no team with room can take a leader, falling back to a full team below two then below three leaders), else
+ * its first team. Null when no chosen unit has a team.
  */
 export function suggestedTeamId(
   workspace: IskurWorkspace,
@@ -167,12 +169,18 @@ export function suggestedTeamId(
   }
   if (!best) return null;
   const hasRoom = (team: IskurTeam) => team.people.length < ISKUR_TEAM_SIZE;
+  const leaderCount = (team: IskurTeam) =>
+    team.people.filter((person) => person.role === IskurTeamRole.Leader).length;
   const needsLeader = (team: IskurTeam) =>
-    team.people.filter((person) => person.role === IskurTeamRole.Leader)
-      .length < ISKUR_TEAM_LEADERS;
+    leaderCount(team) < ISKUR_TEAM_LEADERS;
+  const canTakeLeader = (team: IskurTeam) =>
+    leaderCount(team) < ISKUR_MAX_LEADERS;
   const team =
     (preference.wantsLeadership
-      ? best.teams.find((item) => needsLeader(item) && hasRoom(item))
+      ? (best.teams.find((item) => needsLeader(item) && hasRoom(item)) ??
+        best.teams.find((item) => canTakeLeader(item) && hasRoom(item)) ??
+        best.teams.find(needsLeader) ??
+        best.teams.find(canTakeLeader))
       : undefined) ??
     best.teams.find(hasRoom) ??
     best.teams[0];

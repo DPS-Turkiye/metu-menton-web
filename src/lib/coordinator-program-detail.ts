@@ -193,9 +193,13 @@ export function odtuProgramTabs(
   ) {
     return tabs;
   }
+  // The tab opens the mentor reports; the program's numbers stay one link away on that page.
   const reports = {
     id: ProgramTab.Reports,
-    href: `${base}/report`,
+    href:
+      detail.program.type === ProgramType.StartupMentoring
+        ? `${base}/report`
+        : `${base}/peer-reports`,
     count: null,
   };
   const settings = tabs.findIndex((item) => item.id === ProgramTab.Settings);
@@ -327,6 +331,7 @@ export function hasTabContent(
     detail.program.type === ProgramType.StartupMentoring ||
     tab === ProgramTab.Settings ||
     (tab === ProgramTab.Appointments && tabFeatures(detail).officeHours) ||
+    (tab === ProgramTab.Reports && tabFeatures(detail).peer) ||
     participantTabs(detail, "").some((item) => item.id === tab)
   );
 }

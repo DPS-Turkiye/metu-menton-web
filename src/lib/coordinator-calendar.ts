@@ -315,3 +315,16 @@ export function proposalItems(
       recordingLoad: null,
     }));
 }
+
+/** The current month as a yyyy-mm-dd day range, where the report's day filters start. */
+export function currentMonthRange(now = new Date()) {
+  return {
+    from: isoDay(new Date(now.getFullYear(), now.getMonth(), 1)),
+    to: isoDay(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
+  };
+}
+
+/** A day range the report's endpoints take: both days set, the first not after the last. */
+export function isValidDayRange(range: { from: string; to: string }) {
+  return Boolean(range.from && range.to) && range.from <= range.to;
+}

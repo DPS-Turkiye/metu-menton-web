@@ -478,7 +478,10 @@
       "trained": "Training badge",
       "freeThisWeek": "Has a free hour this week",
       "noFreeThisWeek": "No free hour this week",
-      "capacityFull": "No places left · takes no new requests"
+      "capacityFull": "No places left · takes no new requests",
+      "moreTags": "+{count}",
+      "moreTagsSuffix": "{count, plural, one {more tag} other {more tags}}, {name}",
+      "lessTags": "Show less"
     },
     "profile": {
       "back": "Peer mentoring",
@@ -749,6 +752,18 @@
   "cancel": {
     "reasonLabel": "Reason (optional)",
     "reasonPlaceholder": "A short note for the other person",
+    "noteLabel": "Note (optional)",
+    "noteHint": "Only the program's coordinators and admins read the note; the other person sees only the reason. Don't write health details.",
+    "late": "The session starts in less than 24 hours. This cancel is recorded as a late cancel.",
+    "category": {
+      "legend": "Reason for cancelling (required)",
+      "options": {
+        "EXAM_OR_CLASS": "Exam or class",
+        "PERSONAL": "Personal",
+        "MENTOR_UNAVAILABLE": "Mentor unavailable",
+        "OTHER": "Other"
+      }
+    },
     "keep": "Keep it",
     "mentoring": {
       "button": "End mentoring",
@@ -767,7 +782,42 @@
       "confirming": "Cancelling…",
       "done": "The session was cancelled.",
       "failed": "The session could not be cancelled. Try again.",
+      "categoryRequired": "Pick a reason for cancelling.",
       "started": "The session has started, so it can no longer be cancelled."
+    }
+  },
+  "session": {
+    "outcome": {
+      "held": "Session held",
+      "noShow": "Didn't show",
+      "markedHeld": "Marked as held",
+      "markedNoShow": "Marked as didn't show",
+      "undo": "Undo",
+      "changed": "This session was just marked another way. Showing its current state.",
+      "failed": "Couldn't mark it. Try again.",
+      "menteeNoShow": "Your mentor marked this session as a no-show. If that's a mistake, contact your mentor or your coordinator."
+    },
+    "rating": {
+      "button": "Rate the session",
+      "rated": "Rated",
+      "title": "Rate the session",
+      "body": "How did your session with {name} go? You can send your rating only once.",
+      "starsLegend": "Your rating",
+      "star": "{count, plural, one {# star} other {# stars}}",
+      "benefitsLegend": "What did you get from it? (optional)",
+      "benefits": {
+        "clarity": "I know what to do next",
+        "resources": "I got a resource or contact",
+        "perspective": "I see things in a new way",
+        "motivation": "I feel more motivated"
+      },
+      "starsRequired": "Pick a rating from 1 to 5 before you send.",
+      "cancel": "Cancel",
+      "send": "Send",
+      "sending": "Sending…",
+      "failed": "Couldn't send your rating. Try again.",
+      "visibility": "The program's coordinators see your rating with your name. Your mentor only sees the average of all their sessions.",
+      "alreadyRated": "You have already rated this session."
     }
   }
 }

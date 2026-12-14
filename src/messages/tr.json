@@ -4542,6 +4542,10 @@
     "showing": "{total} mentordan {shown} gösteriliyor",
     "awaitingSignup": "Kayıt bekleniyor",
     "load": "{active}/{capacity} mentorluk",
+    "moreTags": "+{count}",
+    "moreTagsSuffix": "{count, plural, other {etiket daha göster}}, {name}",
+    "lessTags": "Daha az göster",
+    "nameSuffix": ", {name}",
     "review": "İncele",
     "resend": "Tekrar gönder",
     "takeBack": "{name} davetini geri al",
@@ -4690,6 +4694,71 @@
       "downloadCsv": "CSV indir",
       "exportFailed": "Rapor dosyası hazırlanamadı."
     },
+    "cancelled": {
+      "title": "İptal edilen görüşmeler",
+      "hint": "Bu aralıkta yapılacakken iptal edilen görüşmeler. Açıklamaları yalnızca programın koordinatörleri ve yöneticiler görür.",
+      "summary": "{count} iptal, {late} geç iptal",
+      "session": "Görüşme",
+      "mentor": "Mentor",
+      "mentee": "Mentee",
+      "cancelledBy": "İptal eden",
+      "cancelledAt": "İptal zamanı",
+      "reason": "Neden",
+      "note": "Açıklama",
+      "late": "Geç iptal",
+      "unknown": "Bilinmiyor",
+      "empty": "Bu aralıkta iptal edilen görüşme yok.",
+      "categories": {
+        "EXAM_OR_CLASS": "Sınav / ders",
+        "PERSONAL": "Kişisel",
+        "MENTOR_UNAVAILABLE": "Mentör müsait değil",
+        "OTHER": "Diğer",
+        "MENTORING_ENDED": "Mentorluk sonlandırıldı"
+      }
+    },
+    "peerSessions": {
+      "title": "Görüşmeler",
+      "hint": "Bu aralıktaki tüm akran görüşmeleri, birer satır. Öğrencilerin yazdığı metinler burada yer almaz.",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "mentor": "Mentor",
+      "mentee": "Mentee",
+      "state": "Durum",
+      "everyone": "Herkes",
+      "allStates": "Tüm durumlar",
+      "when": "Görüşme",
+      "category": "Kategori",
+      "format": "Biçim",
+      "duration": "Süre",
+      "rating": "Puan",
+      "unknown": "Silinmiş hesap",
+      "minutes": "{count} dk",
+      "total": "{count} görüşme",
+      "pages": "Görüşme sayfaları",
+      "empty": "Bu filtrelerle görüşme yok.",
+      "rangeProblems": {
+        "MISSING": "Başlangıç ve bitiş tarihini seç.",
+        "END_BEFORE_START": "Bitiş tarihi başlangıçtan önce olamaz.",
+        "TOO_LONG": "Tarih aralığı en fazla bir yıl olabilir."
+      },
+      "updating": "Güncelleniyor…",
+      "downloadXlsx": "Excel (.xlsx) indir",
+      "downloadCsv": "CSV indir",
+      "downloadXlsxLabel": "Görüşmeleri Excel (.xlsx) olarak indir",
+      "downloadCsvLabel": "Görüşmeleri CSV olarak indir",
+      "exportFailed": "Görüşme dosyası hazırlanamadı.",
+      "states": {
+        "PLANNED": "Planlı",
+        "HELD": "Yapıldı",
+        "NO_SHOW": "Gelmedi",
+        "UNMARKED": "İşaretlenmedi",
+        "CANCELLED": "İptal edildi"
+      },
+      "formats": {
+        "ONLINE": "Çevrim içi",
+        "IN_PERSON": "Yüz yüze"
+      }
+    },
     "attendance": {
       "title": "Haftalık katılım",
       "hint": "Katılımcıların Süreç'ten işaretlediği haftalar. Tarih seçmezseniz programın başından bugüne kadar.",
@@ -4710,6 +4779,53 @@
       "absent": "Katılmadı",
       "rate": "Haftalık katılım oranı",
       "percent": "%{rate}"
+    },
+    "statistics": {
+      "title": "Katılımcı istatistikleri",
+      "hint": "Programa kayıtlı her öğrencinin ve akran mentorunun talep, görüşme, toplam süre ve mentor yükü özeti. Süre yalnızca mentorun onayladığı görüşmelerden hesaplanır.",
+      "downloadXlsx": "Excel (.xlsx) indir",
+      "downloadCsv": "CSV indir",
+      "exportFailed": "İstatistik dosyası hazırlanamadı.",
+      "searchLabel": "Katılımcı ara",
+      "searchPlaceholder": "Ad, e-posta veya bölüm ara…",
+      "empty": "Bu programa kayıtlı katılımcı yok.",
+      "noMatches": "Arama ve filtrelere uyan katılımcı bulunamadı.",
+      "minutesValue": "{minutes} dk",
+      "hoursValue": "{hours} saat",
+      "loadWithCapacity": "{active} / {capacity} mentee",
+      "loadNoCapacity": "{active} mentee",
+      "incomingOpen": "{count} bekleyen talep",
+      "paused": "Talep kapalı",
+      "requestsBreakdown": "{accepted} kabul · {declined} red · {open} açık",
+      "sessionsHeldCount": "{held} gerçekleşti",
+      "sessionsBreakdown": "{scheduled} planlı · {cancelled} iptal",
+      "kpi": {
+        "participantsTitle": "Kayıtlı katılımcılar",
+        "participantsDetail": "{students} öğrenci · {mentors} akran mentoru",
+        "requestsTitle": "Gönderilen talepler",
+        "requestsDetail": "{accepted} kabul · {declined} red · {open} açık",
+        "sessionsTitle": "Gerçekleşen görüşmeler",
+        "sessionsDetail": "{scheduled} planlı · {cancelled} iptal",
+        "durationTitle": "Toplam görüşme süresi"
+      },
+      "filters": {
+        "ALL": "Tümü",
+        "STUDENTS": "Öğrenciler",
+        "PEER_MENTORS": "Akran Mentorları"
+      },
+      "roles": {
+        "STUDENT": "Öğrenci",
+        "PEER_MENTOR": "Akran Mentoru"
+      },
+      "columns": {
+        "participant": "Katılımcı",
+        "role": "Rol",
+        "requests": "Talepler",
+        "sessions": "Görüşmeler",
+        "minutes": "Toplam süre",
+        "lastSession": "Son görüşme",
+        "mentorLoad": "Mentor yükü"
+      }
     }
   },
   "programDetail": {
@@ -7330,6 +7446,7 @@
       "TEAM_SIZE": "Ekip 9 kişi değil",
       "SUBGROUP_SIZE": "Bir liderin 4’ten fazla üyesi var",
       "NO_LEADER": "Ekibin lideri yok",
+      "EXTRA_LEADER": "Ekipte 3 lider var (planlanan 2)",
       "LEADER_FEW_DAYS": "Lider haftada 2 günden az çalışıyor",
       "NO_LEADER_ASSIGNED": "Lideri atanmadı",
       "DAYS_MISSING": "Görev günü yok"

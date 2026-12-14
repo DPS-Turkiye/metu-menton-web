@@ -10,6 +10,7 @@ import type {
   PeerMentorMatches,
   PeerMentorProfile,
   PeerMentorProfileDraft,
+  PeerSessionCancellation,
   PeerTopicCategory,
   SavedPeerMentorProfileDraft,
   SavePeerMentorIntakeInput,
@@ -157,15 +158,15 @@ export async function cancelPeerMentoring(
   );
 }
 
-/** Cancels one peer session that has not started yet; the mentoring goes on. */
+/** Cancels one peer session that has not started yet, for the reason picked; the mentoring goes on. */
 export async function cancelPeerSession(
   meetingId: string,
-  reason: string | null,
+  cancellation: PeerSessionCancellation,
 ): Promise<void> {
   requireSuccess(
     await backendHttp.post<undefined>(
       `/api/peer-mentoring/appointments/${encodeURIComponent(meetingId)}/cancellation`,
-      { reason },
+      cancellation,
     ),
   );
 }

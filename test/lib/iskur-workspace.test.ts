@@ -261,7 +261,7 @@ describe("placement dialog pre-filled from the onboarding form", () => {
     expect(suggestedTeamId(twoUnits(), preference({ C: 9, A: 0 }))).toBe("a");
   });
 
-  it("skips full teams, and teams with two leaders for a would-be leader", () => {
+  it("skips full teams, prefers teams with fewer than two leaders, and avoids teams at the three-leader cap", () => {
     expect(suggestedTeamId(twoUnits(people(9)), preference({ A: 1 }))).toBe(
       "b",
     );
@@ -269,6 +269,7 @@ describe("placement dialog pre-filled from the onboarding form", () => {
       suggestedTeamId(twoUnits(people(9), people(9)), preference({ A: 1 })),
     ).toBe("a");
     const twoLeaders = people(2, IskurTeamRole.Leader);
+    const threeLeaders = people(3, IskurTeamRole.Leader);
     expect(suggestedTeamId(twoUnits(twoLeaders), preference({ A: 1 }))).toBe(
       "a",
     );
@@ -278,6 +279,46 @@ describe("placement dialog pre-filled from the onboarding form", () => {
     expect(
       suggestedTeamId(
         twoUnits(twoLeaders, people(9)),
+        preference({ A: 1 }, true),
+      ),
+    ).toBe("a");
+    // A team with 1 leader still beats a team with 2 leaders.
+    expect(
+      suggestedTeamId(
+        twoUnits(twoLeaders, people(1, IskurTeamRole.Leader)),
+        preference({ A: 1 }, true),
+      ),
+    ).toBe("b");
+    // When all teams are full, a team needing a leader beats a full 2-leader team.
+    expect(
+      suggestedTeamId(
+        twoUnits([...twoLeaders, ...people(7)], people(9)),
+        preference({ A: 1 }, true),
+      ),
+    ).toBe("b");
+    // A team at the three-leader cap is skipped in favor of a team that can still take a third leader.
+    expect(
+      suggestedTeamId(
+        twoUnits(threeLeaders, twoLeaders),
+        preference({ A: 1 }, true),
+      ),
+    ).toBe("b");
+    expect(
+      suggestedTeamId(
+        twoUnits(threeLeaders, [...twoLeaders, ...people(7)]),
+        preference({ A: 1 }, true),
+      ),
+    ).toBe("b");
+    // When every team is at the three-leader cap, prefer one with room, else the first team.
+    expect(
+      suggestedTeamId(
+        twoUnits([...threeLeaders, ...people(6)], threeLeaders),
+        preference({ A: 1 }, true),
+      ),
+    ).toBe("b");
+    expect(
+      suggestedTeamId(
+        twoUnits(threeLeaders, threeLeaders),
         preference({ A: 1 }, true),
       ),
     ).toBe("a");

@@ -478,7 +478,10 @@
       "trained": "Eğitim rozeti",
       "freeThisWeek": "Bu hafta boş saati var",
       "noFreeThisWeek": "Bu hafta boş saati yok",
-      "capacityFull": "Kapasitesi dolu · yeni talep almıyor"
+      "capacityFull": "Kapasitesi dolu · yeni talep almıyor",
+      "moreTags": "+{count}",
+      "moreTagsSuffix": "{count, plural, other {etiket daha göster}}, {name}",
+      "lessTags": "Daha az göster"
     },
     "profile": {
       "back": "Akran Mentörlüğü",
@@ -749,6 +752,18 @@
   "cancel": {
     "reasonLabel": "Sebep (isteğe bağlı)",
     "reasonPlaceholder": "Karşı tarafa iletilecek kısa bir not",
+    "noteLabel": "Açıklama (isteğe bağlı)",
+    "noteHint": "Açıklamayı yalnızca programın koordinatörleri ve yöneticiler görür; karşı taraf yalnızca iptal nedenini görür. Sağlıkla ilgili ayrıntı yazma.",
+    "late": "Görüşmeye 24 saatten az kaldı. Bu iptal geç iptal olarak kaydedilir.",
+    "category": {
+      "legend": "İptal nedeni (zorunlu)",
+      "options": {
+        "EXAM_OR_CLASS": "Sınav / ders",
+        "PERSONAL": "Kişisel",
+        "MENTOR_UNAVAILABLE": "Mentör müsait değil",
+        "OTHER": "Diğer"
+      }
+    },
     "keep": "Vazgeç",
     "mentoring": {
       "button": "Mentorluğu sonlandır",
@@ -767,7 +782,42 @@
       "confirming": "İptal ediliyor…",
       "done": "Görüşme iptal edildi.",
       "failed": "Görüşme iptal edilemedi. Tekrar dene.",
+      "categoryRequired": "Bir iptal nedeni seç.",
       "started": "Görüşme başladı; artık iptal edilemez."
+    }
+  },
+  "session": {
+    "outcome": {
+      "held": "Görüşme yapıldı",
+      "noShow": "Gelmedi",
+      "markedHeld": "Yapıldı olarak işaretlendi",
+      "markedNoShow": "Gelmedi olarak işaretlendi",
+      "undo": "Geri al",
+      "changed": "Bu görüşme az önce başka bir şekilde işaretlendi. Güncel hâlini gösteriyoruz.",
+      "failed": "İşaretlenemedi. Tekrar dene.",
+      "menteeNoShow": "Mentorun bu görüşmeyi “Gelmedi” olarak işaretledi. Bir yanlışlık varsa mentorunla veya koordinatörünle iletişime geç."
+    },
+    "rating": {
+      "button": "Görüşmeyi değerlendir",
+      "rated": "Değerlendirildi",
+      "title": "Görüşmeyi değerlendir",
+      "body": "{name} ile görüşmen nasıl geçti? Değerlendirmeni yalnızca bir kez gönderebilirsin.",
+      "starsLegend": "Puanın",
+      "star": "{count, plural, one {# yıldız} other {# yıldız}}",
+      "benefitsLegend": "Sana ne kattı? (isteğe bağlı)",
+      "benefits": {
+        "clarity": "Ne yapacağım netleşti",
+        "resources": "Kaynak ya da bağlantı önerisi aldım",
+        "perspective": "Yeni bir bakış açısı kazandım",
+        "motivation": "Motivasyonum arttı"
+      },
+      "starsRequired": "Göndermeden önce 1–5 arasında bir puan seç.",
+      "cancel": "Vazgeç",
+      "send": "Gönder",
+      "sending": "Gönderiliyor…",
+      "failed": "Değerlendirme gönderilemedi. Tekrar dene.",
+      "visibility": "Puanını programın koordinatörleri adınla birlikte görür. Mentorun yalnızca tüm görüşmelerinin ortalamasını görür.",
+      "alreadyRated": "Bu görüşmeyi zaten değerlendirmişsin."
     }
   }
 }

@@ -8,12 +8,14 @@ import type { SessionsExportFormat } from "@/interfaces/program-report";
 import { ToastTone } from "@/interfaces/toast";
 import {
   downloadProgramSessions,
+  getProgramCancelledSessions,
   getProgramMeetingFeedback,
   getProgramMeetingRatings,
   getProgramReport,
   getProgramSessions,
 } from "@/lib/client/program-report";
-import { isoDay } from "@/lib/coordinator-calendar";
+import { currentMonthRange, isValidDayRange } from "@/lib/coordinator-calendar";
+import { isRecordedLateCancel } from "@/lib/peer-mentoring";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 
@@ -67,22 +69,23 @@ export function useProgramMeetingFeedback(
   };
 }
 
-function currentMonth(now = new Date()) {
-  return {
-    from: isoDay(new Date(now.getFullYear(), now.getMonth(), 1)),
-    to: isoDay(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
-  };
-}
-
-/** Sessions and hours per mentor and per mentee for a day range, the current month to start with. */
+/**
+ * Sessions and hours per mentor and per mentee for a day range, the current month to start with, and the meetings
+ * called off in the same range.
+ */
 export function useProgramSessions(programId: string) {
   const t = useTranslations("programReport.sessions");
   const { showToast } = useToast();
-  const [range, setRange] = useState(() => currentMonth());
-  const valid = Boolean(range.from && range.to) && range.from <= range.to;
+  const [range, setRange] = useState(() => currentMonthRange());
+  const valid = isValidDayRange(range);
   const query = useQuery({
     queryKey: ["program-sessions", programId, range.from, range.to],
     queryFn: () => getProgramSessions(programId, range.from, range.to),
+    enabled: valid,
+  });
+  const cancelled = useQuery({
+    queryKey: ["program-cancelled-sessions", programId, range.from, range.to],
+    queryFn: () => getProgramCancelledSessions(programId, range.from, range.to),
     enabled: valid,
   });
   const download = useMutation({
@@ -99,6 +102,10 @@ export function useProgramSessions(programId: string) {
     ...range,
     valid,
     query,
+    /** The meetings called off in the same range, for the table under the sessions. */
+    cancelled,
+    lateCancelCount:
+      cancelled.data?.sessions.filter(isRecordedLateCancel).length ?? 0,
     setFrom: (from: string) => setRange((current) => ({ ...current, from })),
     setTo: (to: string) => setRange((current) => ({ ...current, to })),
     /** Whether a file can be asked for now: a valid range, and no file on its way. */

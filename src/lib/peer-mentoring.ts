@@ -22,6 +22,7 @@ import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import {
   PeerExperienceKind,
   PeerMentorGateState,
+  PeerSessionCancelCategory,
   PeerTopicLevel,
   type PeerExperienceCard,
   type PeerMentorCard,
@@ -32,6 +33,7 @@ import {
   type WithdrawablePeerRequest,
 } from "@/interfaces/peer-mentoring";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
+import type { ProgramCancelledSession } from "@/interfaces/program-report";
 import type { ProfileCompletionCategory } from "@/interfaces/student-profile-completion";
 import { TrainingState } from "@/interfaces/training";
 import { currentTime, isUpcoming } from "@/lib/appointments";
@@ -645,6 +647,32 @@ export function isPeerRequestAppointment(
 
 /** The backend keeps up to this many characters of the reason given for ending a mentoring or cancelling a session. */
 export const PEER_CANCEL_REASON_MAX = 500;
+
+/** The reasons a student picks from when cancelling one session, in the order the dialog lists them. */
+export const PEER_SESSION_CANCEL_CATEGORIES = [
+  PeerSessionCancelCategory.ExamOrClass,
+  PeerSessionCancelCategory.Personal,
+  PeerSessionCancelCategory.MentorUnavailable,
+  PeerSessionCancelCategory.Other,
+] as const;
+
+export type SelectablePeerSessionCancelCategory =
+  (typeof PEER_SESSION_CANCEL_CATEGORIES)[number];
+
+/** A cancel closer to the start than this is recorded as a late cancel; the backend decides for good. */
+const LATE_CANCEL_MS = 24 * 60 * 60 * 1000;
+
+/** Whether a cancelled session in the staff report counts as late: only one whose cancel was recorded. */
+export function isRecordedLateCancel(
+  session: Pick<ProgramCancelledSession, "cancelledAt" | "late">,
+) {
+  return session.cancelledAt !== null && session.late;
+}
+
+/** Whether cancelling now, a session starting at {@link startsAt}, would be a late cancel. */
+export function isLatePeerCancel(startsAt: string, now: Date) {
+  return Date.parse(startsAt) - now.getTime() < LATE_CANCEL_MS;
+}
 
 /**
  * "Randevuyu iptal et" on a booked peer session that has not started; either student may. The backend checks again,

@@ -4,6 +4,24 @@ import type { MentorAvailabilityRule } from "@/interfaces/mentor";
 import type { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import type { PeerMeetingFormat } from "@/interfaces/peer-reports";
 
+/**
+ * Why a peer session was called off; mirrors the backend. A student picks one of the first four (no health category,
+ * on purpose); MentoringEnded marks the sessions cancelled along with their mentoring.
+ */
+export enum PeerSessionCancelCategory {
+  ExamOrClass = "EXAM_OR_CLASS",
+  Personal = "PERSONAL",
+  MentorUnavailable = "MENTOR_UNAVAILABLE",
+  Other = "OTHER",
+  MentoringEnded = "MENTORING_ENDED",
+}
+
+/** What cancelling one peer session sends: the category is required, the note is only for the program's staff. */
+export type PeerSessionCancellation = {
+  category: PeerSessionCancelCategory;
+  note: string | null;
+};
+
 /** The board's eight peer-mentoring categories; the coordinator decides which are active. */
 export enum PeerTopicCategory {
   AcademicDevelopment = "ACADEMIC_DEVELOPMENT",
