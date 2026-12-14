@@ -58,6 +58,19 @@ describe("useCoordinatorPeerMatchList", () => {
     vi.mocked(getCoordinatorPeerMatches).mockResolvedValue([ongoing, ended]);
   });
 
+  it("opens and closes Yeni eşleşme for a caller who runs a program's peer mentoring", async () => {
+    const { result } = renderHook(() => useCoordinatorPeerMatchList(), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.canHandMatch).toBe(true));
+    expect(result.current.handMatchOpen).toBe(false);
+
+    act(() => result.current.openHandMatch());
+    expect(result.current.handMatchOpen).toBe(true);
+    act(() => result.current.closeHandMatch());
+    expect(result.current.handMatchOpen).toBe(false);
+  });
+
   it("loads every program's matches and offers only peer programs to pick", async () => {
     const { result } = renderHook(() => useCoordinatorPeerMatchList(), {
       wrapper,

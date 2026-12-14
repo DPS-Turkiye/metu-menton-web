@@ -10,6 +10,8 @@ export type MeetingProposal = {
   id: string;
   /** Null for a meeting proposed between a mentor and team outside a mentorship. */
   mentorshipId: string | null;
+  /** The peer match whose session this proposes; null for every other proposal. */
+  mentorshipRequestId: string | null;
   /** Null for a proposal that is not tied to a program. */
   programId: string | null;
   programName: string | null;

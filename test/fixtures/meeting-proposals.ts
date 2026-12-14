@@ -13,6 +13,7 @@ export function meetingProposal(
   return {
     id: "proposal-1",
     mentorshipId: "mentorship-1",
+    mentorshipRequestId: null,
     programId: "program-1",
     programName: "METU Stars 2026",
     mentorId: "mentor-1",

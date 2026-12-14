@@ -20,3 +20,13 @@ export enum PeerMatchSessionKind {
   /** No session has been booked yet. */
   None = "NONE",
 }
+
+/** What "Yeni eşleşme" asks the coordinator to confirm before pairing. */
+export enum HandMatchWarning {
+  /** The mentor has as many mentees as they take. */
+  Full = "FULL",
+  /** The mentor takes no new requests now. */
+  Paused = "PAUSED",
+  /** The mentor does not list the chosen category. */
+  CategoryNotListed = "CATEGORY_NOT_LISTED",
+}

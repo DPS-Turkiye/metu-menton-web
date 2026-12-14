@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
 import {
   ProgramFeature,
   ProgramStatus,
@@ -7,9 +8,12 @@ import {
 } from "@/interfaces/program";
 import { PeerSessionState } from "@/interfaces/program-report";
 import {
+  categoryOf,
   COORDINATOR_MENTORSHIPS_LIST_HREF,
   filterPeerMatches,
+  handMatchWarnings,
   initialMentorshipsTab,
+  mentorsForCategory,
   MENTORSHIPS_TAB_PARAM,
   peerMatchFilterCounts,
   peerMatchPrograms,
@@ -17,11 +21,13 @@ import {
 } from "@/lib/coordinator-peer-matches";
 import {
   CoordinatorMentorshipsTab,
+  HandMatchWarning,
   PeerMatchFilter,
   PeerMatchSessionKind,
 } from "@/types/coordinator-peer-matches";
 import {
   coordinatorPeerMatch,
+  handMatchMentor,
   peerMatchSession,
 } from "@test/fixtures/coordinator-peer-matches";
 import { coordinatorProgram } from "@test/fixtures/coordinator-programs";
@@ -173,5 +179,73 @@ describe("initialMentorshipsTab", () => {
     expect(COORDINATOR_MENTORSHIPS_LIST_HREF).toBe(
       "/coordinator/mentorships?tab=mentorships",
     );
+  });
+});
+
+describe("handMatchWarnings", () => {
+  it("warns of nothing before a mentor is picked or for a mentor with room who lists the category", () => {
+    expect(handMatchWarnings(null, PeerTopicCategory.CareerInternship)).toEqual(
+      [],
+    );
+    expect(
+      handMatchWarnings(handMatchMentor(), PeerTopicCategory.CareerInternship),
+    ).toEqual([]);
+    expect(handMatchWarnings(handMatchMentor(), null)).toEqual([]);
+  });
+
+  it("warns of a full or paused mentor and of a category the mentor does not list", () => {
+    expect(
+      handMatchWarnings(
+        handMatchMentor({
+          menteeCapacity: 2,
+          activeMentees: 2,
+          acceptingRequests: false,
+        }),
+        PeerTopicCategory.AcademicDevelopment,
+      ),
+    ).toEqual([
+      HandMatchWarning.Full,
+      HandMatchWarning.Paused,
+      HandMatchWarning.CategoryNotListed,
+    ]);
+  });
+
+  it("never calls a mentor without a limit full", () => {
+    expect(
+      handMatchWarnings(
+        handMatchMentor({ menteeCapacity: null, activeMentees: 40 }),
+        PeerTopicCategory.CareerInternship,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("mentorsForCategory", () => {
+  const career = handMatchMentor({ id: "career" });
+  const academic = handMatchMentor({
+    id: "academic",
+    categories: [PeerTopicCategory.AcademicDevelopment],
+  });
+
+  it("puts the mentors who list the category first and keeps every mentor", () => {
+    expect(
+      mentorsForCategory(
+        [career, academic],
+        PeerTopicCategory.AcademicDevelopment,
+      ).map((mentor) => mentor.id),
+    ).toEqual(["academic", "career"]);
+    expect(
+      mentorsForCategory([career, academic], null).map((mentor) => mentor.id),
+    ).toEqual(["career", "academic"]);
+  });
+});
+
+describe("categoryOf", () => {
+  it("reads a category and nothing else", () => {
+    expect(categoryOf("CAREER_INTERNSHIP")).toBe(
+      PeerTopicCategory.CareerInternship,
+    );
+    expect(categoryOf("")).toBeNull();
+    expect(categoryOf("Kariyer ve Staj")).toBeNull();
   });
 });
