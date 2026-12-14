@@ -1,6 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryKey,
+} from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -39,8 +44,13 @@ export function useMyMeetingProposalsQuery() {
   });
 }
 
-/** The mentor's or the team's open coordinator proposals, with accept and decline-with-reason. */
-export function useMeetingProposals() {
+/**
+ * The mentor's or the team's open coordinator proposals, with accept and decline-with-reason. `refreshes` names more
+ * queries an answer changes (a confirmed peer time books the students' session).
+ */
+export function useMeetingProposals({
+  refreshes = [],
+}: { refreshes?: readonly QueryKey[] } = {}) {
   const queryClient = useQueryClient();
   const [decliningId, setDecliningId] = useState<string | null>(null);
   const [reason, setReason] = useState("");
@@ -50,10 +60,14 @@ export function useMeetingProposals() {
       queryKey: MEETING_PROPOSALS_QUERY_KEY,
     });
     void queryClient.invalidateQueries({ queryKey: MEETINGS_QUERY_KEY });
+    for (const queryKey of refreshes) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
   };
+  // A refused answer (409: the time was taken or the proposal settled meanwhile) refreshes too, so the card catches up.
   const accept = useMutation({
     mutationFn: acceptMeetingProposal,
-    onSuccess: refresh,
+    onSettled: refresh,
   });
   const decline = useMutation({
     mutationFn: ({ id, text }: { id: string; text: string }) =>
@@ -61,8 +75,8 @@ export function useMeetingProposals() {
     onSuccess: () => {
       setDecliningId(null);
       setReason("");
-      refresh();
     },
+    onSettled: refresh,
   });
 
   return {

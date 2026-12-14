@@ -6,8 +6,10 @@ import {
   canReschedule,
   defaultProposalStart,
   introStep,
+  isPeerProposal,
   lastDeclined,
   openProposal,
+  pendingPeerProposals,
   proposalWhenLabel,
   StepState,
   type ProposalTexts,
@@ -82,6 +84,30 @@ describe("meeting proposal helpers", () => {
       detail: "1 Ekim Perşembe 10:30 · 45 dk önerisi reddedildi: Seyahatteyim",
     });
     expect(introStep(null, texts("en")).detail).toBe("Not proposed yet");
+  });
+
+  it("keys each peer match's pending time by its request and leaves the rest out", () => {
+    const peer = meetingProposal({
+      id: "peer",
+      mentorshipId: null,
+      mentorshipRequestId: "request-1",
+    });
+    const settledPeer = meetingProposal({
+      id: "settled",
+      mentorshipId: null,
+      mentorshipRequestId: "request-2",
+      status: MeetingProposalStatus.Declined,
+    });
+    const coordinator = meetingProposal({ id: "coordinator" });
+
+    expect(isPeerProposal(peer)).toBe(true);
+    expect(isPeerProposal(coordinator)).toBe(false);
+    // An older backend leaves the field out.
+    const { mentorshipRequestId: _omitted, ...older } = coordinator;
+    expect(isPeerProposal(older as typeof coordinator)).toBe(false);
+    expect([
+      ...pendingPeerProposals([peer, settledPeer, coordinator]).entries(),
+    ]).toEqual([["request-1", peer]]);
   });
 
   it("only moves a planned meeting that hasn't started", () => {

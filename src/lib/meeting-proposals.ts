@@ -5,6 +5,7 @@ import {
   MeetingProposalStatus,
   type MeetingProposal,
 } from "@/interfaces/meeting-proposal";
+import { TURKEY_TIME_ZONE } from "@/lib/turkey-time";
 
 export const PROPOSAL_DURATIONS = [30, 45, 60, 90] as const;
 export const DEFAULT_PROPOSAL_DURATION = 45;
@@ -23,6 +24,7 @@ export function proposalWhen(proposal: MeetingProposal, locale: string) {
     month: "long",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: TURKEY_TIME_ZONE,
   }).format(new Date(proposal.scheduledAt));
 }
 
@@ -35,6 +37,24 @@ export function proposalWhenLabel(
     when: proposalWhen(proposal, locale),
     minutes: proposal.durationMinutes,
   });
+}
+
+/** A peer match's session time, which the two students answer, not a mentor and a team. */
+export function isPeerProposal(proposal: MeetingProposal) {
+  // An older backend sends no field at all, which must not count as a peer match.
+  return Boolean(proposal.mentorshipRequestId);
+}
+
+/** Each peer match's pending time, by its request id. */
+export function pendingPeerProposals(proposals: MeetingProposal[]) {
+  return new Map(
+    proposals.flatMap((proposal) =>
+      proposal.status === MeetingProposalStatus.Pending &&
+      proposal.mentorshipRequestId
+        ? [[proposal.mentorshipRequestId, proposal] as const]
+        : [],
+    ),
+  );
 }
 
 export function openProposal(proposals: MeetingProposal[]) {

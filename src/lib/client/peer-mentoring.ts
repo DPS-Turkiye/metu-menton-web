@@ -134,6 +134,30 @@ export async function getPeerMentorSlots(
   );
 }
 
+/** The mentor's times a matched pair may still meet in, for "Başka saat öner". */
+export async function getPeerProposalSlots(
+  requestId: string,
+): Promise<MentorAvailabilitySlot[]> {
+  return requireSuccess(
+    await backendHttp.get<MentorAvailabilitySlot[]>(
+      `/api/peer-mentoring/requests/${encodeURIComponent(requestId)}/proposals/slots`,
+    ),
+  );
+}
+
+/** "Başka saat öner": the other student confirms the new time through the meeting proposals. */
+export async function suggestPeerSessionTime(
+  requestId: string,
+  slotId: string,
+): Promise<void> {
+  requireSuccess(
+    await backendHttp.post<undefined>(
+      `/api/peer-mentoring/requests/${encodeURIComponent(requestId)}/proposals`,
+      { slotId },
+    ),
+  );
+}
+
 export async function createPeerMentoringRequest(
   input: CreatePeerMentoringRequestInput,
 ): Promise<PeerMentoringRequest> {

@@ -593,7 +593,9 @@
       "pendingTitle": "Bekleyen talep",
       "closedTitle": "Geçmiş",
       "active": "Aktif",
-      "proposed": "İlk görüşme önerisi: {time}"
+      "proposed": "İlk görüşme önerisi: {time}",
+      "awaitingTime": "Saat onayı bekleniyor: {when}",
+      "seeProposal": "Öneriyi gör"
     },
     "match": {
       "entry": {

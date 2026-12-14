@@ -19,6 +19,8 @@ export type MeetingProposal = {
   mentorName: string;
   organizationId: string;
   organizationName: string;
+  /** The peer match's student, who answers for the team side; null for every other proposal. */
+  menteeName: string | null;
   proposedByName: string | null;
   scheduledAt: string;
   durationMinutes: number;

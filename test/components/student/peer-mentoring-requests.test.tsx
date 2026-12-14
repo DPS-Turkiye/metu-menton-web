@@ -10,6 +10,7 @@ import {
   type PeerMentoringRequest,
 } from "@/interfaces/peer-mentoring";
 import { ClientApiError } from "@/lib/client/api";
+import { getMyMeetingProposals } from "@/lib/client/meeting-proposals";
 import {
   getMentorAvailability,
   scheduleMeeting,
@@ -21,6 +22,7 @@ import {
 } from "@/lib/client/peer-mentoring";
 import { getStudentAppointments } from "@/lib/client/student-appointments";
 import { itemAt } from "@test/fixtures/list-assertions";
+import { meetingProposal } from "@test/fixtures/meeting-proposals";
 import { peerAppointment } from "@test/fixtures/student-appointments";
 import { renderWithQueryClient } from "@test/test-utils";
 
@@ -31,6 +33,9 @@ vi.mock(
 vi.mock("@/lib/client/peer-mentoring", () => ({
   cancelPeerMentoring: vi.fn(),
   getPeerMentoringRequests: vi.fn(),
+}));
+vi.mock("@/lib/client/meeting-proposals", () => ({
+  getMyMeetingProposals: vi.fn(),
 }));
 vi.mock("@/lib/client/student-appointments", () => ({
   getStudentAppointments: vi.fn(),
@@ -86,6 +91,7 @@ beforeEach(() => {
   vi.mocked(getStudentAppointments).mockResolvedValue([
     peerAppointment({ requestId: "request-2" }),
   ]);
+  vi.mocked(getMyMeetingProposals).mockResolvedValue([]);
   vi.mocked(getMentorAvailability).mockResolvedValue([SLOT]);
   vi.mocked(scheduleMeeting).mockResolvedValue({
     id: "meeting-9",
@@ -115,6 +121,28 @@ async function activeMentorship(name: string) {
 }
 
 describe("Mentorluk Al › Aldığım mentorluklar", () => {
+  it("points to a proposed time still waiting for an answer instead of planning another", async () => {
+    vi.mocked(getMyMeetingProposals).mockResolvedValue([
+      meetingProposal({
+        mentorshipId: null,
+        mentorshipRequestId: "request-1",
+        scheduledAt: "2026-11-12T08:00:00.000Z",
+      }),
+    ]);
+    renderMine();
+
+    const unbooked = await activeMentorship("Zeynep Demir");
+    expect(
+      await within(unbooked).findByText(/^Saat onayı bekleniyor: .*11:00$/),
+    ).toBeVisible();
+    expect(
+      within(unbooked).getByRole("link", { name: "Öneriyi gör" }),
+    ).toHaveAttribute("href", "/student/appointments");
+    expect(
+      within(unbooked).queryByRole("button", { name: "Görüşme planla" }),
+    ).toBeNull();
+  });
+
   it("shows accepted requests as active mentorships, with the next meeting or a way to plan one", async () => {
     renderMine();
 

@@ -8963,5 +8963,29 @@
       "sent": "Talebin koordinatörüne iletildi.",
       "failed": "Talebin iletilemedi."
     }
+  },
+  "peerSessionProposals": {
+    "title": "Görüşme saati önerileri",
+    "pair": "{mentor} ↔ {mentee}",
+    "when": "{when} · {minutes} dk",
+    "proposedBy": "Öneren: {name}",
+    "sides": "Mentor: {mentor} · Mentee: {mentee}",
+    "accepted": "Onayladı",
+    "awaiting": "Yanıt bekleniyor",
+    "accept": "Onayla",
+    "decline": "Uygun değilim",
+    "reasonLabel": "Neden uygun değilsin? (isteğe bağlı)",
+    "reasonPlaceholder": "Örn. O saatte dersim var",
+    "sendDecline": "Gönder",
+    "cancel": "Vazgeç",
+    "suggest": "Başka saat öner",
+    "suggested": "Yeni saat önerildi; diğer öğrencinin onayı bekleniyor.",
+    "suggestDialog": {
+      "title": "Başka saat öner",
+      "subtitle": "Mentorun ikinize de uyan boş saatlerinden birini seç. Diğer öğrenci onaylayınca görüşme kesinleşir.",
+      "loading": "Boş saatler yükleniyor…",
+      "empty": "Şu an seçilebilecek boş saat yok.",
+      "close": "Kapat"
+    }
   }
 }

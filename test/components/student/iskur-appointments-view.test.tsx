@@ -4,7 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IskurAppointmentsView } from "@/components/student/iskur-appointments-view";
 import { PeerMentorGateState } from "@/interfaces/peer-mentoring";
+import { getMyMeetingProposals } from "@/lib/client/meeting-proposals";
 import { getStudentAppointments } from "@/lib/client/student-appointments";
+import { meetingProposal } from "@test/fixtures/meeting-proposals";
 import {
   APPOINTMENTS_NOW,
   STUDENT_APPOINTMENTS,
@@ -15,6 +17,11 @@ vi.mock(
   "@/hooks/use-office-hours-open",
   () => import("@test/mocks/office-hours-open"),
 );
+vi.mock("@/lib/client/meeting-proposals", () => ({
+  acceptMeetingProposal: vi.fn(),
+  declineMeetingProposal: vi.fn(),
+  getMyMeetingProposals: vi.fn(),
+}));
 vi.mock("@/lib/client/student-appointments", () => ({
   getStudentAppointments: vi.fn(),
 }));
@@ -34,6 +41,7 @@ beforeEach(() => {
   gate.state = PeerMentorGateState.Earned;
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(APPOINTMENTS_NOW);
+  vi.mocked(getMyMeetingProposals).mockReset().mockResolvedValue([]);
   vi.mocked(getStudentAppointments)
     .mockReset()
     .mockResolvedValue(structuredClone(STUDENT_APPOINTMENTS));
@@ -135,5 +143,34 @@ describe("IskurAppointmentsView", () => {
     const panel = await screen.findByRole("tabpanel");
     expect(await within(panel).findByText("Mert Yılmaz")).toBeVisible();
     expect(screen.queryByRole("link", { name: /raporunu doldur/ })).toBeNull();
+  });
+
+  it("puts a peer match's proposed time above the list, with or without the role filter", async () => {
+    vi.mocked(getMyMeetingProposals).mockResolvedValue([
+      meetingProposal({
+        mentorshipId: null,
+        mentorshipRequestId: "request-1",
+        menteeName: "Ayşe Yıldız",
+      }),
+    ]);
+    const { unmount } = renderWithQueryClient(
+      <IskurAppointmentsView sentTo={null} />,
+    );
+    expect(
+      await screen.findByRole("region", { name: "Görüşme saati önerileri" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("group", { name: "Görüşmelerde rolün" }),
+    ).toBeVisible();
+    unmount();
+
+    gate.state = PeerMentorGateState.NoBadge;
+    renderWithQueryClient(<IskurAppointmentsView sentTo={null} />);
+    expect(
+      await screen.findByRole("region", { name: "Görüşme saati önerileri" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("group", { name: "Görüşmelerde rolün" }),
+    ).toBeNull();
   });
 });
