@@ -166,6 +166,14 @@ export function useIskurGroupTasks(programId: string) {
   return {
     isLoading: query.isPending,
     loadError: query.isError ? query.error : null,
+    /**
+     * This week never loaded, so whether tasks can be given is unknown: the card says so instead of hiding it. A
+     * failed refetch over an answer already there keeps that answer and says nothing.
+     */
+    thisWeekError:
+      thisWeekQuery.isError && thisWeekQuery.data === undefined
+        ? thisWeekQuery.error
+        : null,
     tasks: week?.tasks ?? [],
     loadingWeek,
     editable,
@@ -175,14 +183,14 @@ export function useIskurGroupTasks(programId: string) {
     previousWeek: () => setWeekStart((shown) => shiftReportWeek(shown, -1)),
     nextWeek: () => setWeekStart((shown) => shiftReportWeek(shown, 1)),
 
-    /** False until this week is known to take tasks, and for good in an archived program: the buttons stay away. */
-    canGive: thisWeekQuery.data?.editable ?? false,
     /**
-     * "Haftalık görev ver" on a unit or team: for the week shown when it takes tasks (or is still loading), otherwise
-     * for this week.
+     * False until this week is known to take tasks, for good in an archived program, and while another week loads,
+     * so the dialog never opens on a week that is not there yet.
      */
+    canGive: !loadingWeek && (thisWeekQuery.data?.editable ?? false),
+    /** "Haftalık görev ver" on a unit or team: for the week shown when it takes tasks, otherwise for this week. */
     open: (target: IskurGroupTaskTarget) => {
-      if (!loadingWeek && !editable) setWeekStart(thisWeek);
+      if (!editable) setWeekStart(thisWeek);
       setDraft(null);
       setDialog({ target, task: null });
     },

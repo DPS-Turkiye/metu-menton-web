@@ -187,6 +187,44 @@ describe("IskurTeamView", () => {
     expect(title).toHaveFocus();
   });
 
+  it("focuses the form for a new conversion only, not when the form comes back after a week without it", async () => {
+    freezeDate("2026-12-08T10:00:00Z");
+    const user = userEvent.setup();
+    vi.mocked(getIskurTeamTasks).mockImplementation(async (weekStart) =>
+      createIskurTeamTasks({ canAssign: weekStart === "2026-12-07" }),
+    );
+    vi.mocked(getIskurTeamGroupTasks).mockImplementation(async (weekStart) =>
+      createIskurTeamGroupTasks({ weekStart }),
+    );
+    renderWithQueryClient(<IskurTeamView />);
+    const card = await screen.findByRole("region", {
+      name: "Koordinatörün bu haftaki görevleri",
+    });
+    await user.click(
+      within(card).getByRole("button", { name: "Göreve dönüştür" }),
+    );
+    expect(
+      within(screen.getByRole("region", { name: /^Görev ata/ })).getByRole(
+        "textbox",
+        { name: "Görev" },
+      ),
+    ).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "Önceki hafta" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("region", { name: /^Görev ata/ }),
+      ).not.toBeInTheDocument(),
+    );
+    const next = screen.getByRole("button", { name: "Sonraki hafta" });
+    await user.click(next);
+    const form = await screen.findByRole("region", { name: /^Görev ata/ });
+    expect(
+      within(form).getByRole("textbox", { name: "Görev" }),
+    ).not.toHaveFocus();
+    expect(next).toHaveFocus();
+  });
+
   it("names the week when another week is shown", async () => {
     const user = userEvent.setup();
     vi.mocked(getIskurTeamGroupTasks).mockImplementation(async (weekStart) =>

@@ -140,18 +140,40 @@ describe("useIskurGroupTasks", () => {
     expect(result.current.dialogTarget).toEqual(UNIT);
   });
 
-  it("gives a task for a later week still loading, not this week", async () => {
+  it("offers no task while another week loads, and never opens on a week not there yet", async () => {
     const { result } = await renderLoaded();
     vi.mocked(getIskurGroupTasks).mockImplementationOnce(
       () =>
         new Promise(() => {
-          // The later week never answers here.
+          // The earlier week never answers here.
         }),
     );
-    act(() => result.current.nextWeek());
+    act(() => result.current.previousWeek());
     expect(result.current.loadingWeek).toBe(true);
+    expect(result.current.canGive).toBe(false);
     act(() => result.current.open(UNIT));
-    expect(result.current.weekStart).toBe("2026-12-14");
+    expect(result.current.weekStart).toBe(GROUP_WEEK);
+  });
+
+  it("says this week could not be loaded while another week is shown", async () => {
+    vi.mocked(getIskurGroupTasks).mockImplementation((_program, weekStart) =>
+      weekStart === GROUP_WEEK
+        ? Promise.reject(new ClientApiError("olmadı", 500))
+        : Promise.resolve(
+            createIskurGroupTasks({ weekStart, editable: false }),
+          ),
+    );
+    const { wrapper } = queryWrapper();
+    const { result } = renderHook(() => useIskurGroupTasks(PROGRAM), {
+      wrapper,
+    });
+    await waitFor(() =>
+      expect(result.current.thisWeekError).toBeInstanceOf(ClientApiError),
+    );
+    act(() => result.current.previousWeek());
+    await waitFor(() => expect(result.current.loadError).toBeNull());
+    expect(result.current.thisWeekError).toBeInstanceOf(ClientApiError);
+    expect(result.current.canGive).toBe(false);
   });
 
   it("offers tasks only once this week takes them, never in an archived program", async () => {
@@ -328,6 +350,20 @@ describe("useIskurGroupTasks", () => {
     expect(result.current.dialogTarget).toEqual(UNIT);
     act(() => answer(createIskurGroupTasks()));
     await waitFor(() => expect(result.current.dialogTarget).toBeNull());
+  });
+
+  it("keeps quiet when a refetch fails over this week's answer", async () => {
+    const { result, queryClient } = await renderLoaded();
+    vi.mocked(getIskurGroupTasks).mockRejectedValue(
+      new ClientApiError("olmadı", 500),
+    );
+    const key = iskurGroupTasksQueryKey(PROGRAM, GROUP_WEEK);
+    await act(() => queryClient.refetchQueries({ queryKey: key }));
+    await waitFor(() =>
+      expect(queryClient.getQueryState(key)?.status).toBe("error"),
+    );
+    expect(result.current.thisWeekError).toBeNull();
+    expect(result.current.canGive).toBe(true);
   });
 
   it("hands back a load failure", async () => {
