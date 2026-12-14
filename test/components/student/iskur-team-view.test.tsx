@@ -156,6 +156,56 @@ describe("IskurTeamView", () => {
     expect(within(card).getByRole("button", { name: "Geri al" })).toBeVisible();
   });
 
+  it("asks before a conversion replaces a half-written task", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getIskurTeamGroupTasks).mockImplementation(async (weekStart) =>
+      createIskurTeamGroupTasks({ weekStart }),
+    );
+    renderWithQueryClient(<IskurTeamView />);
+    const card = await screen.findByRole("region", {
+      name: "Koordinatörün bu haftaki görevleri",
+    });
+    const form = screen.getByRole("region", { name: /^Görev ata/ });
+    const title = within(form).getByRole("textbox", { name: "Görev" });
+    await user.type(title, "Yarım");
+
+    await user.click(
+      within(card).getByRole("button", { name: "Göreve dönüştür" }),
+    );
+    let dialog = await screen.findByRole("dialog", {
+      name: "Görev ata formundakiler silinsin mi?",
+    });
+    await user.click(within(dialog).getByRole("button", { name: "Vazgeç" }));
+    expect(title).toHaveValue("Yarım");
+
+    await user.click(
+      within(card).getByRole("button", { name: "Göreve dönüştür" }),
+    );
+    dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Değiştir" }));
+    expect(title).toHaveValue("Bilim Sohbetleri afişleri");
+    expect(title).toHaveFocus();
+  });
+
+  it("names the week when another week is shown", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getIskurTeamGroupTasks).mockImplementation(async (weekStart) =>
+      createIskurTeamGroupTasks({ weekStart }),
+    );
+    renderWithQueryClient(<IskurTeamView />);
+    await screen.findByRole("region", {
+      name: "Koordinatörün bu haftaki görevleri",
+    });
+    await user.click(screen.getByRole("button", { name: "Önceki hafta" }));
+    const card = await screen.findByRole("region", {
+      name: /^Koordinatörün görevleri · /,
+    });
+    // Last week is still open to the leader.
+    expect(
+      within(card).getByRole("button", { name: "Göreve dönüştür" }),
+    ).toBeVisible();
+  });
+
   it("shows a member the coordinator's tasks to read", async () => {
     vi.mocked(getIskurTeamTasks).mockResolvedValue(
       createIskurTeamTasks({

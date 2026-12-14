@@ -114,7 +114,12 @@ describe("iskur group tasks", () => {
   it("fills the leader's form from the coordinator's task for the default person", () => {
     const base = emptyAssignForm(createIskurTeamTasks(), "2026-12-08");
     expect(
-      groupTaskAssignForm(base, createIskurTeamGroupTask(), "2026-12-08"),
+      groupTaskAssignForm(
+        base,
+        createIskurTeamGroupTask(),
+        "2026-12-07",
+        "2026-12-08",
+      ),
     ).toEqual({
       title: "Bilim Sohbetleri afişleri",
       kind: IskurTaskKind.Event,
@@ -125,7 +130,7 @@ describe("iskur group tasks", () => {
       description: "A3 afiş için iki öneri",
       groupTask: { id: GROUP_TASK_ID, title: "Bilim Sohbetleri afişleri" },
     });
-    // No guide and no date: the form's own two hours, and today; a date already past also becomes today.
+    // No guide and no date: the form's own two hours, and the week's Monday, which is already past here, so today.
     const bare = groupTaskAssignForm(
       base,
       createIskurTeamGroupTask({
@@ -133,6 +138,7 @@ describe("iskur group tasks", () => {
         dueDate: null,
         description: null,
       }),
+      "2026-12-07",
       "2026-12-08",
     );
     expect(bare).toMatchObject({
@@ -141,15 +147,28 @@ describe("iskur group tasks", () => {
       description: "",
     });
     expect(
-      groupTaskAssignForm(base, createIskurTeamGroupTask(), "2026-12-12")
-        .dueDate,
+      groupTaskAssignForm(
+        base,
+        createIskurTeamGroupTask(),
+        "2026-12-07",
+        "2026-12-12",
+      ).dueDate,
     ).toBe("2026-12-12");
+    // A week not started yet: its Monday, not today.
+    expect(
+      groupTaskAssignForm(
+        base,
+        createIskurTeamGroupTask({ dueDate: null }),
+        "2026-12-14",
+        "2026-12-08",
+      ).dueDate,
+    ).toBe("2026-12-14");
   });
 
-  it("lets a leader act on last week and later, not before", () => {
+  it("lets a leader act on this week and last week only", () => {
     expect(leaderCanActOn("2026-12-07", "2026-12-07")).toBe(true);
     expect(leaderCanActOn("2026-11-30", "2026-12-07")).toBe(true);
-    expect(leaderCanActOn("2026-12-14", "2026-12-07")).toBe(true);
+    expect(leaderCanActOn("2026-12-14", "2026-12-07")).toBe(false);
     expect(leaderCanActOn("2026-11-23", "2026-12-07")).toBe(false);
   });
 

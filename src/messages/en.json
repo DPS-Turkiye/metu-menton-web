@@ -3917,6 +3917,46 @@
       "missingNotes": "Meetings without notes",
       "rules": "Program rules",
       "rulesBody": "Goal: a meeting every {frequency, plural, one {day} other {# days}} · counted as at risk after {stale, plural, one {# day} other {# days}} without a meeting."
+    },
+    "tabs": {
+      "label": "Mentorship views",
+      "PEER_MATCHES": "Peer matches",
+      "MENTORSHIPS": "Mentorships"
+    }
+  },
+  "coordinatorPeerMatches": {
+    "hint": "Accepted peer mentoring requests and their sessions. Nothing the students wrote is shown here.",
+    "filters": {
+      "ALL": "All {count}",
+      "ONGOING": "Ongoing {count}",
+      "ENDED": "Ended {count}"
+    },
+    "search": "Search mentor or mentee",
+    "program": "Program:",
+    "allPrograms": "All programs",
+    "columns": {
+      "pair": "Mentor ↔ Mentee",
+      "category": "Category",
+      "session": "Session",
+      "matchedAt": "Matched",
+      "action": "Action"
+    },
+    "next": "Next: {when}",
+    "last": "Last: {when}",
+    "none": "No session yet",
+    "ended": "Ended",
+    "endedOn": "Ended on {date}",
+    "empty": "No peer matches match these filters.",
+    "loadMore": "Load more",
+    "review": "Review",
+    "reviewLabel": "Review {pair}",
+    "drawer": {
+      "label": "Peer match details",
+      "close": "Close",
+      "program": "Program",
+      "matchedAt": "Matched on",
+      "sessions": "Sessions",
+      "noSessions": "No session has been planned for this match yet."
     }
   },
   "coordinatorMessages": {
@@ -7697,6 +7737,7 @@
     "assignToName": "{action} · {name}",
     "groupTasks": {
       "title": "The coordinator's tasks this week",
+      "titleForWeek": "The coordinator's tasks · {week}",
       "hintLeader": "Tasks the coordinator gave your team or unit. Split them among your members with \"Turn into a task\", and mark them done for your team when the work is finished. Only the person tasks you assign count toward team time.",
       "hintMember": "Tasks the coordinator gave your team or unit. Your leaders turn them into person tasks.",
       "loadFailed": "The coordinator's tasks could not be loaded.",
@@ -7726,7 +7767,11 @@
       "markedDone": "The task is marked done for your team.",
       "doneFailed": "The task could not be marked done.",
       "reopened": "The task is open again.",
-      "reopenFailed": "The task could not be reopened."
+      "reopenFailed": "The task could not be reopened.",
+      "convertTitle": "Replace what is in the task form?",
+      "convertBody": "What you typed in the form will be replaced with \"{title}\".",
+      "convertConfirm": "Replace",
+      "convertCancel": "Cancel"
     }
   },
   "iskurTask": {

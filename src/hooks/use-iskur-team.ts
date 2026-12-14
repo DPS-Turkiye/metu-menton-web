@@ -84,6 +84,11 @@ export function useIskurTeam() {
   } | null>(null);
   const [shownId, setShownId] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState<IskurTask | null>(null);
+  // "Göreve dönüştür" over a form already written in waits for the leader to say so.
+  const [pendingConvert, setPendingConvert] =
+    useState<IskurTeamGroupTask | null>(null);
+  // Goes up with each conversion, so the form takes the focus and comes into view.
+  const [focusRequest, setFocusRequest] = useState(0);
 
   const query = useQuery({
     queryKey: iskurTeamTasksQueryKey(weekStart),
@@ -199,6 +204,15 @@ export function useIskurTeam() {
   const update = (patch: Partial<IskurAssignForm>) =>
     setDraft({ ...form, ...patch });
 
+  const convert = (task: IskurTeamGroupTask) => {
+    setEdited(null);
+    setPendingConvert(null);
+    setDraft(
+      groupTaskAssignForm(emptyAssignForm(team, today), task, weekStart, today),
+    );
+    setFocusRequest((count) => count + 1);
+  };
+
   return {
     team,
     loading: query.isPending,
@@ -233,11 +247,23 @@ export function useIskurTeam() {
       setShownId(userId);
       setDraft({ ...emptyAssignForm(team, today), assigneeId: userId });
     },
-    /** "Göreve dönüştür" on the coordinator's task: the form filled from it, for the default person. */
+    /**
+     * "Göreve dönüştür" on the coordinator's task: the form filled from it, for the default person. A form with
+     * something written in it, or a task being changed, is replaced only after the leader confirms.
+     */
     startFromGroupTask: (task: IskurTeamGroupTask) => {
-      setEdited(null);
-      setDraft(groupTaskAssignForm(emptyAssignForm(team, today), task, today));
+      if (edited !== null || form.title.trim() !== "") {
+        setPendingConvert(task);
+      } else {
+        convert(task);
+      }
     },
+    pendingConvert,
+    confirmConvert: () => {
+      if (pendingConvert) convert(pendingConvert);
+    },
+    dismissConvert: () => setPendingConvert(null),
+    focusRequest,
     /** The task stays as written but no longer counts toward the coordinator's. */
     unlinkGroupTask: () => update({ groupTask: null }),
     startEdit: (task: IskurTask) => startEdit(task, IskurAssignMode.Edit),

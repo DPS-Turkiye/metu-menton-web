@@ -3919,6 +3919,46 @@
       "missingNotes": "Notu eksik görüşme",
       "rules": "Program kuralları",
       "rulesBody": "Hedef: {frequency} günde bir görüşme · {stale} gün görüşme olmazsa riskli sayılır."
+    },
+    "tabs": {
+      "label": "Mentorluk görünümleri",
+      "PEER_MATCHES": "Akran eşleşmeleri",
+      "MENTORSHIPS": "Mentorluklar"
+    }
+  },
+  "coordinatorPeerMatches": {
+    "hint": "Kabul edilmiş akran mentorluk talepleri ve görüşmeleri. Öğrencilerin yazdığı metinler burada yer almaz.",
+    "filters": {
+      "ALL": "Tümü {count}",
+      "ONGOING": "Süren {count}",
+      "ENDED": "Sona eren {count}"
+    },
+    "search": "Mentor veya mentee ara",
+    "program": "Program:",
+    "allPrograms": "Tüm programlar",
+    "columns": {
+      "pair": "Mentor ↔ Mentee",
+      "category": "Kategori",
+      "session": "Görüşme",
+      "matchedAt": "Eşleşme",
+      "action": "İşlem"
+    },
+    "next": "Sıradaki: {when}",
+    "last": "Son: {when}",
+    "none": "Henüz görüşme yok",
+    "ended": "Sona erdi",
+    "endedOn": "{date} tarihinde sona erdi",
+    "empty": "Bu filtrelere uyan akran eşleşmesi yok.",
+    "loadMore": "Daha fazla yükle",
+    "review": "İncele",
+    "reviewLabel": "{pair} incele",
+    "drawer": {
+      "label": "Akran eşleşmesi detayı",
+      "close": "Kapat",
+      "program": "Program",
+      "matchedAt": "Eşleşme tarihi",
+      "sessions": "Görüşmeler",
+      "noSessions": "Bu eşleşmede henüz görüşme planlanmadı."
     }
   },
   "coordinatorMessages": {
@@ -7699,6 +7739,7 @@
     "assignToName": "{action} · {name}",
     "groupTasks": {
       "title": "Koordinatörün bu haftaki görevleri",
+      "titleForWeek": "Koordinatörün görevleri · {week}",
       "hintLeader": "Koordinatörün ekibine ya da birimine verdiği görevler. \"Göreve dönüştür\" ile üyelere dağıt, iş bitince ekibin için \"Tamamlandı\" olarak işaretle. Ekip süresine yalnızca atadığın kişi görevleri sayılır.",
       "hintMember": "Koordinatörün ekibine ya da birimine verdiği görevler. Liderlerin bunları kişi görevlerine dönüştürür.",
       "loadFailed": "Koordinatörün görevleri yüklenemedi.",
@@ -7728,7 +7769,11 @@
       "markedDone": "Görev ekibin için tamamlandı olarak işaretlendi.",
       "doneFailed": "Görev işaretlenemedi.",
       "reopened": "Görev yeniden açıldı.",
-      "reopenFailed": "Görev yeniden açılamadı."
+      "reopenFailed": "Görev yeniden açılamadı.",
+      "convertTitle": "Görev ata formundakiler silinsin mi?",
+      "convertBody": "Formda yazdıkların \"{title}\" göreviyle değiştirilecek.",
+      "convertConfirm": "Değiştir",
+      "convertCancel": "Vazgeç"
     }
   },
   "iskurTask": {

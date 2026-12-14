@@ -6,7 +6,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type {
@@ -22,6 +22,7 @@ import {
 } from "@/lib/client/iskur-group-tasks";
 import { groupTaskDoneInput, leaderCanActOn } from "@/lib/iskur-group-tasks";
 import { isHttpsLink } from "@/lib/iskur-tasks";
+import { iskurWeekLabel } from "@/lib/iskur-weeks";
 import { reportWeekStart } from "@/lib/peer-reports";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
@@ -45,6 +46,7 @@ const EMPTY_DONE_FORM: IskurGroupTaskDoneForm = {
  */
 export function useIskurTeamGroupTasks(weekStart: string, enabled: boolean) {
   const t = useTranslations("iskurTeam.groupTasks");
+  const locale = useLocale();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const [thisWeek] = useState(() => reportWeekStart(new Date()));
@@ -55,6 +57,7 @@ export function useIskurTeamGroupTasks(weekStart: string, enabled: boolean) {
     queryKey: iskurTeamGroupTasksQueryKey(weekStart),
     queryFn: () => getIskurTeamGroupTasks(weekStart),
     enabled,
+    refetchOnWindowFocus: true,
     placeholderData: keepPreviousData,
   });
   const data = query.data ?? null;
@@ -108,6 +111,9 @@ export function useIskurTeamGroupTasks(weekStart: string, enabled: boolean) {
     loadError: query.isError ? query.error : null,
     tasks: data?.tasks ?? [],
     loadingWeek: query.isPlaceholderData,
+    /** The card says "bu haftaki" only for this week, and names the week otherwise. */
+    isThisWeek: weekStart === thisWeek,
+    weekLabel: iskurWeekLabel(weekStart, locale),
     /** The caller leads the team, the week is still open to them, and it is the week shown, not the last one. */
     canManage:
       !query.isPlaceholderData &&

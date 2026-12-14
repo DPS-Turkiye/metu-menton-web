@@ -123,9 +123,32 @@ describe("useIskurTeam", () => {
 
     // Unlinked, the task keeps what was written but leaves the coordinator's count alone.
     act(() => result.current.startFromGroupTask(groupTask));
+    // The submit above cleared the form, so nothing is asked.
+    expect(result.current.pendingConvert).toBeNull();
     act(() => result.current.unlinkGroupTask());
     expect(result.current.form.groupTask).toBeNull();
     expect(result.current.form.title).toBe(groupTask.title);
+  });
+
+  it("asks before a conversion replaces what the leader wrote, and focuses the form", async () => {
+    const { result } = await renderLoaded();
+    const groupTask = createIskurTeamGroupTask();
+    expect(result.current.focusRequest).toBe(0);
+
+    act(() => result.current.setTitle("Yarım kalan"));
+    act(() => result.current.startFromGroupTask(groupTask));
+    expect(result.current.pendingConvert).toBe(groupTask);
+    expect(result.current.form.title).toBe("Yarım kalan");
+    act(() => result.current.dismissConvert());
+    expect(result.current.pendingConvert).toBeNull();
+    expect(result.current.form.title).toBe("Yarım kalan");
+    expect(result.current.focusRequest).toBe(0);
+
+    act(() => result.current.startFromGroupTask(groupTask));
+    act(() => result.current.confirmConvert());
+    expect(result.current.pendingConvert).toBeNull();
+    expect(result.current.form.title).toBe(groupTask.title);
+    expect(result.current.focusRequest).toBe(1);
   });
 
   it("shows the backend's refusal and keeps the form", async () => {

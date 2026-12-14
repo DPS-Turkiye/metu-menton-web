@@ -30,6 +30,7 @@ import type {
   ProgramMatch,
   WaitingTeam,
 } from "@/interfaces/program-matching";
+import { COORDINATOR_MENTORSHIPS_LIST_HREF } from "@/lib/coordinator-peer-matches";
 import { ProgramTab } from "@/lib/coordinator-program-detail";
 import {
   INTRO_MEETING_MINUTES,
@@ -120,7 +121,7 @@ function MatchingBody({
             </button>
           ) : (
             <Link
-              href={resolveHref("/coordinator/mentorships")}
+              href={resolveHref(COORDINATOR_MENTORSHIPS_LIST_HREF)}
               className="ml-auto font-medium underline"
             >
               {t("openMentorship")}

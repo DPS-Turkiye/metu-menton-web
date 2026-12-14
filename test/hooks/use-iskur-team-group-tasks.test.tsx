@@ -68,6 +68,11 @@ describe("useIskurTeamGroupTasks", () => {
     expect((await renderLoaded("2026-11-23")).result.current.canManage).toBe(
       false,
     );
+    // A later week is shown, named, but waits for its start.
+    const later = (await renderLoaded("2026-12-14")).result.current;
+    expect(later.canManage).toBe(false);
+    expect(later.isThisWeek).toBe(false);
+    expect(later.weekLabel).toMatch(/14/);
 
     vi.mocked(getIskurTeamGroupTasks).mockResolvedValue(
       createIskurTeamGroupTasks({ canManage: false }),

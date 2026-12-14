@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { useEffect, useId, useRef } from "react";
 
 import { ModalDialog } from "@/components/common/modal-dialog";
 import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
@@ -55,7 +56,6 @@ import { IskurAssignMode, IskurTeamTab } from "@/types/iskur-tasks";
 
 const TABS_ID = "iskur-team";
 const ASSIGN_TITLE_ID = "iskur-assign-title";
-const ASSIGN_TASK_INPUT_ID = "iskur-assign-task";
 
 type Team = ReturnType<typeof useIskurTeam>;
 
@@ -157,15 +157,7 @@ export function IskurTeamView() {
       >
         <IskurTeamGroupTasksCard
           state={groupTasks}
-          onConvert={
-            data.canAssign
-              ? (task) => {
-                  team.startFromGroupTask(task);
-                  // Focus brings the form into view where it sits under the list.
-                  document.getElementById(ASSIGN_TASK_INPUT_ID)?.focus();
-                }
-              : null
-          }
+          onConvert={data.canAssign ? team.startFromGroupTask : null}
         />
         <div
           className={`grid gap-6 ${data.canAssign ? "lg:grid-cols-[minmax(0,1fr)_420px]" : ""}`}
@@ -175,6 +167,9 @@ export function IskurTeamView() {
         </div>
         {team.cancelling ? (
           <CancelDialog team={team} task={team.cancelling} />
+        ) : null}
+        {team.pendingConvert ? (
+          <ConvertDialog team={team} title={team.pendingConvert.title} />
         ) : null}
       </TabPanel>
       {leader ? (
@@ -490,6 +485,34 @@ function ShownTask({ team, task }: { team: Team; task: IskurTask }) {
   );
 }
 
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
+function ConvertDialog({ team, title }: { team: Team; title: string }) {
+  const t = useTranslations("iskurTeam.groupTasks");
+  const titleId = useId();
+  return (
+    <ModalDialog labelledBy={titleId} onClose={team.dismissConvert}>
+      <h2 id={titleId} className="type-h4 text-text-primary">
+        {t("convertTitle")}
+      </h2>
+      <p className="type-body-sm text-text-secondary">
+        {t("convertBody", { title })}
+      </p>
+      <div className="flex justify-end gap-2">
+        <Button
+          size={ButtonSize.Small}
+          variant={ButtonVariant.Ghost}
+          onClick={team.dismissConvert}
+        >
+          {t("convertCancel")}
+        </Button>
+        <Button size={ButtonSize.Small} onClick={team.confirmConvert}>
+          {t("convertConfirm")}
+        </Button>
+      </div>
+    </ModalDialog>
+  );
+}
+
 function CancelDialog({ team, task }: { team: Team; task: IskurTask }) {
   const t = useTranslations("iskurTeam.cancelDialog");
   return (
@@ -636,6 +659,12 @@ function AssignForm({ team }: { team: Team }) {
   const duration = useReportDuration();
   const { form, preview } = team;
   const editing = team.mode !== IskurAssignMode.Create;
+  const titleInput = useRef<HTMLInputElement>(null);
+  const { focusRequest } = team;
+  // "Göreve dönüştür" filled the form: focus brings it into view where it sits under the list.
+  useEffect(() => {
+    if (focusRequest > 0) titleInput.current?.focus();
+  }, [focusRequest]);
   return (
     <Card labelledBy={ASSIGN_TITLE_ID} className="h-fit">
       <form
@@ -672,7 +701,7 @@ function AssignForm({ team }: { team: Team }) {
         <label className="block space-y-2">
           <span className="type-label text-text-primary">{t("task")}</span>
           <input
-            id={ASSIGN_TASK_INPUT_ID}
+            ref={titleInput}
             value={form.title}
             maxLength={ISKUR_TASK_TITLE_MAX}
             onChange={(event) => team.setTitle(event.target.value)}
