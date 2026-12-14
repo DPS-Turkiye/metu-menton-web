@@ -30,6 +30,7 @@ import {
 import { groupTaskAssignForm } from "@/lib/iskur-group-tasks";
 import {
   assignableMembers,
+  assignFormWritten,
   assignInput,
   dueOnWorkDay,
   editAssignForm,
@@ -252,7 +253,10 @@ export function useIskurTeam() {
      * something written in it, or a task being changed, is replaced only after the leader confirms.
      */
     startFromGroupTask: (task: IskurTeamGroupTask) => {
-      if (edited !== null || form.title.trim() !== "") {
+      if (
+        edited !== null ||
+        assignFormWritten(form, emptyAssignForm(team, today))
+      ) {
         setPendingConvert(task);
       } else {
         convert(task);

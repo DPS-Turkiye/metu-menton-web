@@ -102,6 +102,25 @@ export function emptyAssignForm(
   };
 }
 
+/**
+ * Whether the leader has written anything in a new task's form: picking the person alone does not count, so a
+ * conversion replaces that form without asking.
+ */
+export function assignFormWritten(
+  form: IskurAssignForm,
+  blank: IskurAssignForm,
+): boolean {
+  return (
+    form.title.trim() !== "" ||
+    form.description.trim() !== "" ||
+    form.kind !== blank.kind ||
+    form.estimatedMinutes !== blank.estimatedMinutes ||
+    form.dueDate !== blank.dueDate ||
+    form.needsOutput !== blank.needsOutput ||
+    form.groupTask !== null
+  );
+}
+
 /** A task back in the form, for "Düzenle" and "Başka üyeye ata". */
 export function editAssignForm(task: IskurTask): IskurAssignForm {
   return {

@@ -151,6 +151,28 @@ describe("useIskurTeam", () => {
     expect(result.current.focusRequest).toBe(1);
   });
 
+  it("asks before replacing a form with only a description or a time in it, not one with only a person picked", async () => {
+    const { result } = await renderLoaded();
+    const groupTask = createIskurTeamGroupTask();
+
+    act(() => result.current.setDescription("Notlar"));
+    act(() => result.current.startFromGroupTask(groupTask));
+    expect(result.current.pendingConvert).toBe(groupTask);
+    act(() => result.current.dismissConvert());
+    act(() => result.current.setDescription(""));
+
+    act(() => result.current.moreTime());
+    act(() => result.current.startFromGroupTask(groupTask));
+    expect(result.current.pendingConvert).toBe(groupTask);
+    act(() => result.current.dismissConvert());
+    act(() => result.current.lessTime());
+
+    act(() => result.current.setAssignee(LEADER_ID));
+    act(() => result.current.startFromGroupTask(groupTask));
+    expect(result.current.pendingConvert).toBeNull();
+    expect(result.current.form.title).toBe(groupTask.title);
+  });
+
   it("shows the backend's refusal and keeps the form", async () => {
     vi.mocked(createIskurTask).mockRejectedValue(
       new ClientApiError(

@@ -104,19 +104,26 @@ function Body({ state }: { state: IskurGroupTasksState }) {
       </p>
     );
   }
-  if (state.tasks.length === 0) {
-    return (
-      <p className="type-body-sm text-text-muted">
-        {t(state.editable ? "empty" : "emptyPast")}
-      </p>
-    );
-  }
   return (
-    <ul aria-busy={state.loadingWeek} className="space-y-3">
-      {state.tasks.map((task) => (
-        <TaskRow key={task.id} state={state} task={task} />
-      ))}
-    </ul>
+    <>
+      {state.thisWeekError ? (
+        // Without this week's answer the "Haftalık görev ver" buttons stay hidden; this says why.
+        <p role="alert" className="type-body-sm text-status-error-text">
+          {errorMessage(state.thisWeekError, t("loadFailed"))}
+        </p>
+      ) : null}
+      {state.tasks.length === 0 ? (
+        <p className="type-body-sm text-text-muted">
+          {t(state.editable ? "empty" : "emptyPast")}
+        </p>
+      ) : (
+        <ul aria-busy={state.loadingWeek} className="space-y-3">
+          {state.tasks.map((task) => (
+            <TaskRow key={task.id} state={state} task={task} />
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
