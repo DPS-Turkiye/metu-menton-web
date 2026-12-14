@@ -152,15 +152,16 @@ export async function getProgramStatistics(programId: string) {
   );
 }
 
-/** Fetches the participant statistics file (XLSX or CSV) and saves it. */
+/** Fetches the participant statistics file (XLSX or CSV), narrowed by `filter` (see `statisticsExportFilter`), and saves it. */
 export async function downloadProgramStatistics(
   programId: string,
   format: SessionsExportFormat,
+  filter: Record<string, string> = {},
   today = toTurkishDate(new Date()),
 ) {
   await downloadBackendFile(
     `${programUrl(programId)}/statistics/export`,
-    { format },
+    { ...filter, format },
     statisticsExportFilename(today, format),
   );
 }

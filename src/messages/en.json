@@ -4822,8 +4822,21 @@
         "sessions": "Sessions",
         "minutes": "Total duration",
         "lastSession": "Last session",
+        "mentoring": "Mentoring",
         "mentorLoad": "Mentor load"
-      }
+      },
+      "roleFilterLabel": "Filter by role",
+      "activityFilterLabel": "Filter by mentoring activity",
+      "activityFilters": {
+        "ALL": "Any activity",
+        "NOT_TAKING": "Not taking mentoring",
+        "NOT_GIVING": "Not giving mentoring",
+        "NEITHER": "Neither"
+      },
+      "activityHint": "Every planned, held or not yet marked session counts; cancelled sessions and those marked “No-show” do not. The download follows the role and this filter, not the search.",
+      "shownCount": "{shown} of {total, plural, one {# participant} other {# participants}}",
+      "mentoringTaken": "Took {count, plural, one {# session} other {# sessions}}",
+      "mentoringGiven": "Gave {count, plural, one {# session} other {# sessions}}"
     }
   },
   "programDetail": {

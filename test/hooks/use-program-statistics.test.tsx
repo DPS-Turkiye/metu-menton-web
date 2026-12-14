@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useProgramStatistics } from "@/hooks/use-program-statistics";
 import { SessionsExportFormat } from "@/interfaces/program-report";
+import { ParticipantActivityFilter } from "@/interfaces/program-statistics";
 import {
   downloadProgramStatistics,
   getProgramStatistics,
@@ -60,6 +61,53 @@ describe("useProgramStatistics", () => {
     ]);
   });
 
+  it("filters by mentoring activity on top of the role and counts everyone enrolled", async () => {
+    const { result } = renderHook(() => useProgramStatistics("program-1"), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    expect(result.current.activity).toBe(ParticipantActivityFilter.All);
+    expect(result.current.totalCount).toBe(3);
+
+    act(() => result.current.setActivity(ParticipantActivityFilter.NotTaking));
+    expect(result.current.participants.map((row) => row.userId)).toEqual([
+      "mentor-1",
+      "student-2",
+    ]);
+
+    act(() => result.current.setRole(ParticipantRoleFilter.Students));
+    expect(result.current.participants.map((row) => row.userId)).toEqual([
+      "student-2",
+    ]);
+
+    act(() => result.current.setActivity(ParticipantActivityFilter.NotGiving));
+    expect(result.current.participants).toEqual([]);
+    expect(result.current.totalCount).toBe(3);
+  });
+
+  it("exports only the people the role and activity pills select", async () => {
+    vi.mocked(downloadProgramStatistics).mockResolvedValue(undefined);
+    const { result } = renderHook(() => useProgramStatistics("program-1"), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.canExport).toBe(true));
+
+    act(() => {
+      result.current.setRole(ParticipantRoleFilter.PeerMentors);
+      result.current.setActivity(ParticipantActivityFilter.Neither);
+    });
+    act(() => result.current.exportFile(SessionsExportFormat.Csv));
+
+    await waitFor(() =>
+      expect(downloadProgramStatistics).toHaveBeenCalledWith(
+        "program-1",
+        SessionsExportFormat.Csv,
+        { role: "PEER_MENTOR", activity: "NEITHER" },
+      ),
+    );
+  });
+
   it("exports the chosen format and toasts an error when export fails", async () => {
     vi.mocked(downloadProgramStatistics).mockRejectedValue(
       new Error("İstatistik indirilemedi"),
@@ -76,6 +124,7 @@ describe("useProgramStatistics", () => {
       expect(downloadProgramStatistics).toHaveBeenCalledWith(
         "program-1",
         SessionsExportFormat.Xlsx,
+        {},
       ),
     );
     await waitFor(() =>

@@ -105,6 +105,7 @@ describe("program report client", () => {
     await downloadProgramStatistics(
       "prog/1",
       SessionsExportFormat.Csv,
+      {},
       "2026-12-11",
     );
 
@@ -112,6 +113,25 @@ describe("program report client", () => {
       `${P}/statistics/export`,
       { format: SessionsExportFormat.Csv },
       "istatistikler-2026-12-11.csv",
+    );
+  });
+
+  it("sends the role and activity filter with the statistics download", async () => {
+    await downloadProgramStatistics(
+      "prog/1",
+      SessionsExportFormat.Xlsx,
+      { role: "PEER_MENTOR", activity: "NOT_GIVING" },
+      "2026-12-14",
+    );
+
+    expect(downloadBackendFile).toHaveBeenCalledWith(
+      `${P}/statistics/export`,
+      {
+        role: "PEER_MENTOR",
+        activity: "NOT_GIVING",
+        format: SessionsExportFormat.Xlsx,
+      },
+      "istatistikler-2026-12-14.xlsx",
     );
   });
 });

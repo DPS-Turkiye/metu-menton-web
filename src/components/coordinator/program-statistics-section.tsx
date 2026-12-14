@@ -8,8 +8,10 @@ import { EmptyNote, Panel, QueryNotice } from "@/components/admin/admin-ui";
 import { useProgramStatistics } from "@/hooks/use-program-statistics";
 import { SessionsExportFormat } from "@/interfaces/program-report";
 import {
+  ParticipantActivityFilter,
   ProgramParticipantRole,
   type ProgramStatisticsMentorLoad,
+  type ProgramStatisticsRow,
   type ProgramStatisticsSummary,
 } from "@/interfaces/program-statistics";
 import {
@@ -28,6 +30,21 @@ const ROLE_FILTERS: readonly ParticipantRoleFilter[] = [
   ParticipantRoleFilter.Students,
   ParticipantRoleFilter.PeerMentors,
 ];
+
+const ACTIVITY_FILTERS: readonly ParticipantActivityFilter[] = [
+  ParticipantActivityFilter.All,
+  ParticipantActivityFilter.NotTaking,
+  ParticipantActivityFilter.NotGiving,
+  ParticipantActivityFilter.Neither,
+];
+
+function pillClass(active: boolean) {
+  return `inline-flex h-8 items-center rounded-full px-3 text-[12.5px] font-medium ${
+    active
+      ? "bg-[#22262b] text-white"
+      : "border border-[#e9ecef] bg-white text-[#676e78]"
+  }`;
+}
 
 function SummaryStrip({ summary }: { summary: ProgramStatisticsSummary }) {
   const t = useTranslations("programReport.statistics");
@@ -138,11 +155,87 @@ function MentorLoadCell({
   );
 }
 
+/** One participant's line; its own component so a row action (such as a hand match) can be added in one place. */
+function ParticipantStatisticsRow({
+  person,
+}: {
+  person: ProgramStatisticsRow;
+}) {
+  const t = useTranslations("programReport.statistics");
+  const locale = useLocale();
+  const peerMentor = person.role === ProgramParticipantRole.PeerMentor;
+  return (
+    <tr className="border-t border-[#f1f3f5] align-top">
+      <th scope="row" className="px-5 py-2.5 text-left font-normal">
+        <div className="font-medium text-[#22262b]">{person.fullName}</div>
+        <div className="text-[12px] text-[#676e78]">{person.email}</div>
+        {person.department ? (
+          <div className="text-[11.5px] text-[#858c96]">
+            {person.department}
+          </div>
+        ) : null}
+      </th>
+      <td className="px-4 py-2.5 whitespace-nowrap">
+        <span
+          className={`inline-flex rounded-full px-2.5 py-0.5 text-[11.5px] font-medium ${
+            peerMentor
+              ? "bg-[#eaf5ff] text-[#0c5fa8]"
+              : "bg-[#f4f5f7] text-[#525860]"
+          }`}
+        >
+          {t(`roles.${person.role}`)}
+        </span>
+      </td>
+      <td className="px-4 py-2.5 text-right whitespace-nowrap">
+        <div className="font-medium text-[#22262b]">{person.requests.sent}</div>
+        <div className="text-[11.5px] text-[#676e78]">
+          {t("requestsBreakdown", {
+            accepted: person.requests.accepted,
+            declined: person.requests.declined,
+            open: person.requests.open,
+          })}
+        </div>
+      </td>
+      <td className="px-4 py-2.5 text-right whitespace-nowrap">
+        <div className="font-medium text-[#22262b]">
+          {t("sessionsHeldCount", { held: person.sessions.held })}
+        </div>
+        <div className="text-[11.5px] text-[#676e78]">
+          {t("sessionsBreakdown", {
+            scheduled: person.sessions.scheduled,
+            cancelled: person.sessions.cancelled,
+          })}
+        </div>
+      </td>
+      <td className="px-4 py-2.5 text-right whitespace-nowrap text-[#22262b]">
+        {t("minutesValue", { minutes: person.sessions.minutes })}
+      </td>
+      <td className="px-4 py-2.5 whitespace-nowrap text-[#676e78]">
+        {person.lastSessionAt
+          ? formatDateTime(person.lastSessionAt, locale)
+          : "—"}
+      </td>
+      <td className="px-4 py-2.5 whitespace-nowrap">
+        <div className="text-[#22262b]">
+          {t("mentoringTaken", { count: person.mentoring.sessionsTaken })}
+        </div>
+        {peerMentor ? (
+          <div className="text-[11.5px] text-[#676e78]">
+            {t("mentoringGiven", { count: person.mentoring.sessionsGiven })}
+          </div>
+        ) : null}
+      </td>
+      <td className="px-5 py-2.5">
+        <MentorLoadCell load={person.mentorLoad} />
+      </td>
+    </tr>
+  );
+}
+
 /** Per-participant activity dashboard for coordinators and admins: requests, sessions, minutes, mentor load, and export. */
 // TEST UI: placeholder until the design team's screen; replace when it arrives.
 export function ProgramStatisticsSection({ programId }: { programId: string }) {
   const t = useTranslations("programReport.statistics");
-  const locale = useLocale();
   const titleId = useId();
   const stats = useProgramStatistics(programId);
   const data = stats.data;
@@ -191,7 +284,11 @@ export function ProgramStatisticsSection({ programId }: { programId: string }) {
 
           <Panel>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e9ecef] px-5 py-3">
-              <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label={t("roleFilterLabel")}
+                className="flex flex-wrap items-center gap-2"
+              >
                 {ROLE_FILTERS.map((filter) => {
                   const active = stats.role === filter;
                   return (
@@ -200,11 +297,7 @@ export function ProgramStatisticsSection({ programId }: { programId: string }) {
                       type="button"
                       aria-pressed={active}
                       onClick={() => stats.setRole(filter)}
-                      className={`inline-flex h-8 items-center rounded-full px-3 text-[12.5px] font-medium ${
-                        active
-                          ? "bg-[#22262b] text-white"
-                          : "border border-[#e9ecef] bg-white text-[#676e78]"
-                      }`}
+                      className={pillClass(active)}
                     >
                       {t(`filters.${filter}`)}
                     </button>
@@ -223,6 +316,46 @@ export function ProgramStatisticsSection({ programId }: { programId: string }) {
               </label>
             </div>
 
+            {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+            <div className="space-y-2 border-b border-[#e9ecef] px-5 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div
+                  role="group"
+                  aria-label={t("activityFilterLabel")}
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  {ACTIVITY_FILTERS.map((filter) => {
+                    const active = stats.activity === filter;
+                    return (
+                      <button
+                        key={filter}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => stats.setActivity(filter)}
+                        className={pillClass(active)}
+                      >
+                        {t(`activityFilters.${filter}`)}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p
+                  role="status"
+                  className="text-[12.5px] font-medium text-[#22262b]"
+                >
+                  {t("shownCount", {
+                    shown: stats.participants.length,
+                    total: stats.totalCount,
+                  })}
+                </p>
+              </div>
+              {stats.activity !== ParticipantActivityFilter.All ? (
+                <p className="text-[11.5px] text-[#676e78]">
+                  {t("activityHint")}
+                </p>
+              ) : null}
+            </div>
+
             {data.participants.length === 0 ? (
               <EmptyNote>{t("empty")}</EmptyNote>
             ) : stats.participants.length === 0 ? (
@@ -231,7 +364,7 @@ export function ProgramStatisticsSection({ programId }: { programId: string }) {
               <div className="overflow-x-auto">
                 <table
                   aria-labelledby={titleId}
-                  className="w-full min-w-[960px] text-left text-[13px]"
+                  className="w-full min-w-[1080px] text-left text-[13px]"
                 >
                   <thead className="text-[12px] text-[#858c96]">
                     <tr>
@@ -262,6 +395,9 @@ export function ProgramStatisticsSection({ programId }: { programId: string }) {
                       <th scope="col" className="px-4 py-2 font-medium">
                         {t("columns.lastSession")}
                       </th>
+                      <th scope="col" className="px-4 py-2 font-medium">
+                        {t("columns.mentoring")}
+                      </th>
                       <th scope="col" className="px-5 py-2 font-medium">
                         {t("columns.mentorLoad")}
                       </th>
@@ -269,76 +405,10 @@ export function ProgramStatisticsSection({ programId }: { programId: string }) {
                   </thead>
                   <tbody>
                     {stats.participants.map((person) => (
-                      <tr
+                      <ParticipantStatisticsRow
                         key={person.userId}
-                        className="border-t border-[#f1f3f5] align-top"
-                      >
-                        <th
-                          scope="row"
-                          className="px-5 py-2.5 text-left font-normal"
-                        >
-                          <div className="font-medium text-[#22262b]">
-                            {person.fullName}
-                          </div>
-                          <div className="text-[12px] text-[#676e78]">
-                            {person.email}
-                          </div>
-                          {person.department ? (
-                            <div className="text-[11.5px] text-[#858c96]">
-                              {person.department}
-                            </div>
-                          ) : null}
-                        </th>
-                        <td className="px-4 py-2.5 whitespace-nowrap">
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-[11.5px] font-medium ${
-                              person.role === ProgramParticipantRole.PeerMentor
-                                ? "bg-[#eaf5ff] text-[#0c5fa8]"
-                                : "bg-[#f4f5f7] text-[#525860]"
-                            }`}
-                          >
-                            {t(`roles.${person.role}`)}
-                          </span>
-                        </td>
-                        <td className="px-4 py-2.5 text-right whitespace-nowrap">
-                          <div className="font-medium text-[#22262b]">
-                            {person.requests.sent}
-                          </div>
-                          <div className="text-[11.5px] text-[#676e78]">
-                            {t("requestsBreakdown", {
-                              accepted: person.requests.accepted,
-                              declined: person.requests.declined,
-                              open: person.requests.open,
-                            })}
-                          </div>
-                        </td>
-                        <td className="px-4 py-2.5 text-right whitespace-nowrap">
-                          <div className="font-medium text-[#22262b]">
-                            {t("sessionsHeldCount", {
-                              held: person.sessions.held,
-                            })}
-                          </div>
-                          <div className="text-[11.5px] text-[#676e78]">
-                            {t("sessionsBreakdown", {
-                              scheduled: person.sessions.scheduled,
-                              cancelled: person.sessions.cancelled,
-                            })}
-                          </div>
-                        </td>
-                        <td className="px-4 py-2.5 text-right whitespace-nowrap text-[#22262b]">
-                          {t("minutesValue", {
-                            minutes: person.sessions.minutes,
-                          })}
-                        </td>
-                        <td className="px-4 py-2.5 whitespace-nowrap text-[#676e78]">
-                          {person.lastSessionAt
-                            ? formatDateTime(person.lastSessionAt, locale)
-                            : "—"}
-                        </td>
-                        <td className="px-5 py-2.5">
-                          <MentorLoadCell load={person.mentorLoad} />
-                        </td>
-                      </tr>
+                        person={person}
+                      />
                     ))}
                   </tbody>
                 </table>

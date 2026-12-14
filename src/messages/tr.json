@@ -4824,8 +4824,21 @@
         "sessions": "Görüşmeler",
         "minutes": "Toplam süre",
         "lastSession": "Son görüşme",
+        "mentoring": "Mentorluk",
         "mentorLoad": "Mentor yükü"
-      }
+      },
+      "roleFilterLabel": "Role göre filtrele",
+      "activityFilterLabel": "Mentorluk durumuna göre filtrele",
+      "activityFilters": {
+        "ALL": "Tüm durumlar",
+        "NOT_TAKING": "Mentorluk almayanlar",
+        "NOT_GIVING": "Mentorluk vermeyenler",
+        "NEITHER": "İkisi de yok"
+      },
+      "activityHint": "Planlı, gerçekleşen ve henüz işaretlenmemiş her görüşme sayılır; iptal edilen ve “Gelmedi” işaretlenen görüşmeler sayılmaz. İndirilen dosya rol ve bu filtreye uyar, aramaya uymaz.",
+      "shownCount": "{shown} / {total} katılımcı",
+      "mentoringTaken": "{count} görüşme aldı",
+      "mentoringGiven": "{count} görüşme verdi"
     }
   },
   "programDetail": {
