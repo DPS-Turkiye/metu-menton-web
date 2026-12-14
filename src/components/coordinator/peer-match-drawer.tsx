@@ -3,7 +3,7 @@
 // TEST UI: placeholder until the design team's screen; replace when it arrives.
 import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { Avatar, StatusChip } from "@/components/admin/admin-ui";
 import { PeerSessionStateChip } from "@/components/coordinator/peer-session-state-chip";
@@ -22,6 +22,17 @@ export function PeerMatchDrawer({
   const tSessions = useTranslations("programReport.peerSessions");
   const tTopic = useTranslations("peerTopics");
   const locale = useLocale();
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  // Keyboard users land in the dialog and go back to the row's button when it closes.
+  useEffect(() => {
+    const opener =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    closeRef.current?.focus();
+    return () => opener?.focus();
+  }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -71,6 +82,7 @@ export function PeerMatchDrawer({
             </p>
           </div>
           <button
+            ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label={t("drawer.close")}

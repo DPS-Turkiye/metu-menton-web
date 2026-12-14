@@ -132,11 +132,10 @@ describe("CoordinatorPeerMatchesView", () => {
     const user = userEvent.setup();
     renderWithQueryClient(<CoordinatorPeerMatchesView />);
 
-    await user.click(
-      await screen.findByRole("button", {
-        name: "Mert Demir ↔ Deniz Ak incele",
-      }),
-    );
+    const review = await screen.findByRole("button", {
+      name: "Mert Demir ↔ Deniz Ak incele",
+    });
+    await user.click(review);
 
     const drawer = within(
       screen.getByRole("dialog", { name: "Akran eşleşmesi detayı" }),
@@ -146,8 +145,11 @@ describe("CoordinatorPeerMatchesView", () => {
     expect(drawer.getByText("Yapıldı")).toBeInTheDocument();
     expect(drawer.getByText("Çevrim içi")).toBeInTheDocument();
 
+    expect(drawer.getByRole("button", { name: "Kapat" })).toHaveFocus();
+
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(review).toHaveFocus();
   });
 
   it("says when a match has no session yet, and when it ended", async () => {

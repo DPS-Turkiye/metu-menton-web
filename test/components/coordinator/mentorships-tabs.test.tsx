@@ -39,7 +39,7 @@ describe("CoordinatorMentorshipsTabs", () => {
   it("opens on the peer matches and switches to the mentorships", async () => {
     const user = userEvent.setup();
     renderWithQueryClient(
-      <CoordinatorMentorshipsTabs initialSelectedId={null} />,
+      <CoordinatorMentorshipsTabs initialSelectedId={null} tabParam={null} />,
     );
 
     expect(
@@ -47,6 +47,9 @@ describe("CoordinatorMentorshipsTabs", () => {
     ).toHaveAttribute("aria-selected", "true");
     expect(
       await screen.findByText("Mert Demir ↔ Ayşe Yıldız"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tabpanel", { name: "Akran eşleşmeleri" }),
     ).toBeInTheDocument();
     expect(getCoordinatorMentorships).not.toHaveBeenCalled();
 
@@ -58,9 +61,26 @@ describe("CoordinatorMentorshipsTabs", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("opens on the mentorships when the address asks for their tab", async () => {
+    renderWithQueryClient(
+      <CoordinatorMentorshipsTabs
+        initialSelectedId={null}
+        tabParam="mentorships"
+      />,
+    );
+
+    expect(
+      screen.getByRole("tabpanel", { name: "Mentorluklar" }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText("Ayşe Demir ↔ Lumen")).toBeInTheDocument();
+  });
+
   it("opens on the mentorships when a link names one", async () => {
     renderWithQueryClient(
-      <CoordinatorMentorshipsTabs initialSelectedId="mentorship-x" />,
+      <CoordinatorMentorshipsTabs
+        initialSelectedId="mentorship-x"
+        tabParam={null}
+      />,
     );
 
     expect(screen.getByRole("tab", { name: "Mentorluklar" })).toHaveAttribute(

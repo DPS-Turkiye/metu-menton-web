@@ -10,6 +10,7 @@ import { ProgramDetailFrame } from "@/components/coordinator/program-detail-fram
 import { useProgramNavigation } from "@/hooks/use-program-navigation";
 import { useProgramTeamsQuery } from "@/hooks/use-program-teams";
 import type { CoordinatorProgramDetail } from "@/interfaces/coordinator-program";
+import { COORDINATOR_MENTORSHIPS_LIST_HREF } from "@/lib/coordinator-peer-matches";
 import {
   dateTile,
   healthShares,
@@ -265,7 +266,10 @@ function HealthCard({ detail }: { detail: CoordinatorProgramDetail }) {
     <Card
       title={t("healthTitle")}
       note={t("healthNote", { count: shares.total })}
-      link={{ label: t("mentorships"), href: "/coordinator/mentorships" }}
+      link={{
+        label: t("mentorships"),
+        href: COORDINATOR_MENTORSHIPS_LIST_HREF,
+      }}
     >
       <div
         role="img"

@@ -8,6 +8,7 @@ import {
   type UpdateProgramDetailsInput,
 } from "@/interfaces/coordinator-program";
 import { ProgramFeature, ProgramType } from "@/interfaces/program";
+import { COORDINATOR_MENTORSHIPS_LIST_HREF } from "@/lib/coordinator-peer-matches";
 import { formatMonthRange, type ProgramsT } from "@/lib/coordinator-programs";
 import { isOfficeHoursOnly, openFeaturesOf } from "@/lib/program-features";
 
@@ -437,7 +438,7 @@ export function overviewActions(
       tone: "both",
       target: {
         label: t("actions.mentorships"),
-        href: "/coordinator/mentorships",
+        href: COORDINATOR_MENTORSHIPS_LIST_HREF,
       },
     });
   }

@@ -75,9 +75,18 @@ export function filterPeerMatches(
   );
 }
 
-/** A link to one mentorship opens its own tab; otherwise peer matches come first. */
-export function initialMentorshipsTab(initialSelectedId: string | null) {
-  return initialSelectedId
+/** The `tab` value of Mentorluklarım's address that opens the Mentorluklar list. */
+export const MENTORSHIPS_TAB_PARAM = "mentorships";
+
+/** The Mentorluklar list's own address, for links about startup mentorships (peer matches are the default tab). */
+export const COORDINATOR_MENTORSHIPS_LIST_HREF = `/coordinator/mentorships?tab=${MENTORSHIPS_TAB_PARAM}`;
+
+/** A link to one mentorship, or to the list's tab, opens the Mentorluklar list; otherwise peer matches come first. */
+export function initialMentorshipsTab(
+  initialSelectedId: string | null,
+  tabParam: string | null,
+) {
+  return initialSelectedId || tabParam === MENTORSHIPS_TAB_PARAM
     ? CoordinatorMentorshipsTab.Mentorships
     : CoordinatorMentorshipsTab.PeerMatches;
 }

@@ -2,6 +2,7 @@
 
 // TEST UI: placeholder until the design team's screen; replace when it arrives.
 import { useTranslations } from "next-intl";
+import { useId } from "react";
 
 import { CoordinatorMentorshipsView } from "@/components/coordinator/mentorships-view";
 import { CoordinatorPeerMatchesView } from "@/components/coordinator/peer-matches-view";
@@ -13,11 +14,19 @@ const TABS = Object.values(CoordinatorMentorshipsTab);
 /** Mentorluklarım: the peer matches and the mentorships, one tab each. */
 export function CoordinatorMentorshipsTabs({
   initialSelectedId,
+  tabParam,
 }: {
   initialSelectedId: string | null;
+  tabParam: string | null;
 }) {
   const t = useTranslations("coordinatorMentorships.tabs");
-  const { tab, setTab } = useCoordinatorMentorshipsTab(initialSelectedId);
+  const { tab, setTab } = useCoordinatorMentorshipsTab(
+    initialSelectedId,
+    tabParam,
+  );
+  const baseId = useId();
+  const tabId = (id: CoordinatorMentorshipsTab) => `${baseId}-${id}-tab`;
+  const panelId = `${baseId}-panel`;
 
   return (
     <div className="space-y-6">
@@ -29,9 +38,11 @@ export function CoordinatorMentorshipsTabs({
         {TABS.map((id) => (
           <button
             key={id}
+            id={tabId(id)}
             type="button"
             role="tab"
             aria-selected={tab === id}
+            aria-controls={panelId}
             onClick={() => setTab(id)}
             className={
               "px-4 py-2.5 text-[13.5px] transition " +
@@ -44,7 +55,7 @@ export function CoordinatorMentorshipsTabs({
           </button>
         ))}
       </div>
-      <div role="tabpanel" aria-label={t(tab)}>
+      <div role="tabpanel" id={panelId} aria-labelledby={tabId(tab)}>
         {tab === CoordinatorMentorshipsTab.PeerMatches ? (
           <CoordinatorPeerMatchesView />
         ) : (

@@ -197,7 +197,7 @@ describe("coordinator program detail", () => {
     ).toBeInTheDocument();
     expect(
       within(actions).getByRole("link", { name: /Mentorluklar/ }),
-    ).toHaveAttribute("href", "/coordinator/mentorships");
+    ).toHaveAttribute("href", "/coordinator/mentorships?tab=mentorships");
     expect(screen.getByText("Ara rapor teslimi")).toBeInTheDocument();
     expect(
       screen.getByRole("tab", { name: /Program Ayarları/ }),

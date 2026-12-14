@@ -105,6 +105,37 @@ describe("useCoordinatorPeerMatchList", () => {
     expect(result.current.visible).toEqual([ongoing]);
   });
 
+  it("closes the open match when another program is picked", async () => {
+    const { result } = renderHook(() => useCoordinatorPeerMatchList(), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.visible).toHaveLength(2));
+    act(() => result.current.open("request-2"));
+
+    act(() => result.current.setProgramId("program-peer"));
+    act(() => result.current.setProgramId(null));
+
+    await waitFor(() => expect(result.current.visible).toHaveLength(2));
+    expect(result.current.selected).toBeNull();
+  });
+
+  it("goes back to the first page when the filter changes", async () => {
+    const many = Array.from({ length: MENTORSHIP_PAGE_SIZE + 1 }, (_, index) =>
+      coordinatorPeerMatch({ requestId: `request-${String(index)}` }),
+    );
+    vi.mocked(getCoordinatorPeerMatches).mockResolvedValue(many);
+    const { result } = renderHook(() => useCoordinatorPeerMatchList(), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.hasMore).toBe(true));
+    act(() => result.current.showMore());
+    expect(result.current.visible).toHaveLength(MENTORSHIP_PAGE_SIZE + 1);
+
+    act(() => result.current.setFilter(PeerMatchFilter.Ongoing));
+
+    expect(result.current.visible).toHaveLength(MENTORSHIP_PAGE_SIZE);
+  });
+
   it("opens and closes a match", async () => {
     const { result } = renderHook(() => useCoordinatorPeerMatchList(), {
       wrapper,
@@ -140,7 +171,9 @@ describe("useCoordinatorPeerMatchList", () => {
 
 describe("useCoordinatorMentorshipsTab", () => {
   it("starts on peer matches and switches tabs", () => {
-    const { result } = renderHook(() => useCoordinatorMentorshipsTab(null));
+    const { result } = renderHook(() =>
+      useCoordinatorMentorshipsTab(null, null),
+    );
     expect(result.current.tab).toBe(CoordinatorMentorshipsTab.PeerMatches);
 
     act(() => result.current.setTab(CoordinatorMentorshipsTab.Mentorships));
@@ -150,7 +183,14 @@ describe("useCoordinatorMentorshipsTab", () => {
 
   it("starts on the mentorships when a link opened one", () => {
     const { result } = renderHook(() =>
-      useCoordinatorMentorshipsTab("mentorship-1"),
+      useCoordinatorMentorshipsTab("mentorship-1", null),
+    );
+    expect(result.current.tab).toBe(CoordinatorMentorshipsTab.Mentorships);
+  });
+
+  it("starts on the mentorships when the address asks for their tab", () => {
+    const { result } = renderHook(() =>
+      useCoordinatorMentorshipsTab(null, "mentorships"),
     );
     expect(result.current.tab).toBe(CoordinatorMentorshipsTab.Mentorships);
   });

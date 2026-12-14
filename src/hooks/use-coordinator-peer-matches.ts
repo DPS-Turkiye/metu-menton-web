@@ -28,10 +28,13 @@ export function useCoordinatorPeerMatches(programId: string | null) {
   });
 }
 
-/** Mentorluklarım's two tabs: peer matches first, unless a link opened one mentorship. */
-export function useCoordinatorMentorshipsTab(initialSelectedId: string | null) {
+/** Mentorluklarım's two tabs: peer matches first, unless a link opened one mentorship or the list's tab. */
+export function useCoordinatorMentorshipsTab(
+  initialSelectedId: string | null,
+  tabParam: string | null,
+) {
   const [tab, setTab] = useState<CoordinatorMentorshipsTab>(() =>
-    initialMentorshipsTab(initialSelectedId),
+    initialMentorshipsTab(initialSelectedId, tabParam),
   );
   return { tab, setTab };
 }
@@ -59,7 +62,11 @@ export function useCoordinatorPeerMatchList() {
     query,
     programOptions: peerMatchPrograms(programs.data ?? []),
     programId,
-    setProgramId: resetting(setProgramIdState),
+    /** Another program's list no longer holds the open match, so the drawer closes. */
+    setProgramId: resetting((value: string | null) => {
+      setProgramIdState(value);
+      setSelectedId(null);
+    }),
     filter,
     setFilter: resetting(setFilterState),
     counts: peerMatchFilterCounts(matches),

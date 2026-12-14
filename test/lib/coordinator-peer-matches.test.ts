@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import { ProgramFeature, ProgramType } from "@/interfaces/program";
 import { PeerSessionState } from "@/interfaces/program-report";
 import {
+  COORDINATOR_MENTORSHIPS_LIST_HREF,
   filterPeerMatches,
   initialMentorshipsTab,
+  MENTORSHIPS_TAB_PARAM,
   peerMatchFilterCounts,
   peerMatchPrograms,
   peerMatchSessionSummary,
@@ -147,12 +149,21 @@ describe("peerMatchPrograms", () => {
 });
 
 describe("initialMentorshipsTab", () => {
-  it("opens peer matches, unless a link names one mentorship", () => {
-    expect(initialMentorshipsTab(null)).toBe(
+  it("opens peer matches, unless a link names one mentorship or the list's tab", () => {
+    expect(initialMentorshipsTab(null, null)).toBe(
       CoordinatorMentorshipsTab.PeerMatches,
     );
-    expect(initialMentorshipsTab("mentorship-1")).toBe(
+    expect(initialMentorshipsTab(null, "unknown")).toBe(
+      CoordinatorMentorshipsTab.PeerMatches,
+    );
+    expect(initialMentorshipsTab("mentorship-1", null)).toBe(
       CoordinatorMentorshipsTab.Mentorships,
+    );
+    expect(initialMentorshipsTab(null, MENTORSHIPS_TAB_PARAM)).toBe(
+      CoordinatorMentorshipsTab.Mentorships,
+    );
+    expect(COORDINATOR_MENTORSHIPS_LIST_HREF).toBe(
+      "/coordinator/mentorships?tab=mentorships",
     );
   });
 });
