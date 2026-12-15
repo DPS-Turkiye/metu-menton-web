@@ -184,7 +184,26 @@ describe("useDailyReport activities", () => {
     expect(result.current.activityRows.map((row) => row.id)).toEqual([
       "activity-1",
     ]);
-    expect(result.current.deletingActivityId).toBeNull();
+    await waitFor(() => expect(result.current.deletingActivityId).toBeNull());
+  });
+
+  it("says the activity was deleted and loads the day again after a successful delete", async () => {
+    vi.mocked(deletePeerActivity).mockResolvedValue(undefined);
+    const result = await renderLoaded();
+    expect(getPeerDailyReport).toHaveBeenCalledOnce();
+
+    act(() => result.current.deleteActivity("activity-1"));
+
+    await waitFor(() =>
+      expect(showToast).toHaveBeenCalledWith({
+        message: "Faaliyet silindi.",
+        tone: ToastTone.Success,
+      }),
+    );
+    expect(deletePeerActivity).toHaveBeenCalledWith("activity-1");
+    await waitFor(() => expect(getPeerDailyReport).toHaveBeenCalledTimes(2));
+    expect(getPeerDailyReport).toHaveBeenLastCalledWith(DAY);
+    await waitFor(() => expect(result.current.deletingActivityId).toBeNull());
   });
 
   it("ignores a second delete while the first is on its way", async () => {
