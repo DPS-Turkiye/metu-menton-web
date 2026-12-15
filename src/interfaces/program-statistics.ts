@@ -11,6 +11,8 @@ export type ProgramStatisticsSummary = {
   requestsAccepted: number;
   requestsDeclined: number;
   requestsOpen: number;
+  /** Matches a coordinator made by hand; they are not in the requests sent. */
+  requestsHandMatched: number;
   sessionsScheduled: number;
   sessionsHeld: number;
   sessionsCancelled: number;
@@ -22,6 +24,8 @@ export type ProgramStatisticsRequestCounts = {
   accepted: number;
   declined: number;
   open: number;
+  /** Matches a coordinator made for this person by hand; not counted as sent. */
+  handMatched: number;
 };
 
 export type ProgramStatisticsSessionCounts = {

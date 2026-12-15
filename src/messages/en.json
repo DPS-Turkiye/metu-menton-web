@@ -4890,6 +4890,7 @@
       "incomingOpen": "{count, plural, one {# open request} other {# open requests}}",
       "paused": "Paused",
       "requestsBreakdown": "{accepted} accepted · {declined} declined · {open} open",
+      "handMatched": "Matched by a coordinator: {count}",
       "sessionsHeldCount": "{held} held",
       "sessionsBreakdown": "{scheduled} scheduled · {cancelled} cancelled",
       "kpi": {

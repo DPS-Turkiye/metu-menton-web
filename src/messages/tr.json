@@ -4892,6 +4892,7 @@
       "incomingOpen": "{count} bekleyen talep",
       "paused": "Talep kapalı",
       "requestsBreakdown": "{accepted} kabul · {declined} red · {open} açık",
+      "handMatched": "Koordinatör eşleştirmesi: {count}",
       "sessionsHeldCount": "{held} gerçekleşti",
       "sessionsBreakdown": "{scheduled} planlı · {cancelled} iptal",
       "kpi": {
