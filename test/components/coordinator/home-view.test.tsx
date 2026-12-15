@@ -3,17 +3,29 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CoordinatorHomeView } from "@/components/coordinator/home-view";
+import { useEdition } from "@/hooks/use-edition";
 import {
   CoordinatorAgendaKind,
   type CoordinatorOverview,
 } from "@/interfaces/coordinator-overview";
 import { ProgramLifecycle } from "@/interfaces/coordinator-program";
+import { Edition } from "@/interfaces/edition";
 import { getCoordinatorOverview } from "@/lib/client/coordinator-overview";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/coordinator-overview", () => ({
   getCoordinatorOverview: vi.fn(),
 }));
+vi.mock("@/hooks/use-edition", () => ({ useEdition: vi.fn() }));
+
+const NO_ACTIONS = {
+  pendingMentors: [],
+  awaitingTeams: [],
+  missingNotes: [],
+  reportsToReview: [],
+  unscheduledMatches: [],
+  waitingRequests: [],
+};
 
 function overview(
   overrides: Partial<CoordinatorOverview> = {},
@@ -49,6 +61,7 @@ function overview(
       organizationId: "org-1",
       organizationName: "Atlas AI",
       founderName: "Gamze Kozak",
+      peer: false,
     },
     agenda: [
       {
@@ -60,7 +73,7 @@ function overview(
       },
     ],
     actions: {
-      pendingMentors: [],
+      ...NO_ACTIONS,
       awaitingTeams: [
         {
           organizationId: "org-2",
@@ -70,14 +83,16 @@ function overview(
           waitingDays: 4,
         },
       ],
-      missingNotes: [],
     },
     ...overrides,
   };
 }
 
 describe("CoordinatorHomeView", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(useEdition).mockReturnValue(Edition.Teknokent);
+  });
 
   it("shows the metrics, the next meeting and the week's agenda", async () => {
     vi.mocked(getCoordinatorOverview).mockResolvedValue(overview());
@@ -167,7 +182,7 @@ describe("CoordinatorHomeView", () => {
     vi.mocked(getCoordinatorOverview).mockResolvedValue(
       overview({
         nextMeeting: null,
-        actions: { pendingMentors: [], awaitingTeams: [], missingNotes: [] },
+        actions: NO_ACTIONS,
       }),
     );
 
@@ -177,5 +192,128 @@ describe("CoordinatorHomeView", () => {
       await screen.findByText("Şu an bekleyen bir aksiyon yok."),
     ).toBeInTheDocument();
     expect(screen.getByText("Planlanmış bir görüşme yok.")).toBeInTheDocument();
+  });
+
+  it("reads a peer program's cards, next session and actions in the ODTÜ edition", async () => {
+    vi.mocked(useEdition).mockReturnValue(Edition.Odtu);
+    const base = overview();
+    vi.mocked(getCoordinatorOverview).mockResolvedValue(
+      overview({
+        metrics: { ...base.metrics, mentoredTeams: 25, activeMentors: 12 },
+        nextMeeting: base.nextMeeting && {
+          ...base.nextMeeting,
+          title: "Akran görüşmesi",
+          meetLink: null,
+          mentorTitle: null,
+          organizationName: "Can Mentee",
+          founderName: null,
+          peer: true,
+        },
+        actions: {
+          ...NO_ACTIONS,
+          reportsToReview: [
+            {
+              reportId: "report-1",
+              programId: "program-1",
+              programName: "İŞKUR 26-27",
+              mentorName: "Ece Mentor",
+              weekStart: "2026-12-07",
+              waitingDays: 2,
+            },
+          ],
+          unscheduledMatches: [
+            {
+              requestId: "match-1",
+              programId: "program-1",
+              programName: "İŞKUR 26-27",
+              mentorName: "Ece Mentor",
+              menteeName: "Deniz Ak",
+              waitingDays: 5,
+            },
+          ],
+          waitingRequests: [
+            {
+              requestId: "request-1",
+              programId: "program-1",
+              programName: "İŞKUR 26-27",
+              mentorName: "Ece Mentor",
+              menteeName: "Elif Su",
+              waitingDays: 4,
+            },
+          ],
+        },
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<CoordinatorHomeView />);
+
+    expect(
+      await screen.findByText("25 öğrenci · 12 mentor"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("14 gündür görüşme yok, planlanan da yok"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Koordinatör bekleyen")).toBeInTheDocument();
+    expect(screen.getByText("Can Mentee")).toBeInTheDocument();
+    expect(screen.getByText("Mentee")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: /Onay bekleyen haftalık rapor/ }),
+    );
+    expect(screen.getByText("İŞKUR 26-27 · 7 Ara haftası")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "İncele" })).toHaveAttribute(
+      "href",
+      "/coordinator/programs/program-1/peer-reports/weekly/report-1",
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: /Görüşmesi planlanmamış eşleşme/ }),
+    );
+    expect(screen.getByText("Ece Mentor ↔ Deniz Ak")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Eşleşmeler" })).toHaveAttribute(
+      "href",
+      "/coordinator/mentorships",
+    );
+
+    const waiting = screen.getByRole("button", {
+      name: /Yanıt bekleyen talep/,
+    });
+    expect(waiting).toHaveTextContent("1 talep");
+    await user.click(waiting);
+    expect(screen.getByText("Elif Su → Ece Mentor")).toBeInTheDocument();
+  });
+
+  it("reads the peer actions in English", async () => {
+    vi.mocked(useEdition).mockReturnValue(Edition.Odtu);
+    vi.mocked(getCoordinatorOverview).mockResolvedValue(
+      overview({
+        actions: {
+          ...NO_ACTIONS,
+          waitingRequests: [
+            {
+              requestId: "request-1",
+              programId: "program-1",
+              programName: "İŞKUR 26-27",
+              mentorName: "Ece Mentor",
+              menteeName: "Elif Su",
+              waitingDays: 4,
+            },
+          ],
+        },
+      }),
+    );
+    renderWithQueryClient(
+      <InLocale locale="en">
+        <CoordinatorHomeView />
+      </InLocale>,
+    );
+
+    expect(
+      await screen.findByText("36 students · 28 mentors"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Waiting on a coordinator")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Requests waiting for an answer/ }),
+    ).toHaveTextContent("1 request");
   });
 });

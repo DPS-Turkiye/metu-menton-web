@@ -28,6 +28,18 @@ export type CoordinatorNextMeeting = {
   organizationId: string;
   organizationName: string;
   founderName: string | null;
+  /** A peer session: the other side, in `organizationName`, is the mentee and not a team. */
+  peer: boolean;
+};
+
+/** A peer request or match of the coordinator's programs, and how many days it has waited. */
+export type CoordinatorPeerWait = {
+  requestId: string;
+  programId: string;
+  programName: string;
+  mentorName: string;
+  menteeName: string;
+  waitingDays: number;
 };
 
 /** The coordinator home (`GET /api/coordinator/overview`). */
@@ -65,5 +77,18 @@ export type CoordinatorOverview = {
       mentorName: string;
       organizationName: string;
     }[];
+    /** Weekly summaries of peer mentors waiting for the coordinator's review, oldest first. */
+    reportsToReview: {
+      reportId: string;
+      programId: string;
+      programName: string;
+      mentorName: string;
+      weekStart: string;
+      waitingDays: number;
+    }[];
+    /** Peer matches still without a session a few days after their acceptance. */
+    unscheduledMatches: CoordinatorPeerWait[];
+    /** Peer requests their mentor has not answered for a few days. */
+    waitingRequests: CoordinatorPeerWait[];
   };
 };

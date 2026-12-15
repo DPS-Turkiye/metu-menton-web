@@ -87,6 +87,9 @@ export function filterPeerMatches(
 /** The `tab` value of Mentorluklarım's address that opens the Mentorluklar list. */
 export const MENTORSHIPS_TAB_PARAM = "mentorships";
 
+/** Mentorluklarım opens on the peer matches. */
+export const COORDINATOR_PEER_MATCHES_HREF = "/coordinator/mentorships";
+
 /** The Mentorluklar list's own address, for links about startup mentorships (peer matches are the default tab). */
 export const COORDINATOR_MENTORSHIPS_LIST_HREF = `/coordinator/mentorships?tab=${MENTORSHIPS_TAB_PARAM}`;
 

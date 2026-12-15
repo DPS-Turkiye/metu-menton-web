@@ -3,6 +3,7 @@ import type { useTranslations } from "next-intl";
 import type {
   CoordinatorAgendaItem,
   CoordinatorNextMeeting,
+  CoordinatorOverview,
 } from "@/interfaces/coordinator-overview";
 import { isSameCalendarDay } from "@/lib/calendar";
 import { formatDateRange } from "@/lib/format";
@@ -80,15 +81,11 @@ export function meetingSlotLabel(
   return `${day} · ${formatDateRange(clock(locale), start, end)}`;
 }
 
-export function hasOpenActions(actions: {
-  pendingMentors: unknown[];
-  awaitingTeams: unknown[];
-  missingNotes: unknown[];
-}) {
-  return (
-    actions.pendingMentors.length +
-      actions.awaitingTeams.length +
-      actions.missingNotes.length >
-    0
-  );
+export function hasOpenActions(actions: CoordinatorOverview["actions"]) {
+  return Object.values(actions).some((list) => list.length > 0);
+}
+
+/** The weekly summary's review page, where the coordinator approves it or sends it back. */
+export function weeklyReportHref(programId: string, reportId: string) {
+  return `/coordinator/programs/${encodeURIComponent(programId)}/peer-reports/weekly/${encodeURIComponent(reportId)}`;
 }

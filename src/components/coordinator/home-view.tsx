@@ -11,18 +11,22 @@ import {
   StatusChip,
 } from "@/components/admin/admin-ui";
 import { useCoordinatorHome } from "@/hooks/use-coordinator-overview";
+import { useEdition } from "@/hooks/use-edition";
 import type {
   CoordinatorAgendaItem,
   CoordinatorNextMeeting,
   CoordinatorOverview,
 } from "@/interfaces/coordinator-overview";
+import { Edition } from "@/interfaces/edition";
 import {
   agendaWhen,
   AgendaWindow,
   hasOpenActions,
   meetingSlotLabel,
+  weeklyReportHref,
 } from "@/lib/coordinator-home";
-import { formatDateTime } from "@/lib/utils";
+import { COORDINATOR_PEER_MATCHES_HREF } from "@/lib/coordinator-peer-matches";
+import { formatDateTime, formatDayMonth } from "@/lib/utils";
 
 export function CoordinatorHomeView() {
   const t = useTranslations("coordinatorHome");
@@ -76,11 +80,13 @@ export function CoordinatorHomeView() {
 
 function MetricCards({ metrics }: { metrics: CoordinatorOverview["metrics"] }) {
   const t = useTranslations("coordinatorHome.metrics");
+  // ODTÜ's programs count peer matches, so the notes say what the numbers mean there.
+  const odtu = useEdition() === Edition.Odtu;
   const cards = [
     {
       label: t("active"),
       value: metrics.activeMentorships,
-      note: t("activeNote", {
+      note: t(odtu ? "odtu.activeNote" : "activeNote", {
         teams: metrics.mentoredTeams,
         mentors: metrics.activeMentors,
       }),
@@ -89,25 +95,25 @@ function MetricCards({ metrics }: { metrics: CoordinatorOverview["metrics"] }) {
     {
       label: t("stale"),
       value: metrics.staleMentorships,
-      note: t("staleNote"),
+      note: t(odtu ? "odtu.staleNote" : "staleNote"),
       border: "border-[#f59e0b]",
     },
     {
       label: t("overdue"),
       value: metrics.overdueActions,
-      note: t("overdueNote"),
+      note: t(odtu ? "odtu.overdueNote" : "overdueNote"),
       border: "border-[#ef4444]",
     },
     {
-      label: t("bottlenecks"),
+      label: t(odtu ? "odtu.bottlenecks" : "bottlenecks"),
       value: metrics.openBottlenecks,
-      note: t("bottlenecksNote"),
+      note: t(odtu ? "odtu.bottlenecksNote" : "bottlenecksNote"),
       border: "border-[#e9ecef]",
     },
     {
       label: t("slowMentors"),
       value: metrics.slowMentors,
-      note: t("slowMentorsNote"),
+      note: t(odtu ? "odtu.slowMentorsNote" : "slowMentorsNote"),
       border: "border-[#e9ecef]",
     },
   ];
@@ -199,9 +205,11 @@ function NextMeetingCard({
             <Party
               name={meeting.organizationName}
               detail={
-                meeting.founderName
-                  ? t("teamWithFounder", { founder: meeting.founderName })
-                  : t("team")
+                meeting.peer
+                  ? t("mentee")
+                  : meeting.founderName
+                    ? t("teamWithFounder", { founder: meeting.founderName })
+                    : t("team")
               }
             />
           </div>
@@ -286,7 +294,14 @@ function ActionsSection({
 }) {
   const t = useTranslations("coordinatorHome");
   const locale = useLocale();
-  const { pendingMentors, awaitingTeams, missingNotes } = data.actions;
+  const {
+    pendingMentors,
+    awaitingTeams,
+    missingNotes,
+    reportsToReview,
+    unscheduledMatches,
+    waitingRequests,
+  } = data.actions;
   return (
     <section aria-labelledby="coordinator-actions" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -364,6 +379,70 @@ function ActionsSection({
                   key={note.meetingId}
                   name={`${note.mentorName} ↔ ${note.organizationName}`}
                   detail={formatDateTime(note.scheduledAt, locale)}
+                />
+              ))}
+            </ActionRow>
+          ) : null}
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          {reportsToReview.length > 0 ? (
+            <ActionRow
+              title={t("reportsToReview")}
+              summary={t("reportsToReviewSummary", {
+                count: reportsToReview.length,
+              })}
+              chip={t("waiting")}
+            >
+              {reportsToReview.map((report) => (
+                <ActionItemLine
+                  key={report.reportId}
+                  name={report.mentorName}
+                  detail={t("reportWeek", {
+                    program: report.programName,
+                    week: formatDayMonth(report.weekStart, locale),
+                  })}
+                  days={report.waitingDays}
+                  href={weeklyReportHref(report.programId, report.reportId)}
+                  action={t("review")}
+                />
+              ))}
+            </ActionRow>
+          ) : null}
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          {unscheduledMatches.length > 0 ? (
+            <ActionRow
+              title={t("unscheduledMatches")}
+              summary={t("unscheduledMatchesSummary", {
+                count: unscheduledMatches.length,
+              })}
+              chip={t("attention")}
+            >
+              {unscheduledMatches.map((match) => (
+                <ActionItemLine
+                  key={match.requestId}
+                  name={`${match.mentorName} ↔ ${match.menteeName}`}
+                  detail={match.programName}
+                  days={match.waitingDays}
+                  href={COORDINATOR_PEER_MATCHES_HREF}
+                  action={t("peerMatches")}
+                />
+              ))}
+            </ActionRow>
+          ) : null}
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          {waitingRequests.length > 0 ? (
+            <ActionRow
+              title={t("waitingRequests")}
+              summary={t("waitingRequestsSummary", {
+                count: waitingRequests.length,
+              })}
+              chip={t("waiting")}
+            >
+              {waitingRequests.map((request) => (
+                <ActionItemLine
+                  key={request.requestId}
+                  name={`${request.menteeName} → ${request.mentorName}`}
+                  detail={request.programName}
+                  days={request.waitingDays}
                 />
               ))}
             </ActionRow>

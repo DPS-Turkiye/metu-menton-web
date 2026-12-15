@@ -10,6 +10,7 @@ import {
   agendaWhen,
   hasOpenActions,
   meetingSlotLabel,
+  weeklyReportHref,
   type CoordinatorHomeTexts,
 } from "@/lib/coordinator-home";
 import { BROWSER_TIME_ZONES, inTimeZone } from "@test/time-zone";
@@ -67,6 +68,7 @@ describe("coordinator home helpers", () => {
       organizationId: "org-1",
       organizationName: "Nova Robotics",
       founderName: null,
+      peer: false,
     };
     expect(meetingSlotLabel(meeting, "tr", now)).toBe("Yarın · 14:00–15:00");
     expect(meetingSlotLabel(meeting, "en", now)).toMatch(
@@ -75,20 +77,50 @@ describe("coordinator home helpers", () => {
   });
 
   it("knows whether anything needs a decision", () => {
+    const none = {
+      pendingMentors: [],
+      awaitingTeams: [],
+      missingNotes: [],
+      reportsToReview: [],
+      unscheduledMatches: [],
+      waitingRequests: [],
+    };
+    expect(hasOpenActions(none)).toBe(false);
     expect(
       hasOpenActions({
-        pendingMentors: [],
-        awaitingTeams: [],
-        missingNotes: [],
-      }),
-    ).toBe(false);
-    expect(
-      hasOpenActions({
-        pendingMentors: [],
-        awaitingTeams: [{}],
-        missingNotes: [],
+        ...none,
+        awaitingTeams: [
+          {
+            organizationId: "org-1",
+            name: "Terra",
+            programId: "program-1",
+            programName: "METU Stars",
+            waitingDays: 2,
+          },
+        ],
       }),
     ).toBe(true);
+    expect(
+      hasOpenActions({
+        ...none,
+        waitingRequests: [
+          {
+            requestId: "request-1",
+            programId: "program-1",
+            programName: "İŞKUR",
+            mentorName: "Ece Mentor",
+            menteeName: "Can Mentee",
+            waitingDays: 4,
+          },
+        ],
+      }),
+    ).toBe(true);
+  });
+
+  it("links a weekly report to its review page", () => {
+    expect(weeklyReportHref("program 1", "report/1")).toBe(
+      "/coordinator/programs/program%201/peer-reports/weekly/report%2F1",
+    );
   });
 });
 
@@ -112,6 +144,7 @@ describe.each(BROWSER_TIME_ZONES)(
           organizationId: "org-1",
           organizationName: "Nova Robotics",
           founderName: null,
+          peer: false,
         };
         expect(meetingSlotLabel(meeting, "tr", now)).toBe(
           "Bugün · 00:30–01:00",
