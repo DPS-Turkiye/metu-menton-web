@@ -82,7 +82,14 @@ export function meetingSlotLabel(
 }
 
 export function hasOpenActions(actions: CoordinatorOverview["actions"]) {
-  return Object.values(actions).some((list) => list.length > 0);
+  return [
+    actions.pendingMentors,
+    actions.awaitingTeams,
+    actions.missingNotes,
+    actions.reportsToReview,
+    actions.unscheduledMatches,
+    actions.waitingRequests,
+  ].some((list) => list.length > 0);
 }
 
 /** The weekly summary's review page, where the coordinator approves it or sends it back. */

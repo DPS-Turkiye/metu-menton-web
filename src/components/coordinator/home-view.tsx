@@ -403,6 +403,7 @@ function ActionsSection({
                   days={report.waitingDays}
                   href={weeklyReportHref(report.programId, report.reportId)}
                   action={t("review")}
+                  actionLabel={t("reviewLabel", { mentor: report.mentorName })}
                 />
               ))}
             </ActionRow>
@@ -424,6 +425,10 @@ function ActionsSection({
                   days={match.waitingDays}
                   href={COORDINATOR_PEER_MATCHES_HREF}
                   action={t("peerMatches")}
+                  actionLabel={t("peerMatchesLabel", {
+                    mentor: match.mentorName,
+                    mentee: match.menteeName,
+                  })}
                 />
               ))}
             </ActionRow>
@@ -498,12 +503,15 @@ function ActionItemLine({
   days,
   href,
   action,
+  actionLabel,
 }: {
   name: string;
   detail: string;
   days?: number;
   href?: string;
   action?: string;
+  /** Names the link apart from the other rows' links of the same action. */
+  actionLabel?: string;
 }) {
   const t = useTranslations("coordinatorHome");
   return (
@@ -524,6 +532,7 @@ function ActionItemLine({
       {href && action ? (
         <Link
           href={href}
+          aria-label={actionLabel}
           className="rounded-full bg-[#22262b] px-3 py-1.5 text-[12px] font-medium text-white"
         >
           {action}

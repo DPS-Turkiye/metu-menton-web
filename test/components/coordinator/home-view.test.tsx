@@ -254,6 +254,15 @@ describe("CoordinatorHomeView", () => {
       screen.getByText("14 gündür görüşme yok, planlanan da yok"),
     ).toBeInTheDocument();
     expect(screen.getByText("Koordinatör bekleyen")).toBeInTheDocument();
+    expect(
+      screen.getByText("48 saatte gönderilmeyen rapor · süresi geçen görev"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("destek isteyen rapor · ekip değişikliği · itiraz"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("3 günden uzun yanıtsız talep"),
+    ).toBeInTheDocument();
     expect(screen.getByText("Can Mentee")).toBeInTheDocument();
     expect(screen.getByText("Mentee")).toBeInTheDocument();
 
@@ -261,7 +270,11 @@ describe("CoordinatorHomeView", () => {
       screen.getByRole("button", { name: /Onay bekleyen haftalık rapor/ }),
     );
     expect(screen.getByText("İŞKUR 26-27 · 7 Ara haftası")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "İncele" })).toHaveAttribute(
+    expect(
+      screen.getByRole("link", {
+        name: "Ece Mentor adlı mentorun haftalık raporunu incele",
+      }),
+    ).toHaveAttribute(
       "href",
       "/coordinator/programs/program-1/peer-reports/weekly/report-1",
     );
@@ -270,10 +283,11 @@ describe("CoordinatorHomeView", () => {
       screen.getByRole("button", { name: /Görüşmesi planlanmamış eşleşme/ }),
     );
     expect(screen.getByText("Ece Mentor ↔ Deniz Ak")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Eşleşmeler" })).toHaveAttribute(
-      "href",
-      "/coordinator/mentorships",
-    );
+    expect(
+      screen.getByRole("link", {
+        name: "Ece Mentor ve Deniz Ak eşleşmesini Mentorluklarım'da aç",
+      }),
+    ).toHaveAttribute("href", "/coordinator/mentorships");
 
     const waiting = screen.getByRole("button", {
       name: /Yanıt bekleyen talep/,
