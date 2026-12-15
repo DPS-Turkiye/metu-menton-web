@@ -179,6 +179,50 @@ describe("CoordinatorCalendarView", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("offers no mentor thread or new time for a clash of two peer sessions", async () => {
+    const peerSession = {
+      peer: true,
+      mentorshipId: null,
+      mentorId: "peer-mentor",
+      mentorName: "Deniz Kaya",
+      conflict: true,
+    };
+    vi.mocked(getCoordinatorCalendar).mockResolvedValue(
+      coordinatorCalendar({
+        items: [
+          calendarMeeting({
+            ...peerSession,
+            id: "can",
+            organizationName: "Can Aksoy",
+          }),
+          calendarMeeting({
+            ...peerSession,
+            id: "mert",
+            organizationName: "Mert Öz",
+            startsAt: at(2, 14, 30),
+            endsAt: at(2, 15, 30),
+          }),
+        ],
+        conflicts: [
+          {
+            mentorId: "peer-mentor",
+            mentorName: "Deniz Kaya",
+            meetingIds: ["can", "mert"],
+          },
+        ],
+      }),
+    );
+    renderWithQueryClient(<CoordinatorCalendarView />);
+
+    expect(await screen.findByText("2 çakışma")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Mentora sor" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Yeniden planla" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("warns when the recording bot is full at a meeting's time", async () => {
     const user = userEvent.setup();
     vi.mocked(getCoordinatorCalendar).mockResolvedValue(
@@ -281,6 +325,17 @@ describe("CoordinatorCalendarView", () => {
       name: "Ayşe Demir ↔ Lumen Cum 18 Eyl · 10:30–11:15",
     });
     expect(within(slot).getByText("10:30 · Önerilen slot")).toBeInTheDocument();
+  });
+
+  it("links a team clash to its mentor's thread", async () => {
+    renderWithQueryClient(<CoordinatorCalendarView />);
+
+    expect(
+      await screen.findByRole("link", { name: "Mentora sor" }),
+    ).toHaveAttribute(
+      "href",
+      "/coordinator/messages?program=program-1&mentor=mentor-2",
+    );
   });
 
   it("proposes a new time for the later conflicting meeting", async () => {
