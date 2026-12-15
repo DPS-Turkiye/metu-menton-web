@@ -31,6 +31,7 @@ export function calendarMeeting(
     description: null,
     conflict: false,
     recordingLoad: 1,
+    peer: false,
     ...overrides,
   };
 }

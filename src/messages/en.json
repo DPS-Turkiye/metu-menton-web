@@ -3797,6 +3797,7 @@
     "thisMonth": "This month",
     "thisWeek": "This week",
     "meetingKind": "Mentorship meeting",
+    "peerMeetingKind": "Peer session",
     "eventKind": "Event",
     "deadlineKind": "Deadline",
     "conflict": "Conflict",

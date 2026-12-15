@@ -140,6 +140,45 @@ describe("CoordinatorCalendarView", () => {
     );
   });
 
+  it("shows a peer session with its mentee and no mentorship or message link", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getCoordinatorCalendar).mockResolvedValue(
+      coordinatorCalendar({
+        items: [
+          calendarMeeting({
+            title: "Akran görüşmesi",
+            peer: true,
+            mentorshipId: null,
+            mentorName: "Deniz Kaya",
+            organizationName: "Can Aksoy",
+            topic: "Kariyer ve Staj",
+            sequence: 2,
+          }),
+        ],
+        conflicts: [],
+      }),
+    );
+    renderWithQueryClient(<CoordinatorCalendarView />);
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Deniz Kaya ↔ Can Aksoy Çar 16 Eyl · 14:00–15:00",
+      }),
+    );
+
+    const card = screen.getByRole("article", { name: "Kayıt detayı" });
+    expect(within(card).getByText("Akran görüşmesi")).toBeInTheDocument();
+    expect(
+      within(card).getByText("Konu: Kariyer ve Staj · 2. görüşme"),
+    ).toBeInTheDocument();
+    expect(
+      within(card).queryByRole("link", { name: "Mentorluğu aç" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(card).queryByRole("link", { name: "Mesaj" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("warns when the recording bot is full at a meeting's time", async () => {
     const user = userEvent.setup();
     vi.mocked(getCoordinatorCalendar).mockResolvedValue(

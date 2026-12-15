@@ -631,7 +631,7 @@ function ItemCard({
             {item.proposalId
               ? t("proposedSlot")
               : meeting
-                ? t("meetingKind")
+                ? t(item.peer ? "peerMeetingKind" : "meetingKind")
                 : item.title}
           </p>
           <p className="truncate text-[12.5px] text-[#858c96]">
@@ -678,7 +678,7 @@ function ItemCard({
               {t("openMentorship")}
             </Link>
           ) : null}
-          {item.mentorId ? (
+          {item.mentorId && !item.peer ? (
             <Link
               href={coordinatorMessageHref(item.programId, item.mentorId)}
               className="inline-flex h-9 items-center rounded-full border border-[#e9ecef] px-4 text-[12.5px] font-medium text-[#22262b]"

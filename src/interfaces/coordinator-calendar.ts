@@ -21,6 +21,8 @@ export type CoordinatorCalendarItem = {
   conflict: boolean;
   /** Most meeting rooms the transcript bot records at once during a MEETING, platform-wide. */
   recordingLoad: number | null;
+  /** A peer session: `organizationName` is the mentee, and there is no mentorship or program-mentor thread. */
+  peer: boolean;
   /** Set on the client for a coordinator's proposal still waiting for both sides ("Önerilen slot"). */
   proposalId?: string;
 };
