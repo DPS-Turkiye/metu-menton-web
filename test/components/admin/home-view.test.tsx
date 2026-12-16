@@ -479,4 +479,72 @@ describe("AdminHomeView", () => {
       expect(screen.getByText("Henüz program yok.")).toBeInTheDocument();
     });
   });
+  describe("a running peer program", () => {
+    const iskur = adminProgram({
+      id: "peer-1",
+      name: "İŞKUR 26-27",
+      coordinatorId: "coord-2",
+      coordinatorName: "Elif Demir",
+      createdAt: "2026-09-01T09:00:00",
+    });
+    const peerProgram = {
+      programId: "peer-1",
+      students: 6,
+      mentors: 2,
+      activeMatches: 6,
+      stale: 1,
+      unscheduled: 2,
+      waitingRequests: 3,
+      flaggedReports: 1,
+      firstMatchedAt: "2026-10-01T09:00:00+03:00",
+      staleMatches: [
+        {
+          requestId: "request-1",
+          programId: "peer-1",
+          programName: "İŞKUR 26-27",
+          mentorName: "Mert Demir",
+          menteeName: "Ayşe Yıldız",
+          waitingDays: 20,
+        },
+      ],
+    };
+
+    it("counts waiting peer requests and matches with no session in place of the deadline card", () => {
+      show(overview({ programs: [stars, iskur], peerPrograms: [peerProgram] }));
+
+      const card = alertCard("Bekleyen akran eşleşmeleri");
+      expect(card.getByText("5")).toBeInTheDocument();
+      expect(
+        card.getByText(
+          "3 talep 3 günden uzun yanıt bekliyor · 2 eşleşmede görüşme yok",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByText("Program son tarihi")).not.toBeInTheDocument();
+    });
+
+    it("lists its stale match and its reports asking for support, and counts students and peer mentors", () => {
+      show(overview({ programs: [stars, iskur], peerPrograms: [peerProgram] }));
+
+      expect(
+        interventionRow(
+          "20 gündür görüşme yok — Mert Demir ↔ Ayşe Yıldız",
+        ).getByText("Elif Demir"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("1 görüşme raporu koordinatör desteği istiyor"),
+      ).toBeInTheDocument();
+      const row = programRow("İŞKUR 26-27");
+      expect(row.getByText("6 · 2")).toBeInTheDocument();
+      expect(row.getByText("Mentorluk · hafta 6")).toBeInTheDocument();
+    });
+
+    it("keeps the deadline card while no program runs peer mentoring", () => {
+      show(overview());
+
+      expect(screen.getByText("Program son tarihi")).toBeInTheDocument();
+      expect(
+        screen.queryByText("Bekleyen akran eşleşmeleri"),
+      ).not.toBeInTheDocument();
+    });
+  });
 });

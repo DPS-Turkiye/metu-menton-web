@@ -5000,7 +5000,10 @@
       "deadlineNone": "No program closing soon",
       "review": "Review →",
       "accessAction": "Manage access →",
-      "openProgram": "Open the program →"
+      "openProgram": "Open the program →",
+      "peerTitle": "Peer matches waiting",
+      "peerDetail": "{requests, plural, one {# request} other {# requests}} unanswered for over 3 days · {unscheduled, plural, one {# match} other {# matches}} with no session",
+      "peerNone": "No peer request waiting and no match without a session"
     },
     "interventions": "Needs intervention",
     "allInterventions": "Everything that needs intervention →",
@@ -5067,7 +5070,21 @@
     "waiting": "Waiting",
     "phaseCompleted": "Completed",
     "phaseSetup": "Setup · {date}",
-    "phaseMentoring": "Mentoring · week {weeks}"
+    "phaseMentoring": "Mentoring · week {weeks}",
+    "peer": {
+      "title": "No session for {days} days — {mentor} ↔ {mentee}",
+      "subtitle": "{program} · peer match · no next session booked",
+      "leftTitle": "Student",
+      "lastMeeting": "Last session or match {days} days ago",
+      "suggestion": "Ask the coordinator to book a new session for this match."
+    },
+    "peerReports": {
+      "title": "{count, plural, one {# meeting report asks} other {# meeting reports ask}} for coordinator support",
+      "subtitle": "{program} · peer mentoring",
+      "leftTitle": "Program",
+      "pool": "Reports asking for support: {count}",
+      "suggestion": "Ask the coordinator to review these reports."
+    }
   },
   "adminPrograms": {
     "filters": {

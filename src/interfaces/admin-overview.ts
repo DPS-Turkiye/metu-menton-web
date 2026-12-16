@@ -1,4 +1,5 @@
 import type { MentorshipStatus } from "@/interfaces/coordinator-mentorship";
+import type { CoordinatorPeerWait } from "@/interfaces/coordinator-overview";
 import type { MeetingStatus } from "@/interfaces/meeting";
 import type { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import type {
@@ -154,6 +155,23 @@ export type AdminBottleneck = {
   createdAt: string;
 };
 
+/**
+ * A running peer-mentoring program's matches, by the coordinator home's rules: `students` and `mentors` are the
+ * people of its active matches, `staleMatches` the ones with no session in 14 days and none ahead, oldest first.
+ */
+export type AdminPeerProgram = {
+  programId: string;
+  students: number;
+  mentors: number;
+  activeMatches: number;
+  stale: number;
+  unscheduled: number;
+  waitingRequests: number;
+  flaggedReports: number;
+  firstMatchedAt: string | null;
+  staleMatches: CoordinatorPeerWait[];
+};
+
 export type AdminOverview = {
   programs: AdminProgram[];
   users: AdminUser[];
@@ -162,6 +180,8 @@ export type AdminOverview = {
   bottlenecks: AdminBottleneck[];
   meetingsLast8Weeks: number;
   meetings?: AdminMeetingMark[];
+  /** Absent from a program report, like `meetings`. */
+  peerPrograms?: AdminPeerProgram[];
 };
 
 type NamelessTeam<T extends { organizationName: string }> = Omit<

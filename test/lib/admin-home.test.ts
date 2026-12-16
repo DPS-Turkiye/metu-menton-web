@@ -14,6 +14,8 @@ import {
   HOME_PROGRAM_SCOPES,
   initialOpenIntervention,
   interventionRows,
+  peerProgramOf,
+  peerWaiting,
   phaseLabel,
   programHealth,
   programsInScope,
@@ -399,5 +401,102 @@ describe("phaseLabel", () => {
       mentorships: [adminMentorship({ startDate: "2026-11-11" })],
     });
     expect(phaseLabel(setup, today, t, "tr", NOW)).toBe("Mentorluk · hafta 1");
+  });
+});
+
+describe("peer programs", () => {
+  const program = adminProgram({
+    id: "peer-1",
+    name: "İŞKUR 26-27",
+    coordinatorId: "coord-1",
+    coordinatorName: "Elif Demir",
+  });
+  const stale = {
+    requestId: "request-1",
+    programId: "peer-1",
+    programName: "İŞKUR 26-27",
+    mentorName: "Mert Demir",
+    menteeName: "Ayşe Yıldız",
+    waitingDays: 20,
+  };
+  const peer = {
+    programId: "peer-1",
+    students: 6,
+    mentors: 2,
+    activeMatches: 6,
+    stale: 1,
+    unscheduled: 2,
+    waitingRequests: 3,
+    flaggedReports: 2,
+    firstMatchedAt: new Date(2026, 9, 1).toISOString(),
+    staleMatches: [stale],
+  };
+  const data = overview({ programs: [program], peerPrograms: [peer] });
+
+  it("sums the waiting requests and the matches with no session", () => {
+    expect(peerWaiting(data)).toEqual({ requests: 3, unscheduled: 2 });
+    expect(peerWaiting(overview())).toEqual({ requests: 0, unscheduled: 0 });
+    expect(peerProgramOf(data, "peer-1")).toBe(peer);
+    expect(peerProgramOf(data, "other")).toBeUndefined();
+  });
+
+  it("lists each stale match to its coordinator and the program's reports asking for support", () => {
+    const rows = interventionRows(data, t, NOW);
+
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({
+      id: "peer:request-1",
+      kind: HomeInterventionKind.Pair,
+      title: "20 gündür görüşme yok — Mert Demir ↔ Ayşe Yıldız",
+      subtitle: "İŞKUR 26-27 · akran eşleşmesi · sıradaki görüşme planlanmadı",
+      owner: "Elif Demir",
+      tone: InterventionTone.Red,
+      href: "/admin/users?user=coord-1",
+    });
+    expect(rows[0]?.detail?.chips).toEqual(["Ayşe Yıldız"]);
+    expect(rows[1]).toMatchObject({
+      id: "peer-reports:peer-1",
+      kind: HomeInterventionKind.Access,
+      title: "2 görüşme raporu koordinatör desteği istiyor",
+      tone: InterventionTone.Amber,
+      href: "/admin/users?user=coord-1",
+    });
+  });
+
+  it("adds no report row when no report asks for support", () => {
+    const rows = interventionRows(
+      overview({
+        programs: [program],
+        peerPrograms: [{ ...peer, flaggedReports: 0, staleMatches: [] }],
+      }),
+      t,
+      NOW,
+    );
+
+    expect(rows).toEqual([]);
+  });
+
+  it("grades a peer program by its matches: stale red, without a session amber", () => {
+    expect(programHealth(program, data, NOW)).toEqual({
+      green: 3,
+      amber: 2,
+      red: 1,
+    });
+    expect(
+      programHealth(
+        program,
+        overview({
+          programs: [program],
+          peerPrograms: [{ ...peer, activeMatches: 2, stale: 2 }],
+        }),
+        NOW,
+      ),
+    ).toEqual({ green: 0, amber: 0, red: 2 });
+  });
+
+  it("counts a peer program's weeks from its first match", () => {
+    expect(phaseLabel(program, data, t, "tr", NOW)).toBe(
+      t("phaseMentoring", { weeks: 6 }),
+    );
   });
 });
