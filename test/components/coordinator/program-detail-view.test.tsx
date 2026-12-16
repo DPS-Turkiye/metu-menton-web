@@ -220,7 +220,7 @@ describe("coordinator program detail", () => {
     );
   });
 
-  it("shows a running peer program's matches, students and report deadline on Genel Bakış", async () => {
+  function runningPeerProgram() {
     const detail = coordinatorProgramDetail();
     vi.mocked(getCoordinatorProgram).mockResolvedValue(
       coordinatorProgramDetail({
@@ -236,6 +236,10 @@ describe("coordinator program detail", () => {
         peer: coordinatorPeerDetail(),
       }),
     );
+  }
+
+  it("shows a running peer program's matches, students and report deadline on Genel Bakış", async () => {
+    runningPeerProgram();
     renderWithQueryClient(<ProgramOverviewView programId="program-1" />);
 
     expect(await screen.findByText("9 aktif eşleşme")).toBeInTheDocument();
@@ -264,6 +268,22 @@ describe("coordinator program detail", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Henüz eşleşmesi yok")).toBeInTheDocument();
     expect(screen.queryByText("Takım & mentor dağılımı")).toBeNull();
+    // The team setup checklist stays away, and so does its teams request.
+    expect(getProgramTeams).not.toHaveBeenCalled();
+  });
+
+  it("keeps a peer program's links in the admin shell", async () => {
+    vi.mocked(usePathname).mockReturnValue("/admin/programs/program-1");
+    runningPeerProgram();
+    renderWithQueryClient(<ProgramOverviewView programId="program-1" />);
+
+    const actions = await screen.findByRole("list", { name: "Bekleyen işler" });
+    expect(
+      within(actions).getByRole("link", { name: /Raporlar/ }),
+    ).toHaveAttribute("href", "/admin/programs/program-1/peer-reports");
+    expect(
+      within(actions).getAllByRole("link", { name: /Eşleşmeler/ })[0],
+    ).toHaveAttribute("href", "/admin/mentorships");
   });
 
   it("reads Program Ayarları in English", async () => {

@@ -36,7 +36,7 @@ export function ProgramOverviewView({ programId }: { programId: string }) {
     <ProgramDetailFrame programId={programId} tab={ProgramTab.Overview}>
       {(detail) => (
         <div className="space-y-5">
-          <SetupCard detail={detail} />
+          {detail.peer ? null : <SetupCard detail={detail} />}
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
             <div className="min-w-0 space-y-5">
               <PhaseCard detail={detail} />
@@ -273,9 +273,11 @@ function HealthCard({ detail }: { detail: CoordinatorProgramDetail }) {
   return (
     <Card
       title={t("overview.healthTitle")}
-      note={t(peer ? "overview.healthNotePeer" : "overview.healthNote", {
-        count: shares.total,
-      })}
+      note={
+        detail.peer
+          ? t("overview.healthNotePeer", { count: detail.peer.activeMatches })
+          : t("overview.healthNote", { count: shares.total })
+      }
       link={
         peer
           ? {

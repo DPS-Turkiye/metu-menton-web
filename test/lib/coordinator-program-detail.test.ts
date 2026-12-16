@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { ProgramLifecycle } from "@/interfaces/coordinator-program";
+import {
+  ProgramLifecycle,
+  type CoordinatorPeerDetail,
+} from "@/interfaces/coordinator-program";
 import { ProgramFeature, ProgramType } from "@/interfaces/program";
 import {
   emptyPhase,
@@ -76,7 +79,7 @@ describe("coordinator program detail", () => {
   });
 
   describe("a running peer program's Genel Bakış", () => {
-    const peerDetail = (overrides = {}) =>
+    const peerDetail = (overrides: Partial<CoordinatorPeerDetail> = {}) =>
       coordinatorProgramDetail({
         program: {
           ...coordinatorProgramDetail().program,
