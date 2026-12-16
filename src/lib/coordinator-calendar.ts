@@ -313,6 +313,7 @@ export function proposalItems(
       description: null,
       conflict: false,
       recordingLoad: null,
+      peer: false,
     }));
 }
 

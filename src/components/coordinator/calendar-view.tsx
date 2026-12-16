@@ -631,7 +631,7 @@ function ItemCard({
             {item.proposalId
               ? t("proposedSlot")
               : meeting
-                ? t("meetingKind")
+                ? t(item.peer ? "peerMeetingKind" : "meetingKind")
                 : item.title}
           </p>
           <p className="truncate text-[12.5px] text-[#858c96]">
@@ -678,7 +678,7 @@ function ItemCard({
               {t("openMentorship")}
             </Link>
           ) : null}
-          {item.mentorId ? (
+          {item.mentorId && !item.peer ? (
             <Link
               href={coordinatorMessageHref(item.programId, item.mentorId)}
               className="inline-flex h-9 items-center rounded-full border border-[#e9ecef] px-4 text-[12.5px] font-medium text-[#22262b]"
@@ -721,8 +721,9 @@ function Conflicts({
     <>
       {data.conflicts.map((conflict) => {
         const summary = conflictSummary(conflict, data.items, texts);
-        const first = data.items.find(
-          (item) => item.id === conflict.meetingIds[0],
+        // A peer mentor is no program mentor, so the thread goes through a team meeting of the clash.
+        const teamMeeting = data.items.find(
+          (item) => conflict.meetingIds.includes(item.id) && !item.peer,
         );
         // The later of the overlapping meetings is the one proposed a new time.
         const later = data.items.find(
@@ -754,10 +755,10 @@ function Conflicts({
                   {t("reschedule")}
                 </button>
               ) : null}
-              {first ? (
+              {teamMeeting ? (
                 <Link
                   href={coordinatorMessageHref(
-                    first.programId,
+                    teamMeeting.programId,
                     conflict.mentorId,
                   )}
                   className="inline-flex h-9 items-center rounded-full border border-[#e9ecef] bg-white px-4 text-[12.5px] font-medium text-[#22262b]"
