@@ -5002,7 +5002,11 @@
       "deadlineNone": "Yaklaşan kapanış yok",
       "review": "İncele →",
       "accessAction": "Erişim yönetimi →",
-      "openProgram": "Programı aç →"
+      "openProgram": "Programı aç →",
+      "peerTitle": "Bekleyen akran eşleşmeleri",
+      "peerNone": "Bekleyen akran talebi ya da görüşmesiz eşleşme yok",
+      "peerRequests": "{count} talep 3 günden uzun yanıt bekliyor",
+      "peerUnscheduled": "{count} eşleşmede görüşme yok"
     },
     "interventions": "Müdahale gerekenler",
     "allInterventions": "Tüm müdahale gerekenler →",
@@ -5069,7 +5073,21 @@
     "waiting": "Bekliyor",
     "phaseCompleted": "Tamamlandı",
     "phaseSetup": "Kurulum · {date}",
-    "phaseMentoring": "Mentorluk · hafta {weeks}"
+    "phaseMentoring": "Mentorluk · hafta {weeks}",
+    "peer": {
+      "title": "{days} gündür görüşme yok — {mentor} ↔ {mentee}",
+      "subtitle": "{program} · akran eşleşmesi · sıradaki görüşme planlanmadı",
+      "leftTitle": "İlgili öğrenci",
+      "lastMeeting": "Son görüşme ya da eşleşme {days} gün önce",
+      "suggestion": "Koordinatörden bu eşleşme için yeni bir görüşme planlamasını iste."
+    },
+    "peerReports": {
+      "title": "{count} görüşme raporu koordinatör desteği istiyor",
+      "subtitle": "{program} · akran mentörlüğü",
+      "leftTitle": "Program",
+      "pool": "Destek isteyen rapor: {count}",
+      "suggestion": "Koordinatörden bu raporları incelemesini iste."
+    }
   },
   "adminPrograms": {
     "filters": {

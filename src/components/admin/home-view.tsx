@@ -19,6 +19,10 @@ import {
   HOME_PROGRAM_SCOPES,
   initialOpenIntervention,
   interventionRows,
+  peerAlertDetail,
+  peerProgramOf,
+  peerProgramsOf,
+  peerWaiting,
   phaseLabel,
   programHealth,
   programsInScope,
@@ -53,6 +57,8 @@ function Home({ data }: { data: AdminOverview }) {
   const waiting = unmatchedStartups(data);
   const mentors = pendingMentors(data);
   const access = pendingMemberships(data);
+  const peer = peerWaiting(data);
+  const peerValue = peer.requests + peer.unscheduled;
   const openTabs = useAdminUserTabs();
   const rows = useMemo(
     () => withoutClosedTabLinks(interventionRows(data, t), openTabs),
@@ -96,14 +102,24 @@ function Home({ data }: { data: AdminOverview }) {
         action: t("alerts.accessAction"),
         border: "border-[#d9464b]",
       },
-      {
-        value: 0,
-        title: t("alerts.deadlineTitle"),
-        detail: t("alerts.deadlineNone"),
-        href: "/admin/programs",
-        action: t("alerts.openProgram"),
-        border: "border-[#e9ecef]",
-      },
+      // TEST UI: placeholder until the design team's screen; replace when it arrives.
+      peerProgramsOf(data).length > 0
+        ? {
+            value: peerValue,
+            title: t("alerts.peerTitle"),
+            detail: peerAlertDetail(peer, t),
+            href: "/admin/programs",
+            action: t("alerts.openProgram"),
+            border: "border-[#ffab3d]",
+          }
+        : {
+            value: 0,
+            title: t("alerts.deadlineTitle"),
+            detail: t("alerts.deadlineNone"),
+            href: "/admin/programs",
+            action: t("alerts.openProgram"),
+            border: "border-[#e9ecef]",
+          },
     ],
     openTabs,
   );
@@ -348,6 +364,7 @@ function ProgramRow({
   const tCommon = useTranslations("adminCommon");
   const locale = useLocale();
   const health = programHealth(program, data);
+  const peer = peerProgramOf(data, program.id);
   const issues = health.red + health.amber;
   return (
     <Link
@@ -383,7 +400,9 @@ function ProgramRow({
         {phaseLabel(program, data, t, locale)}
       </span>
       <span className="text-[13px] leading-[1.3] font-medium text-[#22262b]">
-        {program.startupCount} · {program.acceptedMentorCount}
+        {peer
+          ? `${peer.students} · ${peer.mentors}`
+          : `${program.startupCount} · ${program.acceptedMentorCount}`}
       </span>
       <span>
         <HealthBar green={health.green} amber={health.amber} red={health.red} />

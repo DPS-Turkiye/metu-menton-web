@@ -4,6 +4,7 @@ import {
   BottleneckSeverity,
   type AdminBottleneck,
   type AdminOverview,
+  type AdminPeerProgram,
   type AdminProgram,
   type AdminStartup,
 } from "@/interfaces/admin-overview";
@@ -50,8 +51,47 @@ export type Intervention = {
 
 export const HOME_PROGRAM_SCOPES = Object.values(HomeProgramScope);
 
+const WEEK_MS = 7 * 86_400_000;
+
 const INTERVENTIONS_HREF = "/admin/mentorships/interventions";
 const MENTORS_HREF = USER_TAB_HREFS[UserTab.Mentors];
+
+/** The running peer programs' matches; none in a program report. */
+export function peerProgramsOf(data: AdminOverview) {
+  return data.peerPrograms ?? [];
+}
+
+/** The peer side of a program, when it runs peer mentoring. */
+export function peerProgramOf(data: AdminOverview, programId: string) {
+  return peerProgramsOf(data).find((item) => item.programId === programId);
+}
+
+/** Over every running peer program: requests unanswered for over three days, and matches with no session. */
+export function peerWaiting(data: AdminOverview) {
+  return peerProgramsOf(data).reduce(
+    (sum, item) => ({
+      requests: sum.requests + item.waitingRequests,
+      unscheduled: sum.unscheduled + item.unscheduled,
+    }),
+    { requests: 0, unscheduled: 0 },
+  );
+}
+
+/** The peer alert's detail: only the parts that are not zero. */
+export function peerAlertDetail(
+  waiting: { requests: number; unscheduled: number },
+  t: HomeT,
+) {
+  const parts = [
+    waiting.requests
+      ? t("alerts.peerRequests", { count: waiting.requests })
+      : null,
+    waiting.unscheduled
+      ? t("alerts.peerUnscheduled", { count: waiting.unscheduled })
+      : null,
+  ].filter((part) => part != null);
+  return parts.length ? parts.join(" · ") : t("alerts.peerNone");
+}
 
 /** How many programs the waiting teams are spread over. */
 export function waitingProgramCount(waiting: AdminStartup[]) {
@@ -111,6 +151,59 @@ function pairRows(data: AdminOverview, t: HomeT, now: Date): Intervention[] {
               ? t("pair.noMeeting")
               : t("pair.lastMeeting", { days: item.daysSinceMeeting }),
           action: t("pair.suggestion"),
+        },
+      };
+    });
+}
+
+function peerPairRows(data: AdminOverview, t: HomeT): Intervention[] {
+  return peerProgramsOf(data).flatMap((peer) => {
+    const program = data.programs.find((item) => item.id === peer.programId);
+    return peer.staleMatches.map((match) => ({
+      id: `peer:${match.requestId}`,
+      kind: HomeInterventionKind.Pair,
+      title: t("peer.title", {
+        days: match.waitingDays,
+        mentor: match.mentorName,
+        mentee: match.menteeName,
+      }),
+      subtitle: t("peer.subtitle", { program: match.programName }),
+      owner: program?.coordinatorName ?? t("access.ownerFallback"),
+      tone: InterventionTone.Red,
+      label: t("critical"),
+      action: t("pair.action"),
+      href: coordinatorUsersHref(program),
+      detail: {
+        leftTitle: t("peer.leftTitle"),
+        chips: [match.menteeName],
+        pool: t("peer.lastMeeting", { days: match.waitingDays }),
+        action: t("peer.suggestion"),
+      },
+    }));
+  });
+}
+
+function peerReportRows(data: AdminOverview, t: HomeT): Intervention[] {
+  return peerProgramsOf(data)
+    .filter((peer) => peer.flaggedReports > 0)
+    .map((peer) => {
+      const program = data.programs.find((item) => item.id === peer.programId);
+      const name = program?.name ?? "";
+      return {
+        id: `peer-reports:${peer.programId}`,
+        kind: HomeInterventionKind.Access,
+        title: t("peerReports.title", { count: peer.flaggedReports }),
+        subtitle: t("peerReports.subtitle", { program: name }),
+        owner: program?.coordinatorName ?? t("access.ownerFallback"),
+        tone: InterventionTone.Amber,
+        label: t("attention"),
+        action: t("pair.action"),
+        href: coordinatorUsersHref(program),
+        detail: {
+          leftTitle: t("peerReports.leftTitle"),
+          chips: [name],
+          pool: t("peerReports.pool", { count: peer.flaggedReports }),
+          action: t("peerReports.suggestion"),
         },
       };
     });
@@ -217,7 +310,10 @@ function accessRows(data: AdminOverview, t: HomeT): Intervention[] {
   });
 }
 
-/** The intervention list: pairs overdue a meeting, then recurring bottlenecks, then programs with mentors waiting. */
+/**
+ * The intervention list: pairs overdue a meeting (team, then peer), recurring bottlenecks, programs with mentors
+ * waiting, then peer programs with reports asking for support.
+ */
 export function interventionRows(
   data: AdminOverview,
   t: HomeT,
@@ -226,15 +322,33 @@ export function interventionRows(
   const bottlenecks = groupBottlenecks(data.bottlenecks).map((items) =>
     bottleneckRow(data, items, t),
   );
-  return [...pairRows(data, t, now), ...bottlenecks, ...accessRows(data, t)];
+  return [
+    ...pairRows(data, t, now),
+    ...peerPairRows(data, t),
+    ...bottlenecks,
+    ...accessRows(data, t),
+    ...peerReportRows(data, t),
+  ];
 }
 
-/** Per team of the program: red when its mentorship is overdue a meeting, amber when blocked or unmatched, else green. */
+/** Per peer match: red when stale, amber when it has no session yet but is not stale, else green. */
+function peerHealth(peer: AdminPeerProgram) {
+  const red = peer.stale;
+  const amber = peer.unscheduledNotStale;
+  return { green: Math.max(0, peer.activeMatches - red - amber), amber, red };
+}
+
+/**
+ * Per team of the program: red when its mentorship is overdue a meeting, amber when blocked or unmatched, else
+ * green. A peer program counts its matches instead.
+ */
 export function programHealth(
   program: AdminProgram,
   data: AdminOverview,
   now = new Date(),
 ) {
+  const peer = peerProgramOf(data, program.id);
+  if (peer) return peerHealth(peer);
   let green = 0;
   let amber = 0;
   let red = 0;
@@ -259,6 +373,15 @@ export function phaseLabel(
   now = new Date(),
 ) {
   if (program.status === ProgramStatus.Completed) return t("phaseCompleted");
+  const firstMatch = peerProgramOf(data, program.id)?.firstMatchedAt;
+  if (firstMatch) {
+    return t("phaseMentoring", {
+      weeks: Math.max(
+        1,
+        Math.ceil((now.getTime() - new Date(firstMatch).getTime()) / WEEK_MS),
+      ),
+    });
+  }
   const starts = program.startups
     .map((startup) => activeMentorshipFor(data, startup)?.startDate)
     .filter((value): value is string => Boolean(value));
