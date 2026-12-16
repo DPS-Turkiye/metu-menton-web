@@ -8,7 +8,10 @@ import {
   type UpdateProgramDetailsInput,
 } from "@/interfaces/coordinator-program";
 import { ProgramFeature, ProgramType } from "@/interfaces/program";
-import { COORDINATOR_MENTORSHIPS_LIST_HREF } from "@/lib/coordinator-peer-matches";
+import {
+  COORDINATOR_MENTORSHIPS_LIST_HREF,
+  COORDINATOR_PEER_MATCHES_HREF,
+} from "@/lib/coordinator-peer-matches";
 import { formatMonthRange, type ProgramsT } from "@/lib/coordinator-programs";
 import { isOfficeHoursOnly, openFeaturesOf } from "@/lib/program-features";
 
@@ -321,8 +324,8 @@ export function misplacedTabHref(
 }
 
 /**
- * Girişim has screens behind its tabs; the other programs have their Katılımcılar lists and, with Office Hours,
- * Randevular; the rest an empty state.
+ * Girişim has screens behind its tabs; the other programs have their Katılımcılar lists, with Office Hours
+ * Randevular, and while peer mentoring runs Genel Bakış; the rest an empty state.
  */
 export function hasTabContent(
   detail: CoordinatorProgramDetail,
@@ -331,6 +334,7 @@ export function hasTabContent(
   return (
     detail.program.type === ProgramType.StartupMentoring ||
     tab === ProgramTab.Settings ||
+    (tab === ProgramTab.Overview && detail.peer != null) ||
     (tab === ProgramTab.Appointments && tabFeatures(detail).officeHours) ||
     (tab === ProgramTab.Reports && tabFeatures(detail).peer) ||
     participantTabs(detail, "").some((item) => item.id === tab)
@@ -371,6 +375,23 @@ export function programHeaderLine(
   return parts.join(" · ");
 }
 
+/**
+ * The health bar's three parts. A running peer program grades its matches by the coordinator home's rules: on track,
+ * no session yet, and stale; a program's team mentorships stay out of it.
+ */
+export function overviewHealth(
+  detail: CoordinatorProgramDetail,
+): CoordinatorProgramDetail["health"] {
+  const peer = detail.peer;
+  if (!peer) return detail.health;
+  return {
+    healthy: peer.onTrack,
+    followUp: peer.unscheduledNotStale,
+    risky: peer.stale,
+    riskyTopics: [],
+  };
+}
+
 /** The widths of the healthy / follow-up / risky bar, as percentages that add up to 100. */
 export function healthShares(health: CoordinatorProgramDetail["health"]) {
   const total = health.healthy + health.followUp + health.risky;
@@ -397,7 +418,7 @@ export function overviewActions(
   detail: CoordinatorProgramDetail,
   t: ProgramsT,
 ): OverviewAction[] {
-  const actions: OverviewAction[] = [];
+  const actions: OverviewAction[] = [...peerActions(detail, t)];
   if (detail.program.awaitingMatchCount > 0) {
     const oldest = detail.awaitingTeams[0];
     actions.push({
@@ -443,6 +464,150 @@ export function overviewActions(
     });
   }
   return actions;
+}
+
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
+/** The coordinator home's three peer lists for this program, each with its count and where it is worked through. */
+function peerActions(
+  detail: CoordinatorProgramDetail,
+  t: ProgramsT,
+): OverviewAction[] {
+  const peer = detail.peer;
+  if (!peer) return [];
+  const base = `/coordinator/programs/${encodeURIComponent(detail.program.id)}`;
+  const actions: OverviewAction[] = [];
+  if (peer.reportsToReview > 0) {
+    actions.push({
+      key: "peer-reports",
+      title: t("actions.peerReportsTitle", { count: peer.reportsToReview }),
+      detail: t("actions.peerReportsDetail"),
+      tone: "blue",
+      target: { label: t("actions.peerReports"), href: `${base}/peer-reports` },
+    });
+  }
+  if (peer.unscheduled > 0) {
+    actions.push({
+      key: "peer-unscheduled",
+      title: t("actions.unscheduledTitle", { count: peer.unscheduled }),
+      detail: t("actions.unscheduledDetail"),
+      tone: "both",
+      target: {
+        label: t("actions.peerMatches"),
+        href: COORDINATOR_PEER_MATCHES_HREF,
+      },
+    });
+  }
+  if (peer.waitingRequests > 0) {
+    actions.push({
+      key: "peer-waiting",
+      title: t("actions.waitingRequestsTitle", {
+        count: peer.waitingRequests,
+      }),
+      detail: t("actions.waitingRequestsDetail"),
+      tone: "orange",
+      target: { label: t("actions.matching"), href: `${base}/matching` },
+    });
+  }
+  return actions;
+}
+
+/** One row of Yaklaşan tarihler: a program event, or a peer program's next weekly report deadline. */
+export type UpcomingDate = {
+  key: string;
+  title: string;
+  description: string | null;
+  startsAt: string;
+};
+
+/** The program's coming events with a peer program's next weekly report deadline among them, soonest first. */
+export function upcomingDates(
+  detail: CoordinatorProgramDetail,
+  t: ProgramsT,
+): UpcomingDate[] {
+  const dates: UpcomingDate[] = detail.upcomingEvents.map((event) => ({
+    key: event.id,
+    title: event.title,
+    description: event.description,
+    startsAt: event.startsAt,
+  }));
+  if (detail.peer) {
+    dates.push({
+      key: "peer-report-due",
+      title: t("overview.reportDue"),
+      description: t("overview.reportDueDetail"),
+      startsAt: detail.peer.nextReportDue,
+    });
+  }
+  return dates.sort(
+    (a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime(),
+  );
+}
+
+/** One group of the distribution card, with its bars. */
+export type DistributionGroup = {
+  key: string;
+  title: string;
+  tone: "orange" | "blue";
+  rows: { label: string; value: number }[];
+  total: number;
+};
+
+function group(
+  key: string,
+  title: string,
+  tone: DistributionGroup["tone"],
+  rows: DistributionGroup["rows"],
+): DistributionGroup {
+  const sum = rows.reduce((total, row) => total + row.value, 0);
+  return { key, title, tone, rows, total: Math.max(sum, 1) };
+}
+
+/** Teams and mentors, or for a running peer program its students and peer mentors. */
+export function overviewDistribution(
+  detail: CoordinatorProgramDetail,
+  t: ProgramsT,
+): { title: string; groups: DistributionGroup[] } {
+  const peer = detail.peer;
+  if (peer) {
+    return {
+      title: t("overview.distributionPeer"),
+      groups: [
+        group("students", t("overview.students"), "orange", [
+          { label: t("overview.studentsMatched"), value: peer.studentsMatched },
+          { label: t("overview.studentsWaiting"), value: peer.studentsWaiting },
+        ]),
+        group("peer-mentors", t("overview.peerMentors"), "blue", [
+          {
+            label: t("overview.mentorsWithMatches"),
+            value: peer.mentorsWithMatches,
+          },
+          {
+            label: t("overview.mentorsWithoutMatches"),
+            value: peer.mentorsWithoutMatches,
+          },
+        ]),
+      ],
+    };
+  }
+  const mentors = detail.mentors;
+  return {
+    title: t("overview.distribution"),
+    groups: [
+      group("teams", t("overview.teams"), "orange", [
+        { label: t("overview.mentored"), value: detail.teams.mentored },
+        {
+          label: t("overview.awaitingMatch"),
+          value: detail.teams.awaitingMatch,
+        },
+      ]),
+      group("mentors", t("overview.mentors"), "blue", [
+        { label: t("overview.withCapacity"), value: mentors.withCapacity },
+        { label: t("overview.full"), value: mentors.full },
+        { label: t("overview.idle"), value: mentors.idle },
+        { label: t("overview.pending"), value: mentors.pending },
+      ]),
+    ],
+  };
 }
 
 /** "17" and "EYL" for the date tiles of Yaklaşan tarihler. */

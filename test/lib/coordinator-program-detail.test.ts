@@ -9,6 +9,8 @@ import {
   isActiveTab,
   misplacedTabHref,
   overviewActions,
+  overviewDistribution,
+  overviewHealth,
   ParticipantTab,
   participantTabs,
   phaseDraftError,
@@ -23,8 +25,12 @@ import {
   settingsSections,
   stepDays,
   studentsAreOfficeHours,
+  upcomingDates,
 } from "@/lib/coordinator-program-detail";
-import { coordinatorProgramDetail } from "@test/fixtures/coordinator-programs";
+import {
+  coordinatorPeerDetail,
+  coordinatorProgramDetail,
+} from "@test/fixtures/coordinator-programs";
 import { translatorIn } from "@test/translators";
 
 const t = translatorIn("tr", "coordinatorPrograms");
@@ -67,6 +73,125 @@ describe("coordinator program detail", () => {
         t,
       ),
     ).toEqual([]);
+  });
+
+  describe("a running peer program's Genel Bakış", () => {
+    const peerDetail = (overrides = {}) =>
+      coordinatorProgramDetail({
+        program: {
+          ...coordinatorProgramDetail().program,
+          id: "p 1",
+          type: ProgramType.Semester,
+          awaitingMatchCount: 0,
+        },
+        mentors: { withCapacity: 0, full: 0, idle: 0, pending: 0 },
+        missingNoteMeetings: 0,
+        peer: coordinatorPeerDetail(overrides),
+      });
+
+    it("opens Genel Bakış only while the peer side runs", () => {
+      expect(hasTabContent(peerDetail(), ProgramTab.Overview)).toBe(true);
+      expect(
+        hasTabContent({ ...peerDetail(), peer: null }, ProgramTab.Overview),
+      ).toBe(false);
+    });
+
+    it("grades the matches by the home's rules, not the team mentorships", () => {
+      expect(overviewHealth(peerDetail())).toEqual({
+        healthy: 6,
+        followUp: 1,
+        risky: 2,
+        riskyTopics: [],
+      });
+      expect(healthShares(overviewHealth(peerDetail())).total).toBe(9);
+      const teams = coordinatorProgramDetail();
+      expect(overviewHealth(teams)).toBe(teams.health);
+    });
+
+    it("lists the home's three peer lists with the program's own links", () => {
+      expect(
+        overviewActions(peerDetail(), t).map((action) => [
+          action.title,
+          action.target.href,
+        ]),
+      ).toEqual([
+        [
+          "4 haftalık rapor onay bekliyor",
+          "/coordinator/programs/p%201/peer-reports",
+        ],
+        ["2 eşleşmede görüşme planlanmadı", "/coordinator/mentorships"],
+        ["1 talep yanıt bekliyor", "/coordinator/programs/p%201/matching"],
+      ]);
+      expect(
+        overviewActions(peerDetail(), tEn).map((action) => action.title),
+      ).toEqual([
+        "4 weekly reports are waiting for review",
+        "2 matches have no session planned",
+        "1 request is waiting for a reply",
+      ]);
+      expect(
+        overviewActions(
+          peerDetail({
+            reportsToReview: 0,
+            unscheduled: 0,
+            waitingRequests: 0,
+          }),
+          t,
+        ),
+      ).toEqual([]);
+    });
+
+    it("puts the next weekly report deadline among the coming dates", () => {
+      const soon = new Date(Date.now() + 3_600_000).toISOString();
+      const later = new Date(Date.now() + 5 * 86_400_000).toISOString();
+      const detail = peerDetail({ nextReportDue: later });
+      const event = detail.upcomingEvents[0]!;
+      expect(
+        upcomingDates(
+          {
+            ...detail,
+            upcomingEvents: [{ ...event, id: "first", startsAt: soon }, event],
+          },
+          t,
+        ).map((date) => date.key),
+      ).toEqual(["first", event.id, "peer-report-due"]);
+      expect(upcomingDates(detail, t).at(-1)).toMatchObject({
+        title: "Haftalık raporların son günü",
+        startsAt: later,
+      });
+      expect(
+        upcomingDates(coordinatorProgramDetail(), t).map((date) => date.key),
+      ).toEqual([event.id]);
+    });
+
+    it("splits students and peer mentors instead of teams and mentors", () => {
+      const peer = overviewDistribution(peerDetail(), t);
+      expect(peer.title).toBe("Öğrenci & akran mentor dağılımı");
+      expect(
+        peer.groups.map((group) => [
+          group.title,
+          group.total,
+          group.rows.map((row) => row.value),
+        ]),
+      ).toEqual([
+        ["Öğrenciler", 11, [8, 3]],
+        ["Akran mentorlar", 7, [5, 2]],
+      ]);
+      const teams = overviewDistribution(coordinatorProgramDetail(), t);
+      expect(teams.title).toBe("Takım & mentor dağılımı");
+      expect(teams.groups.map((group) => group.total)).toEqual([41, 33]);
+      const empty = overviewDistribution(
+        peerDetail({
+          studentsMatched: 0,
+          studentsWaiting: 0,
+          mentorsWithMatches: 0,
+          mentorsWithoutMatches: 0,
+        }),
+        t,
+      );
+      // An empty group still divides by one, so its bars stay at zero.
+      expect(empty.groups.map((group) => group.total)).toEqual([1, 1]);
+    });
   });
 
   it("keeps rule days inside their limits", () => {

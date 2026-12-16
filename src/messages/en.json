@@ -4235,7 +4235,15 @@
       "mentorPool": "Mentor pool",
       "notesTitle": "{count, plural, one {# meeting} other {# meetings}}: notes missing",
       "notesDetail": "last 14 days",
-      "mentorships": "Mentorships"
+      "mentorships": "Mentorships",
+      "peerReportsTitle": "{count, plural, one {# weekly report is} other {# weekly reports are}} waiting for review",
+      "peerReportsDetail": "the peer mentors' weekly reports",
+      "peerReports": "Reports",
+      "unscheduledTitle": "{count, plural, one {# match has} other {# matches have}} no session planned",
+      "unscheduledDetail": "still no session 3 days after acceptance",
+      "peerMatches": "Matches",
+      "waitingRequestsTitle": "{count, plural, one {# request is} other {# requests are}} waiting for a reply",
+      "waitingRequestsDetail": "the peer mentor hasn't replied for over 3 days"
     },
     "setup": {
       "label": "Program setup",
@@ -4286,7 +4294,17 @@
       "withCapacity": "Active (has capacity)",
       "full": "At capacity",
       "idle": "Available, no mentorship",
-      "pending": "Invited / to approve"
+      "pending": "Invited / to approve",
+      "healthNotePeer": "{count, plural, one {# active match} other {# active matches}}",
+      "reportDue": "Weekly reports due",
+      "reportDueDetail": "Peer mentors send last week's report",
+      "distributionPeer": "Students & peer mentors",
+      "students": "Students",
+      "studentsMatched": "Matched",
+      "studentsWaiting": "Request awaiting a reply",
+      "peerMentors": "Peer mentors",
+      "mentorsWithMatches": "With a match",
+      "mentorsWithoutMatches": "No match yet"
     },
     "pills": {
       "teams": "Teams",

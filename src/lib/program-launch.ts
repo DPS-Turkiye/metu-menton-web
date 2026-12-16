@@ -116,7 +116,10 @@ export function setupSteps(
   teams: ProgramTeam[],
   t: ProgramsT,
 ): SetupStep[] | null {
-  if (detail.program.lifecycle === ProgramLifecycle.Completed) return null;
+  // A peer program has no teams or mentor pool to set up; its students and peer mentors join on their own.
+  if (detail.program.lifecycle === ProgramLifecycle.Completed || detail.peer) {
+    return null;
+  }
   const base = `/coordinator/programs/${encodeURIComponent(detail.program.id)}`;
   const joined = teams.filter(
     (team) => team.status === TeamJoinStatus.Joined,

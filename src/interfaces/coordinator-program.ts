@@ -127,6 +127,26 @@ export type ProgramEligibleEmail = {
   registered: boolean;
 };
 
+/**
+ * A running peer program's side of Genel Bakış, graded like the coordinator home: each active match is on track, has
+ * had no session yet (`unscheduledNotStale`), or is stale; the counts of the three waiting lists; and the next weekly
+ * report deadline.
+ */
+export type CoordinatorPeerDetail = {
+  activeMatches: number;
+  onTrack: number;
+  unscheduledNotStale: number;
+  stale: number;
+  studentsMatched: number;
+  studentsWaiting: number;
+  mentorsWithMatches: number;
+  mentorsWithoutMatches: number;
+  reportsToReview: number;
+  unscheduled: number;
+  waitingRequests: number;
+  nextReportDue: string;
+};
+
 /** One program in full (`GET /api/coordinator/programs/{id}`): Genel Bakış and Program Ayarları. */
 export type CoordinatorProgramDetail = {
   program: CoordinatorProgram;
@@ -155,6 +175,8 @@ export type CoordinatorProgramDetail = {
   syllabus: ProgramSyllabus | null;
   /** Everything Onaylar lists as waiting: applicants, mentor applications, startups and team changes. */
   pendingApprovalCount: number;
+  /** Null unless the program runs peer mentoring now; absent from a backend from before it. */
+  peer?: CoordinatorPeerDetail | null | undefined;
 };
 
 /**

@@ -16,7 +16,10 @@ import {
   teamRowProblems,
   waitingTeamCount,
 } from "@/lib/program-launch";
-import { coordinatorProgramDetail } from "@test/fixtures/coordinator-programs";
+import {
+  coordinatorPeerDetail,
+  coordinatorProgramDetail,
+} from "@test/fixtures/coordinator-programs";
 import { translatorIn } from "@test/translators";
 
 const t = translatorIn("tr", "coordinatorPrograms");
@@ -113,6 +116,10 @@ describe("program launch helpers", () => {
       "0 leads joined · 1 waiting",
     );
     expect(setupSteps(coordinatorProgramDetail(), [team()], t)).toBeNull();
+    // A running peer program has no teams or mentor pool to set up.
+    expect(
+      setupSteps({ ...fresh, peer: coordinatorPeerDetail() }, [], t),
+    ).toBeNull();
   });
 });
 
