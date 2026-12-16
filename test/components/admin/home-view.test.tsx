@@ -494,6 +494,7 @@ describe("AdminHomeView", () => {
       activeMatches: 6,
       stale: 1,
       unscheduled: 2,
+      unscheduledNotStale: 1,
       waitingRequests: 3,
       flaggedReports: 1,
       firstMatchedAt: "2026-10-01T09:00:00+03:00",

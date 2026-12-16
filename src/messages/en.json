@@ -5002,8 +5002,9 @@
       "accessAction": "Manage access →",
       "openProgram": "Open the program →",
       "peerTitle": "Peer matches waiting",
-      "peerDetail": "{requests, plural, one {# request} other {# requests}} unanswered for over 3 days · {unscheduled, plural, one {# match} other {# matches}} with no session",
-      "peerNone": "No peer request waiting and no match without a session"
+      "peerNone": "No peer request waiting and no match without a session",
+      "peerRequests": "{count, plural, one {# request} other {# requests}} unanswered for over 3 days",
+      "peerUnscheduled": "{count, plural, one {# match} other {# matches}} with no session"
     },
     "interventions": "Needs intervention",
     "allInterventions": "Everything that needs intervention →",

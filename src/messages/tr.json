@@ -5004,8 +5004,9 @@
       "accessAction": "Erişim yönetimi →",
       "openProgram": "Programı aç →",
       "peerTitle": "Bekleyen akran eşleşmeleri",
-      "peerDetail": "{requests} talep 3 günden uzun yanıt bekliyor · {unscheduled} eşleşmede görüşme yok",
-      "peerNone": "Bekleyen akran talebi ya da görüşmesiz eşleşme yok"
+      "peerNone": "Bekleyen akran talebi ya da görüşmesiz eşleşme yok",
+      "peerRequests": "{count} talep 3 günden uzun yanıt bekliyor",
+      "peerUnscheduled": "{count} eşleşmede görüşme yok"
     },
     "interventions": "Müdahale gerekenler",
     "allInterventions": "Tüm müdahale gerekenler →",

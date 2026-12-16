@@ -77,6 +77,22 @@ export function peerWaiting(data: AdminOverview) {
   );
 }
 
+/** The peer alert's detail: only the parts that are not zero. */
+export function peerAlertDetail(
+  waiting: { requests: number; unscheduled: number },
+  t: HomeT,
+) {
+  const parts = [
+    waiting.requests
+      ? t("alerts.peerRequests", { count: waiting.requests })
+      : null,
+    waiting.unscheduled
+      ? t("alerts.peerUnscheduled", { count: waiting.unscheduled })
+      : null,
+  ].filter((part) => part != null);
+  return parts.length ? parts.join(" · ") : t("alerts.peerNone");
+}
+
 /** How many programs the waiting teams are spread over. */
 export function waitingProgramCount(waiting: AdminStartup[]) {
   return new Set(waiting.map((item) => item.programName)).size;
@@ -152,7 +168,7 @@ function peerPairRows(data: AdminOverview, t: HomeT): Intervention[] {
         mentee: match.menteeName,
       }),
       subtitle: t("peer.subtitle", { program: match.programName }),
-      owner: program?.coordinatorName ?? match.mentorName,
+      owner: program?.coordinatorName ?? t("access.ownerFallback"),
       tone: InterventionTone.Red,
       label: t("critical"),
       action: t("pair.action"),
@@ -315,10 +331,10 @@ export function interventionRows(
   ];
 }
 
-/** Per peer match: red when stale, amber when it has no session yet, else green. A match may be both, so red wins. */
+/** Per peer match: red when stale, amber when it has no session yet but is not stale, else green. */
 function peerHealth(peer: AdminPeerProgram) {
   const red = peer.stale;
-  const amber = Math.min(peer.unscheduled, peer.activeMatches - red);
+  const amber = peer.unscheduledNotStale;
   return { green: Math.max(0, peer.activeMatches - red - amber), amber, red };
 }
 

@@ -14,6 +14,7 @@ import {
   HOME_PROGRAM_SCOPES,
   initialOpenIntervention,
   interventionRows,
+  peerAlertDetail,
   peerProgramOf,
   peerWaiting,
   phaseLabel,
@@ -426,6 +427,7 @@ describe("peer programs", () => {
     activeMatches: 6,
     stale: 1,
     unscheduled: 2,
+    unscheduledNotStale: 1,
     waitingRequests: 3,
     flaggedReports: 2,
     firstMatchedAt: new Date(2026, 9, 1).toISOString(),
@@ -438,6 +440,28 @@ describe("peer programs", () => {
     expect(peerWaiting(overview())).toEqual({ requests: 0, unscheduled: 0 });
     expect(peerProgramOf(data, "peer-1")).toBe(peer);
     expect(peerProgramOf(data, "other")).toBeUndefined();
+  });
+
+  it("names only the non-zero parts of the peer alert", () => {
+    expect(peerAlertDetail({ requests: 3, unscheduled: 2 }, t)).toBe(
+      "3 talep 3 günden uzun yanıt bekliyor · 2 eşleşmede görüşme yok",
+    );
+    expect(peerAlertDetail({ requests: 0, unscheduled: 2 }, t)).toBe(
+      "2 eşleşmede görüşme yok",
+    );
+    expect(peerAlertDetail({ requests: 0, unscheduled: 0 }, t)).toBe(
+      t("alerts.peerNone"),
+    );
+  });
+
+  it("owns a stale match outside any known program by the fallback, not its mentor", () => {
+    const [row] = interventionRows(
+      overview({ peerPrograms: [{ ...peer, flaggedReports: 0 }] }),
+      t,
+      NOW,
+    );
+
+    expect(row?.owner).toBe(t("access.ownerFallback"));
   });
 
   it("lists each stale match to its coordinator and the program's reports asking for support", () => {
@@ -476,10 +500,10 @@ describe("peer programs", () => {
     expect(rows).toEqual([]);
   });
 
-  it("grades a peer program by its matches: stale red, without a session amber", () => {
+  it("grades a peer program by its matches: stale red, without a session amber, never twice", () => {
     expect(programHealth(program, data, NOW)).toEqual({
-      green: 3,
-      amber: 2,
+      green: 4,
+      amber: 1,
       red: 1,
     });
     expect(
@@ -487,7 +511,9 @@ describe("peer programs", () => {
         program,
         overview({
           programs: [program],
-          peerPrograms: [{ ...peer, activeMatches: 2, stale: 2 }],
+          peerPrograms: [
+            { ...peer, activeMatches: 2, stale: 2, unscheduledNotStale: 0 },
+          ],
         }),
         NOW,
       ),

@@ -166,6 +166,8 @@ export type AdminPeerProgram = {
   activeMatches: number;
   stale: number;
   unscheduled: number;
+  /** The matches without a session that are not also stale, so stale, these and the rest split the active ones. */
+  unscheduledNotStale: number;
   waitingRequests: number;
   flaggedReports: number;
   firstMatchedAt: string | null;

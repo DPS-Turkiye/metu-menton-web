@@ -19,6 +19,7 @@ import {
   HOME_PROGRAM_SCOPES,
   initialOpenIntervention,
   interventionRows,
+  peerAlertDetail,
   peerProgramOf,
   peerProgramsOf,
   peerWaiting,
@@ -106,9 +107,7 @@ function Home({ data }: { data: AdminOverview }) {
         ? {
             value: peerValue,
             title: t("alerts.peerTitle"),
-            detail: peerValue
-              ? t("alerts.peerDetail", peer)
-              : t("alerts.peerNone"),
+            detail: peerAlertDetail(peer, t),
             href: "/admin/programs",
             action: t("alerts.openProgram"),
             border: "border-[#ffab3d]",
