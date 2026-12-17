@@ -2,6 +2,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 
 import { AuthShell } from "@/components/auth/auth-shell";
 import { useMailUnsubscribe } from "@/hooks/use-mail-unsubscribe";
@@ -14,6 +15,14 @@ export function MailUnsubscribeView({ token }: { token: string | null }) {
     state === MailUnsubscribeState.Ready ||
     state === MailUnsubscribeState.Sending ||
     state === MailUnsubscribeState.Failed;
+  const message = useRef<HTMLParagraphElement>(null);
+
+  // The button is gone once the answer is in; focus moves to the answer instead of falling back to the page.
+  useEffect(() => {
+    if (!waiting && document.activeElement === document.body) {
+      message.current?.focus();
+    }
+  }, [waiting]);
 
   return (
     <AuthShell>
@@ -21,7 +30,12 @@ export function MailUnsubscribeView({ token }: { token: string | null }) {
         <h1 className="text-2xl font-bold leading-9 text-[#111827]">
           {t("title")}
         </h1>
-        <p role="status" className="text-sm leading-6 text-[#374151]">
+        <p
+          ref={message}
+          role="status"
+          tabIndex={-1}
+          className="text-sm leading-6 text-[#374151] outline-none"
+        >
           {t(`message.${state}`)}
         </p>
         {waiting ? (

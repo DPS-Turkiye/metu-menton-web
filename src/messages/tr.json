@@ -9060,7 +9060,7 @@
     "title": "E-posta bildirimleri",
     "message": {
       "ready": "hocam bildirim e-postalarını artık almak istemiyorsan aşağıdaki düğmeye bas. Hesap e-postaları (şifre sıfırlama gibi) yine gelir.",
-      "sending": "hocam bildirim e-postalarını artık almak istemiyorsan aşağıdaki düğmeye bas. Hesap e-postaları (şifre sıfırlama gibi) yine gelir.",
+      "sending": "E-posta bildirimlerin kapatılıyor…",
       "done": "Tamam: hocam artık sana bildirim e-postası göndermeyecek. Uygulamadaki bildirimler devam eder.",
       "invalid": "Bu bağlantı geçerli değil. E-posta bildirimlerini hesabındaki Bildirim tercihlerinden kapatabilirsin.",
       "failed": "Şu an olmadı. Biraz sonra tekrar dene."

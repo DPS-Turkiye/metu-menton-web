@@ -41,7 +41,7 @@ const ODTU_MENTEE_ROWS: PreferenceRow[] = [
   { key: "taskDeadlines" },
 ];
 
-// Coordinators and admins only get messages; their other notices are GENERAL, which cannot be muted in the app.
+// Coordinators and admins: e-mail and messages. Their other notices are GENERAL, which only the e-mail switch turns off.
 const STAFF_ROWS: PreferenceRow[] = [{ key: "emails" }, { key: "messages" }];
 
 export function preferenceRowsFor(

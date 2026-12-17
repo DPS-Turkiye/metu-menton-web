@@ -9058,7 +9058,7 @@
     "title": "E-mail notifications",
     "message": {
       "ready": "If you no longer want hocam notification e-mails, press the button below. Account e-mails (such as password resets) still arrive.",
-      "sending": "If you no longer want hocam notification e-mails, press the button below. Account e-mails (such as password resets) still arrive.",
+      "sending": "Turning off your e-mail notifications…",
       "done": "Done: hocam will no longer send you notification e-mails. Notifications in the app continue.",
       "invalid": "This link is not valid. You can turn off e-mail notifications under Notification preferences in your account.",
       "failed": "That did not work just now. Please try again in a moment."
