@@ -59,7 +59,9 @@ function appLanguage() {
 backendHttp.interceptors.request.use(async (config) => {
   config.baseURL = getPublicBackendUrl();
   const language = appLanguage();
-  if (language) config.headers.set("Accept-Language", language);
+  if (language && !config.headers.has("Accept-Language")) {
+    config.headers.set("Accept-Language", language);
+  }
   if (onOfficeHoursSession(config.url)) config.sessionRetried = true;
   if (!config.headers.has("Authorization") && config.sentAsUid === undefined) {
     config.sentAsUid = await currentFirebaseUid().catch(() => null);

@@ -269,7 +269,10 @@ export function recordingNote(
     : t("recording", values);
 }
 
-/** The period's sessions by kind: peer sessions, and team mentorship meetings (the rest of the summary's count). */
+/**
+ * The period's sessions by kind: peer sessions, and team mentorship meetings (the rest of the summary's count). The
+ * backend lists every meeting it counts in `summary.meetings` as an item, so the peer ones can be counted here.
+ */
 export function meetingCounts(data: CoordinatorCalendar) {
   const peer = data.items.filter(
     (item) => item.kind === CoordinatorAgendaKind.Meeting && item.peer,

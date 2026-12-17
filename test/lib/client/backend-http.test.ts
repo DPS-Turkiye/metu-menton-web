@@ -205,6 +205,16 @@ describe("backendHttp", () => {
       expect(sent[0]?.headers.get("Accept-Language")).toBe("tr");
     });
 
+    it("keeps a language the caller asked for", async () => {
+      document.documentElement.lang = "tr";
+
+      await backendHttp.get("/api/x", {
+        headers: { "Accept-Language": "en" },
+      });
+
+      expect(sent[0]?.headers.get("Accept-Language")).toBe("en");
+    });
+
     it("leaves the browser's language when the page names none the app knows", async () => {
       document.documentElement.lang = "de";
 

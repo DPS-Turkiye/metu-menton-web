@@ -89,6 +89,12 @@ describe("CoordinatorCalendarView", () => {
     expect(summaryRow(week, "Mentorluk görüşmesi")).toHaveTextContent("3");
     expect(summaryRow(week, "Akran görüşmesi")).toHaveTextContent("0");
     expect(summaryRow(week, "Son tarih")).toHaveTextContent("0");
+    const legend = screen
+      .getAllByRole("list")
+      .find((list) => within(list).queryByText("Önerilen slot"));
+    if (!legend) throw new Error("no legend");
+    expect(within(legend).getByText("Mentorluk görüşmesi")).toBeInTheDocument();
+    expect(within(legend).getByText("Akran görüşmesi")).toBeInTheDocument();
   });
 
   it("counts peer sessions as Akran görüşmesi and names no mentorship meeting when the week has none", async () => {
