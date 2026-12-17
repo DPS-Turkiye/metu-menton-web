@@ -2,6 +2,8 @@
 export enum IskurChannelKind {
   Announcements = "ANNOUNCEMENTS",
   Unit = "UNIT",
+  /** Liderler odası · Bütün liderler: every team leader of the program and its coordinators. */
+  AllLeaders = "ALL_LEADERS",
   /** A unit's Liderler odası: its team leaders and the unit's coordinator (student handbook p.17). */
   Leaders = "LEADERS",
   Team = "TEAM",
