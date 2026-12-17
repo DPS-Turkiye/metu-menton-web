@@ -17,7 +17,7 @@ export const ISKUR_MESSAGE_MAX = MAX_MESSAGE_LENGTH;
 export const ISKUR_TITLE_MAX = 160;
 
 /** The Mesajlar list order (6.1): Duyurular, Birim, Liderler odası, Tematik ekip, Birebir. */
-export const CHANNEL_KIND_ORDER: readonly IskurChannelKind[] = [
+export const CHANNEL_KIND_ORDER: readonly GroupKind[] = [
   IskurChannelKind.Announcements,
   IskurChannelKind.Unit,
   IskurChannelKind.Leaders,
@@ -25,9 +25,17 @@ export const CHANNEL_KIND_ORDER: readonly IskurChannelKind[] = [
   IskurChannelKind.LeaderDirect,
 ];
 
+/** The program's Bütün liderler room sits in the Liderler odası section, above the units' rooms. */
+export type GroupKind = Exclude<IskurChannelKind, IskurChannelKind.AllLeaders>;
+
+export function groupKindOf(kind: IskurChannelKind): GroupKind {
+  return kind === IskurChannelKind.AllLeaders ? IskurChannelKind.Leaders : kind;
+}
+
+/** Bütün liderler has no switch of its own: the Liderler odası switch mutes it too. */
 export type MutableChannelKind = Exclude<
   IskurChannelKind,
-  IskurChannelKind.Announcements
+  IskurChannelKind.Announcements | IskurChannelKind.AllLeaders
 >;
 
 /** The kinds a person can mute, in the order of 6.1's Bildirimler card; Genel Duyurular always notifies. */
@@ -43,7 +51,7 @@ export function notifyKindsFor(
   channels: readonly IskurChannel[],
 ): MutableChannelKind[] {
   const inLeadersRoom = channels.some(
-    (channel) => channel.kind === IskurChannelKind.Leaders,
+    (channel) => groupKindOf(channel.kind) === IskurChannelKind.Leaders,
   );
   return MUTABLE_CHANNEL_KINDS.filter(
     (kind) => kind !== IskurChannelKind.Leaders || inLeadersRoom,
@@ -53,11 +61,14 @@ export function notifyKindsFor(
 export function isMutableKind(
   kind: IskurChannelKind,
 ): kind is MutableChannelKind {
-  return kind !== IskurChannelKind.Announcements;
+  return (
+    kind !== IskurChannelKind.Announcements &&
+    kind !== IskurChannelKind.AllLeaders
+  );
 }
 
 export interface IskurChannelGroup {
-  kind: IskurChannelKind;
+  kind: GroupKind;
   channels: IskurChannel[];
 }
 
@@ -67,7 +78,13 @@ export function groupChannels(
 ): IskurChannelGroup[] {
   return CHANNEL_KIND_ORDER.map((kind) => ({
     kind,
-    channels: channels.filter((channel) => channel.kind === kind),
+    channels: channels
+      .filter((channel) => groupKindOf(channel.kind) === kind)
+      .sort(
+        (a, b) =>
+          Number(b.kind === IskurChannelKind.AllLeaders) -
+          Number(a.kind === IskurChannelKind.AllLeaders),
+      ),
   })).filter((group) => group.channels.length > 0);
 }
 
@@ -91,6 +108,7 @@ export function channelMark(kind: IskurChannelKind) {
 export enum ChannelSubtitle {
   Announcements = "announcements",
   Unit = "unit",
+  AllLeaders = "allLeaders",
   Leaders = "leaders",
   Team = "team",
   WithLeader = "withLeader",
@@ -104,6 +122,8 @@ export function channelSubtitle(channel: IskurChannel): ChannelSubtitle {
       return ChannelSubtitle.Announcements;
     case IskurChannelKind.Unit:
       return ChannelSubtitle.Unit;
+    case IskurChannelKind.AllLeaders:
+      return ChannelSubtitle.AllLeaders;
     case IskurChannelKind.Leaders:
       return ChannelSubtitle.Leaders;
     case IskurChannelKind.Team:
