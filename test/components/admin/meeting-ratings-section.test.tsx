@@ -28,7 +28,7 @@ describe("MeetingRatingsSection", () => {
     expect(within(section).getByText("9 anket · 36 yanıt")).toBeInTheDocument();
   });
 
-  it("says when meetings were held but nobody rated them yet", () => {
+  it("says how many meetings are past their time when nobody rated them yet", () => {
     render(
       <MeetingRatingsSection
         ratings={programMeetingRatings({
@@ -44,7 +44,7 @@ describe("MeetingRatingsSection", () => {
     );
 
     expect(
-      screen.getByText("12 görüşme gerçekleşti; henüz değerlendirme yok."),
+      screen.getByText("Saati geçen 12 görüşme var; henüz değerlendirme yok."),
     ).toBeInTheDocument();
   });
 });

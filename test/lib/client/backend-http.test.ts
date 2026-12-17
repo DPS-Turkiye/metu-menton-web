@@ -191,6 +191,38 @@ describe("backendHttp", () => {
 
     expect((await backendHttp.get("/api/x")).status).toBe(403);
   });
+
+  describe("language", () => {
+    afterEach(() => {
+      document.documentElement.lang = "";
+    });
+
+    it("asks for the app's language, not the browser's, so the backend's labels match the page", async () => {
+      document.documentElement.lang = "tr";
+
+      await backendHttp.get("/api/x");
+
+      expect(sent[0]?.headers.get("Accept-Language")).toBe("tr");
+    });
+
+    it("keeps a language the caller asked for", async () => {
+      document.documentElement.lang = "tr";
+
+      await backendHttp.get("/api/x", {
+        headers: { "Accept-Language": "en" },
+      });
+
+      expect(sent[0]?.headers.get("Accept-Language")).toBe("en");
+    });
+
+    it("leaves the browser's language when the page names none the app knows", async () => {
+      document.documentElement.lang = "de";
+
+      await backendHttp.get("/api/x");
+
+      expect(sent[0]?.headers.has("Accept-Language")).toBe(false);
+    });
+  });
 });
 
 describe("the API session", () => {

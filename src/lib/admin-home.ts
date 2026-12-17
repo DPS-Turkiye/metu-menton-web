@@ -8,7 +8,7 @@ import {
   type AdminProgram,
   type AdminStartup,
 } from "@/interfaces/admin-overview";
-import { ProgramStatus } from "@/interfaces/program";
+import { ProgramFeature, ProgramStatus } from "@/interfaces/program";
 import {
   activeMentorshipFor,
   coordinatorUsersHref,
@@ -19,6 +19,7 @@ import {
   programOfMentorship,
 } from "@/lib/admin-model";
 import { USER_TAB_HREFS } from "@/lib/admin-users";
+import { hasFeature } from "@/lib/program-features";
 import {
   HomeInterventionKind,
   HomeProgramScope,
@@ -64,6 +65,25 @@ export function peerProgramsOf(data: AdminOverview) {
 /** The peer side of a program, when it runs peer mentoring. */
 export function peerProgramOf(data: AdminOverview, programId: string) {
   return peerProgramsOf(data).find((item) => item.programId === programId);
+}
+
+/**
+ * The Katılımcılar cell: a peer program counts its students and akran mentors; any other program its teams (on Hocam
+ * a student's own team) and mentors.
+ */
+export function programParticipants(
+  program: AdminProgram,
+  data: AdminOverview,
+) {
+  const running = peerProgramOf(data, program.id);
+  if (running) {
+    return { students: running.students, mentors: running.mentors, peer: true };
+  }
+  return {
+    students: program.startupCount,
+    mentors: program.acceptedMentorCount,
+    peer: hasFeature(program, ProgramFeature.PeerMentoring),
+  };
 }
 
 /** Over every running peer program: requests unanswered for over three days, and matches with no session. */

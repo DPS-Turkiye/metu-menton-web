@@ -111,7 +111,7 @@ describe("CoordinatorHomeView", () => {
       screen.getByRole("link", { name: "Görüşmeye katıl" }),
     ).toHaveAttribute("href", "https://meet.google.com/abc-defg-hij");
     expect(screen.getByText("Ara Rapor Teslimi")).toBeInTheDocument();
-    expect(screen.getByText("Deadline")).toBeInTheDocument();
+    expect(screen.getByText("Son tarih")).toBeInTheDocument();
   });
 
   it("reads in English", async () => {

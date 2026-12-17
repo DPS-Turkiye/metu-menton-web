@@ -59,6 +59,7 @@ describe("ProgramStatisticsSection", () => {
     expect(screen.getByText("Kayıtlı katılımcılar")).toBeInTheDocument();
     expect(screen.getByText("2 öğrenci · 1 akran mentoru")).toBeInTheDocument();
     expect(screen.getByText("1,5 saat")).toBeInTheDocument();
+    expect(screen.getByText("Yapılan görüşmeler")).toBeInTheDocument();
 
     const [, mentorTr, activeTr, idleTr] = within(table).getAllByRole("row");
     expect(mentorTr).toHaveTextContent("Mentor Beta");
@@ -73,7 +74,7 @@ describe("ProgramStatisticsSection", () => {
     expect(idleTr).not.toHaveTextContent("koordinatör eşleştirmesi");
     // One line under the requests KPI, one in the student's row.
     expect(screen.getAllByText("Koordinatör eşleştirmesi: 2")).toHaveLength(2);
-    expect(activeTr).toHaveTextContent("2 gerçekleşti");
+    expect(activeTr).toHaveTextContent("2 yapıldı");
     expect(activeTr).toHaveTextContent("1 planlı · 1 iptal");
     expect(activeTr).toHaveTextContent("90 dk");
 
@@ -83,7 +84,7 @@ describe("ProgramStatisticsSection", () => {
     expect(activeTr).not.toHaveTextContent("verdi");
 
     expect(idleTr).toHaveTextContent("Öğrenci Zero");
-    expect(idleTr).toHaveTextContent("0 gerçekleşti");
+    expect(idleTr).toHaveTextContent("0 yapıldı");
     expect(idleTr).toHaveTextContent("0 dk");
 
     const user = userEvent.setup();

@@ -40,6 +40,13 @@ vi.mock("@/lib/client/coordinator-programs", () => ({
   createCoordinatorProgramEvent: vi.fn(),
 }));
 
+/** A row of the "Bu hafta" box: its label and its count. */
+function summaryRow(week: HTMLElement, label: string) {
+  const row = within(week).getByText(label).closest("div");
+  if (!row) throw new Error(`no summary row ${label}`);
+  return row;
+}
+
 describe("CoordinatorCalendarView", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -79,6 +86,45 @@ describe("CoordinatorCalendarView", () => {
     const week = screen.getByRole("article", { name: "Bu hafta" });
     expect(within(week).getByText("4 kayıt")).toBeInTheDocument();
     expect(within(week).getByText("Planlanmamış (riskli)")).toBeInTheDocument();
+    expect(summaryRow(week, "Mentorluk görüşmesi")).toHaveTextContent("3");
+    expect(summaryRow(week, "Akran görüşmesi")).toHaveTextContent("0");
+    expect(summaryRow(week, "Son tarih")).toHaveTextContent("0");
+    const legend = screen
+      .getAllByRole("list")
+      .find((list) => within(list).queryByText("Önerilen slot"));
+    if (!legend) throw new Error("no legend");
+    expect(within(legend).getByText("Mentorluk görüşmesi")).toBeInTheDocument();
+    expect(within(legend).getByText("Akran görüşmesi")).toBeInTheDocument();
+  });
+
+  it("counts peer sessions as Akran görüşmesi and names no mentorship meeting when the week has none", async () => {
+    vi.mocked(getCoordinatorCalendar).mockResolvedValue(
+      coordinatorCalendar({
+        items: [
+          calendarMeeting({
+            id: "peer-1",
+            title: "Akran görüşmesi",
+            peer: true,
+            mentorshipId: null,
+          }),
+          calendarMeeting({
+            id: "peer-2",
+            title: "Akran görüşmesi",
+            peer: true,
+            mentorshipId: null,
+            startsAt: at(3, 10),
+            endsAt: at(3, 11),
+          }),
+        ],
+        conflicts: [],
+        summary: { meetings: 2, events: 0, deadlines: 0, unscheduledRisky: 0 },
+      }),
+    );
+    renderWithQueryClient(<CoordinatorCalendarView />);
+
+    const week = await screen.findByRole("article", { name: "Bu hafta" });
+    expect(summaryRow(week, "Akran görüşmesi")).toHaveTextContent("2");
+    expect(screen.queryByText("Mentorluk görüşmesi")).not.toBeInTheDocument();
   });
 
   it("reads in English", async () => {
@@ -302,7 +348,7 @@ describe("CoordinatorCalendarView", () => {
     expect(within(form).getByRole("alert")).toHaveTextContent("Başlık girin.");
 
     await user.type(within(form).getByLabelText("Başlık"), "Ara rapor teslimi");
-    await user.click(within(form).getByLabelText("Deadline"));
+    await user.click(within(form).getByLabelText("Son tarih"));
     await user.click(within(form).getByRole("button", { name: "Kaydet" }));
 
     expect(createCoordinatorProgramEvent).toHaveBeenCalledWith(

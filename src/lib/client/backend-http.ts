@@ -4,6 +4,7 @@ import { requireSuccess } from "@/lib/client/api";
 import { getPublicBackendUrl } from "@/lib/const";
 import { currentFirebaseLogin, currentFirebaseUid } from "@/lib/firebase/auth";
 import { REQUEST_TIMEOUT_MS, toTransportError } from "@/lib/http-client";
+import { isLocale } from "@/lib/i18n";
 import { isMarkedSignedOut } from "@/lib/session-signals";
 
 declare module "axios" {
@@ -45,8 +46,22 @@ export const backendHttp = axios.create({
   withCredentials: true,
 });
 
+/**
+ * The language the app shows (the page's `lang`). The backend writes its labels in the request's Accept-Language, and
+ * the browser's own setting can differ from the app's: an English browser would get English labels on Turkish pages.
+ */
+function appLanguage() {
+  if (typeof document === "undefined") return null;
+  const lang = document.documentElement.lang;
+  return isLocale(lang) ? lang : null;
+}
+
 backendHttp.interceptors.request.use(async (config) => {
   config.baseURL = getPublicBackendUrl();
+  const language = appLanguage();
+  if (language && !config.headers.has("Accept-Language")) {
+    config.headers.set("Accept-Language", language);
+  }
   if (onOfficeHoursSession(config.url)) config.sessionRetried = true;
   if (!config.headers.has("Authorization") && config.sentAsUid === undefined) {
     config.sentAsUid = await currentFirebaseUid().catch(() => null);

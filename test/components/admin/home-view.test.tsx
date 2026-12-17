@@ -13,7 +13,11 @@ import {
 } from "@/interfaces/admin-overview";
 import { Edition } from "@/interfaces/edition";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
-import { ProgramMentorStatus, ProgramStatus } from "@/interfaces/program";
+import {
+  ProgramMentorStatus,
+  ProgramStatus,
+  ProgramType,
+} from "@/interfaces/program";
 import { UserAccountStatus, UserRole } from "@/interfaces/session";
 import {
   adminMentorship,
@@ -426,7 +430,42 @@ describe("AdminHomeView", () => {
       expect(row.getByText("Aktif")).toBeInTheDocument();
       expect(row.getByText("3")).toBeInTheDocument();
       expect(row.getByText("Mentorluk · hafta 4")).toBeInTheDocument();
-      expect(row.getByText("3 · 3")).toBeInTheDocument();
+      expect(row.getByText("3 öğrenci")).toBeInTheDocument();
+      expect(row.getByText("3 mentor")).toBeInTheDocument();
+      expect(screen.getByText("Katılımcılar")).toBeInTheDocument();
+    });
+
+    it("opens each program's own page", () => {
+      show(overview());
+
+      expect(
+        screen.getByRole("link", { name: /ODTÜ Stars 2026/ }),
+      ).toHaveAttribute("href", "/admin/programs/program-1");
+      expect(screen.getByRole("link", { name: /Growth 2025/ })).toHaveAttribute(
+        "href",
+        "/admin/programs/program-2",
+      );
+    });
+
+    it("counts akran mentors for a peer program that has not started", () => {
+      show(
+        overview({
+          programs: [
+            adminProgram({
+              id: "peer-draft",
+              name: "Akran Bahar",
+              status: ProgramStatus.Draft,
+              type: ProgramType.PeerMentoring,
+              startupCount: 4,
+              acceptedMentorCount: 1,
+            }),
+          ],
+        }),
+      );
+
+      const row = programRow("Akran Bahar");
+      expect(row.getByText("4 öğrenci")).toBeInTheDocument();
+      expect(row.getByText("1 akran mentoru")).toBeInTheDocument();
     });
 
     it("shows a completed program as finished, unassigned and not started", () => {
@@ -535,7 +574,8 @@ describe("AdminHomeView", () => {
         screen.getByText("1 görüşme raporu koordinatör desteği istiyor"),
       ).toBeInTheDocument();
       const row = programRow("İŞKUR 26-27");
-      expect(row.getByText("6 · 2")).toBeInTheDocument();
+      expect(row.getByText("6 öğrenci")).toBeInTheDocument();
+      expect(row.getByText("2 akran mentoru")).toBeInTheDocument();
       expect(row.getByText("Mentorluk · hafta 6")).toBeInTheDocument();
     });
 

@@ -4930,14 +4930,14 @@
       "paused": "Paused",
       "requestsBreakdown": "{accepted} accepted · {declined} declined · {open} open",
       "handMatched": "Matched by a coordinator: {count}",
-      "sessionsHeldCount": "{held} held",
+      "sessionsHeldCount": "{held} done",
       "sessionsBreakdown": "{scheduled} scheduled · {cancelled} cancelled",
       "kpi": {
         "participantsTitle": "Enrolled participants",
         "participantsDetail": "{students, plural, one {# student} other {# students}} · {mentors, plural, one {# peer mentor} other {# peer mentors}}",
         "requestsTitle": "Requests sent",
         "requestsDetail": "{accepted} accepted · {declined} declined · {open} open",
-        "sessionsTitle": "Held sessions",
+        "sessionsTitle": "Sessions done",
         "sessionsDetail": "{scheduled} scheduled · {cancelled} cancelled",
         "durationTitle": "Total session duration"
       },
@@ -5051,8 +5051,13 @@
       "issues": "Open issues",
       "coordinator": "Coordinator",
       "phase": "Phase",
-      "teamsMentors": "Teams · Mentors",
+      "participants": "Participants",
       "health": "Mentorship health"
+    },
+    "participants": {
+      "students": "{count, plural, one {# student} other {# students}}",
+      "mentors": "{count, plural, one {# mentor} other {# mentors}}",
+      "peerMentors": "{count, plural, one {# peer mentor} other {# peer mentors}}"
     },
     "noPrograms": "No programs yet.",
     "notStarted": "Not started",
@@ -5813,8 +5818,8 @@
     "hint": "From the teams' post-meeting survey; scores only (1–5).",
     "rated": "{rated}/{held} meetings",
     "responseRate": " · {rate}% responded",
-    "noneHeld": "No meetings were held in this window.",
-    "noneRated": "{count, plural, one {# meeting was} other {# meetings were}} held; no ratings yet.",
+    "noneHeld": "No meetings have passed in this window.",
+    "noneRated": "{count, plural, one {# meeting has} other {# meetings have}} passed; no ratings yet.",
     "distribution": "Score distribution",
     "answers": "{surveys, plural, one {# survey} other {# surveys}} · {answers, plural, one {# answer} other {# answers}}",
     "loading": "loading",
