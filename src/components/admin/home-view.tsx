@@ -20,11 +20,11 @@ import {
   initialOpenIntervention,
   interventionRows,
   peerAlertDetail,
-  peerProgramOf,
   peerProgramsOf,
   peerWaiting,
   phaseLabel,
   programHealth,
+  programParticipants,
   programsInScope,
   waitingProgramCount,
   type Intervention,
@@ -335,7 +335,7 @@ function ProgramsSection({ data }: { data: AdminOverview }) {
               <span>{t("columns.issues")}</span>
               <span>{t("columns.coordinator")}</span>
               <span>{t("columns.phase")}</span>
-              <span>{t("columns.teamsMentors")}</span>
+              <span>{t("columns.participants")}</span>
               <span>{t("columns.health")}</span>
               <span />
             </div>
@@ -364,11 +364,11 @@ function ProgramRow({
   const tCommon = useTranslations("adminCommon");
   const locale = useLocale();
   const health = programHealth(program, data);
-  const peer = peerProgramOf(data, program.id);
+  const participants = programParticipants(program, data);
   const issues = health.red + health.amber;
   return (
     <Link
-      href="/admin/programs"
+      href={`/admin/programs/${encodeURIComponent(program.id)}`}
       className={`${programCols} border-b border-[#f0f2f4] px-5 py-3.5 last:border-0`}
     >
       <span className="flex min-w-0 items-center gap-2">
@@ -399,10 +399,18 @@ function ProgramRow({
       <span className="text-[13px] leading-[1.3] text-[#676e78]">
         {phaseLabel(program, data, t, locale)}
       </span>
-      <span className="text-[13px] leading-[1.3] font-medium text-[#22262b]">
-        {peer
-          ? `${peer.students} · ${peer.mentors}`
-          : `${program.startupCount} · ${program.acceptedMentorCount}`}
+      <span className="flex flex-col text-[13px] leading-[1.3] font-medium text-[#22262b]">
+        <span>
+          {t("participants.students", { count: participants.students })}
+        </span>
+        <span className="font-normal text-[#676e78]">
+          {t(
+            participants.peer
+              ? "participants.peerMentors"
+              : "participants.mentors",
+            { count: participants.mentors },
+          )}
+        </span>
       </span>
       <span>
         <HealthBar green={health.green} amber={health.amber} red={health.red} />

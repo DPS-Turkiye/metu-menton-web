@@ -3717,7 +3717,7 @@
     "kinds": {
       "MEETING": "Görüşme",
       "EVENT": "Etkinlik",
-      "DEADLINE": "Deadline",
+      "DEADLINE": "Son tarih",
       "ACTION": "Aksiyon"
     },
     "allDay": "Gün içinde",
@@ -3801,7 +3801,7 @@
     "meetingKind": "Mentorluk görüşmesi",
     "peerMeetingKind": "Akran görüşmesi",
     "eventKind": "Etkinlik",
-    "deadlineKind": "Deadline",
+    "deadlineKind": "Son tarih",
     "conflict": "Çakışma",
     "proposedSlot": "Önerilen slot",
     "mentorFallback": "Mentor",
@@ -4932,14 +4932,14 @@
       "paused": "Talep kapalı",
       "requestsBreakdown": "{accepted} kabul · {declined} red · {open} açık",
       "handMatched": "Koordinatör eşleştirmesi: {count}",
-      "sessionsHeldCount": "{held} gerçekleşti",
+      "sessionsHeldCount": "{held} yapıldı",
       "sessionsBreakdown": "{scheduled} planlı · {cancelled} iptal",
       "kpi": {
         "participantsTitle": "Kayıtlı katılımcılar",
         "participantsDetail": "{students} öğrenci · {mentors} akran mentoru",
         "requestsTitle": "Gönderilen talepler",
         "requestsDetail": "{accepted} kabul · {declined} red · {open} açık",
-        "sessionsTitle": "Gerçekleşen görüşmeler",
+        "sessionsTitle": "Yapılan görüşmeler",
         "sessionsDetail": "{scheduled} planlı · {cancelled} iptal",
         "durationTitle": "Toplam görüşme süresi"
       },
@@ -5053,8 +5053,13 @@
       "issues": "Açık sorun",
       "coordinator": "Koordinatör",
       "phase": "Faz",
-      "teamsMentors": "Takım · Mentor",
+      "participants": "Katılımcılar",
       "health": "Mentorluk sağlığı"
+    },
+    "participants": {
+      "students": "{count} öğrenci",
+      "mentors": "{count} mentor",
+      "peerMentors": "{count} akran mentoru"
     },
     "noPrograms": "Henüz program yok.",
     "notStarted": "Başlamadı",
@@ -5815,8 +5820,8 @@
     "hint": "Takımların görüşme sonrası anketinden; yalnızca puanlar (1–5).",
     "rated": "{rated}/{held} görüşme",
     "responseRate": " · %{rate} yanıt",
-    "noneHeld": "Bu pencerede gerçekleşen görüşme yok.",
-    "noneRated": "{count} görüşme gerçekleşti; henüz değerlendirme yok.",
+    "noneHeld": "Bu pencerede saati geçen görüşme yok.",
+    "noneRated": "Saati geçen {count} görüşme var; henüz değerlendirme yok.",
     "distribution": "Puan dağılımı",
     "answers": "{surveys} anket · {answers} yanıt",
     "loading": "yükleniyor",

@@ -269,6 +269,14 @@ export function recordingNote(
     : t("recording", values);
 }
 
+/** The period's sessions by kind: peer sessions, and team mentorship meetings (the rest of the summary's count). */
+export function meetingCounts(data: CoordinatorCalendar) {
+  const peer = data.items.filter(
+    (item) => item.kind === CoordinatorAgendaKind.Meeting && item.peer,
+  ).length;
+  return { peer, mentorship: Math.max(0, data.summary.meetings - peer) };
+}
+
 export function fullRecordingCount(data: CoordinatorCalendar) {
   return data.items.filter((item) =>
     isRecordingFull(item, data.recordingCapacity),

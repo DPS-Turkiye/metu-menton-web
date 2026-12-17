@@ -33,6 +33,7 @@ import {
   isRecordingFull,
   itemsOnDay,
   longDayLabel,
+  meetingCounts,
   mentorshipHref,
   placeDayItems,
   recordingNote,
@@ -120,7 +121,7 @@ export function CoordinatorCalendarView() {
         </div>
       </div>
 
-      <Legend />
+      <Legend data={data} />
       <QueryNotice
         isLoading={calendar.query.isLoading}
         error={calendar.query.error}
@@ -249,12 +250,18 @@ function KindDot({ item }: { item: CoordinatorCalendarItem }) {
   );
 }
 
-function Legend() {
+// Peer sessions always have a row; team mentorship meetings only in a period that has some.
+function Legend({ data }: { data: CoordinatorCalendar | undefined }) {
   const { t } = useCalendarTexts();
   return (
     <ul className="flex flex-wrap justify-end gap-4 text-[12.5px] text-[#676e78]">
+      {data && meetingCounts(data).mentorship > 0 ? (
+        <li className="flex items-center gap-1.5">
+          <MeetingDots /> {t("meetingKind")}
+        </li>
+      ) : null}
       <li className="flex items-center gap-1.5">
-        <MeetingDots /> {t("meetingKind")}
+        <MeetingDots /> {t("peerMeetingKind")}
       </li>
       <li className="flex items-center gap-1.5">
         <span className="size-2 rounded-full bg-[#22262b]" /> {t("eventKind")}
@@ -786,10 +793,20 @@ function Summary({
   showListLink: boolean;
 }) {
   const { t } = useCalendarTexts();
+  const meetings = meetingCounts(data);
   const rows = [
+    ...(meetings.mentorship > 0
+      ? [
+          {
+            label: t("meetingKind"),
+            value: meetings.mentorship,
+            dot: <MeetingDots />,
+          },
+        ]
+      : []),
     {
-      label: t("meetingKind"),
-      value: data.summary.meetings,
+      label: t("peerMeetingKind"),
+      value: meetings.peer,
       dot: <MeetingDots />,
     },
     {
