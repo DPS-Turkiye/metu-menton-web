@@ -46,6 +46,7 @@ function accountState(overrides: Partial<Account> = {}): Account {
       newTasks: true,
       taskDeadlines: false,
       startupActivity: true,
+      emails: true,
     },
     preferencesError: false,
     preferencesLoading: false,

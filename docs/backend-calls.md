@@ -51,7 +51,7 @@ and check each call with `itSendsEachClientCall(calls, backendHttp)` from `@test
 
 ## This app's own routes
 
-Only two route handlers remain, and `test/app/api/routes.test.ts` keeps it that way. Neither reads a session or sends
+Only three route handlers remain, and `test/app/api/routes.test.ts` keeps it that way. Neither reads a session or sends
 a credential.
 
 - `src/app/api/health`: the frontend's health check; it asks the backend's `/api/health`.
@@ -59,4 +59,9 @@ a credential.
   its own server, signed out. It checks the token's shape, limits each address, and asks the backend's public
   `/api/office-hours/calendar-feeds/{token}` (`src/lib/api/office-hours-calendar.ts`); the token is the only proof.
   The link itself is made in the browser, from the token the backend hands the office-hours session's person.
+- `src/app/api/email-center/unsubscribe`: the one-click unsubscribe of RFC 8058. A mail's `List-Unsubscribe` header
+  names this site, and a mailbox provider posts to it from its own servers, signed out. It checks the token's shape,
+  limits each address, and posts to the backend's public `/api/email-center/unsubscribe`
+  (`src/lib/api/mail-unsubscribe.ts`); the token is the only proof. The `/unsubscribe` page that a mail's footer
+  link opens calls the backend from the browser, like any other page.
   Do not add another route that calls the backend for a signed-in person: call the backend from the browser instead.

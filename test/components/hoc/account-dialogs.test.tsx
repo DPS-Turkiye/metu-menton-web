@@ -43,6 +43,7 @@ const preferences = {
   newTasks: false,
   taskDeadlines: true,
   startupActivity: true,
+  emails: true,
 };
 
 describe("AccountSettingsDialog", () => {
@@ -166,8 +167,15 @@ describe("NotificationPreferencesDialog", () => {
     const tasks = await screen.findByRole("switch", {
       name: "Yeni görev atandığında",
     });
-    expect(screen.getAllByRole("switch")).toHaveLength(4);
+    expect(screen.getAllByRole("switch")).toHaveLength(5);
     expect(tasks).toHaveAttribute("aria-checked", "false");
+    // First, so whoever came from a mail's unsubscribe link finds it.
+    expect(screen.getAllByRole("switch")[0]).toHaveAccessibleName(
+      "E-posta bildirimleri",
+    );
+    expect(
+      screen.getByText("Kapalıyken yalnızca hesap e-postaları gelir"),
+    ).toBeInTheDocument();
 
     await user.click(tasks);
 
@@ -210,8 +218,12 @@ describe("NotificationPreferencesDialog", () => {
     renderWithQueryClient(<NotificationPreferencesDialog onClose={vi.fn()} />);
 
     const messages = await screen.findByRole("switch", { name: "Mesajlar" });
-    expect(screen.getAllByRole("switch")).toHaveLength(3);
-    for (const name of ["Görüşme hatırlatmaları", "Görüşme değişiklikleri"]) {
+    expect(screen.getAllByRole("switch")).toHaveLength(4);
+    for (const name of [
+      "E-posta bildirimleri",
+      "Görüşme hatırlatmaları",
+      "Görüşme değişiklikleri",
+    ]) {
       expect(screen.getByRole("switch", { name })).toBeInTheDocument();
     }
     expect(screen.queryByText("Startup aktiviteleri")).not.toBeInTheDocument();
@@ -220,6 +232,29 @@ describe("NotificationPreferencesDialog", () => {
 
     expect(saveNotificationPreferences).toHaveBeenCalledWith(
       { ...preferences, messages: false },
+      expect.anything(),
+    );
+  });
+
+  it("turns e-mail back on for someone who unsubscribed from a mail", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getNotificationPreferences).mockResolvedValue({
+      ...preferences,
+      emails: false,
+    });
+    vi.mocked(saveNotificationPreferences).mockImplementation(
+      async (next) => next,
+    );
+    renderWithQueryClient(<NotificationPreferencesDialog onClose={vi.fn()} />);
+
+    const emails = await screen.findByRole("switch", {
+      name: "E-posta bildirimleri",
+    });
+    expect(emails).toHaveAttribute("aria-checked", "false");
+    await user.click(emails);
+
+    expect(saveNotificationPreferences).toHaveBeenCalledWith(
+      { ...preferences, emails: true },
       expect.anything(),
     );
   });

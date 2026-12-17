@@ -913,6 +913,10 @@
     "notificationsFailed": "Notification settings could not be loaded.",
     "saveFailed": "The setting could not be saved. Try again.",
     "preferences": {
+      "emails": {
+        "label": "E-mail notifications",
+        "hint": "When off, only account e-mails arrive"
+      },
       "messages": {
         "label": "Messages",
         "hint": ""
@@ -9049,5 +9053,18 @@
       "empty": "There are no free times to pick right now.",
       "close": "Close"
     }
+  },
+  "mailUnsubscribe": {
+    "title": "E-mail notifications",
+    "message": {
+      "ready": "If you no longer want hocam notification e-mails, press the button below. Account e-mails (such as password resets) still arrive.",
+      "sending": "If you no longer want hocam notification e-mails, press the button below. Account e-mails (such as password resets) still arrive.",
+      "done": "Done: hocam will no longer send you notification e-mails. Notifications in the app continue.",
+      "invalid": "This link is not valid. You can turn off e-mail notifications under Notification preferences in your account.",
+      "failed": "That did not work just now. Please try again in a moment."
+    },
+    "confirm": "Turn off e-mail notifications",
+    "sending": "Turning off…",
+    "settingsHint": "If you change your mind, turn \"E-mail notifications\" back on under Notification preferences in your account."
   }
 }
