@@ -30,6 +30,7 @@ Environment variables (see `.env.example`):
 | `APP_URL`                                  | Public URL of this web app               | `http://localhost:3000`  |
 | `BACKEND_URL`                              | Teknokent backend base URL               | `http://localhost:8080`  |
 | `NEXT_PUBLIC_REALTIME_URL`                 | Browser WebSocket URL for live notes     | `ws://localhost:8080/ws` |
+| `NEXT_PUBLIC_EXTRA_SITES`                  | Second site names and their own APIs     | empty                    |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID`             | Optional Google Calendar OAuth client ID | empty                    |
 | `NEXT_PUBLIC_FIREBASE_API_KEY`             | Firebase web API key                     | empty                    |
 | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`         | Firebase auth domain                     | empty                    |

@@ -14,6 +14,7 @@ import {
   getMeetingRoomTopic,
   getMeetingTodoApiUrl,
   getMeetingTodosApiUrl,
+  getPublicBackendUrl,
   getRealtimeUrl,
   getTranscriptApiUrl,
 } from "@/lib/const";
@@ -33,6 +34,36 @@ describe("realtime URL", () => {
     vi.stubEnv("NEXT_PUBLIC_REALTIME_URL", undefined);
 
     expect(getRealtimeUrl()).toBe(DEFAULT_REALTIME_URL);
+  });
+});
+
+// The test page runs on jsdom's http://localhost:9.
+describe("a second site name", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("calls the API paired with the page's own origin, and its socket", () => {
+    vi.stubEnv(
+      "NEXT_PUBLIC_EXTRA_SITES",
+      "https://other.example=https://api.other.example,http://localhost:9=https://api.second.example",
+    );
+    vi.stubEnv("NEXT_PUBLIC_REALTIME_URL", "wss://api.main.example/ws");
+
+    expect(getPublicBackendUrl()).toBe("https://api.second.example");
+    expect(getRealtimeUrl()).toBe("wss://api.second.example/ws");
+  });
+
+  it("keeps the main API on a page opened on any other name", () => {
+    const mainBackend = getPublicBackendUrl();
+    vi.stubEnv(
+      "NEXT_PUBLIC_EXTRA_SITES",
+      "https://other.example=https://api.other.example",
+    );
+    vi.stubEnv("NEXT_PUBLIC_REALTIME_URL", "wss://api.main.example/ws");
+
+    expect(getPublicBackendUrl()).toBe(mainBackend);
+    expect(getRealtimeUrl()).toBe("wss://api.main.example/ws");
   });
 });
 

@@ -82,6 +82,24 @@ describe("browser security headers", () => {
     ]);
   });
 
+  it("lets a second site name call its own API and socket", () => {
+    const sources = connectSources(
+      buildContentSecurityPolicy(false, {
+        NEXT_PUBLIC_BACKEND_URL: "https://api.menton.com.tr",
+        NEXT_PUBLIC_EXTRA_SITES:
+          "https://second.example=https://api.second.example/",
+      }),
+    );
+
+    expect(sources).toEqual(
+      expect.arrayContaining([
+        "https://api.second.example",
+        "wss://api.second.example",
+      ]),
+    );
+    expect(sources).not.toContain("https://second.example");
+  });
+
   it("allows a realtime host set apart from the backend", () => {
     const sources = connectSources(
       buildContentSecurityPolicy(false, {
