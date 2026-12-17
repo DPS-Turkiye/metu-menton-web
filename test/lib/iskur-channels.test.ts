@@ -17,6 +17,7 @@ import {
   eventChangesMessages,
   firstSearchParam,
   groupChannels,
+  groupKindOf,
   isMutableKind,
   messageInput,
   needsAcknowledgement,
@@ -43,6 +44,11 @@ const leaders = iskurChannel({
   id: "leaders",
   kind: IskurChannelKind.Leaders,
   name: "Liderler odası",
+});
+const allLeaders = iskurChannel({
+  id: "all-leaders",
+  kind: IskurChannelKind.AllLeaders,
+  name: "Liderler odası · Bütün liderler",
 });
 const direct = iskurChannel({
   id: "direct",
@@ -74,6 +80,31 @@ describe("İŞKUR channels", () => {
     ]);
     expect(channelSubtitle(leaders)).toBe(ChannelSubtitle.Leaders);
     expect(channelMark(IskurChannelKind.Leaders)).toBe("#");
+  });
+
+  it("puts the program's Bütün liderler room first in the Liderler odası section", () => {
+    const groups = groupChannels([unit, leaders, iskurChannel(), allLeaders]);
+    expect(groups.map((group) => group.kind)).toEqual([
+      IskurChannelKind.Unit,
+      IskurChannelKind.Leaders,
+      IskurChannelKind.Team,
+    ]);
+    expect(groups[1]?.channels).toEqual([allLeaders, leaders]);
+    expect(groupKindOf(IskurChannelKind.AllLeaders)).toBe(
+      IskurChannelKind.Leaders,
+    );
+    expect(channelSubtitle(allLeaders)).toBe(ChannelSubtitle.AllLeaders);
+    expect(channelMark(IskurChannelKind.AllLeaders)).toBe("#");
+  });
+
+  it("mutes Bütün liderler with the Liderler odası switch, never on its own", () => {
+    expect(isMutableKind(IskurChannelKind.AllLeaders)).toBe(false);
+    expect(notifyKindsFor([unit, allLeaders])).toEqual([
+      IskurChannelKind.Team,
+      IskurChannelKind.LeaderDirect,
+      IskurChannelKind.Unit,
+      IskurChannelKind.Leaders,
+    ]);
   });
 
   it("offers the Liderler odası switch only to someone who is in one", () => {

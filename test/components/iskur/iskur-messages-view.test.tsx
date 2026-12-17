@@ -223,6 +223,55 @@ describe("IskurMessagesView", () => {
     ).toBeInTheDocument();
   });
 
+  it("lists Bütün liderler first in the Liderler odası section, under the same switch", async () => {
+    vi.mocked(getIskurChannels).mockResolvedValue({
+      channels: [
+        announcementsChannel(),
+        iskurChannel({
+          id: "00000000-0000-4000-8000-0000000000c9",
+          kind: IskurChannelKind.Leaders,
+          name: "Liderler odası · Kreatif ve Dijital Üretim",
+          memberCount: 3,
+        }),
+        iskurChannel({
+          id: "00000000-0000-4000-8000-0000000000ca",
+          kind: IskurChannelKind.AllLeaders,
+          name: "Liderler odası · Bütün liderler",
+          memberCount: 9,
+        }),
+        iskurChannel(),
+      ],
+      totalUnread: 0,
+    });
+    renderWithQueryClient(<IskurMessagesView linkedChannelId={null} />);
+
+    const room = await screen.findByRole("region", { name: "Liderler odası" });
+    expect(
+      within(room)
+        .getAllByRole("button")
+        .map((row) => row.textContent),
+    ).toEqual([
+      expect.stringContaining("Liderler odası · Bütün liderler"),
+      expect.stringContaining("Liderler odası · Kreatif ve Dijital Üretim"),
+    ]);
+    expect(
+      await screen.findAllByRole("switch", { name: "Liderler odası" }),
+    ).toHaveLength(1);
+    await userEvent
+      .setup()
+      .click(within(room).getByRole("button", { name: /Bütün liderler/ }));
+    expect(
+      await screen.findByRole("heading", {
+        name: "Liderler odası · Bütün liderler",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Bütün ekip liderleri ve program koordinatörleri · 9 kişi",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("leaves the Liderler odası switch out for someone who is not in one", async () => {
     renderWithQueryClient(<IskurMessagesView linkedChannelId={null} />);
     expect(

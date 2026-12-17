@@ -8657,6 +8657,7 @@
     "subtitle": {
       "announcements": "Yayın kanalı · {count} kişi · yalnızca yetkili koordinatörler paylaşır",
       "unit": "Birim kanalı · {count} kişi",
+      "allLeaders": "Bütün ekip liderleri ve program koordinatörleri · {count} kişi",
       "leaders": "Ekip liderleri ve birim koordinatörü · {count} kişi",
       "team": "Tematik ekip kanalı · {count} kişi",
       "withLeader": "Ekip liderinle birebir",
