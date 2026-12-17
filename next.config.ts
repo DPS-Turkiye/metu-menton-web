@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 import { ACADEMICIAN_ROUTES } from "./src/lib/academician-routes";
+import { parseExtraSites, urlOrigin } from "./src/lib/extra-sites";
 
 // Locally the backend is plain HTTP on another port. 8090 is the ODTÜ edition's backend when both editions run
 // side by side (the backend's dev/editions).
@@ -28,41 +29,37 @@ const GOOGLE_API_ORIGINS = [
 const OBJECT_STORAGE_ORIGINS = ["https://*.s3.eu-central-1.amazonaws.com"];
 
 /**
- * The build's environment, of which the NEXT_PUBLIC_ backend, realtime, object-storage and Firebase auth-domain
- * settings are read, and the browser tests' CSP_ALLOW_LOOPBACK_BACKEND.
+ * The build's environment, of which the NEXT_PUBLIC_ backend, extra-sites, realtime, object-storage and Firebase
+ * auth-domain settings are read, and the browser tests' CSP_ALLOW_LOOPBACK_BACKEND.
  */
 type PolicyEnv = Readonly<Record<string, string | undefined>>;
-
-function originOf(url: string | undefined): string | null {
-  if (!url?.trim()) return null;
-  try {
-    const { origin } = new URL(url.trim());
-    return origin === "null" ? null : origin;
-  } catch {
-    return null;
-  }
-}
 
 // A plain-HTTP origin on this machine's own loopback, as the browser tests' stack runs the backend.
 const LOOPBACK_ORIGIN = /^(http|ws):\/\/(127\.0\.0\.1|localhost)(:\d+)?$/;
 
 /**
- * The origins the browser may call: the backend over HTTPS and its WebSocket (/ws) twin, the realtime URL when it
- * is set apart, the object store that presigned upload and preview links point at when it is not AWS S3 (ODTÜ's own
- * store), and Firebase's auth domain. A deployed policy takes only secure origins, so a build left pointing at a
- * local backend stays closed rather than opening plain HTTP; only the browser tests' production build, which runs
- * the backend on loopback, opts in to that with CSP_ALLOW_LOOPBACK_BACKEND=true.
+ * The origins the browser may call: the backend over HTTPS and its WebSocket (/ws) twin, each second site name's own
+ * API the same way, the realtime URL when it is set apart, the object store that presigned upload and preview links
+ * point at when it is not AWS S3 (ODTÜ's own store), and Firebase's auth domain. A deployed policy takes only
+ * secure origins, so a build left pointing at a local backend stays closed rather than opening plain HTTP; only the
+ * browser tests' production build, which runs the backend on loopback, opts in to that with
+ * CSP_ALLOW_LOOPBACK_BACKEND=true.
  */
 function backendOrigins(env: PolicyEnv, isDevelopment: boolean): string[] {
-  const backend = originOf(env.NEXT_PUBLIC_BACKEND_URL);
+  const backend = urlOrigin(env.NEXT_PUBLIC_BACKEND_URL);
   const socketTwin = backend?.replace(/^http/, "ws") ?? null;
   const authDomain = env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim();
+  // A second site name calls its own API (lib/extra-sites), over HTTPS and its WebSocket twin.
+  const extraSiteBackends = [
+    ...parseExtraSites(env.NEXT_PUBLIC_EXTRA_SITES).values(),
+  ].flatMap((api) => [api, api.replace(/^http/, "ws")]);
   const origins = [
     backend,
     socketTwin,
-    originOf(env.NEXT_PUBLIC_REALTIME_URL),
-    originOf(env.NEXT_PUBLIC_OBJECT_STORAGE_URL),
-    authDomain ? originOf(`https://${authDomain}`) : null,
+    ...extraSiteBackends,
+    urlOrigin(env.NEXT_PUBLIC_REALTIME_URL),
+    urlOrigin(env.NEXT_PUBLIC_OBJECT_STORAGE_URL),
+    authDomain ? urlOrigin(`https://${authDomain}`) : null,
   ].filter((origin): origin is string => origin !== null);
   const allowsLoopback = env.CSP_ALLOW_LOOPBACK_BACKEND === "true";
   return isDevelopment
