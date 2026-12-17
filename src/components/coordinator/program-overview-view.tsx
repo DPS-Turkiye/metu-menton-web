@@ -10,12 +10,18 @@ import { ProgramDetailFrame } from "@/components/coordinator/program-detail-fram
 import { useProgramNavigation } from "@/hooks/use-program-navigation";
 import { useProgramTeamsQuery } from "@/hooks/use-program-teams";
 import type { CoordinatorProgramDetail } from "@/interfaces/coordinator-program";
-import { COORDINATOR_MENTORSHIPS_LIST_HREF } from "@/lib/coordinator-peer-matches";
+import {
+  COORDINATOR_MENTORSHIPS_LIST_HREF,
+  COORDINATOR_PEER_MATCHES_HREF,
+} from "@/lib/coordinator-peer-matches";
 import {
   dateTile,
   healthShares,
   overviewActions,
+  overviewDistribution,
+  overviewHealth,
   ProgramTab,
+  upcomingDates,
 } from "@/lib/coordinator-program-detail";
 import {
   daysUntil,
@@ -30,7 +36,7 @@ export function ProgramOverviewView({ programId }: { programId: string }) {
     <ProgramDetailFrame programId={programId} tab={ProgramTab.Overview}>
       {(detail) => (
         <div className="space-y-5">
-          <SetupCard detail={detail} />
+          {detail.peer ? null : <SetupCard detail={detail} />}
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
             <div className="min-w-0 space-y-5">
               <PhaseCard detail={detail} />
@@ -260,23 +266,37 @@ function PhaseCard({ detail }: { detail: CoordinatorProgramDetail }) {
 }
 
 function HealthCard({ detail }: { detail: CoordinatorProgramDetail }) {
-  const t = useTranslations("coordinatorPrograms.overview");
-  const shares = healthShares(detail.health);
+  const t = useTranslations("coordinatorPrograms");
+  const health = overviewHealth(detail);
+  const shares = healthShares(health);
+  const peer = detail.peer != null;
   return (
     <Card
-      title={t("healthTitle")}
-      note={t("healthNote", { count: shares.total })}
-      link={{
-        label: t("mentorships"),
-        href: COORDINATOR_MENTORSHIPS_LIST_HREF,
-      }}
+      title={t("overview.healthTitle")}
+      note={
+        detail.peer
+          ? t("overview.healthNotePeer", { count: detail.peer.activeMatches })
+          : t("overview.healthNote", { count: shares.total })
+      }
+      link={
+        peer
+          ? {
+              label: t("actions.peerMatches"),
+              href: COORDINATOR_PEER_MATCHES_HREF,
+            }
+          : {
+              label: t("overview.mentorships"),
+              href: COORDINATOR_MENTORSHIPS_LIST_HREF,
+            }
+      }
     >
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
       <div
         role="img"
-        aria-label={t("healthLabel", {
-          healthy: detail.health.healthy,
-          followUp: detail.health.followUp,
-          risky: detail.health.risky,
+        aria-label={t("overview.healthLabel", {
+          healthy: health.healthy,
+          followUp: health.followUp,
+          risky: health.risky,
         })}
         className="flex h-2.5 gap-1 overflow-hidden rounded-full bg-[#f4f5f7]"
       >
@@ -296,25 +316,28 @@ function HealthCard({ detail }: { detail: CoordinatorProgramDetail }) {
       <ul className="mt-4 flex flex-wrap gap-5 text-[13px] text-[#676e78]">
         <Legend
           color="#2f9e6b"
-          value={detail.health.healthy}
-          label={t("healthy")}
+          value={health.healthy}
+          label={t("overview.healthy")}
         />
         <Legend
           color="#f0a13a"
-          value={detail.health.followUp}
-          label={t("followUp")}
+          value={health.followUp}
+          label={t("overview.followUp")}
         />
         <Legend
           color="#d9464b"
-          value={detail.health.risky}
-          label={t("riskyLabel")}
+          value={health.risky}
+          label={t("overview.riskyLabel")}
         />
       </ul>
-      {detail.health.riskyTopics.length > 0 ? (
+      {health.riskyTopics.length > 0 ? (
         <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-[#d9464b]">
-          {detail.health.riskyTopics.map((topic) => (
+          {health.riskyTopics.map((topic) => (
             <li key={topic.title}>
-              {t("riskyTopic", { topic: topic.title, count: topic.teams })}
+              {t("overview.riskyTopic", {
+                topic: topic.title,
+                count: topic.teams,
+              })}
             </li>
           ))}
         </ul>
@@ -399,23 +422,25 @@ function Actions({ detail }: { detail: CoordinatorProgramDetail }) {
 }
 
 function UpcomingCard({ detail }: { detail: CoordinatorProgramDetail }) {
-  const t = useTranslations("coordinatorPrograms.overview");
+  const t = useTranslations("coordinatorPrograms");
   const locale = useLocale();
   // Program dates are added from the coordinator Takvim; admins have none to point to.
   const { admin } = useProgramNavigation(detail.program.id);
+  const dates = upcomingDates(detail, t);
   return (
-    <Card title={t("upcomingTitle")}>
-      {detail.upcomingEvents.length === 0 ? (
+    <Card title={t("overview.upcomingTitle")}>
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {dates.length === 0 ? (
         <p className="text-[13px] text-[#858c96]">
-          {t(admin ? "noUpcomingAdmin" : "noUpcoming")}
+          {t(admin ? "overview.noUpcomingAdmin" : "overview.noUpcoming")}
         </p>
       ) : (
         <ul className="space-y-4">
-          {detail.upcomingEvents.map((event, index) => {
+          {dates.map((event, index) => {
             const tile = dateTile(event.startsAt, locale);
             const days = daysUntil(event.startsAt);
             return (
-              <li key={event.id} className="flex items-center gap-3">
+              <li key={event.key} className="flex items-center gap-3">
                 <span
                   className={`grid size-11 shrink-0 place-items-center rounded-2xl text-center leading-tight ${
                     index === 0
@@ -442,7 +467,9 @@ function UpcomingCard({ detail }: { detail: CoordinatorProgramDetail }) {
                 </span>
                 {index === 0 && days >= 0 ? (
                   <span className="rounded-full bg-[#fff6e5] px-2.5 py-1 text-[12px] text-[#b7791f]">
-                    {days === 0 ? t("today") : t("inDays", { count: days })}
+                    {days === 0
+                      ? t("overview.today")
+                      : t("overview.inDays", { count: days })}
                   </span>
                 ) : null}
               </li>
@@ -455,47 +482,37 @@ function UpcomingCard({ detail }: { detail: CoordinatorProgramDetail }) {
 }
 
 function DistributionCard({ detail }: { detail: CoordinatorProgramDetail }) {
-  const teamTotal = Math.max(
-    detail.teams.mentored + detail.teams.awaitingMatch,
-    1,
-  );
-  const t = useTranslations("coordinatorPrograms.overview");
-  const mentors = detail.mentors;
-  const mentorTotal = Math.max(
-    mentors.withCapacity + mentors.full + mentors.idle + mentors.pending,
-    1,
-  );
+  const t = useTranslations("coordinatorPrograms");
+  const { title, groups } = overviewDistribution(detail, t);
   return (
-    <Card title={t("distribution")}>
-      <h3 className="mb-2 flex items-center gap-2 text-[13.5px] font-medium text-[#22262b]">
-        <span aria-hidden className="size-2 rounded-full bg-[#ff6a3d]" />{" "}
-        {t("teams")}
-      </h3>
-      <Bars
-        color="#ff6a3d"
-        total={teamTotal}
-        rows={[
-          [t("mentored"), detail.teams.mentored],
-          [t("awaitingMatch"), detail.teams.awaitingMatch],
-        ]}
-      />
-      <h3 className="mt-5 mb-2 flex items-center gap-2 border-t border-[#f0f2f4] pt-5 text-[13.5px] font-medium text-[#22262b]">
-        <span aria-hidden className="size-2 rounded-full bg-[#26a4ff]" />{" "}
-        {t("mentors")}
-      </h3>
-      <Bars
-        color="#26a4ff"
-        total={mentorTotal}
-        rows={[
-          [t("withCapacity"), mentors.withCapacity],
-          [t("full"), mentors.full],
-          [t("idle"), mentors.idle],
-          [t("pending"), mentors.pending],
-        ]}
-      />
+    <Card title={title}>
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {groups.map((group, index) => (
+        <div key={group.key}>
+          <h3
+            className={`mb-2 flex items-center gap-2 text-[13.5px] font-medium text-[#22262b] ${
+              index > 0 ? "mt-5 border-t border-[#f0f2f4] pt-5" : ""
+            }`}
+          >
+            <span
+              aria-hidden
+              className="size-2 rounded-full"
+              style={{ background: TONE_COLORS[group.tone] }}
+            />{" "}
+            {group.title}
+          </h3>
+          <Bars
+            color={TONE_COLORS[group.tone]}
+            total={group.total}
+            rows={group.rows}
+          />
+        </div>
+      ))}
     </Card>
   );
 }
+
+const TONE_COLORS = { orange: "#ff6a3d", blue: "#26a4ff" } as const;
 
 function Bars({
   color,
@@ -504,11 +521,11 @@ function Bars({
 }: {
   color: string;
   total: number;
-  rows: [string, number][];
+  rows: { label: string; value: number }[];
 }) {
   return (
     <dl className="space-y-2.5">
-      {rows.map(([label, value]) => (
+      {rows.map(({ label, value }) => (
         <div
           key={label}
           className="grid grid-cols-[150px_1fr_28px] items-center gap-3 text-[13px]"

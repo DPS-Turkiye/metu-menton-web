@@ -6,7 +6,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProgramOverviewView } from "@/components/coordinator/program-overview-view";
 import { ProgramSettingsView } from "@/components/coordinator/program-settings-view";
 import { ProgramLifecycle } from "@/interfaces/coordinator-program";
-import { ProgramStatus, ProgramType } from "@/interfaces/program";
+import {
+  ProgramFeature,
+  ProgramStatus,
+  ProgramType,
+} from "@/interfaces/program";
 import { DocumentKind } from "@/interfaces/startup-document";
 import { searchCoordinators } from "@/lib/client/admin-coordinators";
 import {
@@ -24,6 +28,7 @@ import {
 } from "@/lib/client/weekly-program";
 import { pickerUser, settleSearch } from "@test/fixtures/coordinator-picker";
 import {
+  coordinatorPeerDetail,
   coordinatorProgramDetail,
   phase,
 } from "@test/fixtures/coordinator-programs";
@@ -213,6 +218,72 @@ describe("coordinator program detail", () => {
       "href",
       "/coordinator/programs/program-1/matching",
     );
+  });
+
+  function runningPeerProgram() {
+    const detail = coordinatorProgramDetail();
+    vi.mocked(getCoordinatorProgram).mockResolvedValue(
+      coordinatorProgramDetail({
+        program: {
+          ...detail.program,
+          type: ProgramType.Semester,
+          features: [ProgramFeature.PeerMentoring],
+          myFeatures: [ProgramFeature.PeerMentoring],
+          awaitingMatchCount: 0,
+        },
+        mentors: { withCapacity: 0, full: 0, idle: 0, pending: 0 },
+        missingNoteMeetings: 0,
+        peer: coordinatorPeerDetail(),
+      }),
+    );
+  }
+
+  it("shows a running peer program's matches, students and report deadline on Genel Bakış", async () => {
+    runningPeerProgram();
+    renderWithQueryClient(<ProgramOverviewView programId="program-1" />);
+
+    expect(await screen.findByText("9 aktif eşleşme")).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", {
+        name: "6 sağlıklı, 1 takip gerekli, 2 riskli",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Pazarlama stratejisi · 5 takım")).toBeNull();
+    const actions = screen.getByRole("list", { name: "Bekleyen işler" });
+    expect(
+      within(actions).getByRole("link", { name: /Raporlar/ }),
+    ).toHaveAttribute("href", "/coordinator/programs/program-1/peer-reports");
+    expect(
+      within(actions).getByText("2 eşleşmede görüşme planlanmadı"),
+    ).toBeInTheDocument();
+    expect(
+      within(actions).getByText("1 talep yanıt bekliyor"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("4 görüşme: not eksik")).toBeNull();
+    expect(
+      screen.getByText("Haftalık raporların son günü"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Öğrenci & akran mentor dağılımı" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Henüz eşleşmesi yok")).toBeInTheDocument();
+    expect(screen.queryByText("Takım & mentor dağılımı")).toBeNull();
+    // The team setup checklist stays away, and so does its teams request.
+    expect(getProgramTeams).not.toHaveBeenCalled();
+  });
+
+  it("keeps a peer program's links in the admin shell", async () => {
+    vi.mocked(usePathname).mockReturnValue("/admin/programs/program-1");
+    runningPeerProgram();
+    renderWithQueryClient(<ProgramOverviewView programId="program-1" />);
+
+    const actions = await screen.findByRole("list", { name: "Bekleyen işler" });
+    expect(
+      within(actions).getByRole("link", { name: /Raporlar/ }),
+    ).toHaveAttribute("href", "/admin/programs/program-1/peer-reports");
+    expect(
+      within(actions).getAllByRole("link", { name: /Eşleşmeler/ })[0],
+    ).toHaveAttribute("href", "/admin/mentorships");
   });
 
   it("reads Program Ayarları in English", async () => {

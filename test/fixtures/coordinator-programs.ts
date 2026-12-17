@@ -1,6 +1,7 @@
 import {
   ProgramEventKind,
   ProgramLifecycle,
+  type CoordinatorPeerDetail,
   type CoordinatorProgram,
   type CoordinatorProgramDetail,
   type ProgramPhase,
@@ -109,6 +110,28 @@ export function coordinatorProgramDetail(
     missingNoteMeetings: 4,
     pendingApprovalCount: 6,
     syllabus: null,
+    peer: null,
+    ...overrides,
+  };
+}
+
+/** A running peer program's side of Genel Bakış: 9 matches, of which 6 on track, 1 without a session, 2 stale. */
+export function coordinatorPeerDetail(
+  overrides: Partial<CoordinatorPeerDetail> = {},
+): CoordinatorPeerDetail {
+  return {
+    activeMatches: 9,
+    onTrack: 6,
+    unscheduledNotStale: 1,
+    stale: 2,
+    studentsMatched: 8,
+    studentsWaiting: 3,
+    mentorsWithMatches: 5,
+    mentorsWithoutMatches: 2,
+    reportsToReview: 4,
+    unscheduled: 2,
+    waitingRequests: 1,
+    nextReportDue: new Date(Date.now() + 86_400_000).toISOString(),
     ...overrides,
   };
 }

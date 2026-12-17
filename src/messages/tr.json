@@ -4237,7 +4237,15 @@
       "mentorPool": "Mentor Havuzu",
       "notesTitle": "{count} görüşme: not eksik",
       "notesDetail": "son 14 gün",
-      "mentorships": "Mentorluklar"
+      "mentorships": "Mentorluklar",
+      "peerReportsTitle": "{count} haftalık rapor onay bekliyor",
+      "peerReportsDetail": "akran mentorların haftalık raporları",
+      "peerReports": "Raporlar",
+      "unscheduledTitle": "{count} eşleşmede görüşme planlanmadı",
+      "unscheduledDetail": "kabulden 3 gün sonra hâlâ görüşme yok",
+      "peerMatches": "Eşleşmeler",
+      "waitingRequestsTitle": "{count} talep yanıt bekliyor",
+      "waitingRequestsDetail": "akran mentor 3 günden uzun süredir yanıt vermedi"
     },
     "setup": {
       "label": "Program kurulumu",
@@ -4288,7 +4296,17 @@
       "withCapacity": "Aktif (kapasite var)",
       "full": "Kapasite dolu",
       "idle": "Müsait, mentorluğu yok",
-      "pending": "Davet / onay bekliyor"
+      "pending": "Davet / onay bekliyor",
+      "healthNotePeer": "{count} aktif eşleşme",
+      "reportDue": "Haftalık raporların son günü",
+      "reportDueDetail": "Akran mentorlar geçen haftanın raporunu gönderir",
+      "distributionPeer": "Öğrenci & akran mentor dağılımı",
+      "students": "Öğrenciler",
+      "studentsMatched": "Eşleşmesi var",
+      "studentsWaiting": "Talebi yanıt bekliyor",
+      "peerMentors": "Akran mentorlar",
+      "mentorsWithMatches": "Eşleşmesi var",
+      "mentorsWithoutMatches": "Henüz eşleşmesi yok"
     },
     "pills": {
       "teams": "Takım",
