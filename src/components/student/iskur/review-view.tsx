@@ -270,6 +270,11 @@ function Decision({ review, week }: { review: Review; week: IskurLeaderWeek }) {
             <StatusBadge tone={WEEK_STATUS_TONES[week.status]}>
               {t(`choice.${week.decision.decision}`)}
             </StatusBadge>
+            {week.decision.decidedBy ? (
+              <p className="type-caption text-text-muted">
+                {t("decidedBy", { name: week.decision.decidedBy.fullName })}
+              </p>
+            ) : null}
             {week.decision.reason ? (
               <p className="whitespace-pre-line type-body-sm text-text-primary">
                 {week.decision.reason}
@@ -277,7 +282,9 @@ function Decision({ review, week }: { review: Review; week: IskurLeaderWeek }) {
             ) : null}
           </>
         ) : (
-          <p className="type-body-sm text-text-muted">{t("notSent")}</p>
+          <p className="type-body-sm text-text-muted">
+            {review.awaitingLeader ? t("awaitingLeader") : t("notSent")}
+          </p>
         )}
         {week.objection ? (
           <p className="rounded-card bg-status-warning-bg p-3 type-body-sm text-status-warning-text">

@@ -8624,18 +8624,69 @@
       "submit": "Kararı gönder",
       "footnote": "Onaylanınca öğrencinin haftası “Mesai tamamlandı” olur. Sponsor bulunamaması veya hedefe ulaşılamaması tek başına ret nedeni değildir.",
       "notSent": "Bu hafta henüz gönderilmedi.",
-      "objection": "Öğrencinin itirazı: {text}"
+      "objection": "Öğrencinin itirazı: {text}",
+      "decidedBy": "Karar veren: {name}",
+      "awaitingLeader": "Ekip liderinin kararı bekleniyor. Bu haftayı yalnızca görüntüleyebilirsin."
     },
     "fallback": {
       "back": "← İŞKUR ekipleri",
-      "title": "Ekip lideri olmayan haftalık kayıtlar",
-      "subtitle": "Tek liderli ekiplerin liderleri ve lideri olmayan üyelerin haftası koordinatöre düşer.",
+      "title": "Koordinatörün inceleyeceği haftalık kayıtlar",
+      "subtitle": "Ekip liderlerinin kendi haftaları ve lideri olmayan ekiplerdeki üyelerin haftaları koordinatöre gelir.",
       "loading": "Yükleniyor…",
-      "empty": "Bu hafta koordinatöre düşen bir kayıt yok.",
+      "empty": "Bu haftada koordinatörün inceleyeceği bir kayıt yok.",
       "totals": "Ekip {team} · Mentorluk {mentoring}",
       "notStarted": "Başlamadı",
       "open": "Aç",
-      "failed": "Kayıtlar yüklenemedi."
+      "failed": "Kayıtlar yüklenemedi.",
+      "previousWeek": "Önceki hafta",
+      "nextWeek": "Sonraki hafta"
+    }
+  },
+  "iskurWeekTracking": {
+    "title": "Haftalık kayıtlar",
+    "hint": "Her öğrencinin bu haftası ve geçen haftası. Üyelerin haftasına ekip lideri karar verir; liderlerin haftası koordinatöre gelir.",
+    "queueLink": "Koordinatörün inceleyeceği haftalar →",
+    "loading": "Yükleniyor…",
+    "loadFailed": "Haftalık kayıtlar yüklenemedi.",
+    "empty": "Henüz yerleştirilmiş öğrenci yok.",
+    "noMatch": "Bu filtrelere uyan öğrenci yok.",
+    "columns": {
+      "intern": "Öğrenci",
+      "reviewer": "İnceleyen",
+      "lastWeek": "Geçen hafta · {week}",
+      "thisWeek": "Bu hafta · {week}"
+    },
+    "filters": {
+      "team": "Ekip",
+      "allTeams": "Tüm ekipler",
+      "leader": "Lider",
+      "allLeaders": "Tüm liderler",
+      "problemsOnly": "Yalnızca sorunlular",
+      "clear": "Filtreleri temizle"
+    },
+    "state": {
+      "NOT_EXPECTED": "Beklenmiyor",
+      "NOT_SENT": "Gönderilmedi",
+      "WAITING": "Onay bekliyor",
+      "APPROVED": "Onaylandı",
+      "REVISION_REQUESTED": "Revizyon istendi",
+      "REJECTED": "Reddedildi"
+    },
+    "objected": "İtiraz var",
+    "waitingDays": "{days, plural, =0 {Bugün gönderildi} one {# gündür bekliyor} other {# gündür bekliyor}}",
+    "decidedBy": "Karar veren: {name}",
+    "open": "Aç",
+    "leaderTag": "Lider",
+    "coordinators": "Koordinatör",
+    "older": {
+      "title": "Daha eski, hâlâ bekleyen haftalar",
+      "line": "{week} · {days} gündür bekliyor · İnceleyen:"
+    },
+    "home": {
+      "title": "İŞKUR haftalık kayıtları",
+      "counts": "Geçen hafta {notSent} kayıt gönderilmedi · {waiting} kayıt {days} günden uzun süredir bekliyor",
+      "openTable": "Tabloyu aç",
+      "openQueue": "Koordinatörün inceleyeceği haftalar"
     }
   },
   "iskurChannels": {

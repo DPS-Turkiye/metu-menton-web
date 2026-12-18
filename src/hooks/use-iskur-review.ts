@@ -1,12 +1,13 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
-import type {
-  IskurLeaderWeek,
-  IskurWeekDecision,
+import {
+  IskurWeekStatus,
+  type IskurLeaderWeek,
+  type IskurWeekDecision,
 } from "@/interfaces/iskur-weeks";
 import { ToastTone } from "@/interfaces/toast";
 import { ClientApiError } from "@/lib/client/api";
@@ -25,8 +26,10 @@ import {
   ISKUR_WEEK_KEY,
   iskurFallbackWeekHref,
   iskurLeaderWeekHref,
+  iskurWeekLabel,
   reasonNeeded,
 } from "@/lib/iskur-weeks";
+import { reportWeekStart, shiftReportDay } from "@/lib/peer-reports";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 import type { IskurDecisionForm } from "@/types/iskur-weeks";
@@ -78,6 +81,27 @@ export function useIskurReviewQueue(
   };
 }
 
+/**
+ * The coordinators' queue page (the leaders' weeks and the weeks of members without a leader), one week at a time
+ * from this week back, so last week's waiting weeks are reachable too.
+ */
+export function useIskurFallbackQueue(programId: string) {
+  const locale = useLocale();
+  const [thisWeek] = useState(() => reportWeekStart(new Date()));
+  const [weekStart, setWeekStart] = useState(thisWeek);
+  const queue = useIskurReviewQueue({ programId }, weekStart);
+  return {
+    ...queue,
+    weekLabel: iskurWeekLabel(weekStart, locale),
+    isThisWeek: weekStart === thisWeek,
+    previousWeek: () => setWeekStart((week) => shiftReportDay(week, -7)),
+    nextWeek: () =>
+      setWeekStart((week) =>
+        week === thisWeek ? week : shiftReportDay(week, 7),
+      ),
+  };
+}
+
 /** One week under review (4.1) and the leader's Değerlendirme form. */
 export function useIskurReview(reviewer: IskurReviewer, weekId: string) {
   const t = useTranslations("iskurReview");
@@ -126,6 +150,11 @@ export function useIskurReview(reviewer: IskurReviewer, weekId: string) {
     others:
       week?.queue.filter((row) => row.userId !== week.person.userId) ?? [],
     reasonNeeded: reasonNeeded(form),
+    /** A coordinator's read-only look at a week its leader has not decided yet. */
+    awaitingLeader:
+      week !== null &&
+      !week.canDecide &&
+      week.status === IskurWeekStatus.Submitted,
     loading: query.isPending,
     notFound:
       query.error instanceof ClientApiError && query.error.status === 404,

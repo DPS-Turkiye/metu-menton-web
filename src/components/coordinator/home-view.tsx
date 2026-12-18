@@ -10,6 +10,7 @@ import {
   QueryNotice,
   StatusChip,
 } from "@/components/admin/admin-ui";
+import { IskurWeeksHomeBox } from "@/components/coordinator/iskur-weeks-home-box";
 import { useCoordinatorHome } from "@/hooks/use-coordinator-overview";
 import { useEdition } from "@/hooks/use-edition";
 import type {
@@ -32,6 +33,7 @@ export function CoordinatorHomeView() {
   const t = useTranslations("coordinatorHome");
   const home = useCoordinatorHome();
   const data = home.query.data;
+  const odtu = useEdition() === Edition.Odtu;
 
   return (
     <div className="space-y-8">
@@ -39,6 +41,7 @@ export function CoordinatorHomeView() {
       {data ? (
         <>
           <MetricCards metrics={data.metrics} />
+          <IskurWeeksHomeBox programId={home.programId} enabled={odtu} />
           <section aria-labelledby="coordinator-week" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2

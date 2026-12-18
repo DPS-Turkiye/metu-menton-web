@@ -1,6 +1,7 @@
 // TEST UI: placeholder until the design team's screen; replace when it arrives.
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
@@ -8,15 +9,15 @@ import { ProgramDetailFrame } from "@/components/coordinator/program-detail-fram
 import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
 import { IskurReviewView } from "@/components/student/iskur/review-view";
 import { WEEK_STATUS_TONES } from "@/components/student/iskur/week-status";
-import { useIskurReviewQueue } from "@/hooks/use-iskur-review";
+import { useIskurFallbackQueue } from "@/hooks/use-iskur-review";
 import { useReportDuration } from "@/hooks/use-report-format";
 import { ProgramTab } from "@/lib/coordinator-program-detail";
 import { iskurWorkspaceHref } from "@/lib/iskur-support-activities";
 import { iskurFallbackQueueHref } from "@/lib/iskur-weeks";
 
 /**
- * The weeks no team leader can review (a one-leader team's leader and its members without a leader), which fall to
- * the program's coordinators (product decision, 19 Nov). This week only; one row per person.
+ * The weeks the program's coordinators review: every team leader's own week (18 Dec) and the weeks of members whose
+ * team has no leader. One week at a time, from this week back; one row per person.
  */
 export function IskurFallbackWeeksView({ programId }: { programId: string }) {
   return (
@@ -30,7 +31,7 @@ function QueueBody({ programId }: { programId: string }) {
   const t = useTranslations("iskurReview.fallback");
   const tStatus = useTranslations("iskurReview.status");
   const duration = useReportDuration();
-  const queue = useIskurReviewQueue({ programId }, null);
+  const queue = useIskurFallbackQueue(programId);
   return (
     <div className="space-y-4">
       <Link
@@ -39,8 +40,34 @@ function QueueBody({ programId }: { programId: string }) {
       >
         {t("back")}
       </Link>
-      <h2 className="type-h3 text-text-primary">{t("title")}</h2>
-      <p className="type-body-sm text-text-secondary">{t("subtitle")}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="type-h3 text-text-primary">{t("title")}</h2>
+          <p className="type-body-sm text-text-secondary">{t("subtitle")}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={queue.previousWeek}
+            aria-label={t("previousWeek")}
+            className="grid size-9 place-items-center rounded-full border border-border-default bg-background-surface hover:bg-background-subtle focus-visible:outline-2 focus-visible:outline-border-selected"
+          >
+            <ChevronLeft aria-hidden className="size-4" />
+          </button>
+          <span className="type-label text-text-primary">
+            {queue.weekLabel}
+          </span>
+          <button
+            type="button"
+            onClick={queue.nextWeek}
+            disabled={queue.isThisWeek}
+            aria-label={t("nextWeek")}
+            className="grid size-9 place-items-center rounded-full border border-border-default bg-background-surface hover:bg-background-subtle focus-visible:outline-2 focus-visible:outline-border-selected disabled:opacity-40"
+          >
+            <ChevronRight aria-hidden className="size-4" />
+          </button>
+        </div>
+      </div>
       {queue.failed ? (
         <p role="alert" className="type-body-sm text-status-error-text">
           {t("failed")}
