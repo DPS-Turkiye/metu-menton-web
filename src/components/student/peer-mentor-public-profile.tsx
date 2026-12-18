@@ -251,11 +251,12 @@ export function PeerMentorPublicProfile({
                   >
                     {tDiscover("book")}
                   </PeerMatchNextButton>
-                  {view.nextStep === PeerMatchNextStep.Waiting ? null : (
+                  {view.nextStep === PeerMatchNextStep.SeeAppointment ||
+                  view.nextStep === PeerMatchNextStep.Book ? (
                     <p className="type-caption text-text-muted">
                       {t("matchNote", { name: mentor.fullName })}
                     </p>
-                  )}
+                  ) : null}
                 </>
               ) : (
                 <>

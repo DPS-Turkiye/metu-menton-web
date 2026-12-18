@@ -316,12 +316,12 @@ export function usePeerMentor(
   });
   const context = usePeerMentorContext();
   const matchReasonsOf = usePeerMatchReasons();
-  const next = usePeerMatchNextSteps();
+  const match = context.matchWith(mentorId);
+  const next = usePeerMatchNextSteps(match !== null);
   const [requesting, setRequesting] = useState(false);
   const [bookingFor, setBookingFor] = useState<string | null>(null);
   const mentor = detail.data ?? null;
   const availability = mentor ? context.availabilityOf(mentor) : null;
-  const match = context.matchWith(mentorId);
   return {
     requesting,
     openRequest: () => setRequesting(true),
@@ -459,10 +459,13 @@ export function usePeerRequestWithdrawal() {
   };
 }
 
-/** Each accepted peer match's upcoming session and pending proposal, and so what it offers next. */
-function usePeerMatchNextSteps() {
-  const sessions = usePeerRequestSessions();
-  const proposals = useMyMeetingProposalsQuery();
+/**
+ * Each accepted peer match's upcoming session and pending proposal, and so what it offers next. Off while `enabled`
+ * is false: a profile with no match asks for neither.
+ */
+function usePeerMatchNextSteps(enabled = true) {
+  const sessions = usePeerRequestSessions({ enabled });
+  const proposals = useMyMeetingProposalsQuery({ enabled });
   const pendingTimes = useMemo(
     () => pendingPeerProposals(proposals.data ?? []),
     [proposals.data],
@@ -479,7 +482,7 @@ function usePeerMatchNextSteps() {
       peerMatchNextStep(
         sessionOf(requestId) !== null,
         proposalOf(requestId) !== null,
-        sessions.isLoading || proposals.isLoading,
+        sessions.isLoading || proposals.isPending,
       ),
   };
 }

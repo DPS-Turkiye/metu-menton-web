@@ -10,6 +10,7 @@ import {
   PeerEvidenceType,
 } from "@/interfaces/peer-mentor-documents";
 import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
+import { getMyMeetingProposals } from "@/lib/client/meeting-proposals";
 import { getMentorAvailability } from "@/lib/client/mentor-requests";
 import {
   downloadPeerMentorDocument,
@@ -20,6 +21,7 @@ import {
   getPeerMentoringRequests,
 } from "@/lib/client/peer-mentoring";
 import { getStudentAppointments } from "@/lib/client/student-appointments";
+import { meetingProposal } from "@test/fixtures/meeting-proposals";
 import {
   peerFileFixture,
   peerLinkFixture,
@@ -359,6 +361,17 @@ describe("PeerMentorPublicProfile", () => {
     );
   });
 
+  it("asks for no sessions or proposals on a mentor the student has no mentorship with", async () => {
+    renderWithQueryClient(
+      <PeerMentorPublicProfile mentorId="fixture-peer-1" />,
+    );
+
+    await screen.findByRole("heading", { level: 1 });
+    await waitFor(() => expect(getPeerMentoringRequests).toHaveBeenCalled());
+    expect(getStudentAppointments).not.toHaveBeenCalled();
+    expect(getMyMeetingProposals).not.toHaveBeenCalled();
+  });
+
   describe("with a running mentorship", () => {
     beforeEach(() => {
       const [first] = peerMentoringRequestsFixture();
@@ -424,6 +437,39 @@ describe("PeerMentorPublicProfile", () => {
       expect(
         screen.queryByRole("button", { name: "Randevu al, Deniz Kaya" }),
       ).toBeNull();
+    });
+
+    it("leads to a proposed time waiting for an answer, without the booking note", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([]);
+      vi.mocked(getMyMeetingProposals).mockResolvedValue([
+        meetingProposal({ mentorshipRequestId: "match-1" }),
+      ]);
+      renderWithQueryClient(
+        <PeerMentorPublicProfile mentorId="fixture-peer-1" />,
+      );
+
+      expect(
+        await screen.findByRole("link", { name: "Öneriyi gör, Deniz Kaya" }),
+      ).toHaveAttribute("href", "/student/appointments");
+      expect(screen.queryByText(/Deniz Kaya zaten mentorun\./)).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: "Randevu al, Deniz Kaya" }),
+      ).toBeNull();
+    });
+
+    it("offers nothing while the sessions are still loading", async () => {
+      vi.mocked(getStudentAppointments).mockReturnValueOnce(
+        new Promise(() => {}),
+      );
+      renderWithQueryClient(
+        <PeerMentorPublicProfile mentorId="fixture-peer-1" />,
+      );
+
+      await waitFor(() => expect(getStudentAppointments).toHaveBeenCalled());
+      expect(
+        screen.queryByRole("button", { name: "Randevu al, Deniz Kaya" }),
+      ).toBeNull();
+      expect(screen.queryByText(/Deniz Kaya zaten mentorun\./)).toBeNull();
     });
   });
 

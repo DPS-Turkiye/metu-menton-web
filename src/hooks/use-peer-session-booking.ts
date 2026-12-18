@@ -27,13 +27,14 @@ export const peerSessionSlotsQueryKey = (requestId: string) =>
   [...PEER_SESSION_SLOTS_QUERY_KEY, requestId] as const;
 
 /** Each of the student's peer requests' next meeting (still to come), by request id. */
-export function usePeerRequestSessions() {
-  const query = useStudentAppointmentsQuery();
+export function usePeerRequestSessions({ enabled = true } = {}) {
+  const query = useStudentAppointmentsQuery({ enabled });
   const byRequest = useMemo(
     () => nextSessionsByRequest(query.data ?? [], new Date()),
     [query.data],
   );
-  return { byRequest, isLoading: query.isLoading };
+  // Pending, not loading: the query waits for the office-hours flag before it starts, and counts as loading then too.
+  return { byRequest, isLoading: query.isPending };
 }
 
 /**
