@@ -8642,7 +8642,7 @@
   },
   "iskurWeekTracking": {
     "title": "Weekly logs",
-    "hint": "Every intern's this week and last week. A member's week is decided by their team leader; leaders' weeks come to the coordinators.",
+    "hint": "This week and last week for every intern in the units you run. A member's week is decided by their team leader; leaders' weeks come to the coordinators.",
     "queueLink": "Weeks for the coordinators to review →",
     "loading": "Loading…",
     "loadFailed": "The weekly logs could not be loaded.",

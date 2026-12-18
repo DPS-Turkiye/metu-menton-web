@@ -8644,7 +8644,7 @@
   },
   "iskurWeekTracking": {
     "title": "Haftalık kayıtlar",
-    "hint": "Her öğrencinin bu haftası ve geçen haftası. Üyelerin haftasına ekip lideri karar verir; liderlerin haftası koordinatöre gelir.",
+    "hint": "Yürüttüğün birimlerdeki her öğrencinin bu haftası ve geçen haftası. Üyelerin haftasına ekip lideri karar verir; liderlerin haftası koordinatöre gelir.",
     "queueLink": "Koordinatörün inceleyeceği haftalar →",
     "loading": "Yükleniyor…",
     "loadFailed": "Haftalık kayıtlar yüklenemedi.",
