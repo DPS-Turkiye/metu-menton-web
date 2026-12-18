@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 
 import { useImageFallback } from "@/hooks/use-image-fallback";
-import { personPhotoPath } from "@/lib/client/person-photo";
+import { usePersonPhotoPath } from "@/hooks/use-person-photo-path";
 
 /**
  * Someone's avatar when it is not known whether they have a photo, or whether this viewer may see it: the initials
@@ -26,7 +26,7 @@ export function PersonPhotoAvatar({
   decorative?: boolean | undefined;
 }) {
   const t = useTranslations("sharedUi");
-  const photo = useImageFallback(personPhotoPath(personId));
+  const photo = useImageFallback(usePersonPhotoPath(personId));
   const announced = photo.shown && !decorative;
   return (
     <span

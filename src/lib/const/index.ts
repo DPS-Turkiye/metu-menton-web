@@ -5,6 +5,7 @@ import {
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
 import { parseEmailDomains } from "@/lib/email";
+import { parseExtraSites, realtimeUrlOn } from "@/lib/extra-sites";
 import { MeetingStatus, type MeetingStatusMeta } from "@/types/assistant";
 import { MentorshipWorkspaceTab } from "@/types/mentorship";
 
@@ -44,8 +45,18 @@ export const PUBLIC_BACKEND_URL = normalizeUrl(
   process.env.NEXT_PUBLIC_BACKEND_URL?.trim() || DEFAULT_BACKEND_URL,
 );
 
+/** The API of the second site name this page was opened on, if it was; on the server, and on the main name, null. */
+function extraSiteBackendUrl(): string | null {
+  if (typeof window === "undefined") return null;
+  return (
+    parseExtraSites(process.env.NEXT_PUBLIC_EXTRA_SITES).get(
+      window.location.origin,
+    ) ?? null
+  );
+}
+
 export function getPublicBackendUrl(): string {
-  return PUBLIC_BACKEND_URL;
+  return extraSiteBackendUrl() ?? PUBLIC_BACKEND_URL;
 }
 
 export function getBackendHealthUrl(): string {
@@ -120,7 +131,12 @@ export const DEFAULT_REALTIME_URL = "ws://localhost:8080/ws";
 export const REALTIME_TOKEN_API_PATH = "/api/realtime/token";
 
 export function getRealtimeUrl(): string {
-  return process.env.NEXT_PUBLIC_REALTIME_URL ?? DEFAULT_REALTIME_URL;
+  const configured =
+    process.env.NEXT_PUBLIC_REALTIME_URL ?? DEFAULT_REALTIME_URL;
+  const extraSiteBackend = extraSiteBackendUrl();
+  return extraSiteBackend
+    ? realtimeUrlOn(configured, extraSiteBackend)
+    : configured;
 }
 
 export function getIskurChannelTopic(channelId: string): string {

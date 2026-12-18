@@ -3,6 +3,10 @@
 The browser calls the Spring backend (`NEXT_PUBLIC_BACKEND_URL`) itself. Nothing sits
 in between: this app holds no session and no backend credential.
 
+A deployment can answer to a second site name with an API name of its own (`NEXT_PUBLIC_EXTRA_SITES`,
+`https://<site>=https://<api>`). The session cookie is SameSite=Lax, so a page opened on the second name calls that
+name's API: `getPublicBackendUrl()` and `getRealtimeUrl()` pick it by the page's own origin, and the CSP allows it.
+
 ## Signing in and the session
 
 1. Firebase signs the person in, in the browser.
