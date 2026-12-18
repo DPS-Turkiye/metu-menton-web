@@ -7,6 +7,7 @@ import { IskurWeekDecision, IskurWeekStatus } from "@/interfaces/iskur-weeks";
 import { ClientApiError } from "@/lib/client/api";
 import {
   decideIskurLeaderWeek,
+  getIskurFallbackWeek,
   getIskurLeaderWeek,
 } from "@/lib/client/iskur-weeks";
 import {
@@ -106,6 +107,46 @@ describe("IskurReviewView", () => {
     await user.click(send);
     await waitFor(() => expect(decideIskurLeaderWeek).toHaveBeenCalledTimes(1));
     expect(await screen.findByText("Süre işle tutarsız")).toBeInTheDocument();
+  });
+
+  it("shows a coordinator a member's week read-only, waiting for the leader or decided by them", async () => {
+    vi.mocked(getIskurFallbackWeek).mockResolvedValueOnce(
+      createIskurLeaderWeek({ canDecide: false }),
+    );
+    const { unmount } = renderWithQueryClient(
+      <IskurReviewView reviewer={{ programId: "p1" }} weekId={WEEK_ID} />,
+    );
+    expect(
+      await screen.findByText(
+        "Ekip liderinin kararı bekleniyor. Bu haftayı yalnızca görüntüleyebilirsin.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Kararı gönder" }),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    vi.mocked(getIskurFallbackWeek).mockResolvedValueOnce(
+      createIskurLeaderWeek({
+        status: IskurWeekStatus.Approved,
+        canDecide: false,
+        decision: {
+          decision: IskurWeekDecision.Approve,
+          reason: null,
+          timeMatchesWork: true,
+          effortDocumented: true,
+          outputsSufficient: true,
+          decidedAt: "2026-11-21T10:00:00Z",
+          decidedBy: { userId: "leader-1", fullName: "Zeynep Kaya" },
+        },
+      }),
+    );
+    renderWithQueryClient(
+      <IskurReviewView reviewer={{ programId: "p1" }} weekId={WEEK_ID} />,
+    );
+    expect(
+      await screen.findByText("Karar veren: Zeynep Kaya"),
+    ).toBeInTheDocument();
   });
 
   it("says a week the caller does not review was not found", async () => {

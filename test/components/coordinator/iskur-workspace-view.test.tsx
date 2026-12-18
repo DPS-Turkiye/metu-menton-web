@@ -114,6 +114,11 @@ vi.mock("@/lib/client/iskur-group-tasks", () => ({
   copyIskurGroupTasks: vi.fn(),
 }));
 
+vi.mock("@/components/coordinator/iskur-week-tracking-card", () => ({
+  IskurWeekTrackingCard: ({ programId }: { programId: string }) => (
+    <p>weekly logs of {programId}</p>
+  ),
+}));
 vi.mock("@/lib/client/iskur-onboarding", () => ({
   getIskurApplications: vi.fn(),
   replaceIskurUnitSkills: vi.fn(),
@@ -192,6 +197,7 @@ describe("IskurWorkspaceView", () => {
       ).getByText("Bu ekipte henüz kimse yok."),
     ).toBeInTheDocument();
     expect(screen.getByText("Yerleştirilmemiş (1)")).toBeInTheDocument();
+    expect(screen.getByText("weekly logs of p1")).toBeInTheDocument();
     expect(
       screen.getByText("Endüstri Mühendisliği · İŞKUR · Rozet bekleniyor"),
     ).toBeInTheDocument();

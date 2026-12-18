@@ -8634,18 +8634,70 @@
       "submit": "Send decision",
       "footnote": "Once approved, the student's week reads “Hours completed”. Not finding a sponsor or missing a target is not a reason to reject on its own.",
       "notSent": "This week has not been sent yet.",
-      "objection": "The student's objection: {text}"
+      "objection": "The student's objection: {text}",
+      "decidedBy": "Decided by {name}",
+      "awaitingLeader": "Waiting for the team leader's decision. You can only view this week."
     },
     "fallback": {
       "back": "← İŞKUR teams",
-      "title": "Weekly logs without a team leader",
-      "subtitle": "The leaders of one-leader teams and members without a leader have their week reviewed by the coordinators.",
+      "title": "Weekly logs for the coordinators to review",
+      "subtitle": "Team leaders' own weeks, and the weeks of members in teams without a leader, come to the coordinators.",
       "loading": "Loading…",
-      "empty": "No log falls to the coordinators this week.",
+      "empty": "No log for the coordinators to review this week.",
       "totals": "Team {team} · Mentoring {mentoring}",
       "notStarted": "Not started",
       "open": "Open",
-      "failed": "The logs could not be loaded."
+      "failed": "The logs could not be loaded.",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week"
+    }
+  },
+  "iskurWeekTracking": {
+    "title": "Weekly logs",
+    "hint": "This week and last week for every intern in the units you run. A member's week is decided by their team leader; leaders' weeks come to the coordinators.",
+    "queueLink": "Weeks for the coordinators to review →",
+    "loading": "Loading…",
+    "loadFailed": "The weekly logs could not be loaded.",
+    "empty": "No interns are placed yet.",
+    "noMatch": "No intern matches these filters.",
+    "columns": {
+      "intern": "Intern",
+      "reviewer": "Reviewer",
+      "lastWeek": "Last week · {week}",
+      "thisWeek": "This week · {week}"
+    },
+    "filters": {
+      "team": "Team",
+      "allTeams": "All teams",
+      "leader": "Leader",
+      "allLeaders": "All leaders",
+      "problemsOnly": "Only problems",
+      "clear": "Clear filters"
+    },
+    "state": {
+      "NOT_EXPECTED": "Not due",
+      "NOT_SENT": "Not sent",
+      "WAITING": "Waiting",
+      "APPROVED": "Approved",
+      "REVISION_REQUESTED": "Revision requested",
+      "REJECTED": "Rejected"
+    },
+    "objected": "Objection",
+    "waitingDays": "{days, plural, =0 {Sent today} one {Waiting # day} other {Waiting # days}}",
+    "decidedBy": "Decided by {name}",
+    "open": "Open",
+    "openWeek": "Open {name}’s week of {week}",
+    "leaderTag": "Leader",
+    "coordinators": "Coordinator",
+    "older": {
+      "title": "Older weeks still waiting",
+      "line": "{week} · {days, plural, one {waiting # day} other {waiting # days}} · Reviewer:"
+    },
+    "home": {
+      "title": "İŞKUR weekly logs",
+      "counts": "Last week {notSent} logs not sent · {waiting} logs waiting {days} days or longer",
+      "openTable": "Open the table",
+      "openQueue": "Weeks for the coordinators to review"
     }
   },
   "iskurChannels": {

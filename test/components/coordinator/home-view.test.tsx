@@ -11,12 +11,17 @@ import {
 import { ProgramLifecycle } from "@/interfaces/coordinator-program";
 import { Edition } from "@/interfaces/edition";
 import { getCoordinatorOverview } from "@/lib/client/coordinator-overview";
+import { getIskurWeekSummary } from "@/lib/client/iskur-weeks";
+import { createIskurWeekSummary } from "@test/fixtures/iskur-weeks";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/coordinator-overview", () => ({
   getCoordinatorOverview: vi.fn(),
 }));
 vi.mock("@/hooks/use-edition", () => ({ useEdition: vi.fn() }));
+vi.mock("@/lib/client/iskur-weeks", () => ({
+  getIskurWeekSummary: vi.fn(async () => []),
+}));
 
 const NO_ACTIONS = {
   pendingMentors: [],
@@ -295,6 +300,30 @@ describe("CoordinatorHomeView", () => {
     expect(waiting).toHaveTextContent("1 talep");
     await user.click(waiting);
     expect(screen.getByText("Elif Su → Ece Mentor")).toBeInTheDocument();
+  });
+
+  it("shows the İŞKUR weekly-log box in the ODTÜ edition only", async () => {
+    vi.mocked(useEdition).mockReturnValue(Edition.Odtu);
+    vi.mocked(getCoordinatorOverview).mockResolvedValue(overview());
+    vi.mocked(getIskurWeekSummary).mockResolvedValueOnce([
+      createIskurWeekSummary({ programId: "program-1" }),
+    ]);
+    renderWithQueryClient(<CoordinatorHomeView />);
+    expect(
+      await screen.findByRole("heading", { name: "İŞKUR haftalık kayıtları" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Tabloyu aç" })).toHaveAttribute(
+      "href",
+      "/coordinator/programs/program-1/iskur#haftalik-kayitlar",
+    );
+  });
+
+  it("never asks for the İŞKUR box in the Teknokent edition", async () => {
+    vi.mocked(useEdition).mockReturnValue(Edition.Teknokent);
+    vi.mocked(getCoordinatorOverview).mockResolvedValue(overview());
+    renderWithQueryClient(<CoordinatorHomeView />);
+    expect(await screen.findAllByText("METU Stars 2026")).not.toHaveLength(0);
+    expect(getIskurWeekSummary).not.toHaveBeenCalled();
   });
 
   it("reads the peer actions in English", async () => {

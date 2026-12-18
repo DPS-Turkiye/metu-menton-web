@@ -1,4 +1,5 @@
 import type { IskurTaskKind, IskurTaskStatus } from "@/interfaces/iskur-tasks";
+import type { IskurTeamRole } from "@/interfaces/iskur-workspace";
 
 /**
  * The İŞKUR weekly log (backend `IskurWeekResponse`) and the leader's review (`IskurLeaderQueueResponse`,
@@ -222,4 +223,77 @@ export interface IskurWeekDecisionInput {
   effortDocumented: boolean;
   outputsSufficient: boolean;
   reason: string | null;
+}
+
+/** Where one intern's week stands on the coordinators' table (backend `IskurWeekTrackingState`). */
+export enum IskurWeekTrackingState {
+  NotExpected = "NOT_EXPECTED",
+  NotSent = "NOT_SENT",
+  Waiting = "WAITING",
+  Approved = "APPROVED",
+  RevisionRequested = "REVISION_REQUESTED",
+  Rejected = "REJECTED",
+}
+
+/** Who reviews an intern's week: a leader of their team, or the program's coordinators. */
+export enum IskurWeekReviewerKind {
+  Leader = "LEADER",
+  Coordinator = "COORDINATOR",
+}
+
+export interface IskurTrackedWeek {
+  state: IskurWeekTrackingState;
+  /** Set once the week was sent, so it can be opened read-only. */
+  weekId: string | null;
+  submittedAt: string | null;
+  /** Whole days since it was sent, while it waits. */
+  waitingDays: number;
+  decidedBy: IskurWeekPerson | null;
+  decidedAt: string | null;
+  objected: boolean;
+}
+
+export interface IskurWeekTrackingRow {
+  userId: string;
+  fullName: string;
+  teamId: string;
+  role: IskurTeamRole;
+  reviewerKind: IskurWeekReviewerKind;
+  /** The leaders who review the intern's week; empty when the coordinators do. */
+  reviewers: IskurWeekPerson[];
+  thisWeek: IskurTrackedWeek;
+  lastWeek: IskurTrackedWeek;
+}
+
+export interface IskurOlderWaitingWeek {
+  weekId: string;
+  userId: string;
+  fullName: string;
+  weekStart: string;
+  submittedAt: string;
+  waitingDays: number;
+  reviewerKind: IskurWeekReviewerKind;
+  reviewers: IskurWeekPerson[];
+}
+
+/** The İŞKUR tab's weekly-log table (backend `IskurWeekTrackingResponse`). */
+export interface IskurWeekTracking {
+  thisWeek: string;
+  lastWeek: string;
+  /** How many days a sent week may wait before it counts as late. */
+  waitDays: number;
+  teams: { id: string; name: string }[];
+  leaders: IskurWeekPerson[];
+  rows: IskurWeekTrackingRow[];
+  olderWaiting: IskurOlderWaitingWeek[];
+}
+
+/** One program's line in the coordinator home's İŞKUR box (backend `IskurWeekSummaryResponse`). */
+export interface IskurWeekSummary {
+  programId: string;
+  programName: string;
+  lastWeek: string;
+  notSentLastWeek: number;
+  waitingLong: number;
+  waitDays: number;
 }

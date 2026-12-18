@@ -4,6 +4,8 @@ import type {
   IskurSupportEntryInput,
   IskurWeek,
   IskurWeekDecisionInput,
+  IskurWeekSummary,
+  IskurWeekTracking,
   IskurWorkEntryInput,
 } from "@/interfaces/iskur-weeks";
 import { requireSuccess } from "@/lib/client/api";
@@ -113,6 +115,23 @@ export async function decideIskurFallbackWeek(
     await backendHttp.post<IskurLeaderWeek>(
       `${fallback(programId)}/${encodeURIComponent(weekId)}/decision`,
       input,
+    ),
+  );
+}
+
+/** The İŞKUR tab's weekly-log table: every placed intern's this week and last week. */
+export async function getIskurWeekTracking(programId: string) {
+  return requireSuccess(
+    await backendHttp.get<IskurWeekTracking>(`${fallback(programId)}/tracking`),
+  );
+}
+
+/** The coordinator home's İŞKUR box, for every program the caller runs or only `programId`. */
+export async function getIskurWeekSummary(programId: string | null) {
+  const scope = programId ? `?programId=${encodeURIComponent(programId)}` : "";
+  return requireSuccess(
+    await backendHttp.get<IskurWeekSummary[]>(
+      `/api/coordinator/iskur/weeks/summary${scope}`,
     ),
   );
 }

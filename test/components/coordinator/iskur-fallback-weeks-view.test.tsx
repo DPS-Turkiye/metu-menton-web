@@ -1,4 +1,5 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -52,8 +53,30 @@ describe("IskurFallbackWeeksView", () => {
     });
     renderWithQueryClient(<IskurFallbackWeeksView programId="p1" />);
     expect(
-      await screen.findByText("Bu hafta koordinatöre düşen bir kayıt yok."),
+      await screen.findByText(
+        "Bu haftada koordinatörün inceleyeceği bir kayıt yok.",
+      ),
     ).toBeInTheDocument();
+  });
+
+  it("steps back a week and forward again, never past this week", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getIskurFallbackQueue).mockResolvedValue({
+      weekStart: "2026-11-16",
+      people: [],
+    });
+    renderWithQueryClient(<IskurFallbackWeeksView programId="p1" />);
+    const next = screen.getByRole("button", { name: "Sonraki hafta" });
+    expect(next).toBeDisabled();
+    await waitFor(() => expect(getIskurFallbackQueue).toHaveBeenCalledTimes(1));
+    const thisWeek = vi.mocked(getIskurFallbackQueue).mock.calls[0]?.[1];
+    await user.click(screen.getByRole("button", { name: "Önceki hafta" }));
+    await waitFor(() => expect(getIskurFallbackQueue).toHaveBeenCalledTimes(2));
+    const lastWeek = vi.mocked(getIskurFallbackQueue).mock.calls[1]?.[1];
+    expect(lastWeek).not.toBe(thisWeek);
+    expect(next).toBeEnabled();
+    await user.click(next);
+    expect(next).toBeDisabled();
   });
 
   it("opens one week in the review screen, back to the coordinators' list", async () => {
