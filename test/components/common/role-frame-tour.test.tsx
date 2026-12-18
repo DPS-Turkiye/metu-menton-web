@@ -42,6 +42,7 @@ describe("RoleFrame product tour", () => {
       <RoleFrame
         workspace={Workspace.OdtuStudent}
         homeHref="/student"
+        notificationsHref="/student/notifications"
         menuLabel="studentMenu"
         nav={[]}
       >
@@ -58,6 +59,7 @@ describe("RoleFrame product tour", () => {
       <RoleFrame
         workspace={Workspace.OdtuStudent}
         homeHref="/student"
+        notificationsHref="/student/notifications"
         menuLabel="studentMenu"
         nav={[]}
         tourHeld
@@ -77,6 +79,7 @@ describe("RoleFrame product tour", () => {
       <RoleFrame
         workspace={Workspace.OdtuStudent}
         homeHref="/student"
+        notificationsHref="/student/notifications"
         menuLabel="studentMenu"
         nav={[]}
       >
@@ -99,6 +102,7 @@ describe("RoleFrame product tour", () => {
       <RoleFrame
         allowedRoles={[UserRole.Admin]}
         homeHref="/admin"
+        notificationsHref="/admin/notifications"
         menuLabel="adminMenu"
         nav={[]}
       >

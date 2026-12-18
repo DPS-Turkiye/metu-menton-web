@@ -950,7 +950,19 @@
     "failed": "Notifications could not be loaded.",
     "empty": "You have no notifications yet.",
     "markRead": "Mark as read: {title}",
-    "delete": "Delete notification: {title}"
+    "delete": "Delete notification: {title}",
+    "markAllRead": "Mark all as read",
+    "seeAll": "See all ({count})"
+  },
+  "notificationsPage": {
+    "title": "Notifications",
+    "subtitle": "{count, plural, =0 {You are all caught up.} one {# unread notification} other {# unread notifications}}",
+    "filterLabel": "Filter notifications",
+    "filters": {
+      "ALL": "All · {count}",
+      "UNREAD": "Unread · {count}"
+    },
+    "emptyUnread": "You have no unread notifications."
   },
   "clientErrors": {
     "http400": "The information sent is not valid. Check the fields and try again.",

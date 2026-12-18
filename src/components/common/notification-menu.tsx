@@ -1,43 +1,40 @@
 "use client";
 
-import { Bell, Check, Trash2, X } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { Bell, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { NotificationItem } from "@/components/common/notification-item";
 import { useDashboardNotifications } from "@/hooks/use-dashboard-notifications";
-
-function notificationTime(locale: string, value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-}
 
 export function NotificationMenu({
   showBadge = true,
   minimal = false,
   appearance = "default",
   hrefFor = (href) => href,
+  allHref,
 }: {
   showBadge?: boolean;
   minimal?: boolean;
   appearance?: "default" | "admin";
   /** Where a notification's link leads in the frame the menu is in. */
   hrefFor?: ((href: string) => string) | undefined;
+  /** The frame's full notifications page, linked as "Tümünü gör". */
+  allHref?: string | undefined;
 }) {
   const t = useTranslations("notificationMenu");
-  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const {
     deleteNotification,
     error,
     isLoading,
+    isMarkingAll,
+    markAllRead,
     markRead,
+    menuNotifications: shown,
     notifications,
     unreadCount,
   } = useDashboardNotifications();
@@ -108,14 +105,26 @@ export function NotificationMenu({
                 {t("unread", { count: unreadCount })}
               </p>
             </div>
-            <button
-              type="button"
-              aria-label={t("close")}
-              onClick={() => setOpen(false)}
-              className="grid size-8 place-items-center rounded-full text-[#676e78] hover:bg-[#f5f6f7]"
-            >
-              <X className="size-4" />
-            </button>
+            <span className="flex items-center gap-1">
+              {unreadCount > 0 && (
+                <button
+                  type="button"
+                  onClick={markAllRead}
+                  disabled={isMarkingAll}
+                  className="rounded-full px-2.5 py-1 text-xs font-semibold text-[#e86f22] hover:bg-[#fff7f2] disabled:opacity-60"
+                >
+                  {t("markAllRead")}
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label={t("close")}
+                onClick={() => setOpen(false)}
+                className="grid size-8 place-items-center rounded-full text-[#676e78] hover:bg-[#f5f6f7]"
+              >
+                <X className="size-4" />
+              </button>
+            </span>
           </header>
           <div className="max-h-[min(65vh,480px)] overflow-y-auto">
             {isLoading ? (
@@ -137,80 +146,29 @@ export function NotificationMenu({
                 {t("empty")}
               </p>
             ) : (
-              notifications.map((notification) => (
-                <article
+              shown.map((notification) => (
+                <NotificationItem
                   key={notification.id}
-                  className={`border-b border-[#eef0f2] p-4 last:border-0 ${notification.readAt ? "bg-white" : "bg-[#fff9f5]"}`}
-                >
-                  <div className="flex gap-3">
-                    <span
-                      className={`mt-1 size-2 shrink-0 rounded-full ${notification.readAt ? "bg-[#d8dce1]" : "bg-[#e86f22]"}`}
-                    />
-                    <div className="min-w-0 flex-1">
-                      {notification.href ? (
-                        <Link
-                          href={hrefFor(notification.href)}
-                          onClick={() => {
-                            if (!notification.readAt)
-                              void markRead(notification.id);
-                            setOpen(false);
-                          }}
-                          className="block"
-                        >
-                          <h3 className="text-sm font-semibold text-[#22262b]">
-                            {notification.title}
-                          </h3>
-                          <p className="mt-1 text-xs leading-5 text-[#676e78]">
-                            {notification.body}
-                          </p>
-                        </Link>
-                      ) : (
-                        <>
-                          <h3 className="text-sm font-semibold text-[#22262b]">
-                            {notification.title}
-                          </h3>
-                          <p className="mt-1 text-xs leading-5 text-[#676e78]">
-                            {notification.body}
-                          </p>
-                        </>
-                      )}
-                      <div className="mt-2 flex items-center justify-between gap-2">
-                        <time className="text-[11px] text-[#858c96]">
-                          {notificationTime(locale, notification.createdAt)}
-                        </time>
-                        <span className="flex gap-1">
-                          {!notification.readAt ? (
-                            <button
-                              type="button"
-                              aria-label={t("markRead", {
-                                title: notification.title,
-                              })}
-                              onClick={() => void markRead(notification.id)}
-                              className="grid size-7 place-items-center rounded-full text-[#676e78] hover:bg-white hover:text-[#23824b]"
-                            >
-                              <Check className="size-3.5" />
-                            </button>
-                          ) : null}
-                          <button
-                            type="button"
-                            aria-label={t("delete", {
-                              title: notification.title,
-                            })}
-                            onClick={() =>
-                              void deleteNotification(notification.id)
-                            }
-                            className="grid size-7 place-items-center rounded-full text-[#676e78] hover:bg-white hover:text-[#b42318]"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </button>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </article>
+                  notification={notification}
+                  hrefFor={hrefFor}
+                  markRead={markRead}
+                  deleteNotification={deleteNotification}
+                  onNavigate={() => setOpen(false)}
+                />
               ))
             )}
           </div>
+          {allHref ? (
+            <footer className="border-t border-[#eef0f2] px-4 py-3 text-center">
+              <Link
+                href={allHref}
+                onClick={() => setOpen(false)}
+                className="text-sm font-semibold text-[#e86f22] hover:underline"
+              >
+                {t("seeAll", { count: notifications.length })}
+              </Link>
+            </footer>
+          ) : null}
         </section>
       ) : null}
     </div>

@@ -51,6 +51,7 @@ export function AdminFrame({ children }: { children: ReactNode }) {
     <RoleFrame
       allowedRoles={ADMIN_ONLY}
       homeHref="/admin"
+      notificationsHref="/admin/notifications"
       menuLabel="adminMenu"
       nav={NAV}
     >
