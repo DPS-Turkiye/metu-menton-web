@@ -38,7 +38,8 @@ export function usePeerRequestSessions() {
 
 /**
  * "Randevu al" on an accepted peer request: the mentor's free slots and booking one. The backend
- * books for the session's student only and refuses a second booking on the same request.
+ * books for the session's student only, one session ahead at a time: the next once the current one has passed or
+ * been cancelled.
  */
 export function usePeerSessionBooking(requestId: string, onBooked: () => void) {
   const t = useTranslations(

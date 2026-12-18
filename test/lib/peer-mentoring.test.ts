@@ -46,6 +46,7 @@ import {
   PEER_MENTORSHIPS_HREF,
   PEER_REQUEST_STATUS_TONE,
   peerBadgeProgress,
+  peerMatchNextStep,
   peerMentorCapacity,
   peerMentorGateState,
   peerMentoringSide,
@@ -69,6 +70,7 @@ import {
   IskurHomeMode,
   PeerBadgeProgress,
   PeerCapacityNote,
+  PeerMatchNextStep,
   PeerRequestAvailability,
   PeerTakeTab,
 } from "@/types/iskur-student";
@@ -492,6 +494,24 @@ describe("splitPeerRequests", () => {
     const { active, others } = splitPeerRequests(requests);
     expect(active.map((request) => request.id)).toEqual(["2"]);
     expect(others.map((request) => request.id)).toEqual(["1", "3"]);
+  });
+});
+
+describe("peerMatchNextStep", () => {
+  it("leads to the upcoming session, then to a time waiting for answers, before offering to book", () => {
+    expect(peerMatchNextStep(true, true, false)).toBe(
+      PeerMatchNextStep.SeeAppointment,
+    );
+    expect(peerMatchNextStep(false, true, false)).toBe(
+      PeerMatchNextStep.SeeProposal,
+    );
+    expect(peerMatchNextStep(false, false, false)).toBe(PeerMatchNextStep.Book);
+  });
+
+  it("offers nothing while the sessions are still loading", () => {
+    expect(peerMatchNextStep(false, false, true)).toBe(
+      PeerMatchNextStep.Waiting,
+    );
   });
 });
 

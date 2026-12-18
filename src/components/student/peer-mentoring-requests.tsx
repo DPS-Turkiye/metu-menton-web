@@ -17,6 +17,7 @@ import {
   RequestStatusBadge,
 } from "@/components/student/iskur-ui";
 import { PeerCancelDialog } from "@/components/student/peer-cancel-dialog";
+import { PeerMatchNextButton } from "@/components/student/peer-match-next-button";
 import { NameSuffix } from "@/components/student/peer-mentor-directory";
 import { PeerRequestWithdrawDialog } from "@/components/student/peer-request-withdraw-dialog";
 import { PeerSessionBookingDialog } from "@/components/student/peer-session-booking-dialog";
@@ -35,8 +36,7 @@ import {
 import { peerMentorHref } from "@/lib/peer-profile-links";
 import { formatTurkishTime } from "@/lib/turkey-time";
 import { formatDateTime, formatWeekdayDayMonth, initials } from "@/lib/utils";
-
-const APPOINTMENTS_HREF = "/student/appointments";
+import type { PeerMatchNextStep } from "@/types/iskur-student";
 
 /**
  * Mentorluk al › Mentorluklarım (Figma 4.4): the active mentorships (accepted requests, with the next meeting or a way to plan
@@ -85,7 +85,7 @@ export function PeerMentoringRequests({
                       request={request}
                       session={mine.sessionOf(request.id)}
                       proposal={mine.proposalOf(request.id)}
-                      sessionsLoading={mine.sessionsLoading}
+                      nextStep={mine.nextStepOf(request.id)}
                       onBook={() => mine.openBooking(request)}
                       onEnd={() => end.ask(request)}
                     />
@@ -228,7 +228,7 @@ function ActiveMentorship({
   request,
   session,
   proposal,
-  sessionsLoading,
+  nextStep,
   onBook,
   onEnd,
 }: {
@@ -236,7 +236,7 @@ function ActiveMentorship({
   session: Appointment | null;
   /** A proposed time still waiting for an answer: it replaces "Randevu al". */
   proposal: MeetingProposal | null;
-  sessionsLoading: boolean;
+  nextStep: PeerMatchNextStep;
   onBook: () => void;
   /** "Mentorluğu sonlandır", behind a confirmation. */
   onEnd: () => void;
@@ -331,16 +331,9 @@ function ActiveMentorship({
           {t("seeProfile")}
           <NameSuffix name={request.mentor.fullName} />
         </Button>
-        {session ? (
-          <Button href={APPOINTMENTS_HREF}>{t("seeAppointment")}</Button>
-        ) : proposal ? (
-          <Button href={APPOINTMENTS_HREF}>{t("seeProposal")}</Button>
-        ) : sessionsLoading ? null : (
-          <Button onClick={onBook}>
-            <CalendarDays aria-hidden className="size-5" strokeWidth={1.5} />
-            {t("book")}
-          </Button>
-        )}
+        <PeerMatchNextButton step={nextStep} onBook={onBook}>
+          {t("book")}
+        </PeerMatchNextButton>
       </div>
     </article>
   );

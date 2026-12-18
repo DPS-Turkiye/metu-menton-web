@@ -4,16 +4,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PeerMentorPublicProfile } from "@/components/student/peer-mentor-public-profile";
 import { BadgeCode, BadgeKind } from "@/interfaces/badges";
+import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import {
   PeerDocumentVisibility,
   PeerEvidenceType,
 } from "@/interfaces/peer-mentor-documents";
 import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
+import { getMentorAvailability } from "@/lib/client/mentor-requests";
 import {
   downloadPeerMentorDocument,
   getPeerMentorDocuments,
 } from "@/lib/client/peer-mentor-documents";
-import { getPeerMentor } from "@/lib/client/peer-mentoring";
+import {
+  getPeerMentor,
+  getPeerMentoringRequests,
+} from "@/lib/client/peer-mentoring";
+import { getStudentAppointments } from "@/lib/client/student-appointments";
 import {
   peerFileFixture,
   peerLinkFixture,
@@ -26,6 +32,7 @@ import {
   resetPeerMentoringFixtures,
 } from "@test/fixtures/peer-mentoring";
 import { personPhotosIn, photoPathOf } from "@test/fixtures/person-photo";
+import { peerAppointment } from "@test/fixtures/student-appointments";
 import { primaryButtons, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/peer-mentoring", () => ({
@@ -44,6 +51,21 @@ vi.mock("@/lib/client/peer-mentoring", () => ({
     structuredClone(addPeerMentoringRequestFixture(input)),
   ),
   getPeerMentorSlots: vi.fn(async () => peerMentorSlotsFixture()),
+}));
+vi.mock(
+  "@/hooks/use-office-hours-open",
+  () => import("@test/mocks/office-hours-open"),
+);
+vi.mock("@/lib/client/meeting-proposals", () => ({
+  getMyMeetingProposals: vi.fn(async () => []),
+}));
+vi.mock("@/lib/client/student-appointments", () => ({
+  getStudentAppointments: vi.fn(async () => []),
+}));
+vi.mock("@/lib/client/mentor-requests", () => ({
+  getMentorAvailability: vi.fn(async () => []),
+  scheduleMeeting: vi.fn(),
+  withdrawMentorRequest: vi.fn(),
 }));
 vi.mock("@/lib/client/peer-mentor-documents", async (importOriginal) => ({
   ...(await importOriginal<
@@ -335,6 +357,74 @@ describe("PeerMentorPublicProfile", () => {
         screen.getByRole("button", { name: "Talebin yanıt bekliyor" }),
       ).toBeDisabled(),
     );
+  });
+
+  describe("with a running mentorship", () => {
+    beforeEach(() => {
+      const [first] = peerMentoringRequestsFixture();
+      if (!first) throw new Error("fixture request missing");
+      vi.mocked(getPeerMentoringRequests).mockResolvedValue([
+        {
+          ...first,
+          id: "match-1",
+          mentor: {
+            userId: "fixture-peer-1",
+            fullName: "Deniz Kaya",
+            department: "Bilgisayar Mühendisliği",
+          },
+          status: MentorshipRequestStatus.Accepted,
+        },
+      ]);
+    });
+
+    it("books the next session once the last one has passed", async () => {
+      const user = userEvent.setup();
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({
+          requestId: "match-1",
+          startsAt: "2020-11-12T08:00:00.000Z",
+          endsAt: "2020-11-12T08:45:00.000Z",
+        }),
+      ]);
+      renderWithQueryClient(
+        <PeerMentorPublicProfile mentorId="fixture-peer-1" />,
+      );
+
+      const book = await screen.findByRole("button", {
+        name: "Randevu al, Deniz Kaya",
+      });
+      expect(
+        screen.queryByRole("button", { name: "Zaten mentorun" }),
+      ).toBeNull();
+      expect(screen.getByText(/Deniz Kaya zaten mentorun\./)).toBeVisible();
+      await user.click(book);
+      expect(
+        screen.getByRole("dialog", { name: "Deniz Kaya ile randevu al" }),
+      ).toBeVisible();
+      await waitFor(() =>
+        expect(getMentorAvailability).toHaveBeenCalledWith("match-1"),
+      );
+    });
+
+    it("leads to the upcoming session instead of booking a second one", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({
+          requestId: "match-1",
+          startsAt: "2099-11-12T08:00:00.000Z",
+          endsAt: "2099-11-12T08:45:00.000Z",
+        }),
+      ]);
+      renderWithQueryClient(
+        <PeerMentorPublicProfile mentorId="fixture-peer-1" />,
+      );
+
+      expect(
+        await screen.findByRole("link", { name: "Randevuya git" }),
+      ).toHaveAttribute("href", "/student/appointments");
+      expect(
+        screen.queryByRole("button", { name: "Randevu al, Deniz Kaya" }),
+      ).toBeNull();
+    });
   });
 
   it("says so when the mentor isn't listed", async () => {
