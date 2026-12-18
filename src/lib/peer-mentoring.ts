@@ -45,6 +45,7 @@ import {
   IskurHomeMode,
   PeerBadgeProgress,
   PeerCapacityNote,
+  PeerMatchNextStep,
   PeerRequestAvailability,
   PeerTakeTab,
   type ExperienceCardForm,
@@ -435,6 +436,21 @@ export function peerRequestAvailability(
   if (!mentor.acceptingRequests) return PeerRequestAvailability.Paused;
   if (mentor.capacityFull) return PeerRequestAvailability.Full;
   return PeerRequestAvailability.Open;
+}
+
+/**
+ * A match books many sessions over time but one ahead at a time: with one upcoming, or a time proposed and waiting,
+ * the student goes to it; otherwise they book the next one.
+ */
+export function peerMatchNextStep(
+  hasUpcomingSession: boolean,
+  hasPendingProposal: boolean,
+  sessionsLoading: boolean,
+): PeerMatchNextStep {
+  if (hasUpcomingSession) return PeerMatchNextStep.SeeAppointment;
+  if (hasPendingProposal) return PeerMatchNextStep.SeeProposal;
+  if (sessionsLoading) return PeerMatchNextStep.Waiting;
+  return PeerMatchNextStep.Book;
 }
 
 /** Catalogue sub-topic ids are short; a longer one cannot match any, so it is not sent. */

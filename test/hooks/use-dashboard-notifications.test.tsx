@@ -7,12 +7,14 @@ import { useDashboardNotifications } from "@/hooks/use-dashboard-notifications";
 import {
   deleteNotification,
   getNotifications,
+  markAllNotificationsRead,
   markNotificationRead,
 } from "@/lib/client/notifications";
 
 vi.mock("@/lib/client/notifications", () => ({
   deleteNotification: vi.fn(),
   getNotifications: vi.fn(),
+  markAllNotificationsRead: vi.fn(),
   markNotificationRead: vi.fn(),
 }));
 
@@ -77,5 +79,21 @@ describe("useDashboardNotifications", () => {
     await act(() => result.current.deleteNotification(unread.id));
 
     await waitFor(() => expect(result.current.notifications).toEqual([]));
+  });
+
+  it("marks everything read and reloads the feed", async () => {
+    vi.mocked(markAllNotificationsRead).mockResolvedValue(undefined);
+    const { result } = renderHook(() => useDashboardNotifications(), {
+      wrapper: wrapper(),
+    });
+    await waitFor(() => expect(result.current.unreadCount).toBe(1));
+    vi.mocked(getNotifications).mockResolvedValue([
+      { ...unread, readAt: "2026-09-08T12:05:00Z" },
+    ]);
+
+    act(() => result.current.markAllRead());
+
+    await waitFor(() => expect(result.current.unreadCount).toBe(0));
+    expect(markAllNotificationsRead).toHaveBeenCalledTimes(1);
   });
 });

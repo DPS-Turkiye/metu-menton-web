@@ -85,6 +85,17 @@ export enum PeerRequestAvailability {
   Full = "full",
 }
 
+/**
+ * What an accepted peer match offers next: its upcoming session, a time still waiting for answers, or booking the next
+ * session ("Randevu al"). Waiting while the sessions load, so no booking button flashes up first.
+ */
+export enum PeerMatchNextStep {
+  SeeAppointment = "see-appointment",
+  SeeProposal = "see-proposal",
+  Book = "book",
+  Waiting = "waiting",
+}
+
 /** Why an experience card can't be saved yet. */
 export enum ExperienceCardProblem {
   Title = "title",

@@ -1,7 +1,11 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useIskurReview, useIskurReviewQueue } from "@/hooks/use-iskur-review";
+import {
+  useIskurFallbackQueue,
+  useIskurReview,
+  useIskurReviewQueue,
+} from "@/hooks/use-iskur-review";
 import { IskurWeekDecision, IskurWeekStatus } from "@/interfaces/iskur-weeks";
 import {
   decideIskurFallbackWeek,
@@ -68,7 +72,8 @@ describe("useIskurReview", () => {
     vi.mocked(decideIskurFallbackWeek).mockResolvedValue(
       createIskurLeaderWeek(),
     );
-    const { wrapper } = queryWrapper();
+    const { queryClient, wrapper } = queryWrapper();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
     const { result } = renderHook(
       () => useIskurReview({ programId: "p1" }, WEEK_ID),
       { wrapper },
@@ -83,6 +88,53 @@ describe("useIskurReview", () => {
     expect(result.current.hrefOf("w2")).toBe(
       "/coordinator/programs/p1/iskur/weeks/w2",
     );
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: ["iskur-week-tracking"],
+    });
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: ["iskur-week-summary"],
+    });
+  });
+});
+
+describe("useIskurReview read-only", () => {
+  it("tells a coordinator a sent member's week waits for its leader", async () => {
+    vi.mocked(getIskurFallbackWeek).mockResolvedValue(
+      createIskurLeaderWeek({
+        status: IskurWeekStatus.Submitted,
+        canDecide: false,
+      }),
+    );
+    const { wrapper } = queryWrapper();
+    const { result } = renderHook(
+      () => useIskurReview({ programId: "p1" }, WEEK_ID),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.week).not.toBeNull());
+    expect(result.current.awaitingLeader).toBe(true);
+  });
+});
+
+describe("useIskurFallbackQueue", () => {
+  it("moves a week at a time, never past this week", async () => {
+    vi.mocked(getIskurFallbackQueue).mockResolvedValue({
+      weekStart: "2026-11-16",
+      people: [],
+    });
+    const { wrapper } = queryWrapper();
+    const { result } = renderHook(() => useIskurFallbackQueue("p1"), {
+      wrapper,
+    });
+    expect(result.current.isThisWeek).toBe(true);
+    const thisWeek = result.current.weekLabel;
+    act(() => result.current.nextWeek());
+    expect(result.current.weekLabel).toBe(thisWeek);
+    act(() => result.current.previousWeek());
+    expect(result.current.isThisWeek).toBe(false);
+    expect(result.current.weekLabel).not.toBe(thisWeek);
+    await waitFor(() => expect(getIskurFallbackQueue).toHaveBeenCalledTimes(2));
+    act(() => result.current.nextWeek());
+    expect(result.current.isThisWeek).toBe(true);
   });
 });
 

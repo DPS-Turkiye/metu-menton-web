@@ -45,6 +45,7 @@ export function CoordinatorFrame({ children }: { children: ReactNode }) {
     <RoleFrame
       allowedRoles={COORDINATOR_ROLES}
       homeHref="/coordinator"
+      notificationsHref="/coordinator/notifications"
       menuLabel="coordinatorMenu"
       nav={NAV}
     >

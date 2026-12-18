@@ -12,6 +12,7 @@ import { IskurPreferencesPanel } from "@/components/coordinator/iskur-preference
 import { IskurTaskOutputsCard } from "@/components/coordinator/iskur-task-outputs-card";
 import { IskurTeamChangesCard } from "@/components/coordinator/iskur-team-changes-card";
 import { IskurUnitSkillsCard } from "@/components/coordinator/iskur-unit-skills-card";
+import { IskurWeekTrackingCard } from "@/components/coordinator/iskur-week-tracking-card";
 import { ProgramDetailFrame } from "@/components/coordinator/program-detail-frame";
 import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
 import { Card } from "@/components/ia/card";
@@ -107,6 +108,7 @@ function WorkspaceBody({
   return (
     <div className="space-y-6">
       <Summary state={state} workspace={workspace} />
+      <IskurWeekTrackingCard programId={programId} />
       <IskurTeamChangesCard
         programId={programId}
         onMove={state.openPlacementOf}

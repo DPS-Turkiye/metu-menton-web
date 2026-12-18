@@ -5,8 +5,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   deleteNotification,
   getNotifications,
+  markAllNotificationsRead,
   markNotificationRead,
 } from "@/lib/client/notifications";
+import { menuNotifications } from "@/lib/notification-list";
 
 export type { DashboardNotification } from "@/types/landing";
 
@@ -41,6 +43,11 @@ export function useDashboardNotifications() {
       );
     },
   });
+  const markAllMutation = useMutation({
+    mutationFn: markAllNotificationsRead,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY }),
+  });
   const notifications = query.data ?? [];
 
   return {
@@ -48,7 +55,10 @@ export function useDashboardNotifications() {
     error: query.error,
     isLoading: query.isLoading,
     markRead: readMutation.mutateAsync,
+    markAllRead: () => markAllMutation.mutate(),
+    isMarkingAll: markAllMutation.isPending,
     notifications,
+    menuNotifications: menuNotifications(notifications),
     unreadCount: notifications.filter((notification) => !notification.readAt)
       .length,
   };

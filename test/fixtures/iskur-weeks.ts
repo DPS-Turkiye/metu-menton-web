@@ -1,13 +1,20 @@
 import { IskurTaskKind, IskurTaskStatus } from "@/interfaces/iskur-tasks";
 import {
   IskurWeekEventKind,
+  IskurWeekReviewerKind,
   IskurWeekStatus,
+  IskurWeekTrackingState,
   IskurWorkEntryKind,
   type IskurLeaderWeek,
+  type IskurTrackedWeek,
   type IskurWeek,
   type IskurWeekHistoryEvent,
+  type IskurWeekSummary,
+  type IskurWeekTracking,
+  type IskurWeekTrackingRow,
   type IskurWorkEntry,
 } from "@/interfaces/iskur-weeks";
+import { IskurTeamRole } from "@/interfaces/iskur-workspace";
 
 export const WEEK_ID = "00000000-0000-4000-8000-0000000000e1";
 export const ACTIVITY_ID = "00000000-0000-4000-8000-0000000000f1";
@@ -202,4 +209,113 @@ export function createIskurWeekHistory(): IskurWeekHistoryEvent[] {
       text: null,
     },
   ];
+}
+
+export const TEAM_MEDIA = "team-media";
+export const TEAM_DIGITAL = "team-digital";
+export const LEADER_ZEYNEP = { userId: "leader-1", fullName: "Zeynep Kaya" };
+export const LEADER_KAAN = { userId: "leader-2", fullName: "Kaan Yurt" };
+
+export function createTrackedWeek(
+  overrides: Partial<IskurTrackedWeek> = {},
+): IskurTrackedWeek {
+  return {
+    state: IskurWeekTrackingState.NotSent,
+    weekId: null,
+    submittedAt: null,
+    waitingDays: 0,
+    decidedBy: null,
+    decidedAt: null,
+    objected: false,
+    ...overrides,
+  };
+}
+
+export function createTrackingRow(
+  overrides: Partial<IskurWeekTrackingRow> = {},
+): IskurWeekTrackingRow {
+  return {
+    userId: "member-1",
+    fullName: "Mert Demir",
+    teamId: TEAM_MEDIA,
+    role: IskurTeamRole.Member,
+    reviewerKind: IskurWeekReviewerKind.Leader,
+    reviewers: [LEADER_ZEYNEP],
+    thisWeek: createTrackedWeek(),
+    lastWeek: createTrackedWeek({
+      state: IskurWeekTrackingState.Approved,
+      weekId: "week-mert-last",
+      submittedAt: "2026-11-20T10:00:00Z",
+      decidedBy: LEADER_ZEYNEP,
+      decidedAt: "2026-11-21T10:00:00Z",
+    }),
+    ...overrides,
+  };
+}
+
+/** Mert approved; Ayşe waiting six days on Kaan; Zeynep (a leader) waiting a day on the coordinators. */
+export function createIskurWeekTracking(
+  overrides: Partial<IskurWeekTracking> = {},
+): IskurWeekTracking {
+  return {
+    thisWeek: "2026-11-23",
+    lastWeek: "2026-11-16",
+    waitDays: 3,
+    teams: [
+      { id: TEAM_MEDIA, name: "Medya ve Kreatif Üretim" },
+      { id: TEAM_DIGITAL, name: "Dijital Dönüşüm" },
+    ],
+    leaders: [LEADER_KAAN, LEADER_ZEYNEP],
+    rows: [
+      createTrackingRow({
+        userId: "member-2",
+        fullName: "Ayşe Yıldız",
+        reviewers: [LEADER_KAAN],
+        lastWeek: createTrackedWeek({
+          state: IskurWeekTrackingState.Waiting,
+          weekId: "week-ayse-last",
+          submittedAt: "2026-11-20T10:00:00Z",
+          waitingDays: 6,
+        }),
+      }),
+      createTrackingRow(),
+      createTrackingRow({
+        userId: LEADER_ZEYNEP.userId,
+        fullName: LEADER_ZEYNEP.fullName,
+        role: IskurTeamRole.Leader,
+        reviewerKind: IskurWeekReviewerKind.Coordinator,
+        reviewers: [],
+        lastWeek: createTrackedWeek({
+          state: IskurWeekTrackingState.Waiting,
+          weekId: "week-zeynep-last",
+          submittedAt: "2026-11-25T10:00:00Z",
+          waitingDays: 1,
+        }),
+      }),
+      createTrackingRow({
+        userId: "member-3",
+        fullName: "Deniz Arslan",
+        teamId: TEAM_DIGITAL,
+        reviewerKind: IskurWeekReviewerKind.Coordinator,
+        reviewers: [],
+        lastWeek: createTrackedWeek(),
+      }),
+    ],
+    olderWaiting: [],
+    ...overrides,
+  };
+}
+
+export function createIskurWeekSummary(
+  overrides: Partial<IskurWeekSummary> = {},
+): IskurWeekSummary {
+  return {
+    programId: "p1",
+    programName: "İŞKUR Güz 2026",
+    lastWeek: "2026-11-16",
+    notSentLastWeek: 2,
+    waitingLong: 1,
+    waitDays: 3,
+    ...overrides,
+  };
 }

@@ -43,6 +43,7 @@ export function AcademicianFrame({ children }: { children: ReactNode }) {
     <RoleFrame
       workspace={Workspace.OdtuAcademician}
       homeHref={ACADEMICIAN_ROUTES.home}
+      notificationsHref={ACADEMICIAN_ROUTES.notifications}
       menuLabel="academicianMenu"
       nav={NAV}
       roleLabel={t("academician")}

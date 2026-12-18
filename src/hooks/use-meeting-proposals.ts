@@ -36,10 +36,11 @@ import { useToast } from "@/stores/toast-store";
 
 export const MEETING_PROPOSALS_QUERY_KEY = ["meeting-proposals"] as const;
 
-export function useMyMeetingProposalsQuery() {
+export function useMyMeetingProposalsQuery({ enabled = true } = {}) {
   return useQuery({
     queryKey: [...MEETING_PROPOSALS_QUERY_KEY, "mine"],
     queryFn: getMyMeetingProposals,
+    enabled,
     ...polling(POLL_INTERVAL.background),
   });
 }

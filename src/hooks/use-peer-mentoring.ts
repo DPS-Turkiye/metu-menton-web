@@ -58,6 +58,7 @@ import {
   PEER_REQUEST_MESSAGE_MAX,
   PEER_REQUEST_MESSAGE_MIN,
   PEER_TAKE_TAB_PARAM,
+  peerMatchNextStep,
   peerMentoringSide,
   peerRequestAvailability,
   peerRequestFormats,
@@ -149,12 +150,13 @@ function usePeerMentorContext() {
       ),
     [requests.data],
   );
-  const currentMentorIds = useMemo(
+  const activeByMentor = useMemo(
     () =>
-      new Set(
-        splitPeerRequests(requests.data ?? []).active.map(
-          (request) => request.mentor.userId,
-        ),
+      new Map(
+        splitPeerRequests(requests.data ?? []).active.map((request) => [
+          request.mentor.userId,
+          request,
+        ]),
       ),
     [requests.data],
   );
@@ -179,8 +181,10 @@ function usePeerMentorContext() {
       peerRequestAvailability(
         openRequestMentorIds.has(mentor.mentorId),
         mentor,
-        currentMentorIds.has(mentor.mentorId),
+        activeByMentor.has(mentor.mentorId),
       ),
+    /** The student's running mentorship with this mentor (an accepted request), if any. */
+    matchWith: (mentorId: string) => activeByMentor.get(mentorId) ?? null,
   };
 }
 
@@ -312,13 +316,23 @@ export function usePeerMentor(
   });
   const context = usePeerMentorContext();
   const matchReasonsOf = usePeerMatchReasons();
+  const match = context.matchWith(mentorId);
+  const next = usePeerMatchNextSteps(match !== null);
   const [requesting, setRequesting] = useState(false);
+  const [bookingFor, setBookingFor] = useState<string | null>(null);
   const mentor = detail.data ?? null;
   const availability = mentor ? context.availabilityOf(mentor) : null;
   return {
     requesting,
     openRequest: () => setRequesting(true),
     closeRequest: () => setRequesting(false),
+    /** The running mentorship with this mentor: "Randevu al" books its next session from the profile. */
+    match,
+    nextStep: match ? next.stepOf(match.id) : null,
+    /** The "Randevu al" dialog for the match is open. */
+    booking: match !== null && bookingFor === match.id,
+    openBooking: () => setBookingFor(match?.id ?? null),
+    closeBooking: () => setBookingFor(null),
     isLoading: detail.isLoading,
     error: detail.error,
     mentor,
@@ -445,16 +459,39 @@ export function usePeerRequestWithdrawal() {
   };
 }
 
-/** Aldığım mentorluklar: active mentorships (accepted requests) with their next session, and the other requests. */
-export function useMyPeerMentorships() {
-  const requests = usePeerMentoringRequests();
-  const sessions = usePeerRequestSessions();
-  const withdrawal = usePeerRequestWithdrawal();
-  const proposals = useMyMeetingProposalsQuery();
+/**
+ * Each accepted peer match's upcoming session and pending proposal, and so what it offers next. Off while `enabled`
+ * is false: a profile with no match asks for neither.
+ */
+function usePeerMatchNextSteps(enabled = true) {
+  const sessions = usePeerRequestSessions({ enabled });
+  const proposals = useMyMeetingProposalsQuery({ enabled });
   const pendingTimes = useMemo(
     () => pendingPeerProposals(proposals.data ?? []),
     [proposals.data],
   );
+  const sessionOf = (requestId: string) =>
+    sessions.byRequest.get(requestId) ?? null;
+  const proposalOf = (requestId: string) => pendingTimes.get(requestId) ?? null;
+  return {
+    sessionOf,
+    proposalOf,
+    sessionsLoading: sessions.isLoading,
+    // A time still loading could turn out to be pending, so no booking button shows until both are in.
+    stepOf: (requestId: string) =>
+      peerMatchNextStep(
+        sessionOf(requestId) !== null,
+        proposalOf(requestId) !== null,
+        sessions.isLoading || proposals.isPending,
+      ),
+  };
+}
+
+/** Aldığım mentorluklar: active mentorships (accepted requests) with their next session, and the other requests. */
+export function useMyPeerMentorships() {
+  const requests = usePeerMentoringRequests();
+  const next = usePeerMatchNextSteps();
+  const withdrawal = usePeerRequestWithdrawal();
   const [booking, setBooking] = useState<PeerMentoringRequest | null>(null);
   const split = splitPeerRequests(requests.data ?? []);
   return {
@@ -473,10 +510,12 @@ export function useMyPeerMentorships() {
     closed: split.others.filter((request) =>
       CLOSED_PEER_REQUEST_STATUSES.includes(request.status),
     ),
-    sessionOf: (requestId: string) => sessions.byRequest.get(requestId) ?? null,
+    sessionOf: next.sessionOf,
     /** A time proposed for the match and not yet confirmed; it is answered on Randevularım, not booked anew. */
-    proposalOf: (requestId: string) => pendingTimes.get(requestId) ?? null,
-    sessionsLoading: sessions.isLoading,
+    proposalOf: next.proposalOf,
+    /** Its upcoming session, its pending time, or booking the next session. */
+    nextStepOf: next.stepOf,
+    sessionsLoading: next.sessionsLoading,
     withdrawal,
   };
 }

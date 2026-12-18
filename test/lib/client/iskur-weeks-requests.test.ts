@@ -11,6 +11,8 @@ import {
   getIskurLeaderQueue,
   getIskurLeaderWeek,
   getIskurWeek,
+  getIskurWeekSummary,
+  getIskurWeekTracking,
   objectToIskurWeek,
   saveIskurWeekEntries,
   submitIskurWeek,
@@ -107,6 +109,24 @@ const calls: ClientCall[] = [
     call: () => decideIskurFallbackWeek("p/1", "w1", decision),
     method: "post",
     args: [`${FALLBACK}/w1/decision`, decision],
+  },
+  {
+    title: "getIskurWeekTracking reads the İŞKUR tab's weekly-log table",
+    call: () => getIskurWeekTracking("p/1"),
+    method: "get",
+    args: [`${FALLBACK}/tracking`],
+  },
+  {
+    title: "getIskurWeekSummary reads the home box for every program",
+    call: () => getIskurWeekSummary(null),
+    method: "get",
+    args: ["/api/coordinator/iskur/weeks/summary"],
+  },
+  {
+    title: "getIskurWeekSummary reads the home box for one program",
+    call: () => getIskurWeekSummary("p/1"),
+    method: "get",
+    args: ["/api/coordinator/iskur/weeks/summary?programId=p%2F1"],
   },
 ];
 

@@ -27,18 +27,20 @@ export const peerSessionSlotsQueryKey = (requestId: string) =>
   [...PEER_SESSION_SLOTS_QUERY_KEY, requestId] as const;
 
 /** Each of the student's peer requests' next meeting (still to come), by request id. */
-export function usePeerRequestSessions() {
-  const query = useStudentAppointmentsQuery();
+export function usePeerRequestSessions({ enabled = true } = {}) {
+  const query = useStudentAppointmentsQuery({ enabled });
   const byRequest = useMemo(
     () => nextSessionsByRequest(query.data ?? [], new Date()),
     [query.data],
   );
-  return { byRequest, isLoading: query.isLoading };
+  // Pending, not loading: the query waits for the office-hours flag before it starts, and counts as loading then too.
+  return { byRequest, isLoading: query.isPending };
 }
 
 /**
  * "Randevu al" on an accepted peer request: the mentor's free slots and booking one. The backend
- * books for the session's student only and refuses a second booking on the same request.
+ * books for the session's student only, one session ahead at a time: the next once the current one has passed or
+ * been cancelled.
  */
 export function usePeerSessionBooking(requestId: string, onBooked: () => void) {
   const t = useTranslations(

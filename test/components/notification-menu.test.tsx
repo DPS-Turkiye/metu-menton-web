@@ -3,11 +3,42 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NotificationMenu } from "@/components/common/notification-menu";
+import { menuNotifications } from "@/lib/notification-list";
+import type { DashboardNotification } from "@/types/landing";
 import { InLocale } from "@test/test-utils";
 
 const markRead = vi.fn().mockResolvedValue(undefined);
 const deleteNotification = vi.fn().mockResolvedValue(undefined);
+const markAllRead = vi.fn();
 const useNotifications = vi.fn();
+
+function feed(notifications: DashboardNotification[]) {
+  return {
+    deleteNotification,
+    error: null,
+    isLoading: false,
+    isMarkingAll: false,
+    markAllRead,
+    markRead,
+    menuNotifications: menuNotifications(notifications),
+    notifications,
+    unreadCount: notifications.filter((item) => !item.readAt).length,
+  };
+}
+
+function notification(
+  index: number,
+  readAt: string | null,
+): DashboardNotification {
+  return {
+    id: `notification-${index}`,
+    title: `Bildirim ${index}`,
+    body: "Gövde",
+    href: null,
+    readAt,
+    createdAt: `2026-12-${String(20 - index).padStart(2, "0")}T10:00:00Z`,
+  };
+}
 
 vi.mock("@/hooks/use-dashboard-notifications", () => ({
   useDashboardNotifications: () => useNotifications(),
@@ -15,12 +46,8 @@ vi.mock("@/hooks/use-dashboard-notifications", () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
-  useNotifications.mockReturnValue({
-    deleteNotification,
-    error: null,
-    isLoading: false,
-    markRead,
-    notifications: [
+  useNotifications.mockReturnValue(
+    feed([
       {
         id: "notification-1",
         title: "Yeni mesaj",
@@ -29,9 +56,8 @@ beforeEach(() => {
         readAt: null,
         createdAt: "2026-09-08T12:00:00Z",
       },
-    ],
-    unreadCount: 1,
-  });
+    ]),
+  );
 });
 
 describe("NotificationMenu", () => {
@@ -96,5 +122,59 @@ describe("NotificationMenu", () => {
 
     expect(markRead).toHaveBeenCalledWith("notification-1");
     expect(deleteNotification).toHaveBeenCalledWith("notification-1");
+  });
+
+  it("shows an older unread notification above the newer read ones, and links to all of them", async () => {
+    const read = "2026-12-18T09:00:00Z";
+    useNotifications.mockReturnValue(
+      feed([
+        notification(1, read),
+        notification(2, read),
+        notification(3, read),
+        notification(4, read),
+        notification(5, read),
+        notification(6, read),
+        notification(7, null),
+      ]),
+    );
+    const user = userEvent.setup();
+    render(<NotificationMenu allHref="/student/notifications" />);
+    await user.click(screen.getByRole("button", { name: "Bildirimler" }));
+
+    const titles = screen
+      .getAllByRole("heading", { level: 3 })
+      .map((heading) => heading.textContent);
+    expect(titles).toEqual([
+      "Bildirim 7",
+      "Bildirim 1",
+      "Bildirim 2",
+      "Bildirim 3",
+      "Bildirim 4",
+    ]);
+    expect(
+      screen.getByRole("link", { name: "Tümünü gör (7)" }),
+    ).toHaveAttribute("href", "/student/notifications");
+  });
+
+  it("marks every notification read from the header, only while one is unread", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<NotificationMenu />);
+    await user.click(screen.getByRole("button", { name: "Bildirimler" }));
+
+    await user.click(
+      screen.getByRole("button", { name: "Tümünü okundu işaretle" }),
+    );
+    expect(markAllRead).toHaveBeenCalled();
+    expect(
+      screen.queryByRole("link", { name: /Tümünü gör/ }),
+    ).not.toBeInTheDocument();
+
+    useNotifications.mockReturnValue(
+      feed([notification(1, "2026-12-18T09:00:00Z")]),
+    );
+    rerender(<NotificationMenu />);
+    expect(
+      screen.queryByRole("button", { name: "Tümünü okundu işaretle" }),
+    ).not.toBeInTheDocument();
   });
 });

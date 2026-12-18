@@ -7,6 +7,7 @@ import Link from "next/link";
 import { QueryNotice } from "@/components/admin/admin-ui";
 import { Chip } from "@/components/student/ia/ui";
 import { InitialsAvatar, Tag, TagTone } from "@/components/student/iskur-ui";
+import { PeerMatchNextButton } from "@/components/student/peer-match-next-button";
 import {
   AvailabilityLine,
   RequestButton,
@@ -14,11 +15,15 @@ import {
 } from "@/components/student/peer-mentor-directory";
 import { PeerMentorRequestDialog } from "@/components/student/peer-mentor-request-dialog";
 import { PeerMentorSharedEvidence } from "@/components/student/peer-mentor-shared-evidence";
+import { PeerSessionBookingDialog } from "@/components/student/peer-session-booking-dialog";
 import { usePeerMentor } from "@/hooks/use-peer-mentoring";
 import { peerMatchHref } from "@/lib/peer-match";
 import { formatYearMonth } from "@/lib/peer-mentoring";
 import { httpUrlOrNull, initials } from "@/lib/utils";
-import type { PeerMatchAnswers } from "@/types/iskur-student";
+import {
+  PeerMatchNextStep,
+  type PeerMatchAnswers,
+} from "@/types/iskur-student";
 
 const BACK_HREF = "/student/peer-mentoring";
 
@@ -235,16 +240,44 @@ export function PeerMentorPublicProfile({
               />
             </section>
             <div className="flex flex-col gap-4 border-t border-border-default pt-5">
-              <RequestButton
-                mentor={mentor}
-                availability={view.availability}
-                onRequest={view.openRequest}
-              />
-              <p className="type-caption text-text-muted">
-                {t("requestNote", { name: mentor.fullName })}
-              </p>
+              {view.match && view.nextStep ? (
+                <>
+                  {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+                  <PeerMatchNextButton
+                    step={view.nextStep}
+                    onBook={view.openBooking}
+                    mentorName={mentor.fullName}
+                    fullWidth
+                  >
+                    {tDiscover("book")}
+                  </PeerMatchNextButton>
+                  {view.nextStep === PeerMatchNextStep.SeeAppointment ||
+                  view.nextStep === PeerMatchNextStep.Book ? (
+                    <p className="type-caption text-text-muted">
+                      {t("matchNote", { name: mentor.fullName })}
+                    </p>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <RequestButton
+                    mentor={mentor}
+                    availability={view.availability}
+                    onRequest={view.openRequest}
+                  />
+                  <p className="type-caption text-text-muted">
+                    {t("requestNote", { name: mentor.fullName })}
+                  </p>
+                </>
+              )}
             </div>
           </aside>
+          {view.booking && view.match ? (
+            <PeerSessionBookingDialog
+              request={view.match}
+              onClose={view.closeBooking}
+            />
+          ) : null}
           {view.requesting ? (
             <PeerMentorRequestDialog
               mentor={mentor}
