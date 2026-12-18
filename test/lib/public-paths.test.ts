@@ -28,6 +28,12 @@ describe("safeNextPath", () => {
 });
 
 describe("isPublicPath", () => {
+  // A mail's unsubscribe link: its token is the proof.
+  it("opens the unsubscribe page signed out, and nothing under it", () => {
+    expect(isPublicPath("/unsubscribe")).toBe(true);
+    expect(isPublicPath("/unsubscribe/other")).toBe(false);
+  });
+
   // OTG's "Menton'a git" button and its redirect back reach these signed out.
   it("lets a signed-out visitor through OTG's start and callback paths", () => {
     expect(isPublicPath("/auth/otg/start")).toBe(true);

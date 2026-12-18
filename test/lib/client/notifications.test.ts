@@ -50,6 +50,7 @@ describe("notifications client", () => {
       newTasks: true,
       taskDeadlines: false,
       startupActivity: true,
+      emails: true,
     };
 
     await saveNotificationPreferences(preferences);

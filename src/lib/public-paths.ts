@@ -10,6 +10,8 @@ const PUBLIC_PATHS = new Set([
   "/login",
   "/signup",
   "/invite",
+  // A mail's unsubscribe link: its token is the proof, so it opens signed out.
+  "/unsubscribe",
   "/application-status",
   "/login/odtu/dev",
   ODTU_CAS_CALLBACK_PATH,

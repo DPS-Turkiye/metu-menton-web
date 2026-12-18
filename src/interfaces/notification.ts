@@ -18,6 +18,8 @@ export type NotificationPreferences = {
   newTasks: boolean;
   taskDeadlines: boolean;
   startupActivity: boolean;
+  /** Every e-mail that can be turned off; the unsubscribe link in such a mail turns this off. */
+  emails: boolean;
 };
 
 export type NotificationPreferenceKey = keyof NotificationPreferences;

@@ -9,7 +9,9 @@ import { webHref, type MobileTexts } from "@/lib/mobile";
 /** A switch's label and hint are `accountDialogs.preferences.{key}`, shared with the web menu. */
 export type PreferenceRow = { key: NotificationPreferenceKey };
 
+// The e-mail switch comes first for everyone: the unsubscribe link in a mail turns it off, and this turns it back on.
 const MENTEE_ROWS: PreferenceRow[] = [
+  { key: "emails" },
   { key: "messages" },
   { key: "meetingReminders" },
   { key: "newTasks" },
@@ -17,6 +19,7 @@ const MENTEE_ROWS: PreferenceRow[] = [
 ];
 
 const MENTOR_ROWS: PreferenceRow[] = [
+  { key: "emails" },
   { key: "messages" },
   { key: "meetingReminders" },
   { key: "meetingChanges" },
@@ -28,8 +31,18 @@ const ODTU_MENTOR_ROWS: PreferenceRow[] = MENTOR_ROWS.filter(
   (row) => row.key !== "startupActivity",
 );
 
-// Coordinators and admins only get messages; their other notices are GENERAL, which cannot be muted.
-const STAFF_ROWS: PreferenceRow[] = [{ key: "messages" }];
+// ODTÜ students also get peer match and cancellation and office-hours step mail, which follow "meeting changes".
+const ODTU_MENTEE_ROWS: PreferenceRow[] = [
+  { key: "emails" },
+  { key: "messages" },
+  { key: "meetingReminders" },
+  { key: "meetingChanges" },
+  { key: "newTasks" },
+  { key: "taskDeadlines" },
+];
+
+// Coordinators and admins: e-mail and messages. Their other notices are GENERAL, which only the e-mail switch turns off.
+const STAFF_ROWS: PreferenceRow[] = [{ key: "emails" }, { key: "messages" }];
 
 export function preferenceRowsFor(
   role?: UserRole | null,
@@ -41,7 +54,7 @@ export function preferenceRowsFor(
   if (role === UserRole.Coordinator || role === UserRole.Admin) {
     return STAFF_ROWS;
   }
-  return MENTEE_ROWS;
+  return edition === Edition.Odtu ? ODTU_MENTEE_ROWS : MENTEE_ROWS;
 }
 
 export function toggledPreferences(

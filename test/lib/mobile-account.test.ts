@@ -27,12 +27,14 @@ function session(overrides: Partial<AppSession>): AppSession {
 describe("preferenceRowsFor", () => {
   it("shows task switches to mentees and startup switches to mentors", () => {
     expect(preferenceRowsFor(UserRole.Mentee).map((row) => row.key)).toEqual([
+      "emails",
       "messages",
       "meetingReminders",
       "newTasks",
       "taskDeadlines",
     ]);
     expect(preferenceRowsFor(UserRole.Mentor).map((row) => row.key)).toEqual([
+      "emails",
       "messages",
       "meetingReminders",
       "meetingChanges",
@@ -43,7 +45,7 @@ describe("preferenceRowsFor", () => {
   it("leaves the startup switch out for an ODTÜ mentor", () => {
     expect(
       preferenceRowsFor(UserRole.Mentor, Edition.Odtu).map((row) => row.key),
-    ).toEqual(["messages", "meetingReminders", "meetingChanges"]);
+    ).toEqual(["emails", "messages", "meetingReminders", "meetingChanges"]);
     expect(
       preferenceRowsFor(UserRole.Mentor, Edition.Teknokent).map(
         (row) => row.key,
@@ -51,21 +53,31 @@ describe("preferenceRowsFor", () => {
     ).toContain("startupActivity");
   });
 
-  it("gives ODTÜ mentees and staff the same switches as Teknokent", () => {
-    for (const role of [
-      UserRole.Mentee,
-      UserRole.Coordinator,
-      UserRole.Admin,
-    ]) {
+  it("gives an ODTÜ student the meeting-changes switch their peer and office-hours mail follows", () => {
+    expect(
+      preferenceRowsFor(UserRole.Mentee, Edition.Odtu).map((row) => row.key),
+    ).toEqual([
+      "emails",
+      "messages",
+      "meetingReminders",
+      "meetingChanges",
+      "newTasks",
+      "taskDeadlines",
+    ]);
+  });
+
+  it("gives ODTÜ staff the same switches as Teknokent", () => {
+    for (const role of [UserRole.Coordinator, UserRole.Admin]) {
       expect(preferenceRowsFor(role, Edition.Odtu)).toEqual(
         preferenceRowsFor(role, Edition.Teknokent),
       );
     }
   });
 
-  it("gives coordinators and admins only the message switch", () => {
+  it("gives coordinators and admins only the e-mail and message switches", () => {
     for (const role of [UserRole.Coordinator, UserRole.Admin]) {
       expect(preferenceRowsFor(role).map((row) => row.key)).toEqual([
+        "emails",
         "messages",
       ]);
     }
@@ -81,6 +93,7 @@ describe("toggledPreferences", () => {
       newTasks: true,
       taskDeadlines: false,
       startupActivity: true,
+      emails: true,
     };
 
     expect(toggledPreferences(preferences, "taskDeadlines")).toEqual({

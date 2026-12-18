@@ -51,6 +51,7 @@ const PREFERENCES = {
   newTasks: true,
   taskDeadlines: false,
   startupActivity: true,
+  emails: true,
 };
 
 function wrapper({ children }: { children: ReactNode }) {
