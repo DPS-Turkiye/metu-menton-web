@@ -72,7 +72,8 @@ describe("useIskurReview", () => {
     vi.mocked(decideIskurFallbackWeek).mockResolvedValue(
       createIskurLeaderWeek(),
     );
-    const { wrapper } = queryWrapper();
+    const { queryClient, wrapper } = queryWrapper();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
     const { result } = renderHook(
       () => useIskurReview({ programId: "p1" }, WEEK_ID),
       { wrapper },
@@ -87,6 +88,12 @@ describe("useIskurReview", () => {
     expect(result.current.hrefOf("w2")).toBe(
       "/coordinator/programs/p1/iskur/weeks/w2",
     );
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: ["iskur-week-tracking"],
+    });
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: ["iskur-week-summary"],
+    });
   });
 });
 

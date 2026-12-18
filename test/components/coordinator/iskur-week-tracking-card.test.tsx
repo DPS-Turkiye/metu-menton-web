@@ -22,13 +22,15 @@ vi.mock("@/lib/client/iskur-weeks", () => ({
 const interns = () =>
   screen
     .queryAllByRole("row")
-    .map((row) => row.querySelector("td")?.textContent ?? null)
+    .map((row) => row.querySelector("th[scope=row]")?.textContent ?? null)
     .filter((text) => text !== null);
 
 const rowOf = (name: string) => {
   const row = screen
     .getAllByRole("row")
-    .find((tr) => tr.querySelector("td")?.textContent.startsWith(name));
+    .find((tr) =>
+      tr.querySelector("th[scope=row]")?.textContent.startsWith(name),
+    );
   if (!row) throw new Error(`no row for ${name}`);
   return within(row);
 };
@@ -55,7 +57,9 @@ describe("IskurWeekTrackingCard", () => {
     const ayse = rowOf("Ayşe Yıldız");
     expect(ayse.getByText("Kaan Yurt")).toBeInTheDocument();
     expect(ayse.getByText("6 gündür bekliyor")).toBeInTheDocument();
-    expect(ayse.getByRole("link", { name: "Aç" })).toHaveAttribute(
+    expect(
+      ayse.getByRole("link", { name: /^Ayşe Yıldız · .* haftasını aç$/ }),
+    ).toHaveAttribute(
       "href",
       "/coordinator/programs/p1/iskur/weeks/week-ayse-last",
     );
@@ -73,6 +77,21 @@ describe("IskurWeekTrackingCard", () => {
     expect(
       rowOf("Deniz Arslan").getByText("Dijital Dönüşüm"),
     ).toBeInTheDocument();
+  });
+
+  it("scrolls to the table when the home box linked to it", async () => {
+    const scrolled = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrolled;
+    window.history.replaceState(null, "", "#haftalik-kayitlar");
+    vi.mocked(getIskurWeekTracking).mockResolvedValue(
+      createIskurWeekTracking(),
+    );
+    renderWithQueryClient(<IskurWeekTrackingCard programId="p1" />);
+    await screen.findByText("Ayşe Yıldız");
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    Element.prototype.scrollIntoView = original;
+    window.history.replaceState(null, "", "#");
   });
 
   it("narrows the table with the filters and clears them", async () => {
@@ -141,10 +160,11 @@ describe("IskurWeekTrackingCard", () => {
     const older = screen.getByText("Ayşe Yıldız").closest("li");
     if (!older) throw new Error("no older line");
     expect(within(older).getByText(/12 gündür bekliyor/)).toBeInTheDocument();
-    expect(within(older).getByRole("link", { name: "Aç" })).toHaveAttribute(
-      "href",
-      "/coordinator/programs/p1/iskur/weeks/week-old",
-    );
+    expect(
+      within(older).getByRole("link", {
+        name: /^Ayşe Yıldız · .* haftasını aç$/,
+      }),
+    ).toHaveAttribute("href", "/coordinator/programs/p1/iskur/weeks/week-old");
   });
 
   it("says when no intern is placed yet, or the table cannot be read", async () => {

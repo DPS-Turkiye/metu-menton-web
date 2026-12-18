@@ -8674,6 +8674,7 @@
     "waitingDays": "{days, plural, =0 {Sent today} one {Waiting # day} other {Waiting # days}}",
     "decidedBy": "Decided by {name}",
     "open": "Open",
+    "openWeek": "Open {name}’s week of {week}",
     "leaderTag": "Leader",
     "coordinators": "Coordinator",
     "older": {

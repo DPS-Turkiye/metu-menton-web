@@ -1,11 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { getIskurWeekTracking } from "@/lib/client/iskur-weeks";
 import {
   filterTrackingRows,
+  ISKUR_WEEK_TRACKING_ANCHOR,
   ISKUR_WEEK_TRACKING_KEY,
   NO_TRACKING_FILTER,
   type IskurWeekTrackingFilter,
@@ -15,7 +16,7 @@ import {
   iskurFallbackWeekHref,
 } from "@/lib/iskur-weeks";
 
-export const iskurWeekTrackingQueryKey = (programId: string) =>
+const iskurWeekTrackingQueryKey = (programId: string) =>
   [ISKUR_WEEK_TRACKING_KEY, programId] as const;
 
 /** The İŞKUR tab's weekly-log table, its filters, and where each sent week opens (read-only or to decide). */
@@ -26,6 +27,13 @@ export function useIskurWeekTracking(programId: string) {
     queryKey: iskurWeekTrackingQueryKey(programId),
     queryFn: () => getIskurWeekTracking(programId),
   });
+  // The home box links here with the table's anchor, which mounts only after the İŞKUR tab has loaded.
+  useEffect(() => {
+    if (window.location.hash !== `#${ISKUR_WEEK_TRACKING_ANCHOR}`) return;
+    document
+      .getElementById(ISKUR_WEEK_TRACKING_ANCHOR)
+      ?.scrollIntoView({ block: "start" });
+  }, []);
   const tracking = query.data ?? null;
   const waitDays = tracking?.waitDays ?? 0;
   const teamNames = new Map(

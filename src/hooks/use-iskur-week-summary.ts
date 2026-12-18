@@ -9,7 +9,7 @@ import {
 } from "@/lib/iskur-week-tracking";
 import { iskurFallbackQueueHref } from "@/lib/iskur-weeks";
 
-export const iskurWeekSummaryQueryKey = (programId: string | null) =>
+const iskurWeekSummaryQueryKey = (programId: string | null) =>
   [ISKUR_WEEK_SUMMARY_KEY, programId ?? "all"] as const;
 
 /**

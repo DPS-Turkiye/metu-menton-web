@@ -20,6 +20,10 @@ import {
   getIskurLeaderWeek,
 } from "@/lib/client/iskur-weeks";
 import {
+  ISKUR_WEEK_SUMMARY_KEY,
+  ISKUR_WEEK_TRACKING_KEY,
+} from "@/lib/iskur-week-tracking";
+import {
   decisionInput,
   emptyDecisionForm,
   ISKUR_REVIEW_QUEUE_KEY,
@@ -132,6 +136,12 @@ export function useIskurReview(reviewer: IskurReviewer, weekId: string) {
         queryKey: [ISKUR_REVIEW_QUEUE_KEY],
       });
       void queryClient.invalidateQueries({ queryKey: [ISKUR_WEEK_KEY] });
+      void queryClient.invalidateQueries({
+        queryKey: [ISKUR_WEEK_TRACKING_KEY],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: [ISKUR_WEEK_SUMMARY_KEY],
+      });
       setForm(emptyDecisionForm());
       showToast({ message: t("decided"), tone: ToastTone.Success });
     },

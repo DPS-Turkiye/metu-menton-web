@@ -42,7 +42,7 @@ export function IskurWeekTrackingCard({ programId }: { programId: string }) {
   const t = useTranslations("iskurWeekTracking");
   const state = useIskurWeekTracking(programId);
   return (
-    <section id={ISKUR_WEEK_TRACKING_ANCHOR} className="scroll-mt-24">
+    <div id={ISKUR_WEEK_TRACKING_ANCHOR} className="scroll-mt-24">
       <Card labelledBy="iskur-week-tracking" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -76,7 +76,7 @@ export function IskurWeekTrackingCard({ programId }: { programId: string }) {
           <TrackingBody state={state} tracking={state.tracking} />
         )}
       </Card>
-    </section>
+    </div>
   );
 }
 
@@ -96,7 +96,10 @@ function TrackingBody({
         <p className="type-body-sm text-text-muted">{t("noMatch")}</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left type-body-sm">
+          <table
+            aria-labelledby="iskur-week-tracking"
+            className="w-full min-w-[720px] text-left type-body-sm"
+          >
             <thead>
               <tr className="border-b border-border-subtle text-text-muted">
                 <th scope="col" className="py-2 pr-3 font-medium">
@@ -123,7 +126,7 @@ function TrackingBody({
                   key={row.userId}
                   row={row}
                   state={state}
-                  waitDays={tracking.waitDays}
+                  tracking={tracking}
                 />
               ))}
             </tbody>
@@ -154,6 +157,10 @@ function TrackingBody({
                 </span>
                 <Link
                   href={state.weekHref(week.weekId)}
+                  aria-label={t("openWeek", {
+                    name: week.fullName,
+                    week: iskurWeekLabel(week.weekStart, locale),
+                  })}
                   className="type-label-sm text-text-accent hover:underline"
                 >
                   {t("open")}
@@ -237,16 +244,17 @@ function Filters({
 function Row({
   row,
   state,
-  waitDays,
+  tracking,
 }: {
   row: IskurWeekTrackingRow;
   state: IskurWeekTrackingView;
-  waitDays: number;
+  tracking: IskurWeekTracking;
 }) {
   const t = useTranslations("iskurWeekTracking");
+  const locale = useLocale();
   return (
     <tr className="align-top">
-      <td className="py-3 pr-3">
+      <th scope="row" className="py-3 pr-3 text-left font-normal">
         <span className="block type-label text-text-primary">
           {row.fullName}
           {row.role === IskurTeamRole.Leader ? (
@@ -258,15 +266,31 @@ function Row({
         <span className="block type-caption text-text-muted">
           {state.teamName(row.teamId)}
         </span>
-      </td>
+      </th>
       <td className="py-3 pr-3 text-text-secondary">
         <ReviewerText kind={row.reviewerKind} reviewers={row.reviewers} />
       </td>
       <td className="py-3 pr-3">
-        <WeekCell week={row.lastWeek} waitDays={waitDays} state={state} />
+        <WeekCell
+          week={row.lastWeek}
+          waitDays={tracking.waitDays}
+          state={state}
+          openLabel={t("openWeek", {
+            name: row.fullName,
+            week: iskurWeekLabel(tracking.lastWeek, locale),
+          })}
+        />
       </td>
       <td className="py-3">
-        <WeekCell week={row.thisWeek} waitDays={waitDays} state={state} />
+        <WeekCell
+          week={row.thisWeek}
+          waitDays={tracking.waitDays}
+          state={state}
+          openLabel={t("openWeek", {
+            name: row.fullName,
+            week: iskurWeekLabel(tracking.thisWeek, locale),
+          })}
+        />
       </td>
     </tr>
   );
@@ -276,10 +300,12 @@ function WeekCell({
   week,
   waitDays,
   state,
+  openLabel,
 }: {
   week: IskurTrackedWeek;
   waitDays: number;
   state: IskurWeekTrackingView;
+  openLabel: string;
 }) {
   const t = useTranslations("iskurWeekTracking");
   return (
@@ -309,6 +335,7 @@ function WeekCell({
       {week.weekId ? (
         <Link
           href={state.weekHref(week.weekId)}
+          aria-label={openLabel}
           className="type-label-sm text-text-accent hover:underline"
         >
           {t("open")}

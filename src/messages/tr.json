@@ -8676,6 +8676,7 @@
     "waitingDays": "{days, plural, =0 {Bugün gönderildi} one {# gündür bekliyor} other {# gündür bekliyor}}",
     "decidedBy": "Karar veren: {name}",
     "open": "Aç",
+    "openWeek": "{name} · {week} haftasını aç",
     "leaderTag": "Lider",
     "coordinators": "Koordinatör",
     "older": {
