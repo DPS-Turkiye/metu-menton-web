@@ -8679,11 +8679,11 @@
     "coordinators": "Coordinator",
     "older": {
       "title": "Older weeks still waiting",
-      "line": "{week} · waiting {days} days · Reviewer:"
+      "line": "{week} · {days, plural, one {waiting # day} other {waiting # days}} · Reviewer:"
     },
     "home": {
       "title": "İŞKUR weekly logs",
-      "counts": "Last week {notSent} logs not sent · {waiting} logs waiting more than {days} days",
+      "counts": "Last week {notSent} logs not sent · {waiting} logs waiting {days} days or longer",
       "openTable": "Open the table",
       "openQueue": "Weeks for the coordinators to review"
     }

@@ -8685,7 +8685,7 @@
     },
     "home": {
       "title": "İŞKUR haftalık kayıtları",
-      "counts": "Geçen hafta {notSent} kayıt gönderilmedi · {waiting} kayıt {days} günden uzun süredir bekliyor",
+      "counts": "Geçen hafta {notSent} kayıt gönderilmedi · {waiting} kayıt {days} gün veya daha uzun süredir bekliyor",
       "openTable": "Tabloyu aç",
       "openQueue": "Koordinatörün inceleyeceği haftalar"
     }

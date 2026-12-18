@@ -25,7 +25,7 @@ describe("IskurWeeksHomeBox", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Geçen hafta 2 kayıt gönderilmedi · 1 kayıt 3 günden uzun süredir bekliyor",
+        "Geçen hafta 2 kayıt gönderilmedi · 1 kayıt 3 gün veya daha uzun süredir bekliyor",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText("İŞKUR Güz 2026")).not.toBeInTheDocument();
