@@ -55,7 +55,7 @@ and check each call with `itSendsEachClientCall(calls, backendHttp)` from `@test
 
 ## This app's own routes
 
-Only three route handlers remain, and `test/app/api/routes.test.ts` keeps it that way. Neither reads a session or sends
+Only three route handlers remain, and `test/app/api/routes.test.ts` keeps it that way. None reads a session or sends
 a credential.
 
 - `src/app/api/health`: the frontend's health check; it asks the backend's `/api/health`.
