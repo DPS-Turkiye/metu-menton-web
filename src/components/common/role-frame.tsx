@@ -70,6 +70,7 @@ export function RoleFrame({
   roleLabel,
   headerExtras,
   notificationHref,
+  notificationsHref,
   tourHeld = false,
   children,
 }: {
@@ -83,6 +84,8 @@ export function RoleFrame({
   headerExtras?: ReactNode;
   /** Where a notification's link leads in this workspace; as the backend sent it when left out. */
   notificationHref?: ((href: string) => string) | undefined;
+  /** The workspace's full notifications page, the menu's "Tümünü gör". */
+  notificationsHref: string;
   /** While the workspace may still send the user elsewhere (the İŞKUR form), its tour must not open over the page. */
   tourHeld?: boolean;
   children: ReactNode;
@@ -109,6 +112,7 @@ export function RoleFrame({
       roleLabel={roleLabel}
       headerExtras={headerExtras}
       notificationHref={notificationHref}
+      notificationsHref={notificationsHref}
     >
       {children}
       {workspace && !tourHeld ? <ProductTour workspace={workspace} /> : null}
@@ -124,6 +128,7 @@ function RoleShell({
   roleLabel: workspaceLabel,
   headerExtras,
   notificationHref,
+  notificationsHref,
   children,
 }: {
   /** The design-system theme: ODTÜ red for the ODTÜ workspaces, the neutral ink theme otherwise. */
@@ -134,6 +139,7 @@ function RoleShell({
   roleLabel?: string | undefined;
   headerExtras?: ReactNode;
   notificationHref?: ((href: string) => string) | undefined;
+  notificationsHref: string;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -186,7 +192,11 @@ function RoleShell({
           </nav>
           <div className="flex items-center gap-2 sm:gap-3">
             {headerExtras}
-            <NotificationMenu appearance="admin" hrefFor={notificationHref} />
+            <NotificationMenu
+              appearance="admin"
+              hrefFor={notificationHref}
+              allHref={notificationsHref}
+            />
             <span className="hidden h-6 w-px bg-[#dde1e6] sm:block" />
             <div className="relative">
               <button

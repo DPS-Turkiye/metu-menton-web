@@ -3,6 +3,7 @@ import type { StudentProfileOrigin } from "@/types/academician-office-hours";
 /** The academician workspace's pages, in one place so a moved screen changes one line. */
 export const ACADEMICIAN_ROUTES = {
   home: "/academician",
+  notifications: "/academician/notifications",
   appointments: "/academician/appointments",
   availability: "/academician/appointments/availability",
   advisees: "/academician/advisees",

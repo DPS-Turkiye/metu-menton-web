@@ -952,7 +952,19 @@
     "failed": "Bildirimler yüklenemedi.",
     "empty": "Henüz bildiriminiz yok.",
     "markRead": "Okundu olarak işaretle: {title}",
-    "delete": "Bildirimi sil: {title}"
+    "delete": "Bildirimi sil: {title}",
+    "markAllRead": "Tümünü okundu işaretle",
+    "seeAll": "Tümünü gör ({count})"
+  },
+  "notificationsPage": {
+    "title": "Bildirimler",
+    "subtitle": "{count, plural, =0 {Hepsini okudun.} other {# okunmamış bildirim}}",
+    "filterLabel": "Bildirimleri süz",
+    "filters": {
+      "ALL": "Tümü · {count}",
+      "UNREAD": "Okunmamış · {count}"
+    },
+    "emptyUnread": "Okunmamış bildirimin yok."
   },
   "clientErrors": {
     "http400": "Gönderilen bilgiler geçersiz. Alanları kontrol edip tekrar dene.",

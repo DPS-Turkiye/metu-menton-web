@@ -23,3 +23,12 @@ export type NotificationPreferences = {
 export type NotificationPreferenceKey = keyof NotificationPreferences;
 
 export type UnreadNotificationCount = { unread: number };
+
+/** The two views of the notifications page. */
+export enum NotificationFilter {
+  All = "ALL",
+  Unread = "UNREAD",
+}
+
+/** How many notifications the header menu shows before "Tümünü gör"; unread ones are never cut off. */
+export const NOTIFICATION_MENU_SIZE = 5;

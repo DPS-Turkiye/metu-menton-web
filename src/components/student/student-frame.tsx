@@ -58,6 +58,7 @@ export function StudentFrame({ children }: { children: ReactNode }) {
     <RoleFrame
       workspace={Workspace.OdtuStudent}
       homeHref={STUDENT_HOME}
+      notificationsHref={`${STUDENT_HOME}/notifications`}
       menuLabel="studentMenu"
       nav={features.visible(STUDENT_NAV)}
       roleLabel={t("student")}

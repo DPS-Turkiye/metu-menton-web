@@ -66,6 +66,7 @@ describe("RoleFrame feedback", () => {
       <RoleFrame
         allowedRoles={[UserRole.Admin]}
         homeHref="/admin"
+        notificationsHref="/admin/notifications"
         menuLabel="adminMenu"
         nav={[]}
       >
@@ -81,6 +82,7 @@ describe("RoleFrame feedback", () => {
       <RoleFrame
         allowedRoles={[UserRole.Admin]}
         homeHref="/admin"
+        notificationsHref="/admin/notifications"
         menuLabel="adminMenu"
         nav={[]}
       >
@@ -99,6 +101,7 @@ describe("RoleFrame workspace label", () => {
       <RoleFrame
         allowedRoles={[UserRole.Admin]}
         homeHref="/admin"
+        notificationsHref="/admin/notifications"
         menuLabel="adminMenu"
         nav={[]}
         roleLabel="Öğrenci"
@@ -116,6 +119,7 @@ describe("RoleFrame desktop nav between lg and xl", () => {
       <RoleFrame
         allowedRoles={[UserRole.Admin]}
         homeHref="/admin"
+        notificationsHref="/admin/notifications"
         menuLabel="adminMenu"
         nav={[
           {
@@ -170,6 +174,7 @@ describe("RoleFrame workspace switch", () => {
     <RoleFrame
       allowedRoles={Object.values(UserRole)}
       homeHref="/academician"
+      notificationsHref="/academician/notifications"
       menuLabel="academicianMenu"
       nav={[]}
     >
@@ -221,6 +226,7 @@ describe("RoleFrame theme", () => {
       <RoleFrame
         workspace={Workspace.OdtuStudent}
         homeHref="/student"
+        notificationsHref="/student/notifications"
         menuLabel="studentMenu"
         nav={[]}
       >
@@ -238,6 +244,7 @@ describe("RoleFrame theme", () => {
       <RoleFrame
         workspace={Workspace.OdtuAcademician}
         homeHref="/academician"
+        notificationsHref="/academician/notifications"
         menuLabel="academicianMenu"
         nav={[]}
       >
@@ -253,6 +260,7 @@ describe("RoleFrame theme", () => {
       <RoleFrame
         workspace={Workspace.Coordinator}
         homeHref="/coordinator"
+        notificationsHref="/coordinator/notifications"
         menuLabel="adminMenu"
         nav={[]}
       >
@@ -267,6 +275,7 @@ describe("RoleFrame theme", () => {
       <RoleFrame
         allowedRoles={[UserRole.Admin]}
         homeHref="/admin"
+        notificationsHref="/admin/notifications"
         menuLabel="adminMenu"
         nav={[]}
       >
@@ -298,6 +307,7 @@ describe("RoleFrame nav per edition", () => {
     <RoleFrame
       allowedRoles={[UserRole.Admin]}
       homeHref="/admin"
+      notificationsHref="/admin/notifications"
       menuLabel="adminMenu"
       nav={nav}
     >
@@ -327,6 +337,7 @@ describe("RoleFrame account photo", () => {
       <RoleFrame
         allowedRoles={[UserRole.Admin]}
         homeHref="/admin"
+        notificationsHref="/admin/notifications"
         menuLabel="adminMenu"
         nav={[]}
       >
@@ -345,6 +356,7 @@ describe("RoleFrame account photo", () => {
       <RoleFrame
         allowedRoles={[UserRole.Admin]}
         homeHref="/admin"
+        notificationsHref="/admin/notifications"
         menuLabel="adminMenu"
         nav={[]}
       >
