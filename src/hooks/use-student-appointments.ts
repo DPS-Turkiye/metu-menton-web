@@ -32,12 +32,12 @@ export const STUDENT_APPOINTMENTS_QUERY_KEY = ["student-appointments"] as const;
  * The student's appointments query, shared by every screen that lists them. Office Hours requests are in it only
  * while Office Hours is open to the student, and it waits for the session to say which.
  */
-export function useStudentAppointmentsQuery() {
+export function useStudentAppointmentsQuery({ enabled = true } = {}) {
   const officeHours = useOfficeHoursOpen();
   return useQuery({
     queryKey: [...STUDENT_APPOINTMENTS_QUERY_KEY, officeHours.open],
     queryFn: () => getStudentAppointments(officeHours.open),
-    enabled: officeHours.settled,
+    enabled: enabled && officeHours.settled,
     ...meetLinkPolling((appointments: Appointment[]) => appointments),
   });
 }
