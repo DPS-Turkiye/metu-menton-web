@@ -419,7 +419,7 @@ describe("PeerMentorPublicProfile", () => {
       );
 
       expect(
-        await screen.findByRole("link", { name: "Randevuya git" }),
+        await screen.findByRole("link", { name: "Randevuya git, Deniz Kaya" }),
       ).toHaveAttribute("href", "/student/appointments");
       expect(
         screen.queryByRole("button", { name: "Randevu al, Deniz Kaya" }),

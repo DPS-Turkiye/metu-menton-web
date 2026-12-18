@@ -318,7 +318,7 @@ export function usePeerMentor(
   const matchReasonsOf = usePeerMatchReasons();
   const next = usePeerMatchNextSteps();
   const [requesting, setRequesting] = useState(false);
-  const [booking, setBooking] = useState(false);
+  const [bookingFor, setBookingFor] = useState<string | null>(null);
   const mentor = detail.data ?? null;
   const availability = mentor ? context.availabilityOf(mentor) : null;
   const match = context.matchWith(mentorId);
@@ -330,9 +330,9 @@ export function usePeerMentor(
     match,
     nextStep: match ? next.stepOf(match.id) : null,
     /** The "Randevu al" dialog for the match is open. */
-    booking: booking && match !== null,
-    openBooking: () => setBooking(true),
-    closeBooking: () => setBooking(false),
+    booking: match !== null && bookingFor === match.id,
+    openBooking: () => setBookingFor(match?.id ?? null),
+    closeBooking: () => setBookingFor(null),
     isLoading: detail.isLoading,
     error: detail.error,
     mentor,
@@ -474,11 +474,12 @@ function usePeerMatchNextSteps() {
     sessionOf,
     proposalOf,
     sessionsLoading: sessions.isLoading,
+    // A time still loading could turn out to be pending, so no booking button shows until both are in.
     stepOf: (requestId: string) =>
       peerMatchNextStep(
         sessionOf(requestId) !== null,
         proposalOf(requestId) !== null,
-        sessions.isLoading,
+        sessions.isLoading || proposals.isLoading,
       ),
   };
 }

@@ -502,6 +502,9 @@ describe("peerMatchNextStep", () => {
     expect(peerMatchNextStep(true, true, false)).toBe(
       PeerMatchNextStep.SeeAppointment,
     );
+    expect(peerMatchNextStep(true, false, true)).toBe(
+      PeerMatchNextStep.SeeAppointment,
+    );
     expect(peerMatchNextStep(false, true, false)).toBe(
       PeerMatchNextStep.SeeProposal,
     );

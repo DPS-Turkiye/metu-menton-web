@@ -10,7 +10,6 @@ import { InitialsAvatar, Tag, TagTone } from "@/components/student/iskur-ui";
 import { PeerMatchNextButton } from "@/components/student/peer-match-next-button";
 import {
   AvailabilityLine,
-  NameSuffix,
   RequestButton,
   WhyRecommended,
 } from "@/components/student/peer-mentor-directory";
@@ -21,7 +20,10 @@ import { usePeerMentor } from "@/hooks/use-peer-mentoring";
 import { peerMatchHref } from "@/lib/peer-match";
 import { formatYearMonth } from "@/lib/peer-mentoring";
 import { httpUrlOrNull, initials } from "@/lib/utils";
-import type { PeerMatchAnswers } from "@/types/iskur-student";
+import {
+  PeerMatchNextStep,
+  type PeerMatchAnswers,
+} from "@/types/iskur-student";
 
 const BACK_HREF = "/student/peer-mentoring";
 
@@ -244,14 +246,16 @@ export function PeerMentorPublicProfile({
                   <PeerMatchNextButton
                     step={view.nextStep}
                     onBook={view.openBooking}
+                    mentorName={mentor.fullName}
                     fullWidth
                   >
                     {tDiscover("book")}
-                    <NameSuffix name={mentor.fullName} />
                   </PeerMatchNextButton>
-                  <p className="type-caption text-text-muted">
-                    {t("matchNote", { name: mentor.fullName })}
-                  </p>
+                  {view.nextStep === PeerMatchNextStep.Waiting ? null : (
+                    <p className="type-caption text-text-muted">
+                      {t("matchNote", { name: mentor.fullName })}
+                    </p>
+                  )}
                 </>
               ) : (
                 <>
