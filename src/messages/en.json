@@ -956,7 +956,9 @@
     "markRead": "Mark as read: {title}",
     "delete": "Delete notification: {title}",
     "markAllRead": "Mark all as read",
-    "seeAll": "See all ({count})"
+    "seeAll": "See all ({count})",
+    "markAllFailed": "Couldn't mark them all as read. Try again.",
+    "unreadItem": "Unread"
   },
   "notificationsPage": {
     "title": "Notifications",
@@ -6170,7 +6172,8 @@
         "minutes": "{minutes} min",
         "hours": "{hours} h",
         "days": "{days} d"
-      }
+      },
+      "markAllFailed": "Couldn't mark them all as read. Try again."
     }
   },
   "badges": {

@@ -47,6 +47,7 @@ function notificationsState(
     isError: false,
     isLoading: false,
     isMarkingAll: false,
+    markAllFailed: false,
     markAllRead,
     open,
     ...overrides,
@@ -100,6 +101,15 @@ describe("MobileNotificationsView", () => {
     await userEvent.click(screen.getByRole("button", { name: "Tümü okundu" }));
 
     expect(markAllRead).toHaveBeenCalled();
+  });
+
+  it("says out loud when marking everything read failed", () => {
+    state = notificationsState({ markAllFailed: true });
+    render(<MobileNotificationsView />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Tümü okundu olarak işaretlenemedi. Tekrar dene.",
+    );
   });
 
   it("hides Tümü okundu when nothing is unread", () => {

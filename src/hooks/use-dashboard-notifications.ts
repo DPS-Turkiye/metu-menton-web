@@ -57,6 +57,8 @@ export function useDashboardNotifications() {
     markRead: readMutation.mutateAsync,
     markAllRead: () => markAllMutation.mutate(),
     isMarkingAll: markAllMutation.isPending,
+    /** The last "Tümünü okundu işaretle" failed; cleared by the next try. */
+    markAllFailed: markAllMutation.isError,
     notifications,
     menuNotifications: menuNotifications(notifications),
     unreadCount: notifications.filter((notification) => !notification.readAt)

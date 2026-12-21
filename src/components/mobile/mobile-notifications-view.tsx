@@ -90,6 +90,11 @@ export function MobileNotificationsView() {
         }
       />
       <div className="flex flex-col gap-2 px-5 pt-2 pb-10">
+        {notifications.markAllFailed ? (
+          <p role="alert" className="text-[13px] text-[#b42318]">
+            {t("markAllFailed")}
+          </p>
+        ) : null}
         {notifications.isLoading ? (
           <MobileListSkeleton />
         ) : notifications.isError ? (
