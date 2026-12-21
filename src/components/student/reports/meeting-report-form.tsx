@@ -110,7 +110,7 @@ export function MeetingReportScreen({ meetingId }: { meetingId: string }) {
               meetingId={report.meetingId}
               outcome={meetingReportOutcome(report)}
               name={report.mentee.fullName}
-              undoable
+              undoable={report.editable}
             />
           </div>
         )}
