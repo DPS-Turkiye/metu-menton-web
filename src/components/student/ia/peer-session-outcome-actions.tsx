@@ -17,16 +17,19 @@ const MARKED_KEY = {
 
 /**
  * The mentor's "Görüşme yapıldı" and "Gelmedi" on a past peer session, or, once one is marked, what was marked and
- * its undo. Only held sessions count in the program's report.
+ * its undo while the session's report isn't sent. Only held sessions count in the program's report.
  */
 // TEST UI: placeholder until the design team's screen; replace when it arrives.
 export function PeerSessionOutcomeActions({
   meetingId,
   outcome,
   name,
+  undoable,
 }: {
   meetingId: string;
   outcome: PeerSessionOutcome;
+  /** False once the report is sent: the backend keeps the mark, so no undo is offered. */
+  undoable: boolean;
   /** The mentee's name, read after each button so a screen reader tells the cards apart. */
   name: string;
 }) {
@@ -61,15 +64,17 @@ export function PeerSessionOutcomeActions({
       <span className="type-label text-text-secondary">
         {t(MARKED_KEY[outcome])}
       </span>
-      <Button
-        variant={ButtonVariant.Tertiary}
-        size={ButtonSize.Small}
-        disabled={pending}
-        onClick={() => mark(PeerSessionMark.Undo)}
-      >
-        {t("undo")}
-        <NameSuffix name={name} />
-      </Button>
+      {undoable ? (
+        <Button
+          variant={ButtonVariant.Tertiary}
+          size={ButtonSize.Small}
+          disabled={pending}
+          onClick={() => mark(PeerSessionMark.Undo)}
+        >
+          {t("undo")}
+          <NameSuffix name={name} />
+        </Button>
+      ) : null}
     </span>
   );
 }

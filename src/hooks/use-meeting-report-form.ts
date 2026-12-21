@@ -9,6 +9,7 @@ import {
   peerMeetingReportQueryKey,
   refreshOtherReportViews,
 } from "@/hooks/peer-report-queries";
+import { STUDENT_APPOINTMENTS_QUERY_KEY } from "@/hooks/use-student-appointments";
 import {
   PeerActionOwner,
   type PeerMeetingReport,
@@ -126,6 +127,10 @@ export function useMeetingReportForm(meetingId: string) {
     },
     onSuccess: (sent) => {
       stored(sent, null);
+      // A sent report locks the session's held mark, so Randevularım must drop its "Geri al" now, not after the cache ages out.
+      void queryClient.invalidateQueries({
+        queryKey: STUDENT_APPOINTMENTS_QUERY_KEY,
+      });
       showToast({ message: t("sent"), tone: ToastTone.Success });
       router.push(dailyReportHref(sent.scheduledAt));
     },

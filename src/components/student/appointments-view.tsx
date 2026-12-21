@@ -70,6 +70,7 @@ import { appointmentProfileHref } from "@/lib/peer-profile-links";
 import {
   canRatePeerSession,
   isNoShowForMentee,
+  isPeerSessionOutcomeUndoable,
   isRatedPeerSession,
   markablePeerSessionOutcome,
 } from "@/lib/peer-session-outcome";
@@ -180,6 +181,7 @@ function peerSessionFollowUp(appointment: Appointment, now: Date) {
         meetingId={appointment.id}
         outcome={markable}
         name={name}
+        undoable={isPeerSessionOutcomeUndoable(appointment.outcome)}
       />
     );
   }

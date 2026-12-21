@@ -80,7 +80,8 @@ export function usePeerSessionOutcome(
     mutationFn: (mark: PeerSessionMark) => sendMark(meetingId, mark, current),
     onSuccess: () => invalidateAfterOutcome(queryClient),
     onError: (error) => {
-      // A 409: marked the other way meanwhile (another tab), or the mentee rated it; the backend says which, and
+      // A 409: marked the other way meanwhile (another tab), the mentee rated it, or its report was sent (no undo
+      // then); the backend says which, and
       // the refetch shows the current state.
       if (isConflictError(error)) {
         showToast({

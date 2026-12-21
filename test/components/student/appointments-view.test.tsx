@@ -1234,7 +1234,12 @@ describe("StudentAppointmentsView", () => {
       startsAt: "2026-11-08T08:00:00.000Z",
       endsAt: "2026-11-08T08:45:00.000Z",
     };
-    const unmarked = { heldAt: null, noShowAt: null, rated: false };
+    const unmarked = {
+      heldAt: null,
+      noShowAt: null,
+      rated: false,
+      reportSent: false,
+    };
 
     beforeEach(() => {
       vi.mocked(setMeetingHeld).mockReset();
@@ -1274,6 +1279,28 @@ describe("StudentAppointmentsView", () => {
       );
     });
 
+    it("keeps the held mark without an undo once the session's report is sent", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({
+          ...past,
+          side: AppointmentSide.Mentor,
+          outcome: {
+            ...unmarked,
+            heldAt: "2026-11-08T09:00:00.000Z",
+            reportSent: true,
+          },
+        }),
+      ]);
+      const card = await pastCard();
+
+      expect(
+        within(card).getByText("Yapıldı olarak işaretlendi"),
+      ).toBeVisible();
+      expect(
+        within(card).queryByRole("button", { name: /Geri al/ }),
+      ).not.toBeInTheDocument();
+    });
+
     it("shows what the mentor marked and undoes that one", async () => {
       vi.mocked(getStudentAppointments).mockResolvedValue([
         peerAppointment({
@@ -1296,6 +1323,32 @@ describe("StudentAppointmentsView", () => {
 
       expect(setMeetingNoShow).toHaveBeenCalledWith("meeting-1", false);
       expect(setMeetingHeld).not.toHaveBeenCalled();
+    });
+
+    it("says why an undo was refused when the report went out from another tab", async () => {
+      const refused =
+        'Görüşmenin raporu gönderildi, bu yüzden "Görüşme yapıldı" geri alınamaz.';
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({
+          ...past,
+          side: AppointmentSide.Mentor,
+          outcome: { ...unmarked, heldAt: "2026-11-08T09:00:00.000Z" },
+        }),
+      ]);
+      vi.mocked(setMeetingHeld).mockRejectedValue(
+        new ClientApiError(refused, 409),
+      );
+      const card = await pastCard();
+
+      await userEvent.click(
+        within(card).getByRole("button", { name: "Geri al, Zeynep Demir" }),
+      );
+
+      expect(setMeetingHeld).toHaveBeenCalledWith("meeting-1", false);
+      expect(await screen.findByText(refused)).toBeVisible();
+      await waitFor(() =>
+        expect(getStudentAppointments).toHaveBeenCalledTimes(2),
+      );
     });
 
     it("says why a mark was refused, or that the session was marked another way meanwhile", async () => {
