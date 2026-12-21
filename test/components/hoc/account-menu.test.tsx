@@ -197,6 +197,9 @@ describe("AccountMenu", () => {
       expect(refresh).toHaveBeenCalled();
       expect(document.cookie).toContain("menton_locale=en");
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /Hesap menüsünü aç/ }),
+      ).toHaveFocus();
     });
 
     it("does nothing but close when the current language is picked again", async () => {
@@ -210,6 +213,9 @@ describe("AccountMenu", () => {
 
       expect(saveLanguage).not.toHaveBeenCalled();
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /Hesap menüsünü aç/ }),
+      ).toHaveFocus();
     });
   });
 });

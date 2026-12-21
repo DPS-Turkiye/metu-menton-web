@@ -231,7 +231,8 @@ export function AccountMenu({
           </a>
           <LanguageMenuItems
             itemClassName={itemClass}
-            onChosen={() => setOpen(false)}
+            // The page stays, so focus goes back to the trigger rather than falling to <body>.
+            onChosen={closeAndRefocus}
             enabled={languageEnabled}
           />
           <button
