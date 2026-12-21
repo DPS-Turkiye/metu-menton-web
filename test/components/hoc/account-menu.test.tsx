@@ -1,8 +1,18 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AccountMenu } from "@/components/hoc/account-menu";
+import { saveLanguage } from "@/lib/client/auth";
+
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh, push: vi.fn(), replace: vi.fn() }),
+}));
+vi.mock("@/lib/client/auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/client/auth")>()),
+  saveLanguage: vi.fn(async () => undefined),
+}));
 
 const onOpenSettings = vi.fn();
 const onOpenNotifications = vi.fn();
@@ -158,5 +168,48 @@ describe("AccountMenu", () => {
       container.querySelector('[style*="files.example/me.png"]'),
     ).not.toBeNull();
     expect(screen.getByText("Döngü")).toBeInTheDocument();
+  });
+
+  describe("language", () => {
+    it("offers no language while English is off", async () => {
+      const user = userEvent.setup();
+      renderMenu({ languageEnabled: false });
+      const menu = await openMenu(user);
+
+      expect(
+        within(menu).queryByRole("menuitemradio", { name: /English/ }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("switches to English from the menu and closes it", async () => {
+      const user = userEvent.setup();
+      renderMenu({ languageEnabled: true });
+      const menu = await openMenu(user);
+
+      expect(
+        within(menu).getByRole("menuitemradio", { name: /Türkçe/ }),
+      ).toHaveAttribute("aria-checked", "true");
+      await user.click(
+        within(menu).getByRole("menuitemradio", { name: /English/ }),
+      );
+
+      expect(saveLanguage).toHaveBeenCalledWith("en");
+      expect(refresh).toHaveBeenCalled();
+      expect(document.cookie).toContain("menton_locale=en");
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
+
+    it("does nothing but close when the current language is picked again", async () => {
+      const user = userEvent.setup();
+      renderMenu({ languageEnabled: true });
+      await user.click(
+        within(await openMenu(user)).getByRole("menuitemradio", {
+          name: /Türkçe/,
+        }),
+      );
+
+      expect(saveLanguage).not.toHaveBeenCalled();
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    });
   });
 });

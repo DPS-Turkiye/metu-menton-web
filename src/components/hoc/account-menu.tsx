@@ -12,7 +12,9 @@ import {
 } from "react";
 
 import { PhotoAvatar } from "@/components/common/avatar";
+import { LanguageMenuItems } from "@/components/common/language-switch";
 import { SUPPORT_EMAIL } from "@/lib/const";
+import { ENGLISH_ENABLED } from "@/lib/i18n";
 
 const itemClass =
   "flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-[12.5px]! font-normal! leading-[19px]! text-[#4a5059] hover:bg-[#f8f9fa] focus-visible:bg-[#f8f9fa] focus-visible:outline-none";
@@ -43,6 +45,7 @@ export function AccountMenu({
   onOpenNotifications,
   onLogout,
   renderWorkspaceItems,
+  languageEnabled = ENGLISH_ENABLED,
 }: {
   displayName: string;
   subtitle: string;
@@ -59,6 +62,8 @@ export function AccountMenu({
     itemClassName: string;
     close: () => void;
   }) => ReactNode;
+  /** Whether the Türkçe / English items show; the environment's English switch when left out. */
+  languageEnabled?: boolean;
 }) {
   const t = useTranslations("accountMenu");
   const [open, setOpen] = useState(false);
@@ -224,6 +229,11 @@ export function AccountMenu({
             <ItemIcon src="/account-menu/search.svg" />
             {t("help")}
           </a>
+          <LanguageMenuItems
+            itemClassName={itemClass}
+            onChosen={() => setOpen(false)}
+            enabled={languageEnabled}
+          />
           <button
             type="button"
             role="menuitem"
