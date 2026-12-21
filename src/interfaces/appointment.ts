@@ -75,12 +75,14 @@ export type AppointmentRecording = {
 
 /**
  * How a peer session went, as far as anyone said. `heldAt`: the mentor's "Görüşme yapıldı"; `noShowAt`: the mentor's
- * "Gelmedi" (never both). `rated`: the viewer has rated the session, which they may do once.
+ * "Gelmedi" (never both). `rated`: the viewer has rated the session, which they may do once. `reportSent`: the
+ * mentor's report on it is sent (in review or approved); sending it marked the session held for good.
  */
 export type AppointmentOutcome = {
   heldAt: string | null;
   noShowAt: string | null;
   rated: boolean;
+  reportSent: boolean;
 };
 
 export type Appointment = AppointmentTime & {

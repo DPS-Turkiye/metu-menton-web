@@ -1234,7 +1234,12 @@ describe("StudentAppointmentsView", () => {
       startsAt: "2026-11-08T08:00:00.000Z",
       endsAt: "2026-11-08T08:45:00.000Z",
     };
-    const unmarked = { heldAt: null, noShowAt: null, rated: false };
+    const unmarked = {
+      heldAt: null,
+      noShowAt: null,
+      rated: false,
+      reportSent: false,
+    };
 
     beforeEach(() => {
       vi.mocked(setMeetingHeld).mockReset();
@@ -1272,6 +1277,28 @@ describe("StudentAppointmentsView", () => {
       await waitFor(() =>
         expect(getStudentAppointments).toHaveBeenCalledTimes(2),
       );
+    });
+
+    it("keeps the held mark without an undo once the session's report is sent", async () => {
+      vi.mocked(getStudentAppointments).mockResolvedValue([
+        peerAppointment({
+          ...past,
+          side: AppointmentSide.Mentor,
+          outcome: {
+            ...unmarked,
+            heldAt: "2026-11-08T09:00:00.000Z",
+            reportSent: true,
+          },
+        }),
+      ]);
+      const card = await pastCard();
+
+      expect(
+        within(card).getByText("Yapıldı olarak işaretlendi"),
+      ).toBeVisible();
+      expect(
+        within(card).queryByRole("button", { name: /Geri al/ }),
+      ).not.toBeInTheDocument();
     });
 
     it("shows what the mentor marked and undoes that one", async () => {
