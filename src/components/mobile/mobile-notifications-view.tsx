@@ -54,11 +54,15 @@ function NotificationRow({
           <span className="text-xs text-[#858c96]">
             {notificationAge(notification.createdAt, { t, locale })}
           </span>
+          {/* aria-label on a bare span is ignored, so the state is read as text inside the row's button. */}
           {unread ? (
-            <span
-              className="size-2 rounded-full bg-[var(--mobile-accent)]"
-              aria-label={t("notifications.unread")}
-            />
+            <>
+              <span
+                aria-hidden
+                className="size-2 rounded-full bg-[var(--mobile-accent)]"
+              />
+              <span className="sr-only">{t("notifications.unread")}</span>
+            </>
           ) : null}
         </span>
       </button>

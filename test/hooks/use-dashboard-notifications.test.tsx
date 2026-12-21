@@ -85,6 +85,26 @@ describe("useDashboardNotifications", () => {
     await waitFor(() => expect(result.current.markAllFailed).toBe(false));
   });
 
+  it("drops a failed mark-all once nothing is left unread to retry", async () => {
+    vi.mocked(markAllNotificationsRead).mockRejectedValue(new Error("down"));
+    vi.mocked(markNotificationRead).mockResolvedValue({
+      ...unread,
+      readAt: "2026-09-08T12:05:00Z",
+    });
+    const { result } = renderHook(() => useDashboardNotifications(), {
+      wrapper: wrapper(),
+    });
+    await waitFor(() => expect(result.current.unreadCount).toBe(1));
+
+    act(() => result.current.markAllRead());
+    await waitFor(() => expect(result.current.markAllFailed).toBe(true));
+
+    await act(() => result.current.markRead(unread.id));
+
+    await waitFor(() => expect(result.current.unreadCount).toBe(0));
+    expect(result.current.markAllFailed).toBe(false);
+  });
+
   it("removes a deleted notification from the cache", async () => {
     vi.mocked(deleteNotification).mockResolvedValue(undefined);
     const { result } = renderHook(() => useDashboardNotifications(), {

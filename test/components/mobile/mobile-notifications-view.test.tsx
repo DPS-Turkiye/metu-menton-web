@@ -65,9 +65,14 @@ describe("MobileNotificationsView", () => {
 
     const today = screen.getByRole("region", { name: "Bugün" });
     expect(within(today).getByText(UNREAD.title)).toBeInTheDocument();
-    expect(within(today).getByLabelText("Okunmadı")).toBeInTheDocument();
+    // Read out as part of the row, since the dot itself is only colour.
+    expect(
+      within(today).getByRole("button", { name: /Okunmadı/ }),
+    ).toBeInTheDocument();
     const earlier = screen.getByRole("region", { name: "Önceki" });
-    expect(within(earlier).queryByLabelText("Okunmadı")).toBeNull();
+    expect(
+      within(earlier).queryByRole("button", { name: /Okunmadı/ }),
+    ).toBeNull();
   });
 
   it("labels the screen and the unread dots in English", () => {
@@ -81,7 +86,7 @@ describe("MobileNotificationsView", () => {
       screen.getByRole("heading", { name: "Notifications" }),
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Mark all read" })).toBeVisible();
-    expect(screen.getByLabelText("Unread")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Unread/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to home" })).toBeVisible();
   });
 
