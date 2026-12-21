@@ -10,10 +10,11 @@ import {
 } from "@/hooks/peer-report-queries";
 import { useReceivedPeerRequests } from "@/hooks/use-peer-mentor-give";
 import { useReportDuration } from "@/hooks/use-report-format";
-import type {
-  PeerDailyReport,
-  PeerMentorSkill,
-  SavePeerActivityInput,
+import {
+  PeerReportStatus,
+  type PeerDailyReport,
+  type PeerMentorSkill,
+  type SavePeerActivityInput,
 } from "@/interfaces/peer-reports";
 import { ToastTone } from "@/interfaces/toast";
 import {
@@ -202,6 +203,14 @@ export function useDailyReport(day: string) {
         })
       : t("daily.notSaved");
 
+  // Once sent the day can't change, so it says so at the top instead of only in the footer.
+  const sentBanner = sentBannerOf(
+    report,
+    editable,
+    (key, values) => t(key, values),
+    locale,
+  );
+
   const menteeOptions = [
     ...new Map(
       received.mentees.map((request) => [
@@ -260,6 +269,7 @@ export function useDailyReport(day: string) {
             time: report ? formatReportDeadline(report.deadline, locale) : "",
           }),
     savedText,
+    sentBanner,
     update,
     toggleSkill: (skill: PeerMentorSkill) =>
       form && update({ skills: toggled(form.skills, skill) }),
@@ -308,4 +318,27 @@ export function useDailyReport(day: string) {
       if (!removeActivity.isPending) removeActivity.mutate(activityId);
     },
   };
+}
+
+type SentBannerKey =
+  | "daily.sentBodyApproved"
+  | "daily.sentBodyInReview"
+  | "daily.sentLate"
+  | "daily.sentTitle";
+
+/** The "Rapor gönderildi" note of a sent day: when it went, whether it is approved yet, and whether it was late. */
+function sentBannerOf(
+  report: PeerDailyReport | undefined,
+  editable: boolean,
+  t: (key: SentBannerKey, values?: { time: string }) => string,
+  locale: string,
+) {
+  if (!report?.submittedAt || editable) return null;
+  const time = formatReportTime(report.submittedAt, locale);
+  let body = t("daily.sentBodyInReview", { time });
+  if (report.status === PeerReportStatus.Approved) {
+    body = t("daily.sentBodyApproved", { time });
+  }
+  if (report.late) body += ` ${t("daily.sentLate")}.`;
+  return { title: t("daily.sentTitle"), body };
 }

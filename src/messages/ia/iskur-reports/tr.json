@@ -312,7 +312,15 @@
     "separator": " · ",
     "readyDone": "Tamam",
     "readyMissing": "Eksik",
-    "timeBreakdown": "Görüşme {meeting} dk · Hazırlık {preparation} · Takip {followUp}"
+    "timeBreakdown": "Görüşme {meeting} dk · Hazırlık {preparation} · Takip {followUp}",
+    "sentTitle": "Rapor gönderildi",
+    "sentBodyInReview": "{time} tarihinde gönderildi, koordinatörün incelemesinde. Gönderilen rapor değiştirilemez.",
+    "sentBodyApproved": "{time} tarihinde gönderildi, koordinatörün onayladı.",
+    "historyTitle": "Geçmiş raporlar",
+    "historyEmpty": "Henüz gönderilmiş günlük raporun yok.",
+    "historyFailed": "Geçmiş raporlar yüklenemedi.",
+    "historyLoading": "Geçmiş raporlar yükleniyor…",
+    "historyShowAll": "Tümünü göster ({count})"
   },
   "activity": {
     "title": "Görüşme dışı faaliyet ekle",

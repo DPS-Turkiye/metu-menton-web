@@ -194,6 +194,14 @@ export type PeerReportWeek = {
   dailySent: number;
 };
 
+/** A daily report the mentor sent, for "Geçmiş raporlar"; `late` when it went after the day's deadline. */
+export type PeerSentDailyReport = {
+  date: string;
+  status: PeerReportStatus;
+  submittedAt: string;
+  late: boolean;
+};
+
 /** One working day of "Faaliyet Raporum"; `recordedMinutes` is informational, never official working time. */
 export type PeerDailyReport = {
   date: string;

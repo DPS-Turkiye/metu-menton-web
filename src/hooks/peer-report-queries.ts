@@ -19,6 +19,11 @@ export function peerDailyReportQueryKey(day: string) {
   return [...PEER_REPORTS_QUERY_KEY, "days", day] as const;
 }
 
+/** "Geçmiş raporlar": every sent day; sending a day refreshes it with the other report views. */
+export function peerSentDailyReportsQueryKey() {
+  return [...PEER_REPORTS_QUERY_KEY, "days-sent"] as const;
+}
+
 export function peerReportWeekQueryKey(weekStart: string) {
   return [...PEER_REPORTS_QUERY_KEY, "week-days", weekStart] as const;
 }
