@@ -6,7 +6,10 @@ import { useTranslations } from "next-intl";
 import { QueryNotice } from "@/components/admin/admin-ui";
 import { Button, ButtonVariant } from "@/components/ia/button";
 import { Card } from "@/components/ia/card";
+import { InlineAlert } from "@/components/ia/inline-alert";
+import { StatusTone } from "@/components/ia/status-badge";
 import { AddActivityDialog } from "@/components/student/reports/add-activity-dialog";
+import { PastDailyReports } from "@/components/student/reports/past-daily-reports";
 import {
   ChipToggleGroup,
   TextAreaField,
@@ -37,6 +40,11 @@ export function DailyReportView({
 
   return (
     <div className="flex flex-col gap-6">
+      {view.sentBanner ? (
+        <InlineAlert tone={StatusTone.Success} title={view.sentBanner.title}>
+          {view.sentBanner.body}
+        </InlineAlert>
+      ) : null}
       {view.showRevisionNote ? (
         <p className="rounded-card bg-status-error-bg p-4 type-body text-status-error-text">
           {t("daily.revisionNote", { note: view.revisionNote })}
@@ -297,6 +305,7 @@ export function DailyReportView({
               {t("daily.weekNote")}
             </p>
           </Card>
+          <PastDailyReports openDay={day} />
         </aside>
       </div>
 

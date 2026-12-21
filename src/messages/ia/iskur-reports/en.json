@@ -312,7 +312,15 @@
     "separator": " · ",
     "readyDone": "Done",
     "readyMissing": "Missing",
-    "timeBreakdown": "Meeting {meeting} min · Preparation {preparation} · Follow-up {followUp}"
+    "timeBreakdown": "Meeting {meeting} min · Preparation {preparation} · Follow-up {followUp}",
+    "sentTitle": "Report sent",
+    "sentBodyInReview": "Sent on {time}, now with your coordinator for review. A sent report can't be changed.",
+    "sentBodyApproved": "Sent on {time} and approved by your coordinator.",
+    "historyTitle": "Past reports",
+    "historyEmpty": "You haven't sent a daily report yet.",
+    "historyFailed": "Couldn't load your past reports.",
+    "historyLoading": "Loading your past reports…",
+    "historyShowAll": "Show all ({count})"
   },
   "activity": {
     "title": "Add an activity outside meetings",

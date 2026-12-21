@@ -10,6 +10,7 @@ import {
   deletePeerActivity,
   getPeerDailyReport,
   getPeerReportWeek,
+  getPeerSentDailyReports,
   getPeerWeeklyReport,
   savePeerDailyReport,
   submitPeerDailyReport,
@@ -29,6 +30,7 @@ vi.mock("@/lib/client/peer-reports", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/client/peer-reports")>()),
   getPeerReportWeek: vi.fn(),
   getPeerDailyReport: vi.fn(),
+  getPeerSentDailyReports: vi.fn(),
   savePeerDailyReport: vi.fn(),
   submitPeerDailyReport: vi.fn(),
   addPeerActivity: vi.fn(),
@@ -65,6 +67,7 @@ beforeEach(() => {
     dailySent: 2,
   });
   vi.mocked(getPeerDailyReport).mockResolvedValue(peerDailyReportFixture());
+  vi.mocked(getPeerSentDailyReports).mockResolvedValue([]);
   vi.mocked(getReceivedPeerRequests).mockResolvedValue([]);
 });
 
@@ -217,6 +220,13 @@ describe("ActivityReportView", () => {
     expect(
       screen.queryByRole("button", { name: "Günlük Raporu Gönder" }),
     ).not.toBeInTheDocument();
+    expect(screen.getByText("Rapor gönderildi")).toBeVisible();
+    // Sending refreshes "Geçmiş raporlar" with the other report views.
+    await waitFor(() =>
+      expect(
+        vi.mocked(getPeerSentDailyReports).mock.calls.length,
+      ).toBeGreaterThan(1),
+    );
   });
 
   it("starts a new day's skills from the meeting reports and saves the draft", async () => {
@@ -365,5 +375,98 @@ describe("ActivityReportView", () => {
     expect(screen.getByLabelText(/Bugün mentorluk kapsamında/)).toHaveAttribute(
       "readonly",
     );
+    expect(screen.getByText("Rapor gönderildi")).toBeVisible();
+    expect(screen.getByText(/koordinatörün incelemesinde/)).toBeVisible();
+  });
+
+  it("says an approved day was approved, and a late one that it was late", async () => {
+    vi.mocked(getPeerDailyReport).mockResolvedValue(
+      peerDailyReportFixture({
+        id: "day-1",
+        ...answers,
+        status: PeerReportStatus.Approved,
+        editable: false,
+        late: true,
+        missingMeetingReports: 0,
+        submittedAt: "2026-11-13T08:00:00Z",
+      }),
+    );
+    renderWithQueryClient(<ActivityReportView />);
+
+    expect(
+      await screen.findByText(/koordinatörün onayladı\. Geç gönderildi\./),
+    ).toBeVisible();
+  });
+
+  it("shows no sent note on a day still open", async () => {
+    renderWithQueryClient(<ActivityReportView />);
+
+    expect(
+      await screen.findByRole("button", { name: "Günlük Raporu Gönder" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Rapor gönderildi")).not.toBeInTheDocument();
+  });
+
+  describe("Geçmiş raporlar", () => {
+    const sent = (date: string, late = false) => ({
+      date,
+      status: PeerReportStatus.InReview,
+      submittedAt: `${date}T15:00:00Z`,
+      late,
+    });
+
+    async function history() {
+      renderWithQueryClient(<ActivityReportView />);
+      return within(
+        await screen.findByRole("region", { name: "Geçmiş raporlar" }),
+      );
+    }
+
+    it("lists the sent days newest first, each opening its day, with the open one marked", async () => {
+      vi.mocked(getPeerSentDailyReports).mockResolvedValue([
+        sent("2026-11-12"),
+        sent("2026-11-10", true),
+      ]);
+      const list = await history();
+
+      const [open, earlier, ...rest] = await list.findAllByRole("link");
+      expect(rest).toHaveLength(0);
+      expect(open).toHaveAttribute("aria-current", "date");
+      expect(open).toHaveAttribute(
+        "href",
+        expect.stringContaining("day=2026-11-12"),
+      );
+      expect(earlier).not.toHaveAttribute("aria-current");
+      expect(earlier).toHaveTextContent(/Geç gönderildi/);
+    });
+
+    it("shows five, then all of them on Tümünü göster", async () => {
+      vi.mocked(getPeerSentDailyReports).mockResolvedValue(
+        ["11-12", "11-11", "11-10", "11-09", "11-06", "11-05", "11-04"].map(
+          (day) => sent(`2026-${day}`),
+        ),
+      );
+      const user = userEvent.setup();
+      const list = await history();
+
+      expect(await list.findAllByRole("link")).toHaveLength(5);
+      await user.click(list.getByRole("button", { name: "Tümünü göster (7)" }));
+      expect(list.getAllByRole("link")).toHaveLength(7);
+    });
+
+    it("says when there is none yet", async () => {
+      const empty = await history();
+      expect(
+        await empty.findByText("Henüz gönderilmiş günlük raporun yok."),
+      ).toBeVisible();
+    });
+
+    it("says when the list cannot be loaded", async () => {
+      vi.mocked(getPeerSentDailyReports).mockRejectedValue(new Error("down"));
+      const list = await history();
+      expect(
+        await list.findByText("Geçmiş raporlar yüklenemedi."),
+      ).toBeVisible();
+    });
   });
 });
