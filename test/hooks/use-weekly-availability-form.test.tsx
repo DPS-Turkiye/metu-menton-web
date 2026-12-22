@@ -83,6 +83,34 @@ describe("useWeeklyAvailabilityForm", () => {
     expect(onSaved).toHaveBeenCalled();
   });
 
+  it("gives the hours already saved a changed session length", async () => {
+    const owner = source();
+    const { result } = renderHook(
+      () => useWeeklyAvailabilityForm(owner, vi.fn()),
+      { wrapper: Wrapper },
+    );
+
+    act(() => result.current.setNumber("defaultMeetingDurationMinutes", "45"));
+    await act(async () => {
+      await result.current.save();
+    });
+
+    expect(owner.save).toHaveBeenCalledWith({
+      rules: [
+        {
+          dayOfWeek: Weekday.Wednesday,
+          startTime: "14:00",
+          endTime: "16:00",
+          slotMinutes: 45,
+        },
+      ],
+      exceptions: [],
+      menteeCapacity: 3,
+      defaultMeetingDurationMinutes: 45,
+      meetingBufferMinutes: 0,
+    });
+  });
+
   it("waits for the settings and says so when they could not load", () => {
     const { result, rerender } = renderHook(
       ({ owner }) => useWeeklyAvailabilityForm(owner, vi.fn()),
@@ -176,8 +204,8 @@ describe("useWeeklyAvailabilityForm", () => {
 
       expect(result.current.suggested).toBe(true);
       expect(result.current.draft?.ranges).toEqual([
-        { ...suggestion[0], key: "suggested-0", slotMinutes: null },
-        { ...suggestion[1], key: "suggested-1", slotMinutes: null },
+        { ...suggestion[0], key: "suggested-0" },
+        { ...suggestion[1], key: "suggested-1" },
       ]);
       await act(async () => {
         await result.current.save();
@@ -207,7 +235,6 @@ describe("useWeeklyAvailabilityForm", () => {
           dayOfWeek: Weekday.Wednesday,
           startTime: "14:00",
           endTime: "16:00",
-          slotMinutes: 30,
         },
       ]);
     });

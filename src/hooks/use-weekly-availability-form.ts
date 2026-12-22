@@ -89,7 +89,6 @@ export function useWeeklyAvailabilityForm(
       ranges: suggestion.map((range, index) => ({
         ...range,
         key: `suggested-${String(index)}`,
-        slotMinutes: null,
       })),
     };
   }, [settings, suggested, suggestion]);
@@ -132,7 +131,7 @@ export function useWeeklyAvailabilityForm(
             ...current,
             ranges: [
               ...current.ranges,
-              { key, dayOfWeek: day, ...DEFAULT_RANGE, slotMinutes: null },
+              { key, dayOfWeek: day, ...DEFAULT_RANGE },
             ],
           },
     );
@@ -151,7 +150,6 @@ export function useWeeklyAvailabilityForm(
           key,
           dayOfWeek: day,
           ...(first ?? nextRangeAfter(rangesForDay(current, day))),
-          slotMinutes: null,
         },
       ],
     }));

@@ -15,7 +15,7 @@ import {
   type AvailabilityRange,
 } from "@/lib/mentor-availability";
 
-/** Tuesday 10:00–13:00 in hour-long slots, the draft's one range unless told otherwise. */
+/** Tuesday 10:00–13:00, the draft's one range unless told otherwise. */
 function tuesdayRange(
   overrides: Partial<AvailabilityRange> = {},
 ): AvailabilityRange {
@@ -24,7 +24,6 @@ function tuesdayRange(
     dayOfWeek: Weekday.Tuesday,
     startTime: "10:00",
     endTime: "13:00",
-    slotMinutes: 60,
     ...overrides,
   };
 }
@@ -87,17 +86,31 @@ describe("availabilityDraftError", () => {
               dayOfWeek: Weekday.Tuesday,
               startTime: "13:00",
               endTime: "15:00",
-              slotMinutes: null,
             },
             {
               key: "c",
               dayOfWeek: Weekday.Friday,
               startTime: "10:00",
               endTime: "13:00",
-              slotMinutes: null,
             },
           ],
         }),
+      ),
+    ).toBeNull();
+  });
+
+  it("names the day of a range too short for one session, and accepts one that just fits", () => {
+    const hour = [tuesdayRange({ endTime: "11:00" })];
+    expect(
+      availabilityDraftError(
+        draft({ ranges: hour, defaultMeetingDurationMinutes: "90" }),
+      ),
+    ).toBe(
+      "Salı: bir saat aralığı görüşme süresinden kısa. Aralığı uzat ya da süreyi kısalt.",
+    );
+    expect(
+      availabilityDraftError(
+        draft({ ranges: hour, defaultMeetingDurationMinutes: "60" }),
       ),
     ).toBeNull();
   });
@@ -111,7 +124,6 @@ describe("availabilityDraftError", () => {
           dayOfWeek: Weekday.Tuesday,
           startTime: "12:00",
           endTime: "14:00",
-          slotMinutes: null,
         },
       ],
     });
@@ -290,7 +302,7 @@ describe("nextRangeAfter", () => {
 });
 
 describe("toAvailabilityPayload", () => {
-  it("keeps saved slot lengths, gives new ranges the default and sends an empty capacity as null", () => {
+  it("gives saved and new ranges the chosen session length and sends an empty capacity as null", () => {
     expect(
       toAvailabilityPayload(
         draft({
@@ -301,7 +313,6 @@ describe("toAvailabilityPayload", () => {
               dayOfWeek: Weekday.Friday,
               startTime: "09:00",
               endTime: "12:00",
-              slotMinutes: null,
             },
           ],
         }),
@@ -312,7 +323,7 @@ describe("toAvailabilityPayload", () => {
           dayOfWeek: Weekday.Tuesday,
           startTime: "10:00",
           endTime: "13:00",
-          slotMinutes: 60,
+          slotMinutes: 45,
         },
         {
           dayOfWeek: Weekday.Friday,

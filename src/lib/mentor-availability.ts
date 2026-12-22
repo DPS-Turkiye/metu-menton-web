@@ -7,7 +7,7 @@ import {
   type Weekday,
 } from "@/interfaces/mentor";
 import { formatDateRange } from "@/lib/format";
-import { calendarDay } from "@/lib/utils";
+import { calendarDay, minutesOfDay } from "@/lib/utils";
 
 /** The weekly-availability weekday a local date falls on (getDay() counts from Sunday, the week from Monday). */
 export function weekdayOf(date: Date): Weekday {
@@ -22,7 +22,6 @@ export type AvailabilityRange = {
   dayOfWeek: Weekday;
   startTime: string;
   endTime: string;
-  slotMinutes: number | null;
 };
 
 export type AvailabilityNumberField =
@@ -86,7 +85,6 @@ export function toAvailabilityDraft(
       dayOfWeek: rule.dayOfWeek,
       startTime: toTimeInput(rule.startTime),
       endTime: toTimeInput(rule.endTime),
-      slotMinutes: rule.slotMinutes,
     })),
     exceptions: settings.exceptions.map(({ startsOn, endsOn, reason }) => ({
       startsOn,
@@ -189,6 +187,17 @@ export function availabilityDraftError(
   ) {
     return clientText("availability.duration");
   }
+  const duration = Number(draft.defaultMeetingDurationMinutes);
+  // Such a range would be saved but offer no session at all.
+  const short = draft.ranges.find(
+    (range) =>
+      minutesOfDay(range.endTime) - minutesOfDay(range.startTime) < duration,
+  );
+  if (short) {
+    return clientText("availability.rangeTooShort", {
+      day: clientText(`availability.weekday.${short.dayOfWeek}`),
+    });
+  }
   if (
     checks("meetingBufferMinutes") &&
     !wholeNumberBetween(draft.meetingBufferMinutes, 0, 240)
@@ -260,14 +269,13 @@ export function toAvailabilityPayload(
 ): UpdateMentorAvailabilitySettingsPayload {
   const duration = Number(draft.defaultMeetingDurationMinutes);
   return {
-    rules: draft.ranges.map(
-      ({ dayOfWeek, startTime, endTime, slotMinutes }) => ({
-        dayOfWeek,
-        startTime,
-        endTime,
-        slotMinutes: slotMinutes ?? duration,
-      }),
-    ),
+    // The editor shows one session length for all the hours, so saved ranges follow it too.
+    rules: draft.ranges.map(({ dayOfWeek, startTime, endTime }) => ({
+      dayOfWeek,
+      startTime,
+      endTime,
+      slotMinutes: duration,
+    })),
     exceptions: draft.exceptions,
     menteeCapacity: draft.menteeCapacity.trim()
       ? Number(draft.menteeCapacity)
