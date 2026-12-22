@@ -511,6 +511,7 @@ function NewMessageDialog({
               chosen.type === CoordinatorConversationCounterpart.Mentor
                 ? chosen.id
                 : null,
+            studentId: null,
           });
         }}
         className="w-full max-w-[420px] space-y-4 rounded-[28px] bg-white p-6 shadow-[0_24px_60px_rgba(33,38,43,0.18)]"

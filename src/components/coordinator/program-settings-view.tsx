@@ -26,11 +26,13 @@ import {
 } from "@/interfaces/coordinator-program";
 import { NO_COORDINATOR_CHOICES } from "@/lib/coordinator-picker";
 import {
+  PERCENT_STEP,
   ProgramTab,
   RULE_LIMITS,
   SettingsSection,
   settingsSections,
   stepDays,
+  warningRules,
 } from "@/lib/coordinator-program-detail";
 import { PROGRAM_FEATURES, programFeaturesOf } from "@/lib/program-features";
 
@@ -68,6 +70,7 @@ function SettingsBody({
   const locked = archived || navigation.admin;
   const draft = settings.draft;
   const sections = settingsSections(detail.program);
+  const warnings = warningRules(detail.program);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
@@ -301,6 +304,65 @@ function SettingsBody({
               }
             />
           </Row>
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          {warnings.inactive ? (
+            <Row>
+              <RuleStepper
+                title={tRule("inactive")}
+                hint={tRule("inactiveHint")}
+                value={draft.inactiveAfterDays}
+                disabled={locked}
+                onChange={(delta) =>
+                  settings.update({
+                    inactiveAfterDays: stepDays(
+                      draft.inactiveAfterDays,
+                      delta,
+                      RULE_LIMITS.inactiveAfterDays,
+                    ),
+                  })
+                }
+              />
+            </Row>
+          ) : null}
+          {warnings.iskur ? (
+            <>
+              <Row>
+                <RuleStepper
+                  title={tRule("iskurHours")}
+                  hint={tRule("iskurHoursHint")}
+                  value={draft.iskurHoursMinPercent}
+                  unit={tRule("percent")}
+                  disabled={locked}
+                  onChange={(delta) =>
+                    settings.update({
+                      iskurHoursMinPercent: stepDays(
+                        draft.iskurHoursMinPercent,
+                        delta * PERCENT_STEP,
+                        RULE_LIMITS.iskurHoursMinPercent,
+                      ),
+                    })
+                  }
+                />
+              </Row>
+              <Row>
+                <RuleStepper
+                  title={tRule("unanswered")}
+                  hint={tRule("unansweredHint")}
+                  value={draft.unansweredMessageDays}
+                  disabled={locked}
+                  onChange={(delta) =>
+                    settings.update({
+                      unansweredMessageDays: stepDays(
+                        draft.unansweredMessageDays,
+                        delta,
+                        RULE_LIMITS.unansweredMessageDays,
+                      ),
+                    })
+                  }
+                />
+              </Row>
+            </>
+          ) : null}
           <Row>
             <Toggle
               title={tRule("noteRequired")}

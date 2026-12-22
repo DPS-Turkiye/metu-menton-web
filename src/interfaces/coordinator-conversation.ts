@@ -31,9 +31,10 @@ export type CoordinatorMessage = {
   createdAt: string;
 };
 
-/** Exactly one of `organizationId` (a team) or `mentorId`. */
+/** Exactly one of `organizationId` (a team), `mentorId` or `studentId` (one student, through their personal team). */
 export type StartCoordinatorConversationInput = {
   programId: string;
   organizationId: string | null;
   mentorId: string | null;
+  studentId: string | null;
 };

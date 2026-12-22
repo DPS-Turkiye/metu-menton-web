@@ -4382,7 +4382,14 @@
     "noteRequired": "Meeting notes required",
     "noteRequiredHint": "An action is created when no notes follow a meeting",
     "autoMatch": "Automatic match suggestions",
-    "autoMatchHint": "A suggestion list is built from expertise, availability and load"
+    "autoMatchHint": "A suggestion list is built from expertise, availability and load",
+    "inactive": "Inactive student warning",
+    "inactiveHint": "A student who neither signs in nor does anything for this long is listed on the home page",
+    "iskurHours": "İŞKUR hours warning",
+    "iskurHoursHint": "An intern whose team hours last week stayed under this share of the weekly target is listed",
+    "percent": "%",
+    "unanswered": "Unanswered message warning",
+    "unansweredHint": "A member's message in the team channel or a 1:1 with the leader that gets no reply for this long is flagged to the leader"
   },
   "programSettings": {
     "trainingNote": "Students earn the Peer Mentor badge by watching the video and getting at least 8 of the 10 quiz questions right. Edited by the program’s coordinators and admins.",
@@ -9130,5 +9137,29 @@
     "confirm": "Turn off e-mail notifications",
     "sending": "Turning off…",
     "settingsHint": "If you change your mind, turn \"E-mail notifications\" back on under Notification preferences in your account."
+  },
+  "coordinatorWarnings": {
+    "title": "Needs help",
+    "count": "{count}",
+    "kind": {
+      "INACTIVE_STUDENT": "Inactive students",
+      "NO_SHOW": "Missed sessions",
+      "ISKUR_HOURS_BEHIND": "Behind on İŞKUR hours",
+      "UNANSWERED_MESSAGE": "Unanswered team messages"
+    },
+    "inProgram": "{program} · ",
+    "detail": {
+      "inactive": "No sign-in or activity for {days} days",
+      "noShow": "Missed {count, plural, one {# session} other {# sessions}} in the last 14 days · latest {days, plural, =0 {today} one {# day ago} other {# days ago}}, mentor: {mentor}",
+      "hours": "{logged, number} / {target, number} hours of team work last week (target: at least {percent}%)",
+      "unanswered": "{team}: {count, plural, one {# message} other {# messages}} from {asker} waiting {days} days for a reply"
+    },
+    "message": "Send message",
+    "messageLabel": "Send {name} a message",
+    "handle": "Handled",
+    "handleLabel": "{name}: mark as handled",
+    "handleNote": "\"Handled\" hides the warning from all of the program's coordinators for 7 days; it comes back if things get worse.",
+    "handled": "Warning hidden for 7 days.",
+    "handleFailed": "The warning could not be marked."
   }
 }

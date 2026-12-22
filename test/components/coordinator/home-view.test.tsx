@@ -22,6 +22,10 @@ vi.mock("@/hooks/use-edition", () => ({ useEdition: vi.fn() }));
 vi.mock("@/lib/client/iskur-weeks", () => ({
   getIskurWeekSummary: vi.fn(async () => []),
 }));
+vi.mock("@/lib/client/coordinator-warnings", () => ({
+  getCoordinatorWarnings: vi.fn(async () => []),
+  handleCoordinatorWarning: vi.fn(),
+}));
 
 const NO_ACTIONS = {
   pendingMentors: [],

@@ -11,6 +11,7 @@ import {
   messageDayLabel,
   MessageFilter,
   messageFilterOptions,
+  messagesLinkStart,
   messagesSubtitle,
   messageTime,
   relatedMentorships,
@@ -177,3 +178,27 @@ describe.each(BROWSER_TIME_ZONES)(
     });
   },
 );
+
+describe("messagesLinkStart", () => {
+  it("starts the thread the link names, the first of mentor, team and student", () => {
+    const none = { mentorId: null, organizationId: null, studentId: null };
+    expect(messagesLinkStart("p1", { student: "s1" })).toEqual({
+      programId: "p1",
+      ...none,
+      studentId: "s1",
+    });
+    expect(messagesLinkStart("p1", { team: "t1", student: "s1" })).toEqual({
+      programId: "p1",
+      ...none,
+      organizationId: "t1",
+    });
+    expect(
+      messagesLinkStart("p1", { mentor: "m1", team: "t1", student: "s1" }),
+    ).toEqual({ programId: "p1", ...none, mentorId: "m1" });
+  });
+
+  it("starts nothing without a program or a counterpart", () => {
+    expect(messagesLinkStart(undefined, { student: "s1" })).toBeNull();
+    expect(messagesLinkStart("p1", {})).toBeNull();
+  });
+});
