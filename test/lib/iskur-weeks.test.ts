@@ -131,13 +131,6 @@ describe("İŞKUR week helpers", () => {
     expect(entriesInput(long)).toBeNull();
   });
 
-  it("reads a day's peer mentoring from the week, zero on a day it does not have", () => {
-    const week = createIskurWeek();
-    expect(dayMentoringMinutes(week, "2026-11-17")).toBe(160);
-    expect(dayMentoringMinutes(week, "2026-11-16")).toBe(0);
-    expect(dayMentoringMinutes(week, "2026-11-23")).toBe(0);
-  });
-
   it("lists the week's to-dos: reports first, then open tasks, then the support prompt", () => {
     const week = createIskurWeek({ needsSupportActivity: true });
     expect(weekTodos(week)).toEqual([
@@ -200,6 +193,13 @@ describe("İŞKUR week helpers", () => {
     expect(
       todoKey({ kind: IskurTodoKind.FridaySubmit, weekStart: "2026-11-16" }),
     ).toBe("fridaySubmit-2026-11-16");
+  });
+
+  it("reads a day's peer mentoring from the week, zero on a day it does not have", () => {
+    const week = createIskurWeek();
+    expect(dayMentoringMinutes(week, "2026-11-17")).toBe(160);
+    expect(dayMentoringMinutes(week, "2026-11-16")).toBe(0);
+    expect(dayMentoringMinutes(week, "2026-11-23")).toBe(0);
   });
 
   it("needs a decision, and a reason unless approving", () => {
