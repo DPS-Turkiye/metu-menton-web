@@ -4389,7 +4389,7 @@
     "iskurHoursHint": "An intern whose team hours last week stayed under this share of the weekly target is listed",
     "percent": "%",
     "unanswered": "Unanswered message warning",
-    "unansweredHint": "A member's message in the team channel or a 1:1 with the leader that gets no reply for this long is flagged to the leader"
+    "unansweredHint": "A member's message in the team channel or a 1:1 with the leader that gets no reply for this long is listed on the home page"
   },
   "programSettings": {
     "trainingNote": "Students earn the Peer Mentor badge by watching the video and getting at least 8 of the 10 quiz questions right. Edited by the program’s coordinators and admins.",
@@ -9155,9 +9155,9 @@
       "unanswered": "{team}: {count, plural, one {# message} other {# messages}} from {asker} waiting {days, plural, one {# day} other {# days}} for a reply"
     },
     "message": "Send message",
-    "messageLabel": "Send message: {name}",
+    "messageLabel": "Send message: {name}, {detail}",
     "handle": "Handled",
-    "handleLabel": "Handled: {name}",
+    "handleLabel": "Handled: {name}, {detail}",
     "handleNote": "\"Handled\" hides the warning from all of the program's coordinators for 7 days; it comes back if things get worse.",
     "handled": "Warning hidden for 7 days.",
     "handleFailed": "The warning could not be marked."

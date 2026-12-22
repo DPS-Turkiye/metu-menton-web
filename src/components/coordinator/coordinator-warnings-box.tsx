@@ -26,6 +26,7 @@ export function CoordinatorWarningsBox({
 }) {
   const t = useTranslations("coordinatorWarnings");
   const warnings = useCoordinatorWarnings(programId, enabled);
+  const detailOf = useWarningDetail();
   if (warnings.error) {
     return (
       <section className="rounded-2xl border border-[#e9ecef] bg-white px-5 py-4">
@@ -65,6 +66,9 @@ export function CoordinatorWarningsBox({
             <ul className="mb-2 space-y-1">
               {group.warnings.map((warning) => {
                 const key = warnings.keyOf(warning);
+                const detail = detailOf(warning);
+                // One person can have several lines, so the buttons name the line too.
+                const label = { name: warning.person.fullName, detail };
                 return (
                   <li
                     key={key}
@@ -78,14 +82,12 @@ export function CoordinatorWarningsBox({
                         {warnings.namePrograms
                           ? t("inProgram", { program: warning.programName })
                           : null}
-                        <WarningDetail warning={warning} />
+                        {detail}
                       </span>
                     </span>
                     <Link
                       href={warnings.messageHref(warning)}
-                      aria-label={t("messageLabel", {
-                        name: warning.person.fullName,
-                      })}
+                      aria-label={t("messageLabel", label)}
                       className="rounded-full bg-[#22262b] px-3 py-1.5 text-[12px] font-medium text-white"
                     >
                       {t("message")}
@@ -94,9 +96,7 @@ export function CoordinatorWarningsBox({
                       type="button"
                       onClick={() => warnings.markHandled(warning)}
                       disabled={warnings.handlingKey === key}
-                      aria-label={t("handleLabel", {
-                        name: warning.person.fullName,
-                      })}
+                      aria-label={t("handleLabel", label)}
                       className="rounded-full border border-[#e9ecef] px-3 py-1.5 text-[12px] font-medium text-[#22262b] disabled:opacity-50"
                     >
                       {t("handle")}
@@ -113,29 +113,31 @@ export function CoordinatorWarningsBox({
   );
 }
 
-function WarningDetail({ warning }: { warning: CoordinatorWarning }) {
+function useWarningDetail() {
   const t = useTranslations("coordinatorWarnings.detail");
-  switch (warning.kind) {
-    case CoordinatorWarningKind.InactiveStudent:
-      return t("inactive", { days: warning.days });
-    case CoordinatorWarningKind.NoShow:
-      return t("noShow", {
-        count: warning.count,
-        days: warning.days,
-        mentor: warning.relatedName ?? "",
-      });
-    case CoordinatorWarningKind.IskurHoursBehind:
-      return t("hours", {
-        logged: minutesAsHours(warning.loggedMinutes),
-        target: minutesAsHours(warning.targetMinutes),
-        percent: warning.threshold,
-      });
-    case CoordinatorWarningKind.UnansweredMessage:
-      return t("unanswered", {
-        team: warning.teamName ?? "",
-        asker: warning.relatedName ?? "",
-        count: warning.count,
-        days: warning.days,
-      });
-  }
+  return (warning: CoordinatorWarning): string => {
+    switch (warning.kind) {
+      case CoordinatorWarningKind.InactiveStudent:
+        return t("inactive", { days: warning.days });
+      case CoordinatorWarningKind.NoShow:
+        return t("noShow", {
+          count: warning.count,
+          days: warning.days,
+          mentor: warning.relatedName ?? "",
+        });
+      case CoordinatorWarningKind.IskurHoursBehind:
+        return t("hours", {
+          logged: minutesAsHours(warning.loggedMinutes),
+          target: minutesAsHours(warning.targetMinutes),
+          percent: warning.threshold,
+        });
+      case CoordinatorWarningKind.UnansweredMessage:
+        return t("unanswered", {
+          team: warning.teamName ?? "",
+          asker: warning.relatedName ?? "",
+          count: warning.count,
+          days: warning.days,
+        });
+    }
+  };
 }

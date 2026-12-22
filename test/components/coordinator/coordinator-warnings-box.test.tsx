@@ -90,7 +90,9 @@ describe("CoordinatorWarningsBox", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/İŞKUR Güz 2026/)).not.toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Mesaj gönder: Kaan Yurt" }),
+      screen.getByRole("link", {
+        name: /^Mesaj gönder: Kaan Yurt, Medya: .*Ayşe Yıldız/,
+      }),
     ).toHaveAttribute(
       "href",
       "/coordinator/messages?program=p1&student=leader-1",
@@ -106,7 +108,7 @@ describe("CoordinatorWarningsBox", () => {
     const line = (await screen.findByText("Kerem Ak")).closest("li");
     if (!line) throw new Error("no line");
     await user.click(
-      within(line).getByRole("button", { name: "Ele alındı: Kerem Ak" }),
+      within(line).getByRole("button", { name: /^Ele alındı: Kerem Ak, / }),
     );
 
     await waitFor(() =>

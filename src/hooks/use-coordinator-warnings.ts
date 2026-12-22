@@ -46,17 +46,18 @@ export function useCoordinatorWarnings(
         kind: warning.kind,
         subjectKey: warning.subjectKey,
       }),
-    onSuccess: () => {
-      showToast({ message: t("handled"), tone: ToastTone.Success });
-      // Kept pending until the refetch lands, so the line cannot be handled twice.
-      return queryClient.invalidateQueries({
-        queryKey: COORDINATOR_WARNINGS_QUERY_KEY,
-      });
-    },
+    onSuccess: () =>
+      showToast({ message: t("handled"), tone: ToastTone.Success }),
     onError: (error) =>
       showToast({
         message: errorMessage(error, t("handleFailed")),
         tone: ToastTone.Error,
+      }),
+    // After a refusal too: the warning may already be gone. Kept pending until the refetch lands, so the line cannot
+    // be handled twice.
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: COORDINATOR_WARNINGS_QUERY_KEY,
       }),
   });
   const warnings = query.data ?? [];

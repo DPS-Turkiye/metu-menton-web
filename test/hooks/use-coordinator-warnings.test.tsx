@@ -94,7 +94,7 @@ describe("useCoordinatorWarnings", () => {
     );
   });
 
-  it("says when a warning could not be marked", async () => {
+  it("says when a warning could not be marked and reads the list again", async () => {
     vi.mocked(getCoordinatorWarnings).mockResolvedValue([noShow]);
     vi.mocked(handleCoordinatorWarning).mockRejectedValue(new Error("x"));
     const { wrapper } = queryWrapper();
@@ -109,6 +109,10 @@ describe("useCoordinatorWarnings", () => {
       expect(useToastStore.getState().toasts.at(-1)?.tone).toBe(
         ToastTone.Error,
       ),
+    );
+    // The warning may already be gone, so the list is read again.
+    await waitFor(() =>
+      expect(getCoordinatorWarnings).toHaveBeenCalledTimes(2),
     );
   });
 });
