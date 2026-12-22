@@ -113,7 +113,7 @@ export function IskurMessagesMenu() {
                       })}
                     </span>
                   </span>
-                  {channel.unopened ? (
+                  {channel.unopened && channel.unreadCount > 0 ? (
                     <span className="rounded-full bg-status-success-bg px-3 py-1.5 type-label-sm text-status-success-text">
                       {t("new")}
                     </span>
