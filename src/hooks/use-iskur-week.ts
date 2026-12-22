@@ -71,6 +71,11 @@ function useWeekChanges(
       queryClient.setQueryData(iskurWeekQueryKey(data.weekStart), data);
       if (weekStart == null) {
         queryClient.setQueryData(iskurWeekQueryKey(null), data);
+      } else {
+        // Whether this is the current week is the backend's to say; the home page asks again.
+        void queryClient.invalidateQueries({
+          queryKey: iskurWeekQueryKey(null),
+        });
       }
       // A leader logs their own week too: their review queue on this device follows a sent week.
       void queryClient.invalidateQueries({
