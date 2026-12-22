@@ -31,13 +31,18 @@ function notification(
 
 function feed(
   notifications: DashboardNotification[],
-  state: { isLoading?: boolean; error?: Error | null } = {},
+  state: {
+    isLoading?: boolean;
+    error?: Error | null;
+    markAllFailed?: boolean;
+  } = {},
 ) {
   return {
     deleteNotification,
     error: state.error ?? null,
     isLoading: state.isLoading ?? false,
     isMarkingAll: false,
+    markAllFailed: state.markAllFailed ?? false,
     markAllRead,
     markRead,
     menuNotifications: menuNotifications(notifications),
@@ -61,7 +66,7 @@ beforeEach(() => {
 
 function titles() {
   return screen
-    .queryAllByRole("heading", { level: 3 })
+    .queryAllByRole("heading", { level: 2 })
     .map((heading) => heading.textContent);
 }
 
@@ -126,5 +131,22 @@ describe("NotificationsPageView", () => {
     useNotifications.mockReturnValue(feed([]));
     rerender(<NotificationsPageView />);
     expect(screen.getByText("Henüz bildiriminiz yok.")).toBeInTheDocument();
+  });
+
+  it("says out loud when marking all read failed", () => {
+    useNotifications.mockReturnValue(
+      feed([notification("1", null)], { markAllFailed: true }),
+    );
+    render(<NotificationsPageView />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Tümü okundu olarak işaretlenemedi. Tekrar dene.",
+    );
+  });
+
+  it("names an unread notification in words, not only by its dot", () => {
+    render(<NotificationsPageView />);
+
+    expect(screen.getAllByText("Okunmadı")).toHaveLength(1);
   });
 });

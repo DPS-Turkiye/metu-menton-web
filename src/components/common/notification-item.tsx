@@ -15,16 +15,25 @@ function notificationTime(locale: string, value: string) {
   }).format(date);
 }
 
+export enum NotificationHeading {
+  /** Directly under the page's h1. */
+  H2 = "h2",
+  /** Under a section's h2, such as the header menu's "Bildirimler". */
+  H3 = "h3",
+}
+
 function NotificationText({
   notification,
+  heading: Heading,
 }: {
   notification: DashboardNotification;
+  heading: NotificationHeading;
 }) {
   return (
     <>
-      <h3 className="text-sm font-semibold text-[#22262b]">
+      <Heading className="text-sm font-semibold text-[#22262b]">
         {notification.title}
-      </h3>
+      </Heading>
       <p className="mt-1 text-xs leading-5 text-[#676e78]">
         {notification.body}
       </p>
@@ -39,6 +48,7 @@ export function NotificationItem({
   markRead,
   deleteNotification,
   onNavigate,
+  heading = NotificationHeading.H3,
 }: {
   notification: DashboardNotification;
   hrefFor: (href: string) => string;
@@ -46,6 +56,8 @@ export function NotificationItem({
   deleteNotification: (id: string) => Promise<unknown>;
   /** Called after the link is followed, e.g. to close the menu. */
   onNavigate?: (() => void) | undefined;
+  /** The title's level under the surrounding headings. */
+  heading?: NotificationHeading;
 }) {
   const t = useTranslations("notificationMenu");
   const locale = useLocale();
@@ -57,8 +69,11 @@ export function NotificationItem({
     >
       <div className="flex gap-3">
         <span
+          aria-hidden
           className={`mt-1 size-2 shrink-0 rounded-full ${unread ? "bg-[#e86f22]" : "bg-[#d8dce1]"}`}
         />
+        {/* The dot tells it by colour only, so a screen reader hears it in words. */}
+        {unread ? <span className="sr-only">{t("unreadItem")}</span> : null}
         <div className="min-w-0 flex-1">
           {notification.href ? (
             <Link
@@ -69,10 +84,10 @@ export function NotificationItem({
               }}
               className="block"
             >
-              <NotificationText notification={notification} />
+              <NotificationText notification={notification} heading={heading} />
             </Link>
           ) : (
-            <NotificationText notification={notification} />
+            <NotificationText notification={notification} heading={heading} />
           )}
           <div className="mt-2 flex items-center justify-between gap-2">
             <time className="text-[11px] text-[#858c96]">

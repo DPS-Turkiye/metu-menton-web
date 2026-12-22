@@ -18,6 +18,7 @@ function feed(notifications: DashboardNotification[]) {
     error: null,
     isLoading: false,
     isMarkingAll: false,
+    markAllFailed: false,
     markAllRead,
     markRead,
     menuNotifications: menuNotifications(notifications),
@@ -176,5 +177,19 @@ describe("NotificationMenu", () => {
     expect(
       screen.queryByRole("button", { name: "Tümünü okundu işaretle" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("says out loud when marking all read failed", async () => {
+    useNotifications.mockReturnValue({
+      ...feed([notification(1, null)]),
+      markAllFailed: true,
+    });
+    const user = userEvent.setup();
+    render(<NotificationMenu />);
+    await user.click(screen.getByRole("button", { name: "Bildirimler" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Tümü okundu olarak işaretlenemedi. Tekrar dene.",
+    );
   });
 });

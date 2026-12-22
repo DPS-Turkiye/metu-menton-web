@@ -3,7 +3,10 @@
 
 import { useTranslations } from "next-intl";
 
-import { NotificationItem } from "@/components/common/notification-item";
+import {
+  NotificationHeading,
+  NotificationItem,
+} from "@/components/common/notification-item";
 import { Button, ButtonVariant } from "@/components/ia/button";
 import { PageHeader } from "@/components/ia/page-header";
 import { SegmentedControl } from "@/components/ia/segmented-tabs";
@@ -51,6 +54,7 @@ function NotificationList({
       hrefFor={hrefFor}
       markRead={page.markRead}
       deleteNotification={page.deleteNotification}
+      heading={NotificationHeading.H2}
     />
   ));
 }
@@ -70,7 +74,7 @@ export function NotificationsPageView({
       <PageHeader
         title={t("title")}
         actions={
-          page.unreadCount > 0 && (
+          page.unreadCount > 0 ? (
             <Button
               variant={ButtonVariant.Secondary}
               onClick={page.markAllRead}
@@ -78,13 +82,18 @@ export function NotificationsPageView({
             >
               {tMenu("markAllRead")}
             </Button>
-          )
+          ) : null
         }
       >
         <p className="type-body text-text-secondary">
           {t("subtitle", { count: page.unreadCount })}
         </p>
       </PageHeader>
+      {page.markAllFailed ? (
+        <p role="alert" className="type-body-sm text-status-error-text">
+          {tMenu("markAllFailed")}
+        </p>
+      ) : null}
       <SegmentedControl
         label={t("filterLabel")}
         segments={page.segments}

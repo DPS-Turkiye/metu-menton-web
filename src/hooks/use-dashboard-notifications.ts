@@ -49,6 +49,9 @@ export function useDashboardNotifications() {
       queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY }),
   });
   const notifications = query.data ?? [];
+  const unreadCount = notifications.filter(
+    (notification) => !notification.readAt,
+  ).length;
 
   return {
     deleteNotification: deleteMutation.mutateAsync,
@@ -57,9 +60,10 @@ export function useDashboardNotifications() {
     markRead: readMutation.mutateAsync,
     markAllRead: () => markAllMutation.mutate(),
     isMarkingAll: markAllMutation.isPending,
+    /** The last "Tümünü okundu işaretle" failed; cleared by the next try, or once nothing is left to retry. */
+    markAllFailed: markAllMutation.isError && unreadCount > 0,
     notifications,
     menuNotifications: menuNotifications(notifications),
-    unreadCount: notifications.filter((notification) => !notification.readAt)
-      .length,
+    unreadCount,
   };
 }

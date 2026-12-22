@@ -32,6 +32,7 @@ export function NotificationMenu({
     error,
     isLoading,
     isMarkingAll,
+    markAllFailed,
     markAllRead,
     markRead,
     menuNotifications: shown,
@@ -106,7 +107,7 @@ export function NotificationMenu({
               </p>
             </div>
             <span className="flex items-center gap-1">
-              {unreadCount > 0 && (
+              {unreadCount > 0 ? (
                 <button
                   type="button"
                   onClick={markAllRead}
@@ -115,7 +116,7 @@ export function NotificationMenu({
                 >
                   {t("markAllRead")}
                 </button>
-              )}
+              ) : null}
               <button
                 type="button"
                 aria-label={t("close")}
@@ -126,6 +127,14 @@ export function NotificationMenu({
               </button>
             </span>
           </header>
+          {markAllFailed ? (
+            <p
+              role="alert"
+              className="border-b border-[#eef0f2] px-4 py-2 text-xs text-[#b42318]"
+            >
+              {t("markAllFailed")}
+            </p>
+          ) : null}
           <div className="max-h-[min(65vh,480px)] overflow-y-auto">
             {isLoading ? (
               <p

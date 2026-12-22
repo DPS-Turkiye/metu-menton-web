@@ -54,11 +54,15 @@ function NotificationRow({
           <span className="text-xs text-[#858c96]">
             {notificationAge(notification.createdAt, { t, locale })}
           </span>
+          {/* aria-label on a bare span is ignored, so the state is read as text inside the row's button. */}
           {unread ? (
-            <span
-              className="size-2 rounded-full bg-[var(--mobile-accent)]"
-              aria-label={t("notifications.unread")}
-            />
+            <>
+              <span
+                aria-hidden
+                className="size-2 rounded-full bg-[var(--mobile-accent)]"
+              />
+              <span className="sr-only">{t("notifications.unread")}</span>
+            </>
           ) : null}
         </span>
       </button>
@@ -90,6 +94,11 @@ export function MobileNotificationsView() {
         }
       />
       <div className="flex flex-col gap-2 px-5 pt-2 pb-10">
+        {notifications.markAllFailed ? (
+          <p role="alert" className="text-[13px] text-[#b42318]">
+            {t("markAllFailed")}
+          </p>
+        ) : null}
         {notifications.isLoading ? (
           <MobileListSkeleton />
         ) : notifications.isError ? (

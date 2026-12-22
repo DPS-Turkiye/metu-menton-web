@@ -958,7 +958,9 @@
     "markRead": "Okundu olarak işaretle: {title}",
     "delete": "Bildirimi sil: {title}",
     "markAllRead": "Tümünü okundu işaretle",
-    "seeAll": "Tümünü gör ({count})"
+    "seeAll": "Tümünü gör ({count})",
+    "markAllFailed": "Tümü okundu olarak işaretlenemedi. Tekrar dene.",
+    "unreadItem": "Okunmadı"
   },
   "notificationsPage": {
     "title": "Bildirimler",
@@ -6172,7 +6174,8 @@
         "minutes": "{minutes} dk",
         "hours": "{hours} sa",
         "days": "{days} gün"
-      }
+      },
+      "markAllFailed": "Tümü okundu olarak işaretlenemedi. Tekrar dene."
     }
   },
   "badges": {

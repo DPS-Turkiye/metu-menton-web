@@ -36,6 +36,7 @@ export function useMobileNotifications() {
     isError: Boolean(notifications.error),
     isLoading: notifications.isLoading,
     isMarkingAll: notifications.isMarkingAll,
+    markAllFailed: notifications.markAllFailed,
     markAllRead: notifications.markAllRead,
     open,
   };
