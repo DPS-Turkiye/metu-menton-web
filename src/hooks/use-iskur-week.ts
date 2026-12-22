@@ -280,7 +280,7 @@ export function useIskurWorkLog() {
     addTeamLine: () => {
       const task =
         week?.tasks.find((candidate) => candidate.id === pickedTask) ?? null;
-      edit([...lines, teamDraft(search.day, task)]);
+      edit([...lines, teamDraft(search.day, task, lines)]);
     },
     addSupportLine: () => {
       const activity = week?.supportActivities.find(

@@ -28,6 +28,7 @@ import {
   taskOutputProblem,
   taskUpdateInput,
 } from "@/lib/iskur-tasks";
+import { ISKUR_WEEK_KEY } from "@/lib/iskur-weeks";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 import type { IskurTaskForm } from "@/types/iskur-tasks";
@@ -65,6 +66,8 @@ export function useIskurTask(taskId: string) {
     onSuccess: (data: IskurTask, status) => {
       queryClient.setQueryData(iskurTaskQueryKey(taskId), data);
       void queryClient.invalidateQueries({ queryKey: [ISKUR_TEAM_TASKS_KEY] });
+      // The work log offers the task with this time, and the home page asks for its missing line.
+      void queryClient.invalidateQueries({ queryKey: [ISKUR_WEEK_KEY] });
       setDraft(null);
       setHandingOver(false);
       showToast({

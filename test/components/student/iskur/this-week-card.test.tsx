@@ -71,6 +71,30 @@ describe("IskurThisWeekCard", () => {
     vi.useRealTimers();
   });
 
+  it("asks for the log line of a finished task whose time is not in the log", async () => {
+    const week = createIskurWeek({ entries: [] });
+    vi.mocked(getIskurWeek).mockImplementation((weekStart) =>
+      weekStart === null
+        ? Promise.resolve({
+            ...week,
+            tasks: week.tasks.map((task) => ({
+              ...task,
+              status: IskurTaskStatus.Done,
+              actualMinutes: 100,
+            })),
+          })
+        : Promise.reject(new ClientApiError("x", 404)),
+    );
+    renderWithQueryClient(<IskurThisWeekCard />);
+
+    expect(
+      await screen.findByRole("link", {
+        name: "Kayda ekle: Çalışma kaydında yok: Sponsor listesi: 10 firma",
+      }),
+    ).toHaveAttribute("href", "/student/work-log?view=daily&week=2026-11-16");
+    expect(screen.getByText(/Göreve 1 sa 40 dk girdin/)).toBeInTheDocument();
+  });
+
   it("lists today's to-dos above the week's hours, each with its action", async () => {
     const user = userEvent.setup();
     gate.state = PeerMentorGateState.Earned;

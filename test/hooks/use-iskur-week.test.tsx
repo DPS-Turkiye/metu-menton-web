@@ -220,6 +220,19 @@ describe("useIskurWorkLog", () => {
     expect(vi.mocked(saveIskurWeekEntries).mock.calls[0]?.[1]).toHaveLength(3);
   });
 
+  it("fills a task's line with the time entered on the task, less what is already logged", async () => {
+    const saved = createIskurWeek();
+    vi.mocked(getIskurWeek).mockResolvedValue({
+      ...saved,
+      tasks: saved.tasks.map((task) => ({ ...task, actualMinutes: 250 })),
+    });
+    const { result } = await renderLoaded();
+    act(() => result.current.setPickedTask("task-1"));
+    act(() => result.current.addTeamLine());
+    // The week already has 180 minutes on this task.
+    expect(result.current.dayLines[1]?.minutes).toBe("70");
+  });
+
   it("flags a day over 7.5 hours, and can drop a draft", async () => {
     const { result } = await renderLoaded();
     act(() => result.current.setPickedTask("task-1"));

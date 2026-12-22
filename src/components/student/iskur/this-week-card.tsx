@@ -169,6 +169,7 @@ const TODO_ICONS: Record<IskurTodoKind, LucideIcon> = {
   [IskurTodoKind.Revision]: RotateCcw,
   [IskurTodoKind.Request]: User,
   [IskurTodoKind.MissingDay]: Clock,
+  [IskurTodoKind.UnloggedTask]: Clock,
   [IskurTodoKind.Submit]: Send,
   [IskurTodoKind.FridaySubmit]: Send,
   [IskurTodoKind.Task]: Users,
@@ -213,6 +214,13 @@ function useTodoText(todo: IskurTodo): TodoText {
         title: t("missingDay", { day: dayLabel(todo.date) }),
         hint: t("missingDayHint", { planned: duration(todo.plannedMinutes) }),
         action: t("actions.complete"),
+      };
+    // TEST UI: placeholder until the design team's screen; replace when it arrives.
+    case IskurTodoKind.UnloggedTask:
+      return {
+        title: t("unloggedTask", { title: todo.title }),
+        hint: t("unloggedTaskHint", { minutes: duration(todo.minutes) }),
+        action: t("actions.addToLog"),
       };
     case IskurTodoKind.Revision:
       return {

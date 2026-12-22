@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { IskurOnboardingForm } from "@/interfaces/iskur-onboarding";
+import { IskurTaskStatus } from "@/interfaces/iskur-tasks";
 import {
   IskurWeekDecision,
   IskurWeekStatus,
@@ -152,6 +153,71 @@ describe("todayTodos", () => {
     ]);
   });
 
+  describe("a task closed with a time but with no line in the log", () => {
+    const closed = (
+      status: IskurTaskStatus,
+      actualMinutes: number | null,
+      overrides: Partial<IskurWeek> = {},
+    ) =>
+      createIskurWeek({
+        entries: [],
+        tasks: createIskurWeek().tasks.map((task) => ({
+          ...task,
+          status,
+          actualMinutes,
+        })),
+        ...overrides,
+      });
+    const unlogged = (week: IskurWeek, previousWeek: IskurWeek | null = null) =>
+      todayTodos({
+        week,
+        previousWeek,
+        form: null,
+        requests: [],
+        today: "2026-11-18",
+      }).filter((todo) => todo.kind === IskurTodoKind.UnloggedTask);
+    const row = {
+      kind: IskurTodoKind.UnloggedTask,
+      taskId: "task-1",
+      title: "Sponsor listesi: 10 firma",
+      minutes: 100,
+      weekStart: "2026-11-16",
+    };
+    const noTasks = { tasks: [] };
+
+    it("is asked for once it is done or handed over, this week and last", () => {
+      expect(unlogged(closed(IskurTaskStatus.Done, 100))).toEqual([row]);
+      expect(unlogged(closed(IskurTaskStatus.HandedOver, 100))).toEqual([row]);
+      expect(
+        unlogged(
+          createIskurWeek({ entries: [], ...noTasks }),
+          closed(IskurTaskStatus.Done, 100, { weekStart: "2026-11-09" }),
+        ),
+      ).toEqual([{ ...row, weekStart: "2026-11-09" }]);
+    });
+
+    it("is not asked for while open, without a time, or in a week that is locked", () => {
+      expect(unlogged(closed(IskurTaskStatus.Open, 100))).toEqual([]);
+      expect(unlogged(closed(IskurTaskStatus.HandedOver, null))).toEqual([]);
+      expect(
+        unlogged(closed(IskurTaskStatus.Done, 100, { editable: false })),
+      ).toEqual([]);
+    });
+
+    it("is not asked for when either week has a line on it", () => {
+      const { entries } = createIskurWeek();
+      expect(unlogged(closed(IskurTaskStatus.Done, 100, { entries }))).toEqual(
+        [],
+      );
+      expect(
+        unlogged(
+          closed(IskurTaskStatus.Done, 100),
+          createIskurWeek({ weekStart: "2026-11-09", entries, ...noTasks }),
+        ),
+      ).toEqual([]);
+    });
+  });
+
   it("asks to send this week only from the last work day, Friday without a schedule", () => {
     const kinds = (today: string, form: IskurOnboardingForm | null = FORM) =>
       todayTodos({
@@ -283,6 +349,15 @@ describe("todoHref", () => {
         plannedMinutes: 450,
       }),
     ).toBe("/student/work-log?view=daily&week=2026-11-16&day=2026-11-18");
+    expect(
+      todoHref({
+        kind: IskurTodoKind.UnloggedTask,
+        taskId: "task-1",
+        title: "Sponsor listesi",
+        minutes: 100,
+        weekStart: "2026-11-16",
+      }),
+    ).toBe("/student/work-log?view=daily&week=2026-11-16");
     expect(
       todoHref({
         kind: IskurTodoKind.Revision,

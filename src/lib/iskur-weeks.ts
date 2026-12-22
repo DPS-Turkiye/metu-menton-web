@@ -4,6 +4,7 @@ import {
   IskurWorkEntryKind,
   type IskurWeek,
   type IskurWeekDecisionInput,
+  type IskurWeekTask,
   type IskurWorkEntry,
   type IskurWorkEntryInput,
 } from "@/interfaces/iskur-weeks";
@@ -96,10 +97,32 @@ export function entryDrafts(
   );
 }
 
-/** A new team line on a day, optionally on one of the week's tasks. */
+type LoggableTask = Pick<
+  IskurWeekTask,
+  "id" | "title" | "estimatedMinutes" | "actualMinutes"
+>;
+
+/**
+ * The minutes to start a task's line with: what is left of the time the intern entered on the task, or its estimate
+ * before they did. A line holds one work day at most, so a longer task takes several.
+ */
+function startingMinutes(
+  task: LoggableTask,
+  lines: readonly IskurEntryDraft[],
+): string {
+  if (task.actualMinutes == null) return String(task.estimatedMinutes);
+  const logged = lines
+    .filter((line) => line.taskId === task.id)
+    .reduce((total, line) => total + (parseMinutes(line.minutes) ?? 0), 0);
+  const left = Math.min(task.actualMinutes - logged, ISKUR_DAY_MINUTES);
+  return left > 0 ? String(left) : "";
+}
+
+/** A new team line on a day, optionally on one of the week's tasks; `lines` are the week's lines so far. */
 export function teamDraft(
   date: string,
-  task: { id: string; title: string; estimatedMinutes: number } | null,
+  task: LoggableTask | null,
+  lines: readonly IskurEntryDraft[] = [],
 ): IskurEntryDraft {
   return withKey({
     date,
@@ -107,7 +130,7 @@ export function teamDraft(
     taskId: task?.id ?? null,
     supportActivityId: null,
     title: task?.title ?? "",
-    minutes: task ? String(task.estimatedMinutes) : "",
+    minutes: task ? startingMinutes(task, lines) : "",
     output: "",
     note: "",
   });
@@ -204,6 +227,7 @@ export const PEER_REPORTS_HREF = `${PEER_MENTOR_GIVE_HREF}&tab=report`;
 export function todoKey(todo: IskurTodo): string {
   switch (todo.kind) {
     case IskurTodoKind.Task:
+    case IskurTodoKind.UnloggedTask:
       return `${todo.kind}-${todo.taskId}`;
     case IskurTodoKind.Request:
       return `${todo.kind}-${todo.requestId}`;
