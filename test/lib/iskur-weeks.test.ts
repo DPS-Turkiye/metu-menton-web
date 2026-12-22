@@ -7,6 +7,7 @@ import {
 } from "@/interfaces/iskur-weeks";
 import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
 import {
+  dayMentoringMinutes,
   dayMinutes,
   decisionInput,
   emptyDecisionForm,
@@ -128,6 +129,13 @@ describe("İŞKUR week helpers", () => {
     expect(dayMinutes(long, "2026-11-17")).toBe(500);
     expect(overflowingDays(long)).toEqual(["2026-11-17"]);
     expect(entriesInput(long)).toBeNull();
+  });
+
+  it("reads a day's peer mentoring from the week, zero on a day it does not have", () => {
+    const week = createIskurWeek();
+    expect(dayMentoringMinutes(week, "2026-11-17")).toBe(160);
+    expect(dayMentoringMinutes(week, "2026-11-16")).toBe(0);
+    expect(dayMentoringMinutes(week, "2026-11-23")).toBe(0);
   });
 
   it("lists the week's to-dos: reports first, then open tasks, then the support prompt", () => {

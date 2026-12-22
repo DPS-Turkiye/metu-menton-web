@@ -1,5 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
+import { ISKUR_WEEK_KEY } from "@/lib/iskur-weeks";
+
 /**
  * Query keys of the peer-mentor reports. Every one starts with {@link PEER_REPORTS_QUERY_KEY}, so sending a meeting
  * report, a day or a week refreshes all report views at once. Shared by the report screens; keep new keys here.
@@ -41,4 +43,6 @@ export function refreshOtherReportViews(
     predicate: (candidate) =>
       !candidate.queryKey.every((part, index) => part === own[index]),
   });
+  // Çalışma kaydı and the İŞKUR home count the same mentoring minutes.
+  void queryClient.invalidateQueries({ queryKey: [ISKUR_WEEK_KEY] });
 }

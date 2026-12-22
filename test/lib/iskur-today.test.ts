@@ -60,12 +60,22 @@ describe("plannedDays", () => {
 
 describe("missingLogDays", () => {
   it("lists the past work days with no line, not the logged day or today", () => {
-    // The fixture week has a line on Tuesday the 17th.
+    // The fixture week has a line on Tuesday the 17th, and mentoring on it.
     expect(
       missingLogDays(createIskurWeek(), FORM, "2026-11-19").map(
         (day) => day.date,
       ),
     ).toEqual(["2026-11-16", "2026-11-18"]);
+  });
+
+  it("leaves out a day with peer mentoring, whose time reaches the log by itself", () => {
+    const week = createIskurWeek({ entries: [] });
+    // Mentoring on Tuesday the 17th; no line on any day.
+    expect(missingLogDays(week, FORM, FRIDAY).map((day) => day.date)).toEqual([
+      "2026-11-16",
+      "2026-11-18",
+      "2026-11-19",
+    ]);
   });
 
   it("leaves out the days before the form was sent", () => {

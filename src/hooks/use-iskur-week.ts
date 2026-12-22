@@ -25,6 +25,7 @@ import {
 } from "@/lib/client/iskur-weeks";
 import { todayTodos } from "@/lib/iskur-today";
 import {
+  dayMentoringMinutes,
   dayMinutes,
   entriesInput,
   entryDrafts,
@@ -260,6 +261,7 @@ export function useIskurWorkLog() {
     lines,
     dayLines: lines.filter((line) => line.date === search.day),
     dayMinutes: dayMinutes(lines, search.day),
+    dayMentoringMinutes: week ? dayMentoringMinutes(week, search.day) : 0,
     canAddToDay: editable && search.day <= today,
     taskIds: week?.tasks.map((task) => task.id) ?? [],
     /** Haftalık shows what is saved, not an unsaved draft. */
