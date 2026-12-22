@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MeetingReportScreen } from "@/components/student/reports/meeting-report-form";
+import { STUDENT_APPOINTMENTS_QUERY_KEY } from "@/hooks/use-student-appointments";
 import {
   PeerActionOwner,
   PeerMeetingTopic,
@@ -249,7 +250,8 @@ describe("MeetingReportScreen", () => {
       }),
     );
     const user = userEvent.setup();
-    renderScreen();
+    const { queryClient } = renderScreen();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
 
     await user.click(
       await screen.findByRole("button", { name: "Görüşme Raporunu Gönder" }),
@@ -259,6 +261,10 @@ describe("MeetingReportScreen", () => {
       expect(submitPeerMeetingReport).toHaveBeenCalledWith("meeting-1"),
     );
     expect(savePeerMeetingReport).toHaveBeenCalledTimes(1);
+    // Randevularım refetches, so the session's "Geri al" is gone when the mentor goes back.
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: STUDENT_APPOINTMENTS_QUERY_KEY,
+    });
     expect(push).toHaveBeenCalledWith(
       "/student/peer-mentoring?as=MENTOR&tab=report&view=daily&day=2026-11-12",
     );

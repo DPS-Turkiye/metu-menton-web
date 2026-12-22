@@ -8,6 +8,7 @@ import {
 import {
   canRatePeerSession,
   isNoShowForMentee,
+  isPeerSessionOutcomeUndoable,
   isRatedPeerSession,
   markablePeerSessionOutcome,
   meetingReportOutcome,
@@ -21,7 +22,12 @@ import { peerAppointment } from "@test/fixtures/student-appointments";
 const NOW = new Date("2026-11-12T09:00:00.000Z");
 const STARTED = "2026-11-12T08:00:00.000Z";
 const AHEAD = "2026-11-12T10:00:00.000Z";
-const UNMARKED = { heldAt: null, noShowAt: null, rated: false };
+const UNMARKED = {
+  heldAt: null,
+  noShowAt: null,
+  rated: false,
+  reportSent: false,
+};
 
 describe("markablePeerSessionOutcome", () => {
   const asMentor = { side: AppointmentSide.Mentor, startsAt: STARTED };
@@ -145,5 +151,15 @@ describe("the saved benefit texts", () => {
     expect(peerSessionFeedback(5, all).benefits).toEqual(
       PEER_SESSION_BENEFIT_IDS.map((id) => tr.session.rating.benefits[id]),
     );
+  });
+});
+
+describe("isPeerSessionOutcomeUndoable", () => {
+  it("allows the undo until the report is sent", () => {
+    expect(isPeerSessionOutcomeUndoable(UNMARKED)).toBe(true);
+    expect(isPeerSessionOutcomeUndoable(null)).toBe(true);
+    expect(
+      isPeerSessionOutcomeUndoable({ ...UNMARKED, reportSent: true }),
+    ).toBe(false);
   });
 });

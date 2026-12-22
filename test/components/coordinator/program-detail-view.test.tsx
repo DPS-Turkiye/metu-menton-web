@@ -57,6 +57,12 @@ vi.mock("@/lib/client/program-weeks", () => ({
   getProgramWeekPlan: vi.fn(async () => ({ totalWeeks: null, weeks: [] })),
   saveProgramWeekPlan: vi.fn(),
 }));
+// The page reads the deployment's AI switches; left unmocked it would call whatever backend .env names, and a local
+// edition with the syllabus read off turns the weekly program to its manual path.
+vi.mock("@/lib/client/ai-features", async () => {
+  const { AI_FEATURES_ALL_ON } = await import("@/lib/ai-features");
+  return { getAiFeatures: vi.fn(async () => AI_FEATURES_ALL_ON) };
+});
 vi.mock("@/lib/client/weekly-program", () => ({
   readWeeklyProgram: vi.fn(),
   saveWeeklyProgram: vi.fn(),

@@ -1,3 +1,4 @@
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
 "use client";
 
 import { useTranslations } from "next-intl";

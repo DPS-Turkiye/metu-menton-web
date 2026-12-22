@@ -4,6 +4,7 @@ import type {
   PeerMeetingReport,
   PeerReportMeeting,
   PeerReportWeek,
+  PeerSentDailyReport,
   PeerWeeklyReport,
   SavePeerActivityInput,
   SavePeerDailyReportInput,
@@ -79,6 +80,15 @@ export async function getPeerReportWeek(
     await backendHttp.get<PeerReportWeek>(`${BASE}/days`, {
       params: { week: weekStart },
     }),
+  );
+}
+
+/** The caller's sent daily reports, newest day first. */
+export async function getPeerSentDailyReports(): Promise<
+  PeerSentDailyReport[]
+> {
+  return requireSuccess(
+    await backendHttp.get<PeerSentDailyReport[]>(`${BASE}/days/sent`),
   );
 }
 

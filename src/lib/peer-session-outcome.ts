@@ -69,6 +69,16 @@ export function markablePeerSessionOutcome(
 }
 
 /**
+ * Whether the mentor may take back what they marked. The backend refuses it once the session's report is sent: the
+ * report counted the session as held, and the mark stays as long as the report does.
+ */
+export function isPeerSessionOutcomeUndoable(
+  outcome: Pick<AppointmentOutcome, "reportSent"> | null | undefined,
+) {
+  return !outcome?.reportSent;
+}
+
+/**
  * What the mentor marked on the meeting of a Görüşme raporu. The report exists only for the mentor's own meeting that
  * started and was not cancelled, so the page may always show the buttons.
  */
