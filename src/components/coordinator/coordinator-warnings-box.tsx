@@ -4,7 +4,7 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
-import { StatusChip } from "@/components/admin/admin-ui";
+import { QueryNotice, StatusChip } from "@/components/admin/admin-ui";
 import { useCoordinatorWarnings } from "@/hooks/use-coordinator-warnings";
 import {
   CoordinatorWarningKind,
@@ -26,6 +26,13 @@ export function CoordinatorWarningsBox({
 }) {
   const t = useTranslations("coordinatorWarnings");
   const warnings = useCoordinatorWarnings(programId, enabled);
+  if (warnings.error) {
+    return (
+      <section className="rounded-2xl border border-[#e9ecef] bg-white px-5 py-4">
+        <QueryNotice isLoading={false} error={warnings.error} />
+      </section>
+    );
+  }
   if (warnings.groups.length === 0) return null;
   return (
     <section
@@ -48,6 +55,12 @@ export function CoordinatorWarningsBox({
               <StatusChip tone="amber">
                 {t("count", { count: group.warnings.length })}
               </StatusChip>
+              <span
+                aria-hidden="true"
+                className="text-[12px] text-[#858c96] transition-transform group-open:rotate-180"
+              >
+                ▾
+              </span>
             </summary>
             <ul className="mb-2 space-y-1">
               {group.warnings.map((warning) => {

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useAddProgramCoordinator } from "@/hooks/use-add-program-coordinator";
 import { ADMIN_OVERVIEW_QUERY_KEY } from "@/hooks/use-admin-overview";
 import { COORDINATOR_PROGRAMS_QUERY_KEY } from "@/hooks/use-coordinator-programs";
+import { COORDINATOR_WARNINGS_QUERY_KEY } from "@/hooks/use-coordinator-warnings";
 import type {
   CoordinatorProgramDetail,
   CoordinatorRef,
@@ -83,6 +84,7 @@ export function useProgramSettings(
 ) {
   const t = useTranslations("programSettings");
   const cache = useProgramCache(programId);
+  const queryClient = useQueryClient();
   const { showToast } = useToast();
   const [section, setSection] = useState(SettingsSection.General);
   const [draft, setDraft] = useState<ProgramSettingsDraft>(() =>
@@ -97,6 +99,10 @@ export function useProgramSettings(
       cache.put(saved);
       setDraft(settingsDraftOf(saved));
       showToast({ message: t("saved"), tone: ToastTone.Success });
+      // The thresholds may have moved.
+      void queryClient.invalidateQueries({
+        queryKey: COORDINATOR_WARNINGS_QUERY_KEY,
+      });
     },
     onError: (failure) => setError(errorMessage(failure, t("saveFailed"))),
   });

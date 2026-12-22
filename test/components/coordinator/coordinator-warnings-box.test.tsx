@@ -53,6 +53,15 @@ describe("CoordinatorWarningsBox", () => {
     vi.clearAllMocks();
   });
 
+  it("says so when the warnings cannot be read instead of looking empty", async () => {
+    vi.mocked(getCoordinatorWarnings).mockRejectedValue(
+      new Error("Uyarılar okunamadı."),
+    );
+    renderWithQueryClient(<CoordinatorWarningsBox programId="p1" enabled />);
+
+    expect(await screen.findByText("Uyarılar okunamadı.")).toBeInTheDocument();
+  });
+
   it("lists each kind with what happened and the way to write to the person", async () => {
     vi.mocked(getCoordinatorWarnings).mockResolvedValue(warnings);
     renderWithQueryClient(<CoordinatorWarningsBox programId="p1" enabled />);

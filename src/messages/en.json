@@ -9149,15 +9149,15 @@
     },
     "inProgram": "{program} · ",
     "detail": {
-      "inactive": "No sign-in or activity for {days} days",
+      "inactive": "No sign-in or activity for {days, plural, one {# day} other {# days}}",
       "noShow": "Missed {count, plural, one {# session} other {# sessions}} in the last 14 days · latest {days, plural, =0 {today} one {# day ago} other {# days ago}}, mentor: {mentor}",
       "hours": "{logged, number} / {target, number} hours of team work last week (target: at least {percent}%)",
-      "unanswered": "{team}: {count, plural, one {# message} other {# messages}} from {asker} waiting {days} days for a reply"
+      "unanswered": "{team}: {count, plural, one {# message} other {# messages}} from {asker} waiting {days, plural, one {# day} other {# days}} for a reply"
     },
     "message": "Send message",
-    "messageLabel": "Send {name} a message",
+    "messageLabel": "Send message: {name}",
     "handle": "Handled",
-    "handleLabel": "{name}: mark as handled",
+    "handleLabel": "Handled: {name}",
     "handleNote": "\"Handled\" hides the warning from all of the program's coordinators for 7 days; it comes back if things get worse.",
     "handled": "Warning hidden for 7 days.",
     "handleFailed": "The warning could not be marked."

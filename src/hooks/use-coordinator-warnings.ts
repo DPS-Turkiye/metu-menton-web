@@ -48,7 +48,8 @@ export function useCoordinatorWarnings(
       }),
     onSuccess: () => {
       showToast({ message: t("handled"), tone: ToastTone.Success });
-      void queryClient.invalidateQueries({
+      // Kept pending until the refetch lands, so the line cannot be handled twice.
+      return queryClient.invalidateQueries({
         queryKey: COORDINATOR_WARNINGS_QUERY_KEY,
       });
     },
@@ -62,7 +63,7 @@ export function useCoordinatorWarnings(
   return {
     groups: groupWarnings(warnings),
     namePrograms: spansPrograms(warnings),
-    failed: query.isError,
+    error: query.error,
     messageHref: warningMessageHref,
     keyOf: warningKey,
     markHandled: (warning: CoordinatorWarning) => handle.mutate(warning),

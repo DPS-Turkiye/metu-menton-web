@@ -63,7 +63,7 @@ describe("useCoordinatorWarnings", () => {
     const on = renderHook(() => useCoordinatorWarnings("p1", true), {
       wrapper,
     });
-    await waitFor(() => expect(on.result.current.failed).toBe(true));
+    await waitFor(() => expect(on.result.current.error?.message).toBe("down"));
     expect(getCoordinatorWarnings).toHaveBeenCalledWith("p1");
   });
 
