@@ -13,6 +13,7 @@ import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
 import {
   IskurEstimateInput,
   IskurEstimateLimitDialog,
+  IskurEstimateProblem,
 } from "@/components/student/iskur-estimate";
 import { ISKUR_FIELD_CLASS } from "@/components/student/iskur-ui";
 import type { IskurGroupTasksState } from "@/hooks/use-iskur-group-tasks";
@@ -317,8 +318,11 @@ export function IskurGroupTaskDialog({
               <IskurEstimateInput
                 minutes={form.estimatedMinutes}
                 emptyText={t("noEstimate")}
-                onChange={state.setEstimate}
-                onClear={state.clearEstimate}
+                text={form.estimateText}
+                unread={state.estimateUnread}
+                problemId={`${titleId}-estimate-problem`}
+                onType={state.typeEstimate}
+                onLeave={state.settleEstimate}
               />
               <Button
                 size={ButtonSize.Small}
@@ -339,6 +343,9 @@ export function IskurGroupTaskDialog({
               )}
             </div>
             <p className="type-caption text-text-muted">{t("estimateHint")}</p>
+            {state.estimateUnread ? (
+              <IskurEstimateProblem id={`${titleId}-estimate-problem`} />
+            ) : null}
           </div>
           <label className="block space-y-2">
             <span className="type-label text-text-primary">{t("dueDate")}</span>

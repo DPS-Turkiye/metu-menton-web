@@ -2,69 +2,51 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useId } from "react";
 
 import { ModalDialog } from "@/components/common/modal-dialog";
 import { Button, ButtonSize } from "@/components/ia/button";
 import { useReportDuration } from "@/hooks/use-report-format";
 import { formatHours } from "@/lib/iskur-onboarding";
-import {
-  estimateFromHours,
-  isEstimateOverLimit,
-  ISKUR_TASK_MAX_MINUTES,
-} from "@/lib/iskur-tasks";
+import { isEstimateOverLimit, ISKUR_TASK_MAX_MINUTES } from "@/lib/iskur-tasks";
 
-/** A task's estimate typed in hours, between the − and + buttons. Text that is not hours keeps the value before it. */
+/** A task's estimate typed in hours, between the − and + buttons. */
 export function IskurEstimateInput({
   minutes,
+  text,
+  unread,
+  problemId,
   emptyText = "",
-  onChange,
-  onClear,
+  onType,
+  onLeave,
 }: {
   minutes: number | null;
+  /** The hours as they are being typed; null shows the minutes. */
+  text: string | null;
+  /** The text cannot be read as hours; {@link IskurEstimateProblem} under {@link problemId} says so. */
+  unread: boolean;
+  problemId: string;
   /** Shown while there is no estimate. */
   emptyText?: string;
-  onChange: (minutes: number) => void;
-  /** Given where a task may go without an estimate: emptying the field then removes it. */
-  onClear?: () => void;
+  onType: (text: string) => void;
+  onLeave: () => void;
 }) {
   const t = useTranslations("iskurEstimate");
   const locale = useLocale();
   const duration = useReportDuration();
-  const [typed, setTyped] = useState<{
-    text: string;
-    before: number | null;
-  } | null>(null);
-
-  const type = (text: string) => {
-    const before = typed ? typed.before : minutes;
-    setTyped({ text, before });
-    const empty = text.trim() === "" && onClear !== undefined;
-    const next = estimateFromHours(text) ?? (empty ? null : before);
-    if (next == null) onClear?.();
-    else onChange(next);
-  };
-
   return (
-    <span className="flex h-12 items-center gap-1 rounded-input border border-border-control bg-background-surface px-3 type-body text-text-primary focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-border-selected">
+    <span
+      className={`flex h-12 items-center gap-1 rounded-input border bg-background-surface px-3 type-body text-text-primary focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-border-selected ${unread ? "border-status-error-border" : "border-border-control"}`}
+    >
       <input
         inputMode="decimal"
         aria-label={t("hours")}
-        aria-invalid={isEstimateOverLimit(minutes)}
-        value={
-          typed?.text ?? (minutes == null ? "" : formatHours(minutes, locale))
-        }
+        aria-invalid={unread || isEstimateOverLimit(minutes)}
+        aria-describedby={unread ? problemId : undefined}
+        value={text ?? (minutes == null ? "" : formatHours(minutes, locale))}
         placeholder={emptyText}
-        onChange={(event) => type(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key !== "Enter" || !typed) return;
-          // Enter sends the form: never with a value the field does not show, so the first one only puts it back.
-          if (minutes != null && estimateFromHours(typed.text) == null) {
-            event.preventDefault();
-          }
-          setTyped(null);
-        }}
-        onBlur={() => setTyped(null)}
+        onChange={(event) => onType(event.target.value)}
+        onBlur={onLeave}
         className="w-[5ch] bg-transparent text-right outline-none placeholder:text-text-placeholder"
       />
       <span aria-hidden>{t("unit")}</span>
@@ -72,6 +54,16 @@ export function IskurEstimateInput({
         {minutes == null ? emptyText : duration(minutes)}
       </output>
     </span>
+  );
+}
+
+/** What to type instead, while the hours cannot be read and the form waits. */
+export function IskurEstimateProblem({ id }: { id: string }) {
+  const t = useTranslations("iskurEstimate");
+  return (
+    <p id={id} className="type-caption text-status-error-text">
+      {t("unread")}
+    </p>
   );
 }
 

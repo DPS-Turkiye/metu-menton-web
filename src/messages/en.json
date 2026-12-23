@@ -7922,6 +7922,7 @@
   "iskurEstimate": {
     "hours": "Estimated time (hours)",
     "unit": "h",
+    "unread": "Enter the time in hours: at least 1, in half-hour steps (e.g. 2.5).",
     "limitTitle": "A task can be at most {max} hours",
     "limitBody": "The task was not saved. Lower the time or split the work into more than one task.",
     "limitClose": "OK"

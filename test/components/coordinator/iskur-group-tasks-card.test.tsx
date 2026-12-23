@@ -209,6 +209,32 @@ describe("IskurGroupTasksCard", () => {
     );
   });
 
+  it.each(["30 saat", "7:30"])(
+    "keeps hours it cannot read (%j) in the field and does not send them",
+    async (text) => {
+      const user = userEvent.setup();
+      await renderCard();
+      await user.click(screen.getByRole("button", { name: "open team" }));
+      const dialog = await screen.findByRole("dialog");
+      await user.type(
+        within(dialog).getByRole("textbox", { name: "Görev" }),
+        "Afiş",
+      );
+      await user.click(within(dialog).getByRole("button", { name: "Kaldır" }));
+      const hours = within(dialog).getByRole("textbox", {
+        name: "Tahmini süre (saat)",
+      });
+      await user.type(hours, text);
+      await user.click(
+        within(dialog).getByRole("button", { name: "Görevi ver" }),
+      );
+      await user.type(hours, "{Enter}");
+      expect(createIskurGroupTask).not.toHaveBeenCalled();
+      expect(hours).toHaveValue(text);
+      expect(hours).toHaveAccessibleDescription(/Süreyi saat olarak yaz/);
+    },
+  );
+
   it("gives a task without an estimate when the hours are emptied", async () => {
     vi.mocked(createIskurGroupTask).mockResolvedValue(createIskurGroupTasks());
     const user = userEvent.setup();

@@ -7924,6 +7924,7 @@
   "iskurEstimate": {
     "hours": "Tahmini süre (saat)",
     "unit": "sa",
+    "unread": "Süreyi saat olarak yaz: en az 1, yarım saatlik adımlarla (ör. 2,5).",
     "limitTitle": "Bir görev en fazla {max} saat olabilir",
     "limitBody": "Görev kaydedilmedi. Süreyi azalt ya da işi birden fazla göreve böl.",
     "limitClose": "Tamam"

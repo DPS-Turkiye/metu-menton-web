@@ -35,6 +35,7 @@ import {
   dueOnWorkDay,
   editAssignForm,
   emptyAssignForm,
+  estimateFromHours,
   isEstimateOverLimit,
   otherContributionProject,
   planPreview,
@@ -115,6 +116,9 @@ export function useIskurTeam() {
   const assignee =
     people.find((member) => member.userId === form.assigneeId) ?? null;
   const input = assignInput(form);
+  // Hours that cannot be read stay in the field and hold the form back.
+  const estimateUnread =
+    form.estimateText !== null && estimateFromHours(form.estimateText) === null;
   const onWorkDay = dueOnWorkDay(assignee, form.dueDate);
   const mode = edited?.mode ?? IskurAssignMode.Create;
   // A second contribution project is refused, so the form says so before it is sent.
@@ -295,17 +299,39 @@ export function useIskurTeam() {
     setNeedsOutput: (needsOutput: boolean) => update({ needsOutput }),
     setDescription: (description: string) => update({ description }),
     lessTime: () =>
-      update({ estimatedMinutes: stepEstimate(form.estimatedMinutes, -1) }),
+      update({
+        estimatedMinutes: stepEstimate(form.estimatedMinutes, -1),
+        estimateText: null,
+      }),
     moreTime: () =>
-      update({ estimatedMinutes: stepEstimate(form.estimatedMinutes, 1) }),
-    setEstimate: (estimatedMinutes: number) => update({ estimatedMinutes }),
+      update({
+        estimatedMinutes: stepEstimate(form.estimatedMinutes, 1),
+        estimateText: null,
+      }),
+    typeEstimate: (estimateText: string) =>
+      update({
+        estimateText,
+        estimatedMinutes:
+          estimateFromHours(estimateText) ?? form.estimatedMinutes,
+      }),
+    /** Leaving the field: hours that were read show as the minutes they became. */
+    settleEstimate: () => {
+      if (form.estimateText !== null && !estimateUnread) {
+        update({ estimateText: null });
+      }
+    },
+    estimateUnread,
     overLimit,
     dismissOverLimit: () => setOverLimit(false),
     canSubmit:
-      input != null && !blockedByProject && !unchanged && !assign.isPending,
+      input != null &&
+      !estimateUnread &&
+      !blockedByProject &&
+      !unchanged &&
+      !assign.isPending,
     submitting: assign.isPending,
     submit: () => {
-      if (!input || assign.isPending) return;
+      if (!input || estimateUnread || assign.isPending) return;
       if (isEstimateOverLimit(input.estimatedMinutes)) setOverLimit(true);
       else assign.mutate(input);
     },

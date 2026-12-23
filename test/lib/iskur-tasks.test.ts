@@ -67,12 +67,14 @@ describe("İŞKUR task helpers", () => {
     [" 22,5 ", 1350],
     ["23", 1380],
     ["22,6", 1380],
-    // Half typed, off the step, and under an hour.
+    ["1000", 60_000],
     ["7,", 420],
-    ["2,2", 120],
-    ["0,5", 60],
+    // Off the half-hour step, and under an hour.
+    ["16,25", null],
+    ["0,5", null],
     ["", null],
-    ["iki", null],
+    ["30 saat", null],
+    ["7:30", null],
     ["-3", null],
   ])("reads %j typed hours as %s minutes", (typed, minutes) => {
     expect(estimateFromHours(typed)).toBe(minutes);
@@ -91,6 +93,7 @@ describe("İŞKUR task helpers", () => {
       kind: task.kind,
       assigneeId: MEMBER_ID,
       estimatedMinutes: 120,
+      estimateText: null,
       dueDate: task.dueDate,
       needsOutput: false,
       description: "",
@@ -152,6 +155,7 @@ describe("İŞKUR task helpers", () => {
       kind: IskurTaskKind.TeamTask,
       assigneeId: MEMBER_ID,
       estimatedMinutes: 120,
+      estimateText: null,
       dueDate: "2026-11-19",
       needsOutput: false,
       description: "",

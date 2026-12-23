@@ -31,7 +31,7 @@ import {
   groupTaskTarget,
   stepGroupEstimate,
 } from "@/lib/iskur-group-tasks";
-import { isEstimateOverLimit } from "@/lib/iskur-tasks";
+import { estimateFromHours, isEstimateOverLimit } from "@/lib/iskur-tasks";
 import { iskurWeekLabel } from "@/lib/iskur-weeks";
 import { reportWeekStart, shiftReportWeek } from "@/lib/peer-reports";
 import { errorMessage } from "@/lib/utils";
@@ -161,6 +161,10 @@ export function useIskurGroupTasks(programId: string) {
     (dialog?.task ? editGroupTaskForm(dialog.task) : emptyGroupTaskForm());
   const update = (patch: Partial<IskurGroupTaskForm>) =>
     setDraft({ ...form, ...patch });
+  const typedHours = form.estimateText?.trim() ?? "";
+  // Hours that cannot be read stay in the field and hold the form back; an empty field is no estimate.
+  const estimateUnread =
+    typedHours !== "" && estimateFromHours(typedHours) === null;
   const input = dialog ? groupTaskInput(form, dialog.target, weekStart) : null;
   const unchanged =
     dialog?.task != null &&
@@ -213,19 +217,36 @@ export function useIskurGroupTasks(programId: string) {
     lessTime: () =>
       update({
         estimatedMinutes: stepGroupEstimate(form.estimatedMinutes, -1),
+        estimateText: null,
       }),
     moreTime: () =>
       update({
         estimatedMinutes: stepGroupEstimate(form.estimatedMinutes, 1),
+        estimateText: null,
       }),
-    setEstimate: (estimatedMinutes: number) => update({ estimatedMinutes }),
+    typeEstimate: (estimateText: string) =>
+      update({
+        estimateText,
+        estimatedMinutes:
+          estimateText.trim() === ""
+            ? null
+            : (estimateFromHours(estimateText) ?? form.estimatedMinutes),
+      }),
+    /** Leaving the field: hours that were read show as the minutes they became. */
+    settleEstimate: () => {
+      if (form.estimateText !== null && !estimateUnread) {
+        update({ estimateText: null });
+      }
+    },
+    estimateUnread,
     overLimit,
     dismissOverLimit: () => setOverLimit(false),
-    clearEstimate: () => update({ estimatedMinutes: null }),
-    canSubmit: input != null && !unchanged && !save.isPending,
+    clearEstimate: () => update({ estimatedMinutes: null, estimateText: null }),
+    canSubmit:
+      input != null && !estimateUnread && !unchanged && !save.isPending,
     saving: save.isPending,
     submit: () => {
-      if (!input || !dialog || save.isPending) return;
+      if (!input || !dialog || estimateUnread || save.isPending) return;
       if (isEstimateOverLimit(input.estimatedMinutes)) setOverLimit(true);
       else save.mutate({ input, taskId: dialog.task?.id ?? null });
     },

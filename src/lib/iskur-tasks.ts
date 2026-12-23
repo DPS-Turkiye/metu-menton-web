@@ -73,16 +73,20 @@ export function stepEstimate(minutes: number, direction: 1 | -1) {
 }
 
 /**
- * Typed hours ("16,5" or "16.5") as minutes, on the nearest half hour and never under an hour; null for anything else.
- * Anything over the limit stays over it, so "22,6" is refused instead of saved as 22.5.
+ * Typed hours ("16,5" or "16.5") as minutes; null for text that is not hours, under an hour or off the half-hour step,
+ * so nothing is saved that the field does not show. Over the limit it goes up to the next step, for the popup.
  */
 export function estimateFromHours(typed: string): number | null {
   const hours = typed.trim().replace(",", ".");
-  if (!/^\d{1,3}(\.\d*)?$/.test(hours)) return null;
+  if (!/^\d{1,6}(\.\d*)?$/.test(hours)) return null;
   const minutes = Number(hours) * 60;
-  const round = isEstimateOverLimit(minutes) ? Math.ceil : Math.round;
-  const steps = round(minutes / ISKUR_TASK_STEP_MINUTES);
-  return Math.max(ISKUR_TASK_MIN_MINUTES, steps * ISKUR_TASK_STEP_MINUTES);
+  const steps = minutes / ISKUR_TASK_STEP_MINUTES;
+  if (isEstimateOverLimit(minutes)) {
+    return Math.ceil(steps) * ISKUR_TASK_STEP_MINUTES;
+  }
+  return minutes >= ISKUR_TASK_MIN_MINUTES && Number.isInteger(steps)
+    ? minutes
+    : null;
 }
 
 /** Whether an estimate passes what one task may take; no estimate never does. */
@@ -110,6 +114,7 @@ export function emptyAssignForm(
     kind: IskurTaskKind.TeamTask,
     assigneeId: firstMember?.userId ?? null,
     estimatedMinutes: ISKUR_TASK_DEFAULT_MINUTES,
+    estimateText: null,
     dueDate: today,
     needsOutput: false,
     description: "",
@@ -130,6 +135,7 @@ export function assignFormWritten(
     form.description.trim() !== "" ||
     form.kind !== blank.kind ||
     form.estimatedMinutes !== blank.estimatedMinutes ||
+    form.estimateText !== null ||
     form.dueDate !== blank.dueDate ||
     form.needsOutput !== blank.needsOutput ||
     form.groupTask !== null
@@ -143,6 +149,7 @@ export function editAssignForm(task: IskurTask): IskurAssignForm {
     kind: task.kind,
     assigneeId: task.assignee.userId,
     estimatedMinutes: task.estimatedMinutes,
+    estimateText: null,
     dueDate: task.dueDate,
     needsOutput: task.needsOutput,
     description: task.description ?? "",

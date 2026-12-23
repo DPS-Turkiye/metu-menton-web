@@ -23,6 +23,7 @@ import { IskurTeamSupportPanel } from "@/components/iskur/team-support-panel";
 import {
   IskurEstimateInput,
   IskurEstimateLimitDialog,
+  IskurEstimateProblem,
 } from "@/components/student/iskur-estimate";
 import { IskurTeamGroupTasksCard } from "@/components/student/iskur-team-group-tasks-card";
 import {
@@ -784,7 +785,11 @@ function AssignForm({ team }: { team: Team }) {
               </button>
               <IskurEstimateInput
                 minutes={form.estimatedMinutes}
-                onChange={team.setEstimate}
+                text={form.estimateText}
+                unread={team.estimateUnread}
+                problemId="iskur-assign-estimate-problem"
+                onType={team.typeEstimate}
+                onLeave={team.settleEstimate}
               />
               <button
                 type="button"
@@ -796,6 +801,9 @@ function AssignForm({ team }: { team: Team }) {
               </button>
             </div>
             <p className="type-caption text-text-muted">{t("estimateHint")}</p>
+            {team.estimateUnread ? (
+              <IskurEstimateProblem id="iskur-assign-estimate-problem" />
+            ) : null}
           </div>
           <label className="block space-y-2">
             <span className="type-label text-text-primary">{t("dueDate")}</span>
