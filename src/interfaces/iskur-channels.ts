@@ -31,7 +31,7 @@ export interface IskurChannel {
   /** Reached through a coordinator's or the admin's role, not as a member. */
   coordinatorView: boolean;
   unreadCount: number;
-  /** Never opened yet (5.1 "Yeni"). */
+  /** Never opened yet, also when it has no message: "Yeni" needs an unread message too. */
   unopened: boolean;
   lastMessageAt: string | null;
 }
