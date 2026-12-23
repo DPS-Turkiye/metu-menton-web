@@ -1041,6 +1041,7 @@
       "overlap": "{day}: the time ranges overlap.",
       "tooManyRanges": "You can add at most 21 time ranges.",
       "capacity": "The concurrent mentorship limit must be between 1 and 50.",
+      "rangeTooShort": "{day}: a time range is shorter than the meeting length. Make the range longer or the meeting shorter.",
       "duration": "The default meeting length must be between 15 and 480 minutes.",
       "buffer": "The buffer between meetings must be between 0 and 240 minutes.",
       "tooManyDates": "You can add at most 30 dates.",

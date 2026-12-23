@@ -1043,6 +1043,7 @@
       "overlap": "{day}: saat aralıkları çakışıyor.",
       "tooManyRanges": "En fazla 21 saat aralığı ekleyebilirsin.",
       "capacity": "Eş zamanlı mentorluk limiti 1 ile 50 arasında olmalı.",
+      "rangeTooShort": "{day}: bir saat aralığı görüşme süresinden kısa. Aralığı uzat ya da süreyi kısalt.",
       "duration": "Varsayılan görüşme süresi 15 ile 480 dakika arasında olmalı.",
       "buffer": "İki görüşme arası tampon 0 ile 240 dakika arasında olmalı.",
       "tooManyDates": "En fazla 30 tarih ekleyebilirsin.",

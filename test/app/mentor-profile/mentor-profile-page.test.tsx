@@ -143,14 +143,12 @@ const draft: AvailabilityDraft = {
       dayOfWeek: Weekday.Tuesday,
       startTime: "10:00",
       endTime: "13:00",
-      slotMinutes: 45,
     },
     {
       key: "rule-2",
       dayOfWeek: Weekday.Tuesday,
       startTime: "14:00",
       endTime: "16:00",
-      slotMinutes: 45,
     },
   ],
   exceptions: [
