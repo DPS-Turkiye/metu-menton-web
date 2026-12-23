@@ -30,11 +30,17 @@ const calls: ClientCall[] = [
         programId: "prog-1",
         organizationId: null,
         mentorId: "mentor-1",
+        studentId: null,
       }),
     method: "post",
     args: [
       "/api/coordinator-conversations",
-      { programId: "prog-1", organizationId: null, mentorId: "mentor-1" },
+      {
+        programId: "prog-1",
+        organizationId: null,
+        mentorId: "mentor-1",
+        studentId: null,
+      },
     ],
   },
   {

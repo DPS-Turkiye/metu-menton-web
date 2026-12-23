@@ -371,6 +371,66 @@ describe("coordinator program detail", () => {
     );
   });
 
+  it("sets the coordinator warnings' thresholds where İŞKUR runs, and hides them in a startup program", async () => {
+    vi.mocked(updateCoordinatorProgram).mockResolvedValue(
+      coordinatorProgramDetail(),
+    );
+    const detail = coordinatorProgramDetail();
+    vi.mocked(getCoordinatorProgram).mockResolvedValue({
+      ...detail,
+      program: {
+        ...detail.program,
+        type: ProgramType.Semester,
+        features: [ProgramFeature.Iskur],
+        myFeatures: [ProgramFeature.Iskur],
+      },
+    });
+    const user = userEvent.setup();
+    renderWithQueryClient(<ProgramSettingsView programId="program-1" />);
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Hareketsiz öğrenci uyarısı: azalt",
+      }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "İŞKUR saat uyarısı: artır" }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Yanıtsız mesaj uyarısı: artır" }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Değişiklikleri kaydet" }),
+    );
+
+    expect(updateCoordinatorProgram).toHaveBeenCalledWith(
+      "program-1",
+      expect.objectContaining({
+        inactiveAfterDays: 13,
+        iskurHoursMinPercent: 85,
+        unansweredMessageDays: 4,
+      }),
+    );
+  });
+
+  it("leaves the warning thresholds out of a startup program's rules", async () => {
+    renderWithQueryClient(<ProgramSettingsView programId="program-1" />);
+
+    expect(
+      await screen.findByRole("button", {
+        name: "Çözülmemiş darboğaz uyarısı: azalt",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {
+        name: "Hareketsiz öğrenci uyarısı: azalt",
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "İŞKUR saat uyarısı: artır" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("refuses a new phase without a name", async () => {
     const user = userEvent.setup();
     renderWithQueryClient(<ProgramSettingsView programId="program-1" />);

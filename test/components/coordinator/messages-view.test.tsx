@@ -185,6 +185,7 @@ describe("CoordinatorMessagesView", () => {
             programId: "program-1",
             mentorId: "mentor-1",
             organizationId: null,
+            studentId: null,
           },
         }}
       />,
@@ -198,6 +199,7 @@ describe("CoordinatorMessagesView", () => {
       programId: "program-1",
       mentorId: "mentor-1",
       organizationId: null,
+      studentId: null,
     });
   });
 
@@ -251,6 +253,7 @@ describe("CoordinatorMessagesView", () => {
       programId: "program-1",
       organizationId: "org-9",
       mentorId: null,
+      studentId: null,
     });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });

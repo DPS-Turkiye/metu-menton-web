@@ -7,6 +7,7 @@ import {
   IskurChannelsOpenedAlert,
 } from "@/components/iskur/iskur-channels-card";
 import { IskurMessagesMenu } from "@/components/iskur/iskur-messages-menu";
+import { IskurChannelKind } from "@/interfaces/iskur-channels";
 import { getIskurChannels } from "@/lib/client/iskur-channels";
 import { getMyAnnouncements } from "@/lib/client/program-announcements";
 import {
@@ -27,10 +28,10 @@ describe("İŞKUR Mesajlar panel and home card", () => {
     vi.clearAllMocks();
     vi.mocked(getIskurChannels).mockResolvedValue({
       channels: [
-        announcementsChannel({ unopened: true }),
+        announcementsChannel({ unopened: true, unreadCount: 1 }),
         iskurChannel({ unreadCount: 3 }),
       ],
-      totalUnread: 3,
+      totalUnread: 4,
     });
     vi.mocked(getMyAnnouncements).mockResolvedValue([]);
   });
@@ -64,11 +65,12 @@ describe("İŞKUR Mesajlar panel and home card", () => {
     renderWithQueryClient(<IskurMessagesMenu />);
 
     await user.click(
-      await screen.findByRole("button", { name: "Mesajlar, 3 okunmamış" }),
+      await screen.findByRole("button", { name: "Mesajlar, 4 okunmamış" }),
     );
-    const panel = screen.getByRole("region", { name: "Mesajlar" });
     expect(screen.getByRole("link", { name: /Genel Duyurular/ })).toHaveFocus();
-    expect(panel).toHaveTextContent("Yeni");
+    expect(
+      screen.getByRole("link", { name: /Genel Duyurular/ }),
+    ).toHaveTextContent("Yeni");
     expect(
       screen.getByRole("link", { name: /Medya ve Kreatif Üretim/ }),
     ).toHaveAttribute("href", `/student/messages?channel=${CHANNEL_ID}`);
@@ -80,8 +82,41 @@ describe("İŞKUR Mesajlar panel and home card", () => {
       screen.queryByRole("region", { name: "Mesajlar" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Mesajlar, 3 okunmamış" }),
+      screen.getByRole("button", { name: "Mesajlar, 4 okunmamış" }),
     ).toHaveFocus();
+  });
+
+  it("marks a never-opened one-to-one chat as new only once it has an unread message", async () => {
+    vi.mocked(getIskurChannels).mockResolvedValue({
+      channels: [
+        iskurChannel({
+          id: "empty-chat",
+          kind: IskurChannelKind.LeaderDirect,
+          name: "Zeynep Kaya",
+          unopened: true,
+        }),
+        iskurChannel({
+          id: "written-chat",
+          kind: IskurChannelKind.LeaderDirect,
+          name: "Can Tekin",
+          unopened: true,
+          unreadCount: 1,
+        }),
+      ],
+      totalUnread: 1,
+    });
+    const user = userEvent.setup();
+    renderWithQueryClient(<IskurMessagesMenu />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "Mesajlar, 1 okunmamış" }),
+    );
+    expect(
+      screen.getByRole("link", { name: /Zeynep Kaya/ }),
+    ).not.toHaveTextContent("Yeni");
+    expect(screen.getByRole("link", { name: /Can Tekin/ })).toHaveTextContent(
+      "Yeni",
+    );
   });
 
   it("shows nothing to a student without İŞKUR channels", async () => {

@@ -10,6 +10,7 @@ import {
   QueryNotice,
   StatusChip,
 } from "@/components/admin/admin-ui";
+import { CoordinatorWarningsBox } from "@/components/coordinator/coordinator-warnings-box";
 import { IskurWeeksHomeBox } from "@/components/coordinator/iskur-weeks-home-box";
 import { useCoordinatorHome } from "@/hooks/use-coordinator-overview";
 import { useEdition } from "@/hooks/use-edition";
@@ -42,6 +43,7 @@ export function CoordinatorHomeView() {
         <>
           <MetricCards metrics={data.metrics} />
           <IskurWeeksHomeBox programId={home.programId} enabled={odtu} />
+          <CoordinatorWarningsBox programId={home.programId} enabled={odtu} />
           <section aria-labelledby="coordinator-week" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2

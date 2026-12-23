@@ -117,6 +117,12 @@ export type ProgramRules = {
   rosterOnly: boolean;
   /** Each mentee joins as a team of one, without creating a startup. */
   individualMentees: boolean;
+  /** Coordinator warnings: no login and no activity for this many days. */
+  inactiveAfterDays: number;
+  /** Coordinator warnings: İŞKUR team hours logged under this share of the weekly target. */
+  iskurHoursMinPercent: number;
+  /** Coordinator warnings: an İŞKUR team or 1:1 message with no reply for this many days. */
+  unansweredMessageDays: number;
 };
 
 /** One address on a roster-only program's list; `registered` once an account uses it. */
@@ -206,6 +212,9 @@ export type UpdateProgramDetailsInput = {
   eligibleEmailDomain?: string | null | undefined;
   rosterOnly?: boolean | undefined;
   individualMentees?: boolean | undefined;
+  inactiveAfterDays?: number | undefined;
+  iskurHoursMinPercent?: number | undefined;
+  unansweredMessageDays?: number | undefined;
 };
 
 export type ProgramPhaseInput = {

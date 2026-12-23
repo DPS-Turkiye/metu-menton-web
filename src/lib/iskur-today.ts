@@ -7,6 +7,7 @@ import type { PeerMentoringRequest } from "@/interfaces/peer-mentoring";
 import { dayMinutes } from "@/lib/iskur-onboarding";
 import { iskurTaskHref, weekdayOf } from "@/lib/iskur-tasks";
 import {
+  dayMentoringMinutes,
   iskurWorkLogHref,
   PEER_REPORTS_HREF,
   weekTodos,
@@ -56,8 +57,9 @@ export function plannedDays(
 }
 
 /**
- * The work days before today with nothing logged, while the week can still be changed. Days before the form was sent
- * are left out: nobody owed a log on them, and a student placed mid-week would otherwise open on a list of misses.
+ * The work days before today with neither a line nor peer mentoring, while the week can still be changed. Mentoring
+ * reaches the log by itself, so asking for a line on such a day would have it typed twice. Days before the form was
+ * sent are left out: nobody owed a log on them, and a student placed mid-week would otherwise open on a list of misses.
  */
 export function missingLogDays(
   week: IskurWeek,
@@ -68,7 +70,11 @@ export function missingLogDays(
   const from = reportDayOf(form.submittedAt);
   const logged = new Set(week.entries.map((entry) => entry.date));
   return plannedDays(week.weekStart, form).filter(
-    (day) => day.date < today && day.date >= from && !logged.has(day.date),
+    (day) =>
+      day.date < today &&
+      day.date >= from &&
+      !logged.has(day.date) &&
+      dayMentoringMinutes(week, day.date) === 0,
   );
 }
 
