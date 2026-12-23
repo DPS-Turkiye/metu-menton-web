@@ -49,6 +49,14 @@ export interface IskurWeekMentoring {
   reportsSubmitted: number;
   reportsDue: number;
   meetingsAhead: boolean;
+  /** Monday to Sunday: each day's meetings and other mentoring work, its support lines aside. */
+  days: IskurMentoringDay[];
+}
+
+export interface IskurMentoringDay {
+  /** "yyyy-mm-dd". */
+  date: string;
+  minutes: number;
 }
 
 export interface IskurWorkEntry {

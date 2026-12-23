@@ -173,6 +173,11 @@ export function dayMinutes(drafts: readonly IskurEntryDraft[], date: string) {
     .reduce((total, draft) => total + (parseMinutes(draft.minutes) ?? 0), 0);
 }
 
+/** The peer mentoring of a day that comes from meetings and Faaliyet Raporum, not from the log's own lines. */
+export function dayMentoringMinutes(week: IskurWeek, date: string) {
+  return week.mentoring.days.find((day) => day.date === date)?.minutes ?? 0;
+}
+
 /** The days whose lines pass one work day. */
 export function overflowingDays(drafts: readonly IskurEntryDraft[]) {
   const days = [...new Set(drafts.map((draft) => draft.date))];

@@ -66,6 +66,22 @@ describe("IskurWorkLogView", () => {
     await waitFor(() => expect(saveIskurWeekEntries).toHaveBeenCalledTimes(1));
   });
 
+  it("shows the day's mentoring time apart from its lines, and the week's next to the team's", async () => {
+    renderWithQueryClient(<IskurWorkLogView />);
+    expect(
+      await screen.findByText("Bu günün mentorluk süresi: 2 sa 40 dk"),
+    ).toBeInTheDocument();
+    const summary = screen.getByRole("region", { name: "Günün özeti" });
+    expect(
+      within(summary).getByText("Ekip ve destek satırları: 3 sa"),
+    ).toBeInTheDocument();
+    expect(
+      within(summary).getByRole("progressbar", {
+        name: "Bu hafta · Akran Mentörlüğü",
+      }),
+    ).toHaveAttribute("aria-valuetext", "2 sa 40 dk / 6 sa");
+  });
+
   it("shows the week's summary, keeps the mentoring contents out, and sends the week", async () => {
     const user = userEvent.setup();
     search = new URLSearchParams("view=weekly&week=2026-11-16");

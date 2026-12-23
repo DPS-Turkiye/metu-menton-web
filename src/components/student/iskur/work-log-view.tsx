@@ -198,6 +198,12 @@ function Daily({ log, week }: { log: Log; week: IskurWeek }) {
             <p className="type-body-sm text-text-secondary">
               {t("mentoringHint")}
             </p>
+            {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+            <p className="type-body text-text-primary">
+              {t("mentoringLogged", {
+                minutes: duration(log.dayMentoringMinutes),
+              })}
+            </p>
             {log.dailyReportHref ? (
               <Link
                 href={log.dailyReportHref}
@@ -303,6 +309,13 @@ function Daily({ log, week }: { log: Log; week: IskurWeek }) {
             caption={t("logged")}
             logged={week.totals.teamMinutes}
             target={week.split?.teamMinutes ?? null}
+          />
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          <IskurProgressCard
+            title={t("weekMentoring")}
+            caption={t("logged")}
+            logged={week.totals.mentoringMinutes}
+            target={week.split?.mentoringMinutes ?? null}
           />
           <p className="type-caption text-text-muted">{t("officialNote")}</p>
         </Card>
