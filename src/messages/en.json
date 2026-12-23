@@ -7981,7 +7981,7 @@
       "delete": "Delete task",
       "deleteConfirm": "Delete this task? This cannot be undone.",
       "deleteYes": "Yes, delete",
-      "footnote": "The actual time goes into the work log; the team leader sees it in the weekly review."
+      "footnote": "The actual time is not added to the weekly total by itself. Add a line for this task in the work log; the team leader sees that line in the weekly review."
     },
     "block": {
       "actualMissing": "Enter the actual time to complete it.",
@@ -8874,6 +8874,8 @@
     "requestHint": "{topic} · {date}",
     "missingDay": "No work log for {day}",
     "missingDayHint": "Planned {planned} · you have not added a line for that day yet",
+    "unloggedTask": "Not in your work log: {title}",
+    "unloggedTaskHint": "You entered {minutes} on the task; add a line to the log so it counts in the weekly total.",
     "revision": "A correction was requested on this week's log",
     "revisionPrevious": "A correction was requested on last week's log",
     "revisionHint": "Reviewer's note: {reason}",
@@ -8884,6 +8886,7 @@
     "submitToday": "Send your weekly summary to your leader today",
     "submitTodayHint": "In the İŞKUR program the weekly summary goes to your leader on Friday.",
     "actions": {
+      "addToLog": "Add to log",
       "writeReport": "Fill in the report",
       "reply": "Reply",
       "complete": "Complete",

@@ -7983,7 +7983,7 @@
       "delete": "Görevi sil",
       "deleteConfirm": "Görev silinsin mi? Bu geri alınamaz.",
       "deleteYes": "Evet, sil",
-      "footnote": "Gerçekleşen süre çalışma kaydına yansır; ekip lideri haftalık değerlendirmede görür."
+      "footnote": "Gerçekleşen süre haftalık toplama kendiliğinden eklenmez. Çalışma kaydı’nda bu görev için bir satır ekle; ekip lideri haftalık değerlendirmede o satırı görür."
     },
     "block": {
       "actualMissing": "Tamamlamak için gerçekleşen süreyi gir.",
@@ -8876,6 +8876,8 @@
     "requestHint": "{topic} · {date}",
     "missingDay": "{day} için çalışma kaydı yok",
     "missingDayHint": "Planlanan {planned} · o gün için henüz bir satır girmedin",
+    "unloggedTask": "Çalışma kaydında yok: {title}",
+    "unloggedTaskHint": "Göreve {minutes} girdin; haftalık toplama sayılması için kayda bir satır ekle.",
     "revision": "Bu haftanın kaydı için düzeltme istendi",
     "revisionPrevious": "Geçen haftanın kaydı için düzeltme istendi",
     "revisionHint": "Değerlendirenin notu: {reason}",
@@ -8886,6 +8888,7 @@
     "submitToday": "Haftalık özetini bugün liderine gönder",
     "submitTodayHint": "İŞKUR programında haftalık özet cuma günü liderine gider.",
     "actions": {
+      "addToLog": "Kayda ekle",
       "writeReport": "Raporu doldur",
       "reply": "Yanıtla",
       "complete": "Tamamla",

@@ -119,6 +119,7 @@ describe("İŞKUR week helpers", () => {
       id: "task-1",
       title: "Afiş",
       estimatedMinutes: 120,
+      actualMinutes: null,
     });
     expect(onTask.minutes).toBe("120");
     expect(entriesInput([{ ...onTask, title: "" }])?.[0]?.title).toBeNull();
@@ -129,6 +130,28 @@ describe("İŞKUR week helpers", () => {
     expect(dayMinutes(long, "2026-11-17")).toBe(500);
     expect(overflowingDays(long)).toEqual(["2026-11-17"]);
     expect(entriesInput(long)).toBeNull();
+  });
+
+  it("starts a task's line with what is left of the time entered on the task, one work day at most", () => {
+    const task = {
+      id: "task-1",
+      title: "Afiş",
+      estimatedMinutes: 120,
+      actualMinutes: 600,
+    };
+    const first = teamDraft("2026-11-17", task);
+    expect(first.minutes).toBe("450");
+    const second = teamDraft("2026-11-18", task, [first]);
+    expect(second.minutes).toBe("150");
+    expect(teamDraft("2026-11-19", task, [first, second]).minutes).toBe("");
+    // Another task's line, or one still being typed, takes nothing off.
+    const others = [
+      { ...first, taskId: "task-2" },
+      { ...first, minutes: "" },
+    ];
+    expect(
+      teamDraft("2026-11-19", { ...task, actualMinutes: 100 }, others).minutes,
+    ).toBe("100");
   });
 
   it("lists the week's to-dos: reports first, then open tasks, then the support prompt", () => {
@@ -183,6 +206,16 @@ describe("İŞKUR week helpers", () => {
         plannedMinutes: 450,
       }),
     ).toBe("missingDay-2026-11-18");
+    expect(
+      todoKey({
+        kind: IskurTodoKind.UnloggedTask,
+        taskId: "t1",
+        title: "Sponsor listesi",
+        minutes: 100,
+        weekStart: "2026-11-16",
+        day: null,
+      }),
+    ).toBe("unloggedTask-t1");
     expect(
       todoKey({
         kind: IskurTodoKind.Submit,
