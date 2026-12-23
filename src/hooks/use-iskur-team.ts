@@ -35,6 +35,7 @@ import {
   dueOnWorkDay,
   editAssignForm,
   emptyAssignForm,
+  isEstimateOverLimit,
   otherContributionProject,
   planPreview,
   stepEstimate,
@@ -90,6 +91,8 @@ export function useIskurTeam() {
     useState<IskurTeamGroupTask | null>(null);
   // Goes up with each conversion, so the form takes the focus and comes into view.
   const [focusRequest, setFocusRequest] = useState(0);
+  // Sending a task longer than one may be opens the popup instead.
+  const [overLimit, setOverLimit] = useState(false);
 
   const query = useQuery({
     queryKey: iskurTeamTasksQueryKey(weekStart),
@@ -114,10 +117,6 @@ export function useIskurTeam() {
   const input = assignInput(form);
   const onWorkDay = dueOnWorkDay(assignee, form.dueDate);
   const mode = edited?.mode ?? IskurAssignMode.Create;
-  // As on the backend, a due date and person left as they were are not checked again.
-  const dayChecked =
-    form.dueDate !== edited?.task.dueDate ||
-    form.assigneeId !== edited.task.assignee.userId;
   // A second contribution project is refused, so the form says so before it is sent.
   const otherProject = otherContributionProject(
     assignee,
@@ -282,7 +281,7 @@ export function useIskurTeam() {
     isCancelling: cancelTask.isPending,
     otherProject,
     preview: planPreview(assignee, form.estimatedMinutes, edited?.task ?? null),
-    /** true / false once the assignee has given their work days; null before. */
+    /** true / false once the assignee has given their work days; null before. A note: any day can be chosen. */
     onWorkDay,
     // Another leader's member is not on the list, but their task can still be edited.
     assigneeName: assignee?.fullName ?? edited?.task.assignee.fullName ?? "",
@@ -299,15 +298,16 @@ export function useIskurTeam() {
       update({ estimatedMinutes: stepEstimate(form.estimatedMinutes, -1) }),
     moreTime: () =>
       update({ estimatedMinutes: stepEstimate(form.estimatedMinutes, 1) }),
+    setEstimate: (estimatedMinutes: number) => update({ estimatedMinutes }),
+    overLimit,
+    dismissOverLimit: () => setOverLimit(false),
     canSubmit:
-      input != null &&
-      (onWorkDay !== false || !dayChecked) &&
-      !blockedByProject &&
-      !unchanged &&
-      !assign.isPending,
+      input != null && !blockedByProject && !unchanged && !assign.isPending,
     submitting: assign.isPending,
     submit: () => {
-      if (input && !assign.isPending) assign.mutate(input);
+      if (!input || assign.isPending) return;
+      if (isEstimateOverLimit(input.estimatedMinutes)) setOverLimit(true);
+      else assign.mutate(input);
     },
     cancel: closeForm,
   };

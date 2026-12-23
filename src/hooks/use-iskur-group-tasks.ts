@@ -31,6 +31,7 @@ import {
   groupTaskTarget,
   stepGroupEstimate,
 } from "@/lib/iskur-group-tasks";
+import { isEstimateOverLimit } from "@/lib/iskur-tasks";
 import { iskurWeekLabel } from "@/lib/iskur-weeks";
 import { reportWeekStart, shiftReportWeek } from "@/lib/peer-reports";
 import { errorMessage } from "@/lib/utils";
@@ -64,6 +65,8 @@ export function useIskurGroupTasks(programId: string) {
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const [draft, setDraft] = useState<IskurGroupTaskForm | null>(null);
   const [deleting, setDeleting] = useState<IskurGroupTask | null>(null);
+  // Sending a task longer than one may be opens the popup instead.
+  const [overLimit, setOverLimit] = useState(false);
 
   const query = useQuery({
     queryKey: iskurGroupTasksQueryKey(programId, weekStart),
@@ -215,17 +218,23 @@ export function useIskurGroupTasks(programId: string) {
       update({
         estimatedMinutes: stepGroupEstimate(form.estimatedMinutes, 1),
       }),
+    setEstimate: (estimatedMinutes: number) => update({ estimatedMinutes }),
+    overLimit,
+    dismissOverLimit: () => setOverLimit(false),
     clearEstimate: () => update({ estimatedMinutes: null }),
     canSubmit: input != null && !unchanged && !save.isPending,
     saving: save.isPending,
     submit: () => {
-      if (input && dialog && !save.isPending) {
-        save.mutate({ input, taskId: dialog.task?.id ?? null });
-      }
+      if (!input || !dialog || save.isPending) return;
+      if (isEstimateOverLimit(input.estimatedMinutes)) setOverLimit(true);
+      else save.mutate({ input, taskId: dialog.task?.id ?? null });
     },
-    /** Escape and "Vazgeç"; a save on its way keeps the dialog, so a refusal still finds the form. */
+    /**
+     * Escape and "Vazgeç"; a save on its way keeps the dialog, so a refusal still finds the form. Escape on the popup
+     * over it reaches both, and closes only the popup.
+     */
     close: () => {
-      if (!save.isPending) close();
+      if (!save.isPending && !overLimit) close();
     },
 
     deleting,

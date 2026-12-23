@@ -25,9 +25,9 @@ export const ISKUR_TASK_TITLE_MAX = 200;
 export const ISKUR_TASK_DESCRIPTION_MAX = 1000;
 export const ISKUR_NOTE_MAX = 500;
 export const ISKUR_SUPPORT_TITLE_MAX = 120;
-/** 2.1: "Min 1 sa · maks 7,5 sa · 30 dk adım". */
+/** At least an hour and at most a three-day week (23 Dec 2026), in half-hour steps. */
 export const ISKUR_TASK_MIN_MINUTES = 60;
-export const ISKUR_TASK_MAX_MINUTES = 450;
+export const ISKUR_TASK_MAX_MINUTES = 1350;
 export const ISKUR_TASK_STEP_MINUTES = 30;
 export const ISKUR_TASK_DEFAULT_MINUTES = 120;
 /** The actual time may run over the estimate, up to a three-day week. */
@@ -66,13 +66,23 @@ export function iskurTaskHref(taskId: string) {
   return `${ISKUR_TEAM_HREF}/tasks/${encodeURIComponent(taskId)}`;
 }
 
-/** One half-hour step up or down, kept between one hour and one work day. */
+/** One half-hour step up or down, never under an hour. It may pass the limit: sending the form then says why not. */
 export function stepEstimate(minutes: number, direction: 1 | -1) {
   const next = minutes + direction * ISKUR_TASK_STEP_MINUTES;
-  return Math.min(
-    ISKUR_TASK_MAX_MINUTES,
-    Math.max(ISKUR_TASK_MIN_MINUTES, next),
-  );
+  return Math.max(ISKUR_TASK_MIN_MINUTES, next);
+}
+
+/** Typed hours ("16,5" or "16.5") as minutes, on the nearest half hour and never under an hour; null for anything else. */
+export function estimateFromHours(typed: string): number | null {
+  const hours = typed.trim().replace(",", ".");
+  if (!/^\d{1,3}(\.\d*)?$/.test(hours)) return null;
+  const steps = Math.round((Number(hours) * 60) / ISKUR_TASK_STEP_MINUTES);
+  return Math.max(ISKUR_TASK_MIN_MINUTES, steps * ISKUR_TASK_STEP_MINUTES);
+}
+
+/** Whether an estimate passes what one task may take; no estimate never does. */
+export function isEstimateOverLimit(minutes: number | null) {
+  return minutes != null && minutes > ISKUR_TASK_MAX_MINUTES;
 }
 
 /** The people a leader may give a task to: themselves and their own sub-group. */
@@ -206,8 +216,8 @@ export function weekdayOf(day: string): Weekday | null {
 }
 
 /**
- * Whether the due date ("yyyy-mm-dd") is one of the assignee's work days: null while they have not given their days,
- * when any day is accepted.
+ * Whether the due date ("yyyy-mm-dd") is one of the assignee's work days, for a note only: any day is accepted. Null
+ * while they have not given their days.
  */
 export function dueOnWorkDay(
   member: IskurTeamTasksMember | null,

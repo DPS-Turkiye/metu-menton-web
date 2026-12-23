@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IskurTeamView } from "@/components/student/iskur-team-view";
 import { IskurTaskKind, IskurTaskStatus } from "@/interfaces/iskur-tasks";
 import { IskurTeamRole } from "@/interfaces/iskur-workspace";
+import { Weekday } from "@/interfaces/mentor";
 import { ClientApiError } from "@/lib/client/api";
 import {
   getIskurTeamGroupTasks,
@@ -367,6 +368,92 @@ describe("IskurTeamView", () => {
       within(form).getByRole("button", { name: "Süreyi 30 dakika artır" }),
     );
     expect(within(form).getByText(/hedef aşılıyor/)).toBeInTheDocument();
+  });
+
+  it("stops a task over 22.5 hours with a popup, and sends one at the limit", async () => {
+    const user = userEvent.setup();
+    vi.mocked(createIskurTask).mockResolvedValue(createIskurTeamTasks());
+    renderWithQueryClient(<IskurTeamView />);
+    const form = await screen.findByRole("region", { name: /^Görev ata/ });
+    await user.type(
+      within(form).getByRole("textbox", { name: "Görev" }),
+      "Rehber",
+    );
+    const hours = within(form).getByRole("textbox", {
+      name: "Tahmini süre (saat)",
+    });
+    expect(hours).toHaveValue("2");
+    await user.clear(hours);
+    await user.type(hours, "22,5");
+    await user.click(
+      within(form).getByRole("button", { name: "Süreyi 30 dakika artır" }),
+    );
+    expect(hours).toHaveValue("23");
+    const submit = within(form).getByRole("button", { name: "Görevi ata" });
+    await user.click(submit);
+
+    const popup = screen.getByRole("dialog", {
+      name: "Bir görev en fazla 22,5 saat olabilir",
+    });
+    expect(createIskurTask).not.toHaveBeenCalled();
+    await user.click(within(popup).getByRole("button", { name: "Tamam" }));
+    expect(popup).not.toBeInTheDocument();
+    // What was written is still there.
+    expect(within(form).getByRole("textbox", { name: "Görev" })).toHaveValue(
+      "Rehber",
+    );
+
+    await user.click(
+      within(form).getByRole("button", { name: "Süreyi 30 dakika azalt" }),
+    );
+    await user.click(submit);
+    await waitFor(() => expect(createIskurTask).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(createIskurTask).mock.calls[0]?.[0]).toMatchObject({
+      estimatedMinutes: 1350,
+    });
+  });
+
+  it("puts the hours back when what was typed is not hours", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<IskurTeamView />);
+    const hours = await screen.findByRole("textbox", {
+      name: "Tahmini süre (saat)",
+    });
+    await user.clear(hours);
+    await user.type(hours, "çok");
+    expect(hours).toHaveValue("çok");
+    await user.tab();
+    expect(hours).toHaveValue("2");
+  });
+
+  it("takes a due date the assignee does not work on, with a note", async () => {
+    const user = userEvent.setup();
+    vi.mocked(createIskurTask).mockResolvedValue(createIskurTeamTasks());
+    vi.mocked(getIskurTeamTasks).mockResolvedValue(
+      createIskurTeamTasks({
+        members: [createIskurTeamMember({ workDays: [Weekday.Tuesday] })],
+      }),
+    );
+    renderWithQueryClient(<IskurTeamView />);
+    const form = await screen.findByRole("region", { name: /^Görev ata/ });
+    await user.type(
+      within(form).getByRole("textbox", { name: "Görev" }),
+      "Afiş",
+    );
+    const due = within(form).getByLabelText(/^Son tarih/);
+    await user.clear(due);
+    // A Saturday.
+    await user.type(due, "2099-11-21");
+    expect(
+      within(form).getByText(
+        "Bu gün Mert Demir için görev günü değil; yine de seçebilirsin.",
+      ),
+    ).toBeVisible();
+    await user.click(within(form).getByRole("button", { name: "Görevi ata" }));
+    await waitFor(() => expect(createIskurTask).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(createIskurTask).mock.calls[0]?.[0]).toMatchObject({
+      dueDate: "2099-11-21",
+    });
   });
 
   it("shows a member only their own tasks, without the form, and the roster", async () => {

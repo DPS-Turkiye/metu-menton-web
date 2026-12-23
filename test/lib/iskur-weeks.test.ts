@@ -121,6 +121,11 @@ describe("İŞKUR week helpers", () => {
       estimatedMinutes: 120,
     });
     expect(onTask.minutes).toBe("120");
+    // A task longer than a day starts with one full day.
+    const longTask = { id: "task-2", title: "Rehber", estimatedMinutes: 990 };
+    const firstDay = teamDraft("2026-11-17", longTask);
+    expect(firstDay.minutes).toBe("450");
+    expect(entriesInput([firstDay])).not.toBeNull();
     expect(entriesInput([{ ...onTask, title: "" }])?.[0]?.title).toBeNull();
     const long = [
       { ...onTask, minutes: "300" },

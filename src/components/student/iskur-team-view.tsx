@@ -20,6 +20,10 @@ import { Card } from "@/components/ia/card";
 import { RowActionsMenu } from "@/components/ia/row-actions-menu";
 import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
 import { IskurTeamSupportPanel } from "@/components/iskur/team-support-panel";
+import {
+  IskurEstimateInput,
+  IskurEstimateLimitDialog,
+} from "@/components/student/iskur-estimate";
 import { IskurTeamGroupTasksCard } from "@/components/student/iskur-team-group-tasks-card";
 import {
   InitialsAvatar,
@@ -41,7 +45,6 @@ import { IskurTeamRole } from "@/interfaces/iskur-workspace";
 import {
   ISKUR_TASK_DESCRIPTION_MAX,
   ISKUR_TASK_KINDS,
-  ISKUR_TASK_MAX_MINUTES,
   ISKUR_TASK_MIN_MINUTES,
   ISKUR_TASK_TITLE_MAX,
   iskurTaskHref,
@@ -170,6 +173,9 @@ export function IskurTeamView() {
         ) : null}
         {team.pendingConvert ? (
           <ConvertDialog team={team} title={team.pendingConvert.title} />
+        ) : null}
+        {team.overLimit ? (
+          <IskurEstimateLimitDialog onClose={team.dismissOverLimit} />
         ) : null}
       </TabPanel>
       {leader ? (
@@ -776,16 +782,13 @@ function AssignForm({ team }: { team: Team }) {
               >
                 <Minus aria-hidden className="size-4" />
               </button>
-              <output
-                aria-live="polite"
-                className="grid h-12 min-w-20 place-items-center rounded-input border border-border-default px-3 type-body"
-              >
-                {duration(form.estimatedMinutes)}
-              </output>
+              <IskurEstimateInput
+                minutes={form.estimatedMinutes}
+                onChange={team.setEstimate}
+              />
               <button
                 type="button"
                 onClick={team.moreTime}
-                disabled={form.estimatedMinutes >= ISKUR_TASK_MAX_MINUTES}
                 aria-label={t("more")}
                 className="grid size-12 place-items-center rounded-button bg-background-selected text-text-accent disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-border-selected"
               >
@@ -804,9 +807,7 @@ function AssignForm({ team }: { team: Team }) {
               className={ISKUR_FIELD_CLASS}
             />
             {team.onWorkDay == null ? null : (
-              <span
-                className={`block type-caption ${team.onWorkDay ? "text-text-muted" : "text-status-error-text"}`}
-              >
+              <span className="block type-caption text-text-muted">
                 {t(team.onWorkDay ? "workDay" : "notWorkDay", {
                   name: team.assigneeName,
                 })}

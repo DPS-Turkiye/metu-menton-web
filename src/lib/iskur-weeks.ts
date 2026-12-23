@@ -7,7 +7,8 @@ import {
   type IskurWorkEntry,
   type IskurWorkEntryInput,
 } from "@/interfaces/iskur-weeks";
-import { ISKUR_TASK_MAX_MINUTES, parseMinutes } from "@/lib/iskur-tasks";
+import { parseMinutes } from "@/lib/iskur-tasks";
+import { ISKUR_MINUTES_PER_DAY } from "@/lib/iskur-workspace";
 import { withKey, withKeys } from "@/lib/keyed-list";
 import { reportWeekLabel } from "@/lib/peer-daily-report";
 import { PEER_MENTOR_GIVE_HREF } from "@/lib/peer-mentoring";
@@ -21,8 +22,8 @@ import {
   type IskurTodo,
 } from "@/types/iskur-weeks";
 
-/** The backend's limits (`iskur_work_entry`). */
-export const ISKUR_DAY_MINUTES = ISKUR_TASK_MAX_MINUTES;
+/** The backend's limits (`iskur_work_entry`): a day is one work day, 7.5 hours. */
+export const ISKUR_DAY_MINUTES = ISKUR_MINUTES_PER_DAY;
 export const ISKUR_ENTRY_TITLE_MAX = 200;
 export const ISKUR_WEEK_ENTRIES_MAX = 60;
 export const ISKUR_SUPPORT_DEFAULT_MINUTES = 60;
@@ -96,7 +97,10 @@ export function entryDrafts(
   );
 }
 
-/** A new team line on a day, optionally on one of the week's tasks. */
+/**
+ * A new team line on a day, optionally on one of the week's tasks. It holds one work day at most, so a longer task
+ * takes several lines.
+ */
 export function teamDraft(
   date: string,
   task: { id: string; title: string; estimatedMinutes: number } | null,
@@ -107,7 +111,9 @@ export function teamDraft(
     taskId: task?.id ?? null,
     supportActivityId: null,
     title: task?.title ?? "",
-    minutes: task ? String(task.estimatedMinutes) : "",
+    minutes: task
+      ? String(Math.min(task.estimatedMinutes, ISKUR_DAY_MINUTES))
+      : "",
     output: "",
     note: "",
   });
