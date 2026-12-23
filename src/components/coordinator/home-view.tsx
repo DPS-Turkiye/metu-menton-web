@@ -27,7 +27,10 @@ import {
   meetingSlotLabel,
   weeklyReportHref,
 } from "@/lib/coordinator-home";
-import { COORDINATOR_PEER_MATCHES_HREF } from "@/lib/coordinator-peer-matches";
+import {
+  COORDINATOR_PEER_MATCHES_HREF,
+  ongoingPeerMatchesHref,
+} from "@/lib/coordinator-peer-matches";
 import { formatDateTime, formatDayMonth } from "@/lib/utils";
 
 export function CoordinatorHomeView() {
@@ -41,7 +44,7 @@ export function CoordinatorHomeView() {
       <QueryNotice isLoading={home.query.isLoading} error={home.query.error} />
       {data ? (
         <>
-          <MetricCards metrics={data.metrics} />
+          <MetricCards metrics={data.metrics} programId={home.programId} />
           <IskurWeeksHomeBox programId={home.programId} enabled={odtu} />
           <CoordinatorWarningsBox programId={home.programId} enabled={odtu} />
           <section aria-labelledby="coordinator-week" className="space-y-4">
@@ -83,7 +86,13 @@ export function CoordinatorHomeView() {
   );
 }
 
-function MetricCards({ metrics }: { metrics: CoordinatorOverview["metrics"] }) {
+function MetricCards({
+  metrics,
+  programId,
+}: {
+  metrics: CoordinatorOverview["metrics"];
+  programId: string | null;
+}) {
   const t = useTranslations("coordinatorHome.metrics");
   // ODTÜ's programs count peer matches, so the notes say what the numbers mean there.
   const odtu = useEdition() === Edition.Odtu;
@@ -96,6 +105,7 @@ function MetricCards({ metrics }: { metrics: CoordinatorOverview["metrics"] }) {
         mentors: metrics.activeMentors,
       }),
       border: "border-[#26a4ff]",
+      href: odtu ? ongoingPeerMatchesHref(programId) : null,
     },
     {
       label: t("stale"),
@@ -125,19 +135,44 @@ function MetricCards({ metrics }: { metrics: CoordinatorOverview["metrics"] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       {cards.map((card) => (
-        <div
-          key={card.label}
-          className={`rounded-2xl border bg-white px-5 py-4 ${card.border}`}
-        >
-          <p className="text-[12.5px] text-[#676e78]">{card.label}</p>
-          <p className="mt-2 text-[28px] font-semibold text-[#22262b]">
-            {card.value}
-          </p>
-          <p className="mt-1 text-[12px] text-[#858c96]">{card.note}</p>
-        </div>
+        <MetricCard key={card.label} {...card} />
       ))}
     </div>
   );
+}
+
+const CLICKABLE_CARD_CLASS =
+  "transition hover:border-[#22262b] hover:bg-[#f4f5f7]";
+
+function MetricCard({
+  label,
+  value,
+  note,
+  border,
+  href,
+}: {
+  label: string;
+  value: number;
+  note: string;
+  border: string;
+  href?: string | null | undefined;
+}) {
+  const className = `rounded-2xl border bg-white px-5 py-4 ${border}`;
+  const content = (
+    <>
+      <p className="text-[12.5px] text-[#676e78]">{label}</p>
+      <p className="mt-2 text-[28px] font-semibold text-[#22262b]">{value}</p>
+      <p className="mt-1 text-[12px] text-[#858c96]">{note}</p>
+    </>
+  );
+  if (href) {
+    return (
+      <Link href={href} className={`${className} ${CLICKABLE_CARD_CLASS}`}>
+        {content}
+      </Link>
+    );
+  }
+  return <div className={className}>{content}</div>;
 }
 
 function WindowButton({

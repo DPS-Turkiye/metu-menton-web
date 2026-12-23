@@ -15,9 +15,13 @@ const TABS = Object.values(CoordinatorMentorshipsTab);
 export function CoordinatorMentorshipsTabs({
   initialSelectedId,
   tabParam,
+  filterParam = null,
+  programParam = null,
 }: {
   initialSelectedId: string | null;
   tabParam: string | null;
+  filterParam?: string | null;
+  programParam?: string | null;
 }) {
   const t = useTranslations("coordinatorMentorships.tabs");
   const { tab, setTab } = useCoordinatorMentorshipsTab(
@@ -57,7 +61,10 @@ export function CoordinatorMentorshipsTabs({
       </div>
       <div role="tabpanel" id={panelId} aria-labelledby={tabId(tab)}>
         {tab === CoordinatorMentorshipsTab.PeerMatches ? (
-          <CoordinatorPeerMatchesView />
+          <CoordinatorPeerMatchesView
+            filterParam={filterParam}
+            programParam={programParam}
+          />
         ) : (
           <CoordinatorMentorshipsView initialSelectedId={initialSelectedId} />
         )}
