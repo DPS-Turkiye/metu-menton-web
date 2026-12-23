@@ -88,7 +88,7 @@ function unloggedTasks(
   return weeks
     .filter(({ editable }) => editable)
     .flatMap(({ weekStart, tasks }) =>
-      tasks.flatMap(({ id, title, status, actualMinutes }) =>
+      tasks.flatMap(({ id, title, status, actualMinutes, dueDate }) =>
         status !== IskurTaskStatus.Open && actualMinutes && !logged.has(id)
           ? [
               {
@@ -97,6 +97,8 @@ function unloggedTasks(
                 title,
                 minutes: actualMinutes,
                 weekStart,
+                // Without a day, last week opens on its Sunday.
+                day: weekStart === week.weekStart ? null : dueDate,
               },
             ]
           : [],
@@ -210,7 +212,7 @@ export function todoHref(todo: IskurTodo): string | null {
     case IskurTodoKind.MissingDay:
       return iskurWorkLogHref(todo.weekStart, false, todo.date);
     case IskurTodoKind.UnloggedTask:
-      return iskurWorkLogHref(todo.weekStart);
+      return iskurWorkLogHref(todo.weekStart, false, todo.day);
     case IskurTodoKind.Revision:
     case IskurTodoKind.Submit:
     case IskurTodoKind.FridaySubmit:

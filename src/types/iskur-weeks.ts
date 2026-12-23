@@ -76,6 +76,8 @@ export type IskurTodo =
       title: string;
       minutes: number;
       weekStart: string;
+      /** The day the log opens on: a last-week task's due date, or null for today in this week. */
+      day: string | null;
     }
   /** A week sent back by the leader; `previous` when it is last week's. */
   | {

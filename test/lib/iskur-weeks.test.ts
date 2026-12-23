@@ -212,6 +212,7 @@ describe("İŞKUR week helpers", () => {
         title: "Sponsor listesi",
         minutes: 100,
         weekStart: "2026-11-16",
+        day: null,
       }),
     ).toBe("unloggedTask-t1");
     expect(
