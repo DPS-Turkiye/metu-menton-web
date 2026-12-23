@@ -29,6 +29,7 @@ import {
   stepDays,
   studentsAreOfficeHours,
   upcomingDates,
+  warningRules,
 } from "@/lib/coordinator-program-detail";
 import {
   coordinatorPeerDetail,
@@ -585,5 +586,24 @@ describe("a semester's tabs by its features", () => {
         myFeatures: [],
       }),
     ).not.toContain(SettingsSection.Features);
+  });
+});
+
+describe("warningRules", () => {
+  it("shows the inactive days with peer mentoring or İŞKUR, the İŞKUR rules only with İŞKUR", () => {
+    expect(warningRules({ type: ProgramType.PeerMentoring })).toEqual({
+      inactive: true,
+      iskur: true,
+    });
+    expect(
+      warningRules({
+        type: ProgramType.Semester,
+        features: [ProgramFeature.PeerMentoring],
+      }),
+    ).toEqual({ inactive: true, iskur: false });
+    expect(warningRules({ type: ProgramType.OfficeHours })).toEqual({
+      inactive: false,
+      iskur: false,
+    });
   });
 });

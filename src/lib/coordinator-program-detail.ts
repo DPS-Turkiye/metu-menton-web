@@ -13,7 +13,11 @@ import {
   COORDINATOR_PEER_MATCHES_HREF,
 } from "@/lib/coordinator-peer-matches";
 import { formatMonthRange, type ProgramsT } from "@/lib/coordinator-programs";
-import { isOfficeHoursOnly, openFeaturesOf } from "@/lib/program-features";
+import {
+  isOfficeHoursOnly,
+  openFeaturesOf,
+  programFeaturesOf,
+} from "@/lib/program-features";
 
 export enum ProgramTab {
   Overview = "OVERVIEW",
@@ -628,7 +632,29 @@ export const RULE_LIMITS = {
   communicationGapDays: { min: 1, max: 180 },
   bottleneckFlagDays: { min: 1, max: 365 },
   defaultMentorCapacity: { min: 1, max: 20 },
+  inactiveAfterDays: { min: 1, max: 90 },
+  iskurHoursMinPercent: { min: 5, max: 100 },
+  unansweredMessageDays: { min: 1, max: 30 },
 } as const;
+
+/** The percentage rule moves in steps of five. */
+export const PERCENT_STEP = 5;
+
+/**
+ * Which coordinator-warning rules Program Ayarları shows: the inactive-student days wherever peer mentoring or İŞKUR
+ * runs, the hours share and the reply days only where İŞKUR runs.
+ */
+export function warningRules(program: {
+  type: ProgramType;
+  features?: readonly ProgramFeature[] | null | undefined;
+}) {
+  const features = programFeaturesOf(program);
+  const iskur = features.includes(ProgramFeature.Iskur);
+  return {
+    inactive: iskur || features.includes(ProgramFeature.PeerMentoring),
+    iskur,
+  };
+}
 
 export function stepDays(
   value: number,
@@ -723,6 +749,9 @@ export function detailsInput(
     eligibleEmailDomain: draft.eligibleEmailDomain?.trim() ?? "",
     rosterOnly: draft.rosterOnly,
     individualMentees: draft.individualMentees,
+    inactiveAfterDays: draft.inactiveAfterDays,
+    iskurHoursMinPercent: draft.iskurHoursMinPercent,
+    unansweredMessageDays: draft.unansweredMessageDays,
   };
 }
 

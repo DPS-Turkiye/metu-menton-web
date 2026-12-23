@@ -4386,7 +4386,14 @@
     "noteRequired": "Görüşme notu zorunlu",
     "noteRequiredHint": "Görüşme sonrası not girilmezse aksiyon oluşur",
     "autoMatch": "Otomatik eşleşme önerileri",
-    "autoMatchHint": "Uzmanlık, müsaitlik ve yüke göre öneri listesi oluşturulur"
+    "autoMatchHint": "Uzmanlık, müsaitlik ve yüke göre öneri listesi oluşturulur",
+    "inactive": "Hareketsiz öğrenci uyarısı",
+    "inactiveHint": "Bu süre boyunca giriş yapmayan ve hiçbir şey yapmayan öğrenci ana sayfada listelenir",
+    "iskurHours": "İŞKUR saat uyarısı",
+    "iskurHoursHint": "Geçen hafta ekip saati haftalık hedefin bu oranının altında kalan stajyer listelenir",
+    "percent": "%",
+    "unanswered": "Yanıtsız mesaj uyarısı",
+    "unansweredHint": "Ekip kanalında ya da lider ile birebir mesajda bu süre yanıt almayan üye mesajı ana sayfada listelenir"
   },
   "programSettings": {
     "trainingNote": "Öğrenciler videoyu izleyip 10 soruluk sınavdan en az 8 doğru yapınca Akran Mentoru rozetini kazanır. Programın koordinatörleri ve yöneticiler düzenler.",
@@ -9135,5 +9142,29 @@
     "confirm": "E-posta bildirimlerini kapat",
     "sending": "Kapatılıyor…",
     "settingsHint": "Fikrini değiştirirsen hesabındaki Bildirim tercihlerinden \"E-posta bildirimleri\"ni yeniden açabilirsin."
+  },
+  "coordinatorWarnings": {
+    "title": "Yardıma ihtiyacı olanlar",
+    "count": "{count}",
+    "kind": {
+      "INACTIVE_STUDENT": "Hareketsiz öğrenciler",
+      "NO_SHOW": "Görüşmeye gelmeyenler",
+      "ISKUR_HOURS_BEHIND": "İŞKUR saatleri geride kalanlar",
+      "UNANSWERED_MESSAGE": "Yanıtsız ekip mesajları"
+    },
+    "inProgram": "{program} · ",
+    "detail": {
+      "inactive": "{days} gündür giriş ya da hareket yok",
+      "noShow": "Son 14 günde {count, plural, other {# görüşmeye}} gelmedi · en son {days, plural, =0 {bugün} other {# gün önce}}, mentor: {mentor}",
+      "hours": "Geçen hafta {logged, number} / {target, number} saat ekip çalışması (hedef: en az %{percent})",
+      "unanswered": "{team}: {asker} adlı üyenin {count, plural, other {# mesajı}} {days} gündür yanıt bekliyor"
+    },
+    "message": "Mesaj gönder",
+    "messageLabel": "Mesaj gönder: {name}, {detail}",
+    "handle": "Ele alındı",
+    "handleLabel": "Ele alındı: {name}, {detail}",
+    "handleNote": "\"Ele alındı\" uyarıyı programın tüm koordinatörlerinden 7 gün gizler; durum kötüleşirse uyarı geri gelir.",
+    "handled": "Uyarı 7 gün gizlendi.",
+    "handleFailed": "Uyarı işaretlenemedi."
   }
 }

@@ -3,6 +3,7 @@ import type { useTranslations } from "next-intl";
 import {
   CoordinatorConversationCounterpart,
   type CoordinatorConversation,
+  type StartCoordinatorConversationInput,
 } from "@/interfaces/coordinator-conversation";
 import {
   CoordinatorMentorshipHealth,
@@ -180,3 +181,28 @@ export function messageTime(value: string, locale = "tr") {
 }
 
 export const MAX_MESSAGE_LENGTH = 4000;
+
+/**
+ * The thread a Mesajlar link names (`?program=` with `mentor`, `team` or `student`, the first of them that is set), or
+ * null when it names none.
+ */
+export function messagesLinkStart(
+  programId: string | undefined,
+  link: {
+    mentor?: string | undefined;
+    team?: string | undefined;
+    student?: string | undefined;
+  },
+): StartCoordinatorConversationInput | null {
+  if (!programId) return null;
+  const none = {
+    programId,
+    mentorId: null,
+    organizationId: null,
+    studentId: null,
+  };
+  if (link.mentor) return { ...none, mentorId: link.mentor };
+  if (link.team) return { ...none, organizationId: link.team };
+  if (link.student) return { ...none, studentId: link.student };
+  return null;
+}

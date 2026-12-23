@@ -72,6 +72,9 @@ export function coordinatorProgramDetail(
       eligibleEmailDomain: null,
       rosterOnly: false,
       individualMentees: false,
+      inactiveAfterDays: 14,
+      iskurHoursMinPercent: 80,
+      unansweredMessageDays: 3,
     },
     health: {
       healthy: 48,

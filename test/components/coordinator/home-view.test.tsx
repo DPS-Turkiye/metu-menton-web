@@ -11,7 +11,9 @@ import {
 import { ProgramLifecycle } from "@/interfaces/coordinator-program";
 import { Edition } from "@/interfaces/edition";
 import { getCoordinatorOverview } from "@/lib/client/coordinator-overview";
+import { getCoordinatorWarnings } from "@/lib/client/coordinator-warnings";
 import { getIskurWeekSummary } from "@/lib/client/iskur-weeks";
+import { createCoordinatorWarning } from "@test/fixtures/coordinator-warnings";
 import { createIskurWeekSummary } from "@test/fixtures/iskur-weeks";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
@@ -21,6 +23,10 @@ vi.mock("@/lib/client/coordinator-overview", () => ({
 vi.mock("@/hooks/use-edition", () => ({ useEdition: vi.fn() }));
 vi.mock("@/lib/client/iskur-weeks", () => ({
   getIskurWeekSummary: vi.fn(async () => []),
+}));
+vi.mock("@/lib/client/coordinator-warnings", () => ({
+  getCoordinatorWarnings: vi.fn(async () => []),
+  handleCoordinatorWarning: vi.fn(),
 }));
 
 const NO_ACTIONS = {
@@ -324,6 +330,19 @@ describe("CoordinatorHomeView", () => {
     renderWithQueryClient(<CoordinatorHomeView />);
     expect(await screen.findAllByText("METU Stars 2026")).not.toHaveLength(0);
     expect(getIskurWeekSummary).not.toHaveBeenCalled();
+    expect(getCoordinatorWarnings).not.toHaveBeenCalled();
+  });
+
+  it("shows the warnings box for the chosen program in the ODTÜ edition", async () => {
+    vi.mocked(useEdition).mockReturnValue(Edition.Odtu);
+    vi.mocked(getCoordinatorOverview).mockResolvedValue(overview());
+    vi.mocked(getCoordinatorWarnings).mockResolvedValueOnce([
+      createCoordinatorWarning({ programId: "program-1" }),
+    ]);
+    renderWithQueryClient(<CoordinatorHomeView />);
+    expect(
+      await screen.findByRole("heading", { name: "Yardıma ihtiyacı olanlar" }),
+    ).toBeInTheDocument();
   });
 
   it("reads the peer actions in English", async () => {
