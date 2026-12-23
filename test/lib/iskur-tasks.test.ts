@@ -66,6 +66,7 @@ describe("İŞKUR task helpers", () => {
     ["16.5", 990],
     [" 22,5 ", 1350],
     ["23", 1380],
+    ["22,6", 1380],
     // Half typed, off the step, and under an hour.
     ["7,", 420],
     ["2,2", 120],

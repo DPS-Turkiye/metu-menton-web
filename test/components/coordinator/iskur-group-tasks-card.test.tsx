@@ -209,6 +209,29 @@ describe("IskurGroupTasksCard", () => {
     );
   });
 
+  it("gives a task without an estimate when the hours are emptied", async () => {
+    vi.mocked(createIskurGroupTask).mockResolvedValue(createIskurGroupTasks());
+    const user = userEvent.setup();
+    await renderCard();
+    await user.click(screen.getByRole("button", { name: "open team" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Görev" }),
+      "Afiş",
+    );
+    const hours = within(dialog).getByRole("textbox", {
+      name: "Tahmini süre (saat)",
+    });
+    await user.clear(hours);
+    await user.type(hours, "{Enter}");
+    await waitFor(() =>
+      expect(createIskurGroupTask).toHaveBeenCalledWith(
+        "program1",
+        expect.objectContaining({ title: "Afiş", estimatedMinutes: null }),
+      ),
+    );
+  });
+
   it("edits and removes a task", async () => {
     vi.mocked(editIskurGroupTask).mockResolvedValue(createIskurGroupTasks());
     vi.mocked(deleteIskurGroupTask).mockResolvedValue(

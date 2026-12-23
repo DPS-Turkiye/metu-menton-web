@@ -419,11 +419,38 @@ describe("IskurTeamView", () => {
     const hours = await screen.findByRole("textbox", {
       name: "Tahmini süre (saat)",
     });
-    await user.clear(hours);
     await user.type(hours, "çok");
-    expect(hours).toHaveValue("çok");
+    expect(hours).toHaveValue("2çok");
     await user.tab();
     expect(hours).toHaveValue("2");
+  });
+
+  it("never sends hours the field does not show when Enter sends the form", async () => {
+    const user = userEvent.setup();
+    vi.mocked(createIskurTask).mockResolvedValue(createIskurTeamTasks());
+    renderWithQueryClient(<IskurTeamView />);
+    const form = await screen.findByRole("region", { name: /^Görev ata/ });
+    await user.type(
+      within(form).getByRole("textbox", { name: "Görev" }),
+      "Afiş",
+    );
+    const hours = within(form).getByRole("textbox", {
+      name: "Tahmini süre (saat)",
+    });
+    // Emptied one key at a time, through "1".
+    await user.clear(hours);
+    await user.type(hours, "16{Backspace}{Backspace}{Enter}");
+    expect(createIskurTask).not.toHaveBeenCalled();
+    expect(hours).toHaveValue("2");
+
+    await user.clear(hours);
+    await user.type(hours, "16{Enter}");
+    await waitFor(() => expect(createIskurTask).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(createIskurTask).mock.calls[0]?.[0]).toMatchObject({
+      estimatedMinutes: 960,
+    });
+    // The next task's form starts over, and so does the field.
+    await waitFor(() => expect(hours).toHaveValue("2"));
   });
 
   it("takes a due date the assignee does not work on, with a note", async () => {

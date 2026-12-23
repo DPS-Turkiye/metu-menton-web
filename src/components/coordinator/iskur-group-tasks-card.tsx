@@ -318,6 +318,7 @@ export function IskurGroupTaskDialog({
                 minutes={form.estimatedMinutes}
                 emptyText={t("noEstimate")}
                 onChange={state.setEstimate}
+                onClear={state.clearEstimate}
               />
               <Button
                 size={ButtonSize.Small}

@@ -72,11 +72,16 @@ export function stepEstimate(minutes: number, direction: 1 | -1) {
   return Math.max(ISKUR_TASK_MIN_MINUTES, next);
 }
 
-/** Typed hours ("16,5" or "16.5") as minutes, on the nearest half hour and never under an hour; null for anything else. */
+/**
+ * Typed hours ("16,5" or "16.5") as minutes, on the nearest half hour and never under an hour; null for anything else.
+ * Anything over the limit stays over it, so "22,6" is refused instead of saved as 22.5.
+ */
 export function estimateFromHours(typed: string): number | null {
   const hours = typed.trim().replace(",", ".");
   if (!/^\d{1,3}(\.\d*)?$/.test(hours)) return null;
-  const steps = Math.round((Number(hours) * 60) / ISKUR_TASK_STEP_MINUTES);
+  const minutes = Number(hours) * 60;
+  const round = isEstimateOverLimit(minutes) ? Math.ceil : Math.round;
+  const steps = round(minutes / ISKUR_TASK_STEP_MINUTES);
   return Math.max(ISKUR_TASK_MIN_MINUTES, steps * ISKUR_TASK_STEP_MINUTES);
 }
 
