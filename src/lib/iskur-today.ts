@@ -1,4 +1,5 @@
 import type { IskurOnboardingForm } from "@/interfaces/iskur-onboarding";
+import { IskurTaskStatus } from "@/interfaces/iskur-tasks";
 import { IskurWeekStatus, type IskurWeek } from "@/interfaces/iskur-weeks";
 import { Weekday } from "@/interfaces/mentor";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
@@ -77,6 +78,40 @@ export function missingLogDays(
   );
 }
 
+/**
+ * The tasks closed with a time on them that have no line in either week, while the week they are due in can still be
+ * changed: the time typed on a task counts only once it is in the log. Both weeks' lines are checked, since a task
+ * due on Monday may have been worked on the week before.
+ */
+function unloggedTasks(
+  week: IskurWeek,
+  previousWeek: IskurWeek | null,
+): IskurTodo[] {
+  const weeks = previousWeek ? [previousWeek, week] : [week];
+  const logged = new Set(
+    weeks.flatMap(({ entries }) => entries.map((entry) => entry.taskId)),
+  );
+  return weeks
+    .filter(({ editable }) => editable)
+    .flatMap(({ weekStart, tasks }) =>
+      tasks.flatMap(({ id, title, status, actualMinutes, dueDate }) =>
+        status !== IskurTaskStatus.Open && actualMinutes && !logged.has(id)
+          ? [
+              {
+                kind: IskurTodoKind.UnloggedTask as const,
+                taskId: id,
+                title,
+                minutes: actualMinutes,
+                weekStart,
+                // Without a day, last week opens on its Sunday.
+                day: weekStart === week.weekStart ? null : dueDate,
+              },
+            ]
+          : [],
+      ),
+    );
+}
+
 /** Whether the intern's week is over: today is their last work day or later. */
 function weekOver(
   week: IskurWeek,
@@ -125,7 +160,8 @@ function weekTodo(
 
 /**
  * "Yapılacaklar" on the İŞKUR home: meeting reports first, then a week sent back, new mentoring
- * requests, work days with no log, a week to send, the open tasks and the support-activity prompt.
+ * requests, work days with no log, closed tasks missing from the log, a week to send, the open tasks and the
+ * support-activity prompt.
  */
 export function todayTodos({
   week,
@@ -161,6 +197,7 @@ export function todayTodos({
     ...ofKind(weeks, IskurTodoKind.Revision),
     ...newRequests,
     ...missing,
+    ...unloggedTasks(week, previousWeek),
     ...ofKind(weeks, IskurTodoKind.FridaySubmit),
     ...ofKind(weeks, IskurTodoKind.Submit),
     ...ofKind(base, IskurTodoKind.Task),
@@ -180,6 +217,8 @@ export function todoHref(todo: IskurTodo): string | null {
       return PEER_MENTOR_GIVE_HREF;
     case IskurTodoKind.MissingDay:
       return iskurWorkLogHref(todo.weekStart, false, todo.date);
+    case IskurTodoKind.UnloggedTask:
+      return iskurWorkLogHref(todo.weekStart, false, todo.day);
     case IskurTodoKind.Revision:
     case IskurTodoKind.Submit:
     case IskurTodoKind.FridaySubmit:
