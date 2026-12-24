@@ -145,7 +145,7 @@ function ReportHeader({
   );
 }
 
-function Section({
+export function Section({
   id,
   title,
   children,
@@ -165,12 +165,18 @@ function Section({
 }
 
 /** A section's answers; only `Field`s go inside, so the list stays a valid `<dl>`. */
-function Fields({ children }: { children: ReactNode }) {
+export function Fields({ children }: { children: ReactNode }) {
   return <dl className="flex flex-col gap-4">{children}</dl>;
 }
 
 /** One answer; an empty one reads "—" so a coordinator sees it was left out, not lost. */
-function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-1">
       <dt className="type-label-sm text-text-secondary">{label}</dt>
@@ -181,12 +187,18 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function TextField({ label, value }: { label: string; value: string | null }) {
+export function TextField({
+  label,
+  value,
+}: {
+  label: string;
+  value: string | null;
+}) {
   const t = useTranslations("iaCoordinator.peerReports.detail");
   return <Field label={label}>{value?.trim() ? value : t("none")}</Field>;
 }
 
-function Tags({ labels }: { labels: string[] }) {
+export function Tags({ labels }: { labels: string[] }) {
   return (
     <ul className="flex flex-wrap gap-2">
       {labels.map((label) => (

@@ -8,8 +8,11 @@ import {
   isAlreadyDecided,
   isReadableWeek,
   isWaitingWeek,
+  meetingOfProgram,
+  peerMeetingReportHref,
   peerReportsHref,
   peerWeeklyReportHref,
+  programReportHref,
   REVIEW_LIST_STATUSES,
   reviewUnits,
   unitsByMentor,
@@ -21,6 +24,7 @@ import {
   reviewedReport,
   reviewQueueItem,
 } from "@test/fixtures/peer-report-review";
+import { completePeerMeetingReportFixture } from "@test/fixtures/peer-reports";
 
 const ALL = { status: ReviewStatusFilter.All, unitId: ALL_UNITS };
 
@@ -201,5 +205,25 @@ describe("weekOfProgram", () => {
       null,
     );
     expect(weekOfProgram(null, report.programId)).toBeNull();
+  });
+});
+
+describe("meetingOfProgram", () => {
+  it("gives the meeting report only inside its own program", () => {
+    const meeting = completePeerMeetingReportFixture();
+    const report = { ...reviewedReport(), weekly: null, meeting };
+    expect(meetingOfProgram(report, report.programId)).toBe(meeting);
+    expect(meetingOfProgram(report, "other-program")).toBeNull();
+    expect(meetingOfProgram(reviewedReport(), report.programId)).toBeNull();
+    expect(meetingOfProgram(null, report.programId)).toBeNull();
+  });
+});
+
+describe("meeting report links", () => {
+  it("opens the report under the program's reports and goes back to Program raporu", () => {
+    expect(peerMeetingReportHref("p 1", "r/1")).toBe(
+      "/coordinator/programs/p%201/peer-reports/meetings/r%2F1",
+    );
+    expect(programReportHref("p 1")).toBe("/coordinator/programs/p%201/report");
   });
 });

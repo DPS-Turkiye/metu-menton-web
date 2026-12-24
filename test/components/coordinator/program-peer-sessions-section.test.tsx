@@ -6,6 +6,7 @@ import { ProgramPeerSessionsSection } from "@/components/coordinator/program-pee
 import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import {
+  PeerSessionReportState,
   PeerSessionState,
   SessionsExportFormat,
   type ProgramPeerSessions,
@@ -13,6 +14,7 @@ import {
 } from "@/interfaces/program-report";
 import {
   downloadProgramPeerSessions,
+  getProgramPeerSession,
   getProgramPeerSessions,
 } from "@/lib/client/program-report";
 import { useToastStore } from "@/stores/toast-store";
@@ -21,7 +23,11 @@ import { renderWithQueryClient } from "@test/test-utils";
 vi.mock("@/lib/client/program-report", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/client/program-report")>()),
   getProgramPeerSessions: vi.fn(),
+  getProgramPeerSession: vi.fn(),
   downloadProgramPeerSessions: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/coordinator/programs/program-1/report",
 }));
 
 const MONTH: ProgramPeerSessionsFilter = {
@@ -110,6 +116,40 @@ describe("ProgramPeerSessionsSection", () => {
     expect(
       screen.getByRole("navigation", { name: "Görüşme sayfaları" }),
     ).toHaveTextContent("1 / 3");
+  });
+
+  it("opens a session's details from its date or anywhere on its row", async () => {
+    const user = userEvent.setup();
+    const [held, noShow] = sessions().sessions.content;
+    if (!held || !noShow) throw new Error("fixture has two rows");
+    vi.mocked(getProgramPeerSession).mockImplementation(
+      async (_programId, meetingId) => ({
+        session: meetingId === held.meetingId ? held : noShow,
+        report: PeerSessionReportState.NotSent,
+        reportId: null,
+      }),
+    );
+    renderWithQueryClient(<ProgramPeerSessionsSection programId="program-1" />);
+
+    const table = await screen.findByRole("table", { name: "Görüşmeler" });
+    const [, , noShowRow] = within(table).getAllByRole("row");
+    if (!noShowRow) throw new Error("no-show row missing");
+    await user.click(within(noShowRow).getByText("Gelmedi"));
+    expect(
+      screen.getByRole("dialog", { name: "Görüşme ayrıntısı" }),
+    ).toHaveTextContent("Henüz puanlanmadı");
+    expect(getProgramPeerSession).toHaveBeenCalledWith(
+      "program-1",
+      "meeting-2",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Kapat" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await user.click(
+      within(table).getAllByRole("button", { name: /ayrıntılarını aç/ })[0] ??
+        table,
+    );
+    expect(screen.getByRole("dialog")).toHaveTextContent("Mert Demir");
   });
 
   it("filters by mentor, mentee and status, back on the first page", async () => {

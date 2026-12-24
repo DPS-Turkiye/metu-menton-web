@@ -4915,6 +4915,25 @@
       "formats": {
         "ONLINE": "Online",
         "IN_PERSON": "In person"
+      },
+      "detail": {
+        "open": "Open the details of the session on {when}",
+        "title": "Session details",
+        "close": "Close",
+        "noRating": "Not rated yet",
+        "noCategory": "No category chosen",
+        "noFormat": "Format not given",
+        "report": "Meeting report",
+        "openReport": "Open the meeting report",
+        "reports": {
+          "NOT_SENT": "The mentor hasn't sent this session's report yet.",
+          "WITH_WEEKLY_SUMMARY": "The report is sent; you can read it here once the mentor sends that week's summary.",
+          "OUTSIDE_PROGRAM": "The report is sent, but it isn't filed under this program, so it can't be opened here.",
+          "OWN_REPORT": "You mentored this session, so your own report doesn't open here."
+        },
+        "loading": "Loading the session…",
+        "loadFailed": "Couldn't load the state of this session's report.",
+        "retry": "Try again"
       }
     },
     "attendance": {
