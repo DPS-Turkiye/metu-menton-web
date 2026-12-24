@@ -25,9 +25,9 @@ export const ISKUR_TASK_TITLE_MAX = 200;
 export const ISKUR_TASK_DESCRIPTION_MAX = 1000;
 export const ISKUR_NOTE_MAX = 500;
 export const ISKUR_SUPPORT_TITLE_MAX = 120;
-/** 2.1: "Min 1 sa · maks 7,5 sa · 30 dk adım". */
+/** At least an hour and at most a three-day week (23 Dec 2026), in half-hour steps. */
 export const ISKUR_TASK_MIN_MINUTES = 60;
-export const ISKUR_TASK_MAX_MINUTES = 450;
+export const ISKUR_TASK_MAX_MINUTES = 1350;
 export const ISKUR_TASK_STEP_MINUTES = 30;
 export const ISKUR_TASK_DEFAULT_MINUTES = 120;
 /** The actual time may run over the estimate, up to a three-day week. */
@@ -66,13 +66,32 @@ export function iskurTaskHref(taskId: string) {
   return `${ISKUR_TEAM_HREF}/tasks/${encodeURIComponent(taskId)}`;
 }
 
-/** One half-hour step up or down, kept between one hour and one work day. */
+/** One half-hour step up or down, never under an hour. It may pass the limit: sending the form then says why not. */
 export function stepEstimate(minutes: number, direction: 1 | -1) {
   const next = minutes + direction * ISKUR_TASK_STEP_MINUTES;
-  return Math.min(
-    ISKUR_TASK_MAX_MINUTES,
-    Math.max(ISKUR_TASK_MIN_MINUTES, next),
-  );
+  return Math.max(ISKUR_TASK_MIN_MINUTES, next);
+}
+
+/**
+ * Typed hours ("16,5" or "16.5") as minutes; null for text that is not hours, under an hour or off the half-hour step,
+ * so nothing is saved that the field does not show. Over the limit it goes up to the next step, for the popup.
+ */
+export function estimateFromHours(typed: string): number | null {
+  const hours = typed.trim().replace(",", ".");
+  if (!/^\d{1,6}(\.\d*)?$/.test(hours)) return null;
+  const minutes = Number(hours) * 60;
+  const steps = minutes / ISKUR_TASK_STEP_MINUTES;
+  if (isEstimateOverLimit(minutes)) {
+    return Math.ceil(steps) * ISKUR_TASK_STEP_MINUTES;
+  }
+  return minutes >= ISKUR_TASK_MIN_MINUTES && Number.isInteger(steps)
+    ? minutes
+    : null;
+}
+
+/** Whether an estimate passes what one task may take; no estimate never does. */
+export function isEstimateOverLimit(minutes: number | null) {
+  return minutes != null && minutes > ISKUR_TASK_MAX_MINUTES;
 }
 
 /** The people a leader may give a task to: themselves and their own sub-group. */
@@ -95,6 +114,7 @@ export function emptyAssignForm(
     kind: IskurTaskKind.TeamTask,
     assigneeId: firstMember?.userId ?? null,
     estimatedMinutes: ISKUR_TASK_DEFAULT_MINUTES,
+    estimateText: null,
     dueDate: today,
     needsOutput: false,
     description: "",
@@ -115,6 +135,7 @@ export function assignFormWritten(
     form.description.trim() !== "" ||
     form.kind !== blank.kind ||
     form.estimatedMinutes !== blank.estimatedMinutes ||
+    form.estimateText !== null ||
     form.dueDate !== blank.dueDate ||
     form.needsOutput !== blank.needsOutput ||
     form.groupTask !== null
@@ -128,6 +149,7 @@ export function editAssignForm(task: IskurTask): IskurAssignForm {
     kind: task.kind,
     assigneeId: task.assignee.userId,
     estimatedMinutes: task.estimatedMinutes,
+    estimateText: null,
     dueDate: task.dueDate,
     needsOutput: task.needsOutput,
     description: task.description ?? "",
@@ -206,8 +228,8 @@ export function weekdayOf(day: string): Weekday | null {
 }
 
 /**
- * Whether the due date ("yyyy-mm-dd") is one of the assignee's work days: null while they have not given their days,
- * when any day is accepted.
+ * Whether the due date ("yyyy-mm-dd") is one of the assignee's work days, for a note only: any day is accepted. Null
+ * while they have not given their days.
  */
 export function dueOnWorkDay(
   member: IskurTeamTasksMember | null,

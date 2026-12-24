@@ -7812,7 +7812,7 @@
       "estimate": "Estimate",
       "less": "30 minutes less",
       "more": "30 minutes more",
-      "estimateHint": "Min 1 h · max 7.5 h · 30 min steps",
+      "estimateHint": "Min 1 h · max 22.5 h · 30 min steps",
       "dueDate": "Due date",
       "preview": "{name}: {before} → {after} / {target}",
       "previewOver": "{name}: {before} → {after} / {target} · over the target",
@@ -7823,7 +7823,7 @@
       "submit": "Assign task",
       "footnote": "The task appears in the person's This Week area on the home page and in their work log; they get a notification.",
       "workDay": "A work day for {name} ✓",
-      "notWorkDay": "This day is not a work day for {name}.",
+      "notWorkDay": "This day is not a work day for {name}; you can still choose it.",
       "titleFor": "Assign task · {name}",
       "editTitle": "Edit task · {name}",
       "reassignTitle": "Give to another member",
@@ -7918,6 +7918,14 @@
       "convertConfirm": "Replace",
       "convertCancel": "Cancel"
     }
+  },
+  "iskurEstimate": {
+    "hours": "Estimated time (hours)",
+    "unit": "h",
+    "unread": "Enter the time in hours: at least 1, in half-hour steps (e.g. 2.5).",
+    "limitTitle": "A task can be at most {max} hours",
+    "limitBody": "The task was not saved. Lower the time or split the work into more than one task.",
+    "limitClose": "OK"
   },
   "iskurTask": {
     "loading": "Loading the task…",

@@ -25,7 +25,7 @@ import {
   todoKey,
   weekTodos,
 } from "@/lib/iskur-weeks";
-import { IskurTodoKind } from "@/types/iskur-weeks";
+import { IskurTodoKind, type IskurEntryDraft } from "@/types/iskur-weeks";
 import {
   ACTIVITY_ID,
   createIskurWeek,
@@ -152,6 +152,21 @@ describe("İŞKUR week helpers", () => {
     expect(
       teamDraft("2026-11-19", { ...task, actualMinutes: 100 }, others).minutes,
     ).toBe("100");
+  });
+
+  it("spreads a long task's estimate over days before its time is entered", () => {
+    const task = {
+      id: "task-1",
+      title: "Rehber",
+      estimatedMinutes: 990,
+      actualMinutes: null,
+    };
+    const lines: IskurEntryDraft[] = [];
+    for (const day of ["16", "17", "18", "19"]) {
+      lines.push(teamDraft(`2026-11-${day}`, task, lines));
+    }
+    expect(lines.map((line) => line.minutes)).toEqual(["450", "450", "90", ""]);
+    expect(entriesInput(lines.slice(0, 3))).not.toBeNull();
   });
 
   it("lists the week's to-dos: reports first, then open tasks, then the support prompt", () => {

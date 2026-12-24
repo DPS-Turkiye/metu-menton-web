@@ -10,6 +10,11 @@ import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
 import { Card } from "@/components/ia/card";
 import { ChipSelect } from "@/components/ia/filter-chip";
 import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
+import {
+  IskurEstimateInput,
+  IskurEstimateLimitDialog,
+  IskurEstimateProblem,
+} from "@/components/student/iskur-estimate";
 import { ISKUR_FIELD_CLASS } from "@/components/student/iskur-ui";
 import type { IskurGroupTasksState } from "@/hooks/use-iskur-group-tasks";
 import { useReportDuration } from "@/hooks/use-report-format";
@@ -21,7 +26,6 @@ import { groupTaskProgress } from "@/lib/iskur-group-tasks";
 import {
   ISKUR_TASK_DESCRIPTION_MAX,
   ISKUR_TASK_KINDS,
-  ISKUR_TASK_MAX_MINUTES,
   ISKUR_TASK_MIN_MINUTES,
   ISKUR_TASK_TITLE_MAX,
 } from "@/lib/iskur-tasks";
@@ -81,6 +85,9 @@ export function IskurGroupTasksCard({
       <p className="type-body-sm text-text-secondary">{t("hint")}</p>
       <Body state={state} />
       {state.dialogTarget ? <IskurGroupTaskDialog state={state} /> : null}
+      {state.overLimit ? (
+        <IskurEstimateLimitDialog onClose={state.dismissOverLimit} />
+      ) : null}
       {state.deleting ? (
         <DeleteDialog state={state} task={state.deleting} />
       ) : null}
@@ -238,7 +245,6 @@ export function IskurGroupTaskDialog({
 }) {
   const t = useTranslations("iskurWorkspace.groupTasks");
   const tKind = useTranslations("iskurTask.kinds");
-  const duration = useReportDuration();
   const titleId = useId();
   const target = state.dialogTarget;
   if (!target) return null;
@@ -309,19 +315,19 @@ export function IskurGroupTaskDialog({
               >
                 <Minus aria-hidden className="size-4" />
               </Button>
-              <output aria-live="polite" className="min-w-20 type-body">
-                {form.estimatedMinutes == null
-                  ? t("noEstimate")
-                  : duration(form.estimatedMinutes)}
-              </output>
+              <IskurEstimateInput
+                minutes={form.estimatedMinutes}
+                emptyText={t("noEstimate")}
+                text={form.estimateText}
+                unread={state.estimateUnread}
+                problemId={`${titleId}-estimate-problem`}
+                onType={state.typeEstimate}
+                onLeave={state.settleEstimate}
+              />
               <Button
                 size={ButtonSize.Small}
                 variant={ButtonVariant.Ghost}
                 aria-label={t("more")}
-                disabled={
-                  form.estimatedMinutes != null &&
-                  form.estimatedMinutes >= ISKUR_TASK_MAX_MINUTES
-                }
                 onClick={state.moreTime}
               >
                 <Plus aria-hidden className="size-4" />
@@ -337,6 +343,9 @@ export function IskurGroupTaskDialog({
               )}
             </div>
             <p className="type-caption text-text-muted">{t("estimateHint")}</p>
+            {state.estimateUnread ? (
+              <IskurEstimateProblem id={`${titleId}-estimate-problem`} />
+            ) : null}
           </div>
           <label className="block space-y-2">
             <span className="type-label text-text-primary">{t("dueDate")}</span>

@@ -7814,7 +7814,7 @@
       "estimate": "Tahmini süre",
       "less": "Süreyi 30 dakika azalt",
       "more": "Süreyi 30 dakika artır",
-      "estimateHint": "Min 1 sa · maks 7,5 sa · 30 dk adım",
+      "estimateHint": "Min 1 sa · maks 22,5 sa · 30 dk adım",
       "dueDate": "Son tarih",
       "preview": "{name}: {before} → {after} / {target}",
       "previewOver": "{name}: {before} → {after} / {target} · hedef aşılıyor",
@@ -7825,7 +7825,7 @@
       "submit": "Görevi ata",
       "footnote": "Atanan görev kişinin Ana Sayfa’sındaki Bu Haftam alanına ve çalışma kaydına düşer; kişi bildirim alır.",
       "workDay": "{name} için görev günü ✓",
-      "notWorkDay": "Bu gün {name} için görev günü değil.",
+      "notWorkDay": "Bu gün {name} için görev günü değil; yine de seçebilirsin.",
       "titleFor": "Görev ata · {name}",
       "editTitle": "Görevi düzenle · {name}",
       "reassignTitle": "Başka üyeye ata",
@@ -7920,6 +7920,14 @@
       "convertConfirm": "Değiştir",
       "convertCancel": "Vazgeç"
     }
+  },
+  "iskurEstimate": {
+    "hours": "Tahmini süre (saat)",
+    "unit": "sa",
+    "unread": "Süreyi saat olarak yaz: en az 1, yarım saatlik adımlarla (ör. 2,5).",
+    "limitTitle": "Bir görev en fazla {max} saat olabilir",
+    "limitBody": "Görev kaydedilmedi. Süreyi azalt ya da işi birden fazla göreve böl.",
+    "limitClose": "Tamam"
   },
   "iskurTask": {
     "loading": "Görev yükleniyor…",

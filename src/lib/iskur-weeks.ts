@@ -8,7 +8,8 @@ import {
   type IskurWorkEntry,
   type IskurWorkEntryInput,
 } from "@/interfaces/iskur-weeks";
-import { ISKUR_TASK_MAX_MINUTES, parseMinutes } from "@/lib/iskur-tasks";
+import { parseMinutes } from "@/lib/iskur-tasks";
+import { ISKUR_MINUTES_PER_DAY } from "@/lib/iskur-workspace";
 import { withKey, withKeys } from "@/lib/keyed-list";
 import { reportWeekLabel } from "@/lib/peer-daily-report";
 import { PEER_MENTOR_GIVE_HREF } from "@/lib/peer-mentoring";
@@ -22,8 +23,8 @@ import {
   type IskurTodo,
 } from "@/types/iskur-weeks";
 
-/** The backend's limits (`iskur_work_entry`). */
-export const ISKUR_DAY_MINUTES = ISKUR_TASK_MAX_MINUTES;
+/** The backend's limits (`iskur_work_entry`): a day is one work day, 7.5 hours. */
+export const ISKUR_DAY_MINUTES = ISKUR_MINUTES_PER_DAY;
 export const ISKUR_ENTRY_TITLE_MAX = 200;
 export const ISKUR_WEEK_ENTRIES_MAX = 60;
 export const ISKUR_SUPPORT_DEFAULT_MINUTES = 60;
@@ -103,18 +104,20 @@ type LoggableTask = Pick<
 >;
 
 /**
- * The minutes to start a task's line with: what is left of the time the intern entered on the task, or its estimate
- * before they did. A line holds one work day at most, so a longer task takes several.
+ * The minutes to start a task's line with: what the week's lines leave of the time the intern entered on the task, or
+ * of its estimate before they did. A line holds one work day at most, so a longer task takes several.
  */
 function startingMinutes(
   task: LoggableTask,
   lines: readonly IskurEntryDraft[],
 ): string {
-  if (task.actualMinutes == null) return String(task.estimatedMinutes);
   const logged = lines
     .filter((line) => line.taskId === task.id)
     .reduce((total, line) => total + (parseMinutes(line.minutes) ?? 0), 0);
-  const left = Math.min(task.actualMinutes - logged, ISKUR_DAY_MINUTES);
+  const left = Math.min(
+    (task.actualMinutes ?? task.estimatedMinutes) - logged,
+    ISKUR_DAY_MINUTES,
+  );
   return left > 0 ? String(left) : "";
 }
 

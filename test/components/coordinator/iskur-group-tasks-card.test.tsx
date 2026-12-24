@@ -171,6 +171,93 @@ describe("IskurGroupTasksCard", () => {
     );
   });
 
+  it("stops a task over 22.5 hours with a popup that Escape closes on its own", async () => {
+    vi.mocked(createIskurGroupTask).mockResolvedValue(createIskurGroupTasks());
+    const user = userEvent.setup();
+    await renderCard();
+    await user.click(screen.getByRole("button", { name: "open team" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Dijital Dönüşüm ve Teknoloji için haftalık görev",
+    });
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Görev" }),
+      "Afiş",
+    );
+    const hours = within(dialog).getByRole("textbox", {
+      name: "Tahmini süre (saat)",
+    });
+    await user.clear(hours);
+    await user.type(hours, "23");
+    const submit = within(dialog).getByRole("button", { name: "Görevi ver" });
+    await user.click(submit);
+    const popup = screen.getByRole("dialog", {
+      name: "Bir görev en fazla 22,5 saat olabilir",
+    });
+    expect(createIskurGroupTask).not.toHaveBeenCalled();
+
+    await user.keyboard("{Escape}");
+    expect(popup).not.toBeInTheDocument();
+    expect(dialog).toBeInTheDocument();
+    await user.clear(hours);
+    await user.type(hours, "22,5");
+    await user.click(submit);
+    await waitFor(() =>
+      expect(createIskurGroupTask).toHaveBeenCalledWith(
+        "program1",
+        expect.objectContaining({ title: "Afiş", estimatedMinutes: 1350 }),
+      ),
+    );
+  });
+
+  it.each(["30 saat", "7:30"])(
+    "keeps hours it cannot read (%j) in the field and does not send them",
+    async (text) => {
+      const user = userEvent.setup();
+      await renderCard();
+      await user.click(screen.getByRole("button", { name: "open team" }));
+      const dialog = await screen.findByRole("dialog");
+      await user.type(
+        within(dialog).getByRole("textbox", { name: "Görev" }),
+        "Afiş",
+      );
+      await user.click(within(dialog).getByRole("button", { name: "Kaldır" }));
+      const hours = within(dialog).getByRole("textbox", {
+        name: "Tahmini süre (saat)",
+      });
+      await user.type(hours, text);
+      await user.click(
+        within(dialog).getByRole("button", { name: "Görevi ver" }),
+      );
+      await user.type(hours, "{Enter}");
+      expect(createIskurGroupTask).not.toHaveBeenCalled();
+      expect(hours).toHaveValue(text);
+      expect(hours).toHaveAccessibleDescription(/Süreyi saat olarak yaz/);
+    },
+  );
+
+  it("gives a task without an estimate when the hours are emptied", async () => {
+    vi.mocked(createIskurGroupTask).mockResolvedValue(createIskurGroupTasks());
+    const user = userEvent.setup();
+    await renderCard();
+    await user.click(screen.getByRole("button", { name: "open team" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Görev" }),
+      "Afiş",
+    );
+    const hours = within(dialog).getByRole("textbox", {
+      name: "Tahmini süre (saat)",
+    });
+    await user.clear(hours);
+    await user.type(hours, "{Enter}");
+    await waitFor(() =>
+      expect(createIskurGroupTask).toHaveBeenCalledWith(
+        "program1",
+        expect.objectContaining({ title: "Afiş", estimatedMinutes: null }),
+      ),
+    );
+  });
+
   it("edits and removes a task", async () => {
     vi.mocked(editIskurGroupTask).mockResolvedValue(createIskurGroupTasks());
     vi.mocked(deleteIskurGroupTask).mockResolvedValue(

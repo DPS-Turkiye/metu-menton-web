@@ -34,6 +34,7 @@ describe("iskur group tasks", () => {
       title: "",
       kind: IskurTaskKind.TeamTask,
       estimatedMinutes: ISKUR_TASK_DEFAULT_MINUTES,
+      estimateText: null,
       dueDate: "",
       needsOutput: false,
       description: "",
@@ -125,6 +126,7 @@ describe("iskur group tasks", () => {
       kind: IskurTaskKind.Event,
       assigneeId: MEMBER_ID,
       estimatedMinutes: 120,
+      estimateText: null,
       dueDate: "2026-12-11",
       needsOutput: true,
       description: "A3 afiş için iki öneri",
@@ -143,6 +145,7 @@ describe("iskur group tasks", () => {
     );
     expect(bare).toMatchObject({
       estimatedMinutes: ISKUR_TASK_DEFAULT_MINUTES,
+      estimateText: null,
       dueDate: "2026-12-08",
       description: "",
     });
