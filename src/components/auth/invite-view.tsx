@@ -8,7 +8,6 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { EmailDomainNote } from "@/components/auth/email-domain-note";
 import { VerifyEmailView } from "@/components/auth/verify-email-view";
 import { useInviteJoin } from "@/hooks/use-invite-join";
-import { PASSWORD_HINT } from "@/lib/password";
 
 export function InviteView() {
   const copy = useTranslations("invite");
@@ -140,7 +139,7 @@ export function InviteView() {
                   label={fields("password")}
                   required
                   type="password"
-                  placeholder={PASSWORD_HINT}
+                  placeholder={fields("passwordHint")}
                   value={form.password}
                   onChange={(value) => update("password", value)}
                 />
@@ -150,7 +149,7 @@ export function InviteView() {
                   </p>
                 ) : (
                   <p className="mt-1.5 text-xs text-[#6b7280]">
-                    {PASSWORD_HINT}
+                    {fields("passwordHint")}
                   </p>
                 )}
               </div>

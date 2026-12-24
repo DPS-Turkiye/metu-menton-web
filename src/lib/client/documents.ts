@@ -19,23 +19,20 @@ export type StoredDocument = {
   sizeBytes: number;
 };
 
-const UPLOAD_ERROR_MESSAGES: Record<string, string> = {
-  "The file is too large.": "Dosya boyut sınırını aşıyor.",
-  "Please upload a PDF, DOCX or XLSX file.":
-    "Yalnızca PDF, DOCX, XLSX veya PPTX dosyası yükleyebilirsin.",
-  "Please upload a PDF.": "Yalnızca PDF dosyası yükleyebilirsin.",
-  "Please upload a PNG, JPG or WebP image.":
-    "Yalnızca PNG, JPG veya WebP görsel yükleyebilirsin.",
-  "Please upload a PNG, JPG, or WebP image.":
-    "Yalnızca PNG, JPG veya WebP görsel yükleyebilirsin.",
-  "A file is required.": "Boş bir dosya yüklenemez.",
-  "The uploaded file could not be read.": "Dosya okunamadı.",
-  "The uploaded PDF is invalid.": "PDF dosyası bozuk görünüyor.",
-  "The uploaded image is invalid.": "Görsel dosyası bozuk görünüyor.",
+/** The backend's own words for a refused file, and the `clientErrors` text that says it to the reader. */
+const UPLOAD_ERROR_KEYS: Partial<
+  Record<string, Parameters<typeof clientText>[0]>
+> = {
+  "The file is too large.": "uploadTooLarge",
+  "Please upload a PDF, DOCX or XLSX file.": "uploadDocumentOnly",
+  "Please upload a PDF.": "uploadPdfOnly",
+  "Please upload a PNG, JPG or WebP image.": "uploadImageOnly",
+  "Please upload a PNG, JPG, or WebP image.": "uploadImageOnly",
+  "A file is required.": "uploadEmpty",
+  "The uploaded file could not be read.": "uploadUnreadable",
+  "The uploaded PDF is invalid.": "uploadPdfBroken",
+  "The uploaded image is invalid.": "uploadImageBroken",
 };
-
-const UPLOAD_UNREACHABLE_MESSAGE =
-  "Dosya sunucusuna ulaşılamadı. Bağlantını kontrol edip tekrar dene.";
 
 /**
  * requireSuccess hides English server messages behind a generic "check the
@@ -49,9 +46,9 @@ function uploaded<T>(response: AxiosResponse<T>) {
     typeof body === "object" &&
     "message" in body &&
     typeof body.message === "string"
-      ? UPLOAD_ERROR_MESSAGES[body.message.trim()]
+      ? UPLOAD_ERROR_KEYS[body.message.trim()]
       : undefined;
-  if (reason) throw new ClientApiError(reason, response.status);
+  if (reason) throw new ClientApiError(clientText(reason), response.status);
   return requireSuccess(response);
 }
 
@@ -85,7 +82,7 @@ export async function postUpload<T>(
       error.code === ClientErrorCode.Network
     ) {
       throw new ClientApiError(
-        UPLOAD_UNREACHABLE_MESSAGE,
+        clientText("uploadUnreachable"),
         0,
         ClientErrorCode.Network,
       );

@@ -470,4 +470,19 @@ describe("Login screen", () => {
     );
     expect(requestPasswordReset).not.toHaveBeenCalled();
   });
+
+  it("asks for the email in English when that is the chosen language", async () => {
+    const user = userEvent.setup();
+    render(
+      <InLocale locale="en">
+        <LoginFlowView edition={Edition.Teknokent} />
+      </InLocale>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Forgot password?" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Enter your e-mail address to get a password reset link.",
+    );
+  });
 });
