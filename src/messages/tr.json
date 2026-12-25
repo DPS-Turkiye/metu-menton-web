@@ -5043,6 +5043,116 @@
       "shownCount": "{shown} / {total} katılımcı",
       "mentoringTaken": "{count} görüşme aldı",
       "mentoringGiven": "{count} görüşme verdi"
+    },
+    "summary": {
+      "title": "Yönetim özeti",
+      "hint": "Programın toplamları ve önceki döneme göre değişim. Kişi adı içermez.",
+      "period": "Dönem",
+      "wholeSemester": "Tüm dönem",
+      "counted": "{range} sayılıyor.",
+      "running": "Dönem sürüyor; sayılar bugüne kadar.",
+      "comparedWith": "Karşılaştırılan: {range}",
+      "comparedWithProgram": "Karşılaştırılan: {program}, {range}",
+      "noPrevious": "Karşılaştırılacak bir önceki dönem yok.",
+      "outside": "Veri yok: seçilen dönem programın tarihleri dışında ya da henüz başlamadı.",
+      "noData": "Veri yok",
+      "peer": "Akran mentörlüğü",
+      "iskur": "İŞKUR",
+      "iskurNotYours": "İŞKUR sayılarını yalnız programın bütün İŞKUR birimlerinden sorumlu koordinatörler ve yöneticiler görebilir.",
+      "change": {
+        "up": "{amount} arttı",
+        "down": "{amount} azaldı",
+        "same": "Değişmedi",
+        "none": "Karşılaştırma yok",
+        "points": "{amount} puan"
+      },
+      "tiles": {
+        "enrolledStudents": "Kayıtlı öğrenci",
+        "activeStudents": "Aktif öğrenci",
+        "peerMentors": "Akran mentor",
+        "mentorsWithSession": "Mentorluk veren kişi",
+        "activeMatches": "Aktif eşleşme",
+        "sessionsHeld": "Yapılan görüşme",
+        "sessionHours": "Görüşme saati",
+        "cancelled": "İptal edilen görüşme",
+        "noShow": "Gelinmeyen görüşme",
+        "notMarked": "İşaretlenmemiş görüşme",
+        "rating": "Ortalama puan",
+        "attendance": "Haftalık yoklama",
+        "newPeerMentors": "Yeni akran mentor",
+        "badges": "Kazanılan rozet",
+        "teamHours": "Ekip çalışması saati",
+        "weeklyLogs": "Gönderilen haftalık kayıt"
+      },
+      "details": {
+        "enrolled": "Akran mentorlar dahil",
+        "rated": "{held} görüşmenin {rated} tanesi puanlandı",
+        "checkIns": "{count} yoklama",
+        "checkInsOfExpected": "Beklenen {expected} yoklamadan {count} tanesi",
+        "target": "Hedef: {hours} saat",
+        "noTarget": "Hedef: Veri yok",
+        "until": "{day} gününe kadar",
+        "withoutWorkDays": "{count} öğrencinin çalışma günü girilmemiş",
+        "logs": "Beklenen: {expected} · Onaylanan: {approved}"
+      },
+      "topics": {
+        "title": "Konulara göre görüşmeler",
+        "topic": "Konu",
+        "sessions": "Görüşme",
+        "hours": "Saat",
+        "none": "Konu yok"
+      },
+      "tasks": {
+        "title": "Ekiplere göre görevler",
+        "team": "Ekip",
+        "done": "Biten",
+        "open": "Açık",
+        "overdue": "Geciken",
+        "empty": "Bu programda İŞKUR ekibi yok."
+      },
+      "how": "Nasıl hesaplanıyor?",
+      "rules": {
+        "enrolledStudents": "Bugün programda onaylı olan öğrenciler. Geçmiş dönemler için bilinmiyor.",
+        "activeStudents": "Dönemde mentorluk isteyen, görüşme yapan, yoklama veren ya da İŞKUR kaydı gönderen öğrenciler.",
+        "peerMentors": "Dönemin sonunda bu programın akran mentor rozeti geçerli olan kişiler.",
+        "mentorsWithSession": "Dönemde en az bir görüşme yapan farklı mentorlar.",
+        "activeMatches": "Dönemin sonunda süren eşleşmeler. Kişileri değil, eşleşmeleri sayar.",
+        "sessionsHeld": "Dönemde başlayan ve yapıldığı işaretlenen görüşmeler.",
+        "sessionHours": "Mentorun gönderdiği rapordaki süre; rapor yoksa planlanan süre.",
+        "rating": "Yapılan görüşmelere mentee’lerin verdiği 1–5 arası puanların ortalaması. 5’ten az görüşme puanlandıysa gösterilmez.",
+        "cancelled": "Dönemde başlayacakken iptal edilen görüşmeler.",
+        "noShow": "Mentorun “Gelmedi” diye işaretlediği görüşmeler.",
+        "notMarked": "Saati geçmiş ama yapılıp yapılmadığı işaretlenmemiş görüşmeler.",
+        "attendance": "Dönemde başlayıp biten program haftalarında, yoklamaların beklenen kişi sayısına oranı. Tamamlanmış bir dönem için oran bilinmiyor.",
+        "newPeerMentors": "İlk akran mentor rozetini dönemde bu programda alan kişiler.",
+        "badges": "Dönemin aktif öğrencilerinin kazandığı başarı rozetleri; akran mentor rozeti sayılmaz.",
+        "teamHours": "Gönderilen ve onaylanan kayıtlardaki ekip çalışması. Süren bir dönemde saat ve hedef, biten son haftada durur. Hedef, bugünkü çalışma günlerine göre hesaplanır.",
+        "weeklyLogs": "Pazartesisi dönemde olan ve biten haftalar için, yerleşmiş her öğrenciden bir kayıt beklenir.",
+        "tasks": "Biten: dönemde tamamlanan. Açık: dönemin sonunda bitmemiş. Geciken: açık olup son tarihi geçmiş. Geçmiş aylarda açık ve geciken görev sayısı gerçekte daha yüksek olabilir."
+      },
+      "general": {
+        "held": "Bir görüşme, mentoru “Görüşme yapıldı” dediğinde ya da raporunu gönderdiğinde yapılmış sayılır. Grup görüşmesi bir kez sayılır.",
+        "noData": "“Veri yok” bilinmiyor demektir; 0 ise bakıldığını ve hiç olmadığını gösterir.",
+        "comparison": "Ay, aynı programın bir önceki ayıyla; dönem, bir önceki tamamlanmış dönemle karşılaştırılır. Süren bir dönem, öncekinin aynı sayıda günüyle karşılaştırılır."
+      },
+      "home": {
+        "label": "Yönetim özeti",
+        "choose": "Hangi programın özeti?"
+      },
+      "download": {
+        "language": "Dosya dili",
+        "languages": {
+          "tr": "Türkçe",
+          "en": "İngilizce"
+        },
+        "formats": {
+          "XLSX": "Excel indir",
+          "PDF": "PDF indir"
+        },
+        "failed": "Dosya hazırlanamadı. Tekrar deneyin.",
+        "detailList": "Detay listesini indir",
+        "hasNames": "Bu dosya kişi adları içerir."
+      }
     }
   },
   "programDetail": {

@@ -1,6 +1,7 @@
 import type { AdminOverview } from "@/interfaces/admin-overview";
 import type { PageResponse } from "@/interfaces/page-response";
 import type {
+  ManagementSummary,
   ProgramCancelledSessions,
   ProgramMeetingFeedback,
   ProgramMeetingRatings,
@@ -9,6 +10,7 @@ import type {
   ProgramPeerSessionsFilter,
   ProgramSessions,
   SessionsExportFormat,
+  SummaryExportFormat,
 } from "@/interfaces/program-report";
 import type {
   ProgramStatistics,
@@ -17,11 +19,14 @@ import type {
 import { requireSuccess } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
 import { downloadBackendFile } from "@/lib/client/download";
+import type { Locale } from "@/lib/i18n";
 import { peerSessionsQuery } from "@/lib/program-peer-sessions";
 import {
+  detailListFilename,
   peerSessionsExportFilename,
   sessionsExportFilename,
   statisticsExportFilename,
+  summaryExportFilename,
 } from "@/lib/report-export";
 import { toTurkishDate } from "@/lib/turkey-time";
 
@@ -85,6 +90,51 @@ export async function getProgramSessions(
         params: { from, to },
       },
     ),
+  );
+}
+
+/** The program's totals for the days, and for the month or semester before; no names in it. */
+export async function getManagementSummary(
+  programId: string,
+  range: { from: string; to: string },
+) {
+  return requireSuccess(
+    await backendHttp.get<ManagementSummary>(
+      `${programUrl(programId)}/management-summary`,
+      { params: { from: range.from, to: range.to } },
+    ),
+  );
+}
+
+/** Fetches the same totals as an Excel or PDF file in the given language and saves it. */
+export async function downloadManagementSummary(
+  programId: string,
+  range: { from: string; to: string },
+  file: { language: Locale; format: SummaryExportFormat },
+) {
+  await downloadBackendFile(
+    `${programUrl(programId)}/management-summary/export`,
+    {
+      from: range.from,
+      to: range.to,
+      // The backend's enum names, not the frontend's locale codes.
+      language: file.language.toUpperCase(),
+      format: file.format,
+    },
+    summaryExportFilename(range, file.language, file.format),
+  );
+}
+
+/** Fetches the Excel file with the names behind the totals and saves it. */
+export async function downloadDetailList(
+  programId: string,
+  range: { from: string; to: string },
+  language: Locale,
+) {
+  await downloadBackendFile(
+    `${programUrl(programId)}/management-detail/export`,
+    { from: range.from, to: range.to, language: language.toUpperCase() },
+    detailListFilename(range, language),
   );
 }
 

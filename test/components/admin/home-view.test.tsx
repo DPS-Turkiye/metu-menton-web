@@ -222,6 +222,20 @@ describe("AdminHomeView", () => {
     expect(screen.getByText("Yükleniyor…")).toBeInTheDocument();
   });
 
+  it("opens the running peer program's management summary", () => {
+    show(
+      overview({
+        programs: [
+          adminProgram({ id: "peer-1", type: ProgramType.PeerMentoring }),
+        ],
+      }),
+    );
+    expect(screen.getByRole("link", { name: "Yönetim özeti" })).toHaveAttribute(
+      "href",
+      "/admin/programs/peer-1/report",
+    );
+  });
+
   it("shows the overview's error", () => {
     overviewState.current = {
       data: undefined,
