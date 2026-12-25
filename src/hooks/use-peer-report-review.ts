@@ -2,9 +2,11 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { iskurWorkspaceQueryKey } from "@/hooks/use-iskur-workspace";
+import { useProgramNavigation } from "@/hooks/use-program-navigation";
 import {
   PEER_REVISION_NOTE_MAX,
   type PeerReviewedReport,
@@ -14,6 +16,7 @@ import { ToastTone } from "@/interfaces/toast";
 import { getIskurWorkspace } from "@/lib/client/iskur-workspace";
 import {
   approvePeerWeeklyReport,
+  getPeerMeetingReport,
   getPeerReviewQueue,
   getPeerWeeklyReport,
   requestPeerWeeklyRevision,
@@ -24,11 +27,16 @@ import {
   isAlreadyDecided,
   isReadableWeek,
   isWaitingWeek,
+  meetingOfProgram,
   peerWeeklyReportHref,
   REVIEW_LIST_STATUSES,
   reviewUnits,
   weekOfProgram,
 } from "@/lib/peer-report-review";
+import {
+  keptPeerSessionsSearch,
+  withPeerSessionsSearch,
+} from "@/lib/program-peer-sessions";
 import { useToast } from "@/stores/toast-store";
 import { ALL_UNITS, ReviewStatusFilter } from "@/types/peer-report-review";
 
@@ -37,6 +45,8 @@ const peerReviewQueueKey = (programId: string) =>
 
 const peerWeeklyReportKey = (reportId: string) =>
   ["peer-report-review", "week", reportId] as const;
+const peerMeetingReportKey = (reportId: string) =>
+  ["peer-report-review", "meeting", reportId] as const;
 
 async function everySentWeek(programId: string) {
   const lists = await Promise.all(
@@ -162,5 +172,30 @@ export function usePeerWeeklyReport(programId: string, reportId: string) {
     sendRevision: () => {
       if (note.trim()) revise.mutate(note.trim());
     },
+  };
+}
+
+/** One sent meeting report, read-only: the staff only decide on the week it belongs to. */
+export function usePeerMeetingReport(programId: string, reportId: string) {
+  const navigation = useProgramNavigation(programId);
+  const params = useSearchParams();
+  const report = useQuery({
+    queryKey: peerMeetingReportKey(reportId),
+    queryFn: () => getPeerMeetingReport(reportId),
+  });
+  const data = report.data ?? null;
+  const meeting = meetingOfProgram(data, programId);
+  return {
+    report: data,
+    meeting,
+    /** Loaded, but another program's: this page doesn't show it. */
+    elsewhere: data !== null && meeting === null,
+    loading: report.isPending,
+    retry: () => void report.refetch(),
+    /** Görüşmeler with the filters and page it was left with: they came along in this page's address. */
+    backHref: withPeerSessionsSearch(
+      `${navigation.baseHref}/report`,
+      keptPeerSessionsSearch(params),
+    ),
   };
 }

@@ -28,6 +28,17 @@ export async function getPeerReviewQueue(
   );
 }
 
+/** A sent meeting report; the backend opens it only once its week's summary is sent. */
+export async function getPeerMeetingReport(
+  reportId: string,
+): Promise<PeerReviewedReport> {
+  return requireSuccess(
+    await backendHttp.get<PeerReviewedReport>(
+      `${BASE}/meetings/${encodeURIComponent(reportId)}`,
+    ),
+  );
+}
+
 export async function getPeerWeeklyReport(
   reportId: string,
 ): Promise<PeerReviewedReport> {

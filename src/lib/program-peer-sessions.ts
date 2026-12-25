@@ -3,7 +3,9 @@ import {
   type ProgramPeerSessionPerson,
   type ProgramPeerSessionsFilter,
 } from "@/interfaces/program-report";
-import { isValidDayRange } from "@/lib/coordinator-calendar";
+import { currentMonthRange, isValidDayRange } from "@/lib/coordinator-calendar";
+import { isEnumValue } from "@/lib/enum";
+import { ISO_DAY_PATTERN } from "@/lib/utils";
 import { DayRangeProblem } from "@/types/program-peer-sessions";
 
 /** A session state's chip colours, the same wherever a peer session is listed. */
@@ -62,4 +64,72 @@ export function withoutMissingPeople(
   if (!keepsMentor) kept.mentorId = "";
   if (!keepsMentee) kept.menteeId = "";
   return kept;
+}
+
+/** Görüşmeler as it opens: this month, everyone, every state. */
+export function currentMonthPeerFilter(): ProgramPeerSessionsFilter {
+  return { ...currentMonthRange(), mentorId: "", menteeId: "", state: null };
+}
+
+const SEARCH_KEYS = ["from", "to", "mentorId", "menteeId", "state", "page"];
+const PERSON_ID_PATTERN = /^[\w-]{1,64}$/;
+
+/** The filters and page (counted from 0) as Görüşmeler's address keeps them; page 1 is left out. */
+export function peerSessionsSearch(
+  filter: ProgramPeerSessionsFilter,
+  page: number,
+) {
+  const params = new URLSearchParams(peerSessionsQuery(filter));
+  if (page > 0) params.set("page", String(page + 1));
+  return params.toString();
+}
+
+/**
+ * The filters and page an address asks for. It comes from anyone's link, so each value is checked and one that
+ * doesn't hold falls back to `fallback`'s, or to the first page.
+ */
+export function peerSessionsFromSearch(
+  params: Pick<URLSearchParams, "get">,
+  fallback: ProgramPeerSessionsFilter,
+) {
+  const day = (key: "from" | "to") => {
+    const value = params.get(key);
+    return value !== null && ISO_DAY_PATTERN.test(value)
+      ? value
+      : fallback[key];
+  };
+  const person = (key: "mentorId" | "menteeId") => {
+    const value = params.get(key);
+    return value !== null && PERSON_ID_PATTERN.test(value)
+      ? value
+      : fallback[key];
+  };
+  const state = params.get("state");
+  const page = Number(params.get("page"));
+  const filter: ProgramPeerSessionsFilter = {
+    from: day("from"),
+    to: day("to"),
+    mentorId: person("mentorId"),
+    menteeId: person("menteeId"),
+    state: isEnumValue(PeerSessionState, state) ? state : fallback.state,
+  };
+  return { filter, page: Number.isInteger(page) && page > 1 ? page - 1 : 0 };
+}
+
+/**
+ * Görüşmeler's part of an address, checked, to carry to a page opened from it and back; empty when the address had
+ * none, so the way back opens Görüşmeler as it starts.
+ */
+export function keptPeerSessionsSearch(params: Pick<URLSearchParams, "get">) {
+  if (!SEARCH_KEYS.some((key) => params.get(key) !== null)) return "";
+  const { filter, page } = peerSessionsFromSearch(
+    params,
+    currentMonthPeerFilter(),
+  );
+  return peerSessionsSearch(filter, page);
+}
+
+/** `href` with Görüşmeler's search, when there is one. */
+export function withPeerSessionsSearch(href: string, search: string) {
+  return search ? `${href}?${search}` : href;
 }
