@@ -81,7 +81,8 @@ export type ProgramStartupRoster = {
 export type ProgramMentor = {
   mentorId: string;
   fullName: string;
-  email: string;
+  /** Null when the caller may not reach this person by e-mail; the backend decides. */
+  email: string | null;
   status: ProgramMentorStatus;
   invitedBy: ProgramMentorInvitedBy;
   createdAt: string;

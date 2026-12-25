@@ -28,7 +28,8 @@ export function toSession(
   if (!jobTitle) return null;
   const session: AppSession = {
     userId: user.id,
-    email: user.email,
+    // /api/auth/me is the caller's own account, which always carries its e-mail; only other people's can be null.
+    email: user.email ?? "",
     fullName: user.fullName,
     jobTitle: user.jobTitle ?? jobTitle,
     role: user.role,
