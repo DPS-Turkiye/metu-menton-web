@@ -66,6 +66,7 @@ function ActionToast({
 }
 
 function PlainToast({ toast, onDismiss }: ToastProps) {
+  const t = useTranslations("sharedUi");
   const Icon = toneIcons[toast.tone];
   return (
     <div
@@ -81,7 +82,7 @@ function PlainToast({ toast, onDismiss }: ToastProps) {
       </div>
       <button
         type="button"
-        aria-label="Bildirimi kapat"
+        aria-label={t("closeToast")}
         onClick={() => onDismiss(toast.id)}
         className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-black/5"
       >

@@ -20,7 +20,6 @@ import {
   isOdtuDepartment,
   ODTU_DEPARTMENT_GROUPS,
 } from "@/lib/odtu-departments";
-import { PASSWORD_HINT } from "@/lib/password";
 import {
   ODTU_STUDENT_EMAIL_DOMAIN,
   STUDENT_NAME_MAX_LENGTH,
@@ -166,7 +165,7 @@ function AccountFields({ signup }: { signup: StudentSignup }) {
             {signup.passwordStrengthErrorMessage}
           </p>
         ) : (
-          <p className={hintClass}>{PASSWORD_HINT}</p>
+          <p className={hintClass}>{fields("passwordHint")}</p>
         )}
       </div>
       <div>

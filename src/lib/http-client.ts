@@ -1,5 +1,6 @@
 import axios, { AxiosError } from "axios";
 
+import { clientText } from "@/i18n/client-texts";
 import { ClientApiError, ClientErrorCode } from "@/lib/client/api";
 
 /**
@@ -46,14 +47,14 @@ export function toTransportError(error: unknown): never {
       error.code === AxiosError.ETIMEDOUT
     ) {
       throw new ClientApiError(
-        "İstek zaman aşımına uğradı. Bağlantını kontrol edip tekrar dene.",
+        clientText("requestTimeout"),
         0,
         ClientErrorCode.Timeout,
       );
     }
     if (error.code === AxiosError.ERR_NETWORK) {
       throw new ClientApiError(
-        "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+        clientText("serverUnreachable"),
         0,
         ClientErrorCode.Network,
       );

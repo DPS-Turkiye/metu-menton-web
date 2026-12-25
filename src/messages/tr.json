@@ -78,7 +78,9 @@
     "help": "Giriş yapamıyor musun? Yardım al",
     "odtuIntro": "ODTÜ öğrencisi veya akademisyeniysen ODTÜ hesabınla giriş yap. Ayrı bir kayıt gerekmez.",
     "staffQuestion": "Koordinatör, admin veya girişim programı hesabın mı var?",
-    "emailLogin": "E-posta ile giriş yap"
+    "emailLogin": "E-posta ile giriş yap",
+    "resetEmailMissing": "Şifre sıfırlama bağlantısı için e-posta adresinizi girin.",
+    "resetSent": "Şifre sıfırlama bağlantısı e-posta adresinize gönderildi."
   },
   "otgLogin": {
     "signingIn": "ODTÜ TEKNOKENT Girişimcilik hesabınla giriş yapılıyor…",
@@ -115,6 +117,7 @@
     }
   },
   "auth": {
+    "passwordHint": "En az 8 karakter; büyük harf, küçük harf, rakam ve özel karakter kullanın.",
     "firstName": "Ad",
     "firstNamePlaceholder": "Adınız",
     "lastName": "Soyad",
@@ -251,6 +254,7 @@
   },
   "signupFlow": {
     "mentorRegistrationFailed": "Mentor hesabı tamamlanamadı.",
+    "otherAccountKind": "Bu e-posta başka bir hesap türüyle kayıtlı.",
     "resumeTitle": "Mentor hesabını tamamla",
     "resumeIntro": "Mentor profilini açmadan önce hesap bilgilerini tamamla.",
     "fullName": "Ad soyad",
@@ -1099,6 +1103,23 @@
     "uploadStalled": "Yükleme ilerlemiyor; bağlantın yavaş ya da kesilmiş olabilir. Tekrar dene.",
     "uploadNoAnswer": "Dosya gönderildi ama sunucu yanıt vermedi. Tekrar denemeden önce dosyalarına bak; yüklenmiş olabilir.",
     "uploadCanceled": "Yükleme iptal edildi.",
+    "passwordTooShort": "Şifre en az {min} karakter olmalı.",
+    "passwordNoLowercase": "Şifre en az bir küçük harf içermeli.",
+    "passwordNoUppercase": "Şifre en az bir büyük harf içermeli.",
+    "passwordNoDigit": "Şifre en az bir rakam içermeli.",
+    "passwordNoSymbol": "Şifre en az bir özel karakter içermeli (!, ?, #, @ gibi).",
+    "emailTurkishLetters": "E-posta adresinde ı, ş, ğ, ü, ö, ç kullanılamaz. İngilizce harf yazın (ı yerine i).",
+    "requestTimeout": "İstek zaman aşımına uğradı. Bağlantını kontrol edip tekrar dene.",
+    "serverUnreachable": "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+    "uploadUnreachable": "Dosya sunucusuna ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+    "uploadTooLarge": "Dosya boyut sınırını aşıyor.",
+    "uploadDocumentOnly": "Yalnızca PDF, DOCX, XLSX veya PPTX dosyası yükleyebilirsin.",
+    "uploadPdfOnly": "Yalnızca PDF dosyası yükleyebilirsin.",
+    "uploadImageOnly": "Yalnızca PNG, JPG veya WebP görsel yükleyebilirsin.",
+    "uploadEmpty": "Boş bir dosya yüklenemez.",
+    "uploadUnreadable": "Dosya okunamadı.",
+    "uploadPdfBroken": "PDF dosyası bozuk görünüyor.",
+    "uploadImageBroken": "Görsel dosyası bozuk görünüyor.",
     "alreadyProgramCoordinator": "Bu kişi zaten bu programın koordinatörü.",
     "onlyApprovedCoordinator": "Yalnızca onaylı bir koordinatör programa atanabilir.",
     "attendanceQrNotValid": "Bu QR şu an geçerli değil.",
@@ -2691,7 +2712,8 @@
     "homeLabel": "hocam by menton ana sayfa",
     "wordmark": "hocam",
     "wordmarkBy": "<light>by </light>menton",
-    "toastRegion": "İşlem bildirimleri"
+    "toastRegion": "İşlem bildirimleri",
+    "closeToast": "Bildirimi kapat"
   },
   "optionValues": {
     "stage": {
