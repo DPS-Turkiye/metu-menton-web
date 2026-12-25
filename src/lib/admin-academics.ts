@@ -3,6 +3,7 @@ import {
   OfficeHoursFilter,
   type AdminAcademic,
 } from "@/interfaces/admin-academics";
+import { odtuUnitSearchText } from "@/lib/odtu-departments";
 
 export const ACADEMIC_FILTERS = Object.values(AcademicFilter);
 
@@ -78,7 +79,12 @@ export function filterAcademics(
       matchesOfficeHours(row, officeHours) &&
       (department == null || row.departmentName === department) &&
       (needle === "" ||
-        [row.fullName, row.email, row.departmentName, row.departmentCode]
+        [
+          row.fullName,
+          row.email,
+          odtuUnitSearchText(row.departmentName),
+          row.departmentCode,
+        ]
           .filter(Boolean)
           .join(" ")
           .toLocaleLowerCase("tr")

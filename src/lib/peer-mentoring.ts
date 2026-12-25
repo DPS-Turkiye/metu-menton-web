@@ -38,6 +38,7 @@ import type { ProfileCompletionCategory } from "@/interfaces/student-profile-com
 import { TrainingState } from "@/interfaces/training";
 import { currentTime, isUpcoming } from "@/lib/appointments";
 import { toTimeInput } from "@/lib/mentor-availability";
+import { odtuUnitSearchText } from "@/lib/odtu-departments";
 import { formatTurkishTime, toTurkishWallClock } from "@/lib/turkey-time";
 import { foldTurkish, formatWeekdayDayMonth } from "@/lib/utils";
 import {
@@ -387,7 +388,7 @@ export function matchesPeerSearch(
     .filter((id) => mentor.subTopics.includes(id));
   return [
     mentor.fullName,
-    mentor.department ?? "",
+    odtuUnitSearchText(mentor.department),
     mentor.helpWith,
     ...[...mentor.categories, ...shownSubTopics].flatMap(
       (id) => names[id] ?? [],

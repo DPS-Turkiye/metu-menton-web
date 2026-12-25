@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useCoordinatorProgram } from "@/hooks/use-coordinator-program";
@@ -9,6 +9,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { PROGRAM_OFFICE_HOURS_QUERY_KEY } from "@/hooks/use-program-office-hours-appointments";
 import { getProgramOfficeHoursStudents } from "@/lib/client/program-office-hours";
 import { studentsAreOfficeHours } from "@/lib/coordinator-program-detail";
+import { odtuUnitOptions } from "@/lib/odtu-departments";
 import {
   ALL_APPOINTMENTS,
   APPOINTMENT_SEARCH_DELAY_MS,
@@ -28,6 +29,7 @@ const FIRST_VIEW: StudentFilters = {
  * faculty chip and paging as Randevular. Nothing is asked until the program is known to be Office Hours.
  */
 export function useProgramOfficeHoursStudents(programId: string) {
+  const locale = useLocale();
   const t = useTranslations("programOhStudents");
   const [filters, setFilters] = useState(FIRST_VIEW);
   const search = useDebouncedValue(filters.search, APPOINTMENT_SEARCH_DELAY_MS);
@@ -48,10 +50,7 @@ export function useProgramOfficeHoursStudents(programId: string) {
     filters,
     facultyOptions: [
       { value: ALL_APPOINTMENTS, label: t("faculty") },
-      ...(result.data?.faculties ?? []).map((faculty) => ({
-        value: faculty,
-        label: faculty,
-      })),
+      ...odtuUnitOptions(result.data?.faculties ?? [], locale),
     ],
     setSearch: (value: string) => update({ search: value }),
     setFaculty: (value: string) => update({ faculty: value }),

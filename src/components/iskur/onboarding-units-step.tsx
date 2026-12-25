@@ -7,6 +7,7 @@ import Image from "next/image";
 import { Card } from "@/components/ia/card";
 import { InfoTip } from "@/components/ia/info-tip";
 import type { useIskurOnboarding } from "@/hooks/use-iskur-onboarding";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import {
   IskurSkillLevel,
   type IskurOnboardingUnit,
@@ -94,6 +95,7 @@ function UnitCard({
 
 /** 03 · Tercihler ve yetkinlikler (Figma 287:274): the ODTÜ record, units, each chosen unit's skills, team roles. */
 export function OnboardingUnitsStep({ wizard }: { wizard: Wizard }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iskurOnboarding.units");
   const form = wizard.form;
   const context = wizard.context;
@@ -109,7 +111,7 @@ export function OnboardingUnitsStep({ wizard }: { wizard: Wizard }) {
       <Card className="grid gap-4 sm:grid-cols-2">
         <RecordField
           label={t("department")}
-          value={context.department ?? t("unknown")}
+          value={unitName(context.department) ?? t("unknown")}
           note={t("fromRecords")}
         />
         <RecordField
