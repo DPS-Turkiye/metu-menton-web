@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ManagementSummarySection } from "@/components/coordinator/management-summary-section";
 import { IskurSummaryAccess } from "@/interfaces/program-report";
 import {
+  downloadDetailList,
   downloadManagementSummary,
   getManagementSummary,
 } from "@/lib/client/program-report";
@@ -18,6 +19,7 @@ import {
 import { freezeDate, InLocale, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/program-report", () => ({
+  downloadDetailList: vi.fn(),
   downloadManagementSummary: vi.fn(),
   getManagementSummary: vi.fn(),
 }));
@@ -249,6 +251,23 @@ describe("ManagementSummarySection", () => {
       days,
       { language: "en", format: "PDF" },
     );
+  });
+
+  it("downloads the detail list apart from the summary, saying it has names", async () => {
+    show();
+    const button = await screen.findByRole("button", {
+      name: "Detay listesini indir",
+    });
+    expect(button).toHaveAccessibleDescription("Bu dosya kişi adları içerir.");
+
+    await userEvent.click(button);
+
+    expect(downloadDetailList).toHaveBeenCalledWith(
+      "program-1",
+      expect.objectContaining({ from: "2026-12-01", to: "2026-12-31" }),
+      "tr",
+    );
+    expect(downloadManagementSummary).not.toHaveBeenCalled();
   });
 
   it("says so when the file cannot be prepared", async () => {

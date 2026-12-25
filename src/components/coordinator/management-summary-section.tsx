@@ -308,37 +308,57 @@ function IskurNumbers({
   );
 }
 
-/** Excel or a one-page PDF of the days shown, in Turkish or English whatever the page is in. */
+/**
+ * The days shown as files, in Turkish or English whatever the page is in: the summary to pass on, and apart from it
+ * the list with people's names.
+ */
 function DownloadFiles({ period }: { period: ManagementSummaryPeriod }) {
   const t = useTranslations("programReport.summary.download");
   const file = useManagementSummaryExport(period.programId, period);
+  const namesId = useId();
   return (
-    <div className="flex flex-wrap items-end gap-2">
-      <label className="flex flex-col gap-1 text-[12px] text-[#676e78]">
-        {t("language")}
-        <select
-          value={file.language}
-          onChange={(event) => file.chooseLanguage(event.target.value)}
-          className={selectClass}
-        >
-          {Object.values(Locale).map((language) => (
-            <option key={language} value={language}>
-              {t(`languages.${language}`)}
-            </option>
-          ))}
-        </select>
-      </label>
-      {Object.values(SummaryExportFormat).map((format) => (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="flex flex-col gap-1 text-[12px] text-[#676e78]">
+          {t("language")}
+          <select
+            value={file.language}
+            onChange={(event) => file.chooseLanguage(event.target.value)}
+            className={selectClass}
+          >
+            {Object.values(Locale).map((language) => (
+              <option key={language} value={language}>
+                {t(`languages.${language}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {Object.values(SummaryExportFormat).map((format) => (
+          <button
+            key={format}
+            type="button"
+            disabled={file.isPreparing}
+            onClick={() => file.exportSummary(format)}
+            className={buttonClass}
+          >
+            {t(`formats.${format}`)}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
         <button
-          key={format}
           type="button"
           disabled={file.isPreparing}
-          onClick={() => file.exportFile(format)}
+          onClick={file.exportDetailList}
+          aria-describedby={namesId}
           className={buttonClass}
         >
-          {t(`formats.${format}`)}
+          {t("detailList")}
         </button>
-      ))}
+        <p id={namesId} className="text-[12px] text-[#676e78]">
+          {t("hasNames")}
+        </p>
+      </div>
     </div>
   );
 }

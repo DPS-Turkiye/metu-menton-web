@@ -8,6 +8,7 @@ import { useCoordinatorPrograms } from "@/hooks/use-coordinator-programs";
 import type { SummaryExportFormat } from "@/interfaces/program-report";
 import { ToastTone } from "@/interfaces/toast";
 import {
+  downloadDetailList,
   downloadManagementSummary,
   getManagementSummary,
 } from "@/lib/client/program-report";
@@ -55,7 +56,7 @@ export function useManagementSummary(
   };
 }
 
-/** The shown days as a file, in the page's language until the reader picks the other one. */
+/** The shown days as a summary file or as the detail list with names, in the page's language until the reader picks the other one. */
 export function useManagementSummaryExport(
   programId: string,
   range: { from: string; to: string },
@@ -67,8 +68,7 @@ export function useManagementSummaryExport(
     isLocale(pageLocale) ? pageLocale : Locale.Tr,
   );
   const download = useMutation({
-    mutationFn: (format: SummaryExportFormat) =>
-      downloadManagementSummary(programId, range, { language, format }),
+    mutationFn: (fetchFile: () => Promise<void>) => fetchFile(),
     onError: (error: Error) => {
       showToast({
         message: errorMessage(error, t("failed")),
@@ -82,7 +82,12 @@ export function useManagementSummaryExport(
       if (isLocale(value)) setLanguage(value);
     },
     isPreparing: download.isPending,
-    exportFile: (format: SummaryExportFormat) => download.mutate(format),
+    exportSummary: (format: SummaryExportFormat) =>
+      download.mutate(() =>
+        downloadManagementSummary(programId, range, { language, format }),
+      ),
+    exportDetailList: () =>
+      download.mutate(() => downloadDetailList(programId, range, language)),
   };
 }
 

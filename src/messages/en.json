@@ -5147,7 +5147,9 @@
           "XLSX": "Download Excel",
           "PDF": "Download PDF"
         },
-        "failed": "The file could not be prepared. Try again."
+        "failed": "The file could not be prepared. Try again.",
+        "detailList": "Download the detail list",
+        "hasNames": "This file has people's names in it."
       }
     }
   },
