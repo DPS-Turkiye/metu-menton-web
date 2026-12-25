@@ -9,7 +9,8 @@ import type { ContactPreference } from "@/interfaces/signup";
 export interface UserProfile {
   id: string;
   fullName: string;
-  email: string;
+  /** Null when the caller may not reach this person by e-mail; the backend decides. */
+  email: string | null;
   jobTitle: string | null;
   phone: string | null;
   bio: string | null;

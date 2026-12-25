@@ -57,6 +57,11 @@ describe("toSession", () => {
     ).toBe(false);
   });
 
+  it("never puts a null e-mail into the session", () => {
+    expect(toSession(mentee({ email: null }))?.email).toBe("");
+    expect(toSession(mentee())?.email).toBe(mentee().email);
+  });
+
   it("builds a mentee session when organization info is present", () => {
     const session = toSession(mentee());
     expect(session).toMatchObject({
