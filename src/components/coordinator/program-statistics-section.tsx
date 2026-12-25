@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { EmptyNote, Panel, QueryNotice } from "@/components/admin/admin-ui";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { useProgramStatistics } from "@/hooks/use-program-statistics";
 import { SessionsExportFormat } from "@/interfaces/program-report";
 import {
@@ -167,6 +168,7 @@ function ParticipantStatisticsRow({
 }: {
   person: ProgramStatisticsRow;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("programReport.statistics");
   const locale = useLocale();
   const peerMentor = person.role === ProgramParticipantRole.PeerMentor;
@@ -177,7 +179,7 @@ function ParticipantStatisticsRow({
         <div className="text-[12px] text-[#676e78]">{person.email}</div>
         {person.department ? (
           <div className="text-[11.5px] text-[#858c96]">
-            {person.department}
+            {unitName(person.department)}
           </div>
         ) : null}
       </th>

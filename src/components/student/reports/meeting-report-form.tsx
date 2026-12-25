@@ -24,6 +24,7 @@ import {
 } from "@/components/student/reports/report-fields";
 import { ReportStatusPill } from "@/components/student/reports/report-status-pill";
 import { useMeetingReportForm } from "@/hooks/use-meeting-report-form";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import {
   PEER_MEETING_TOPICS,
   PEER_MENTOR_SKILLS,
@@ -633,6 +634,7 @@ function ReportPill({ report }: { report: PeerMeetingReport }) {
 }
 
 function MenteeCard({ report }: { report: PeerMeetingReport }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaIskurReports.meeting");
   const locale = useLocale();
   const previous = report.context.previousMeeting;
@@ -654,7 +656,7 @@ function MenteeCard({ report }: { report: PeerMeetingReport }) {
           </span>
           {report.mentee.department ? (
             <span className="type-caption text-text-muted">
-              {report.mentee.department}
+              {unitName(report.mentee.department)}
             </span>
           ) : null}
         </div>

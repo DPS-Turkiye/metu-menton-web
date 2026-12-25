@@ -11,6 +11,7 @@ import { Button, ButtonVariant } from "@/components/ia/button";
 import { InlineAlert } from "@/components/ia/inline-alert";
 import { StatusTone } from "@/components/ia/status-badge";
 import { useAppointmentDrawer } from "@/hooks/use-appointment-drawer";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import type { AcademicianAppointment } from "@/interfaces/academician-office-hours";
 
 export function AppointmentDrawer({
@@ -22,6 +23,7 @@ export function AppointmentDrawer({
   now: Date;
   onClose: () => void;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaAcademician.appointmentDrawer");
   const drawer = useAppointmentDrawer(appointment, { now, onClose });
   const reasonId = useId();
@@ -50,7 +52,7 @@ export function AppointmentDrawer({
             </p>
             {appointment.counterpart.department === null ? null : (
               <p className="type-caption text-text-muted">
-                {appointment.counterpart.department}
+                {unitName(appointment.counterpart.department)}
               </p>
             )}
           </div>

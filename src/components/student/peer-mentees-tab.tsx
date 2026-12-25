@@ -15,6 +15,7 @@ import { PeerCancelDialog } from "@/components/student/peer-cancel-dialog";
 import { PeerCapacitySummary } from "@/components/student/peer-capacity-card";
 import { NameSuffix } from "@/components/student/peer-mentor-directory";
 import { ReportDayPill } from "@/components/student/reports/report-day-pill";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { usePeerMentoringEnd } from "@/hooks/use-peer-cancellation";
 import { usePeerMenteesTab } from "@/hooks/use-peer-mentees-tab";
 import type { PeerGivePublished } from "@/hooks/use-peer-mentor-give";
@@ -161,6 +162,7 @@ function MenteeRow({
   /** "Mentorluğu sonlandır", behind a confirmation. */
   onEnd: () => void;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaIskur.give.mentees");
   const tEnd = useTranslations("iaIskur.cancel.mentoring");
   const tMine = useTranslations("iaIskur.take.mine");
@@ -187,7 +189,7 @@ function MenteeRow({
         <h3 className="type-label-lg text-text-primary">{mentee.fullName}</h3>
         <p className="type-body-sm text-text-muted">
           {[
-            mentee.department,
+            unitName(mentee.department),
             tTopic(request.category),
             start
               ? tMine("since", {

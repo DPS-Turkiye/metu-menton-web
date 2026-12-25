@@ -10,6 +10,7 @@ import type {
   StudentOfficeHoursSlot,
 } from "@/interfaces/student-office-hours";
 import { isOnCalendarDay, startOfWeek, weekDays } from "@/lib/calendar";
+import { odtuUnitSearchText } from "@/lib/odtu-departments";
 import { startOfTurkishDay, toTurkishWallClock } from "@/lib/turkey-time";
 
 /** The student's own advisor is not in the directory: the screens build the entry from the institutional record. */
@@ -71,9 +72,11 @@ export function filterAcademicians(
   return academicians.filter(
     (item) =>
       (!needle ||
-        [academicianName(item), item.department ?? "", ...item.tags].some(
-          (text) => text.toLocaleLowerCase("tr").includes(needle),
-        )) &&
+        [
+          academicianName(item),
+          odtuUnitSearchText(item.department),
+          ...item.tags,
+        ].some((text) => text.toLocaleLowerCase("tr").includes(needle))) &&
       (filter.faculty === null || item.faculty === filter.faculty) &&
       (filter.department === null || item.department === filter.department) &&
       (!filter.availableOnly || hasFreeSlot(item.id)),

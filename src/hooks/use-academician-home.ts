@@ -11,6 +11,7 @@ import {
   useInstitutionAdvisees,
   useInstitutionRecord,
 } from "@/hooks/use-institution-record";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { useRequestAnswer } from "@/hooks/use-request-answer";
 import {
   OfficeHoursRequestAction,
@@ -58,6 +59,7 @@ export type HomeAvailabilityRow = AvailabilityRow;
 
 /** Ana Sayfa: what needs the academician today, from the same queries as Randevularım. */
 export function useAcademicianHome() {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaAcademician");
   const tGreeting = useTranslations("common.greeting");
   const locale = useLocale();
@@ -117,7 +119,7 @@ export function useAcademicianHome() {
       id: request.id,
       studentName: request.student.fullName,
       detail: [
-        request.student.department,
+        unitName(request.student.department),
         request.student.classYear === null
           ? null
           : t("common.classYear", { year: request.student.classYear }),

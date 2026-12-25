@@ -19,6 +19,7 @@ import { PhotoAvatar } from "@/components/common/avatar";
 import { Button, ButtonSize } from "@/components/ia/button";
 import { BackButton } from "@/components/student/ia/back-button";
 import { Chip } from "@/components/student/ia/ui";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import {
   officeHoursBookingHref,
   STUDENT_OFFICE_HOURS_HREF,
@@ -36,6 +37,7 @@ export function OfficeHoursProfileView({
 }: {
   academicianId: string;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaStudent.officeHours.profile");
   const tStatus = useTranslations("appointments.status");
   const tHeld = useTranslations("iaStudent.appointments.requests");
@@ -74,7 +76,10 @@ export function OfficeHoursProfileView({
                 {academicianName(academician)}
               </h1>
               <p className="type-body text-text-muted">
-                {[academician.department, academician.faculty]
+                {[
+                  unitName(academician.department),
+                  unitName(academician.faculty),
+                ]
                   .filter(Boolean)
                   .join(" · ")}
               </p>

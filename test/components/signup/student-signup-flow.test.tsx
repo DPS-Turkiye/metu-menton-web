@@ -308,6 +308,21 @@ describe("ODTÜ student sign-up", () => {
     });
   });
 
+  it("names the departments in English but keeps the stored Turkish value", () => {
+    render(
+      <InLocale locale="en">
+        <StudentSignupFlow />
+      </InLocale>,
+    );
+
+    expect(
+      screen.getByRole("option", { name: "Computer Engineering" }),
+    ).toHaveValue("Bilgisayar Mühendisliği");
+    expect(
+      screen.queryByRole("option", { name: "Bilgisayar Mühendisliği" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("gives the password rules in English when that is the chosen language", async () => {
     render(
       <InLocale locale="en">

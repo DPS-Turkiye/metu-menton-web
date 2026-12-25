@@ -16,6 +16,7 @@ import {
 import { PeerMentorRequestDialog } from "@/components/student/peer-mentor-request-dialog";
 import { PeerMentorSharedEvidence } from "@/components/student/peer-mentor-shared-evidence";
 import { PeerSessionBookingDialog } from "@/components/student/peer-session-booking-dialog";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { usePeerMentor } from "@/hooks/use-peer-mentoring";
 import { peerMatchHref } from "@/lib/peer-match";
 import { formatYearMonth } from "@/lib/peer-mentoring";
@@ -39,6 +40,7 @@ export function PeerMentorPublicProfile({
   /** The answers of "Bana uygun mentoru bul", when the student came from there. */
   answers?: PeerMatchAnswers | null;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaIskur.take.profile");
   const tMatch = useTranslations("iaIskur.take.match.result");
   const tDiscover = useTranslations("iaIskur.take.discover");
@@ -78,7 +80,7 @@ export function PeerMentorPublicProfile({
                 <h1 className="type-h2 text-text-primary">{mentor.fullName}</h1>
                 <p className="type-body text-text-muted">
                   {[
-                    mentor.department,
+                    unitName(mentor.department),
                     mentor.classYear
                       ? tDiscover("classYear", { year: mentor.classYear })
                       : null,

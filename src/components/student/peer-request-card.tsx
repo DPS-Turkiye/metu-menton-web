@@ -9,6 +9,7 @@ import {
   RequestStatusBadge,
   Tag,
 } from "@/components/student/iskur-ui";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import type { PeerMentoringRequest } from "@/interfaces/peer-mentoring";
 import { formatProposedTime, heldProposedTime } from "@/lib/peer-mentoring";
@@ -26,6 +27,7 @@ export function PeerRequestCard({
   linked?: boolean;
   children?: ReactNode;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaIskur.give.requests");
   const tTopic = useTranslations("peerTopics");
   const locale = useLocale();
@@ -53,7 +55,7 @@ export function PeerRequestCard({
           <p className="type-body-sm text-text-muted">
             {request.mentee.department
               ? t("sentAtFrom", {
-                  department: request.mentee.department,
+                  department: unitName(request.mentee.department),
                   date,
                 })
               : t("sentAt", { date })}

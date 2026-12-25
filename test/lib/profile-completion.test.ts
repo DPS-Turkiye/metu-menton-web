@@ -4,6 +4,7 @@ import { StudyLevel } from "@/interfaces/institution";
 import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
 import { ProfileCompletionStep } from "@/interfaces/student-profile-completion";
 import { PROFILE_COMPLETION_CATEGORIES } from "@/lib/client/fixtures/student-profile-completion";
+import { Locale } from "@/lib/i18n";
 import {
   completionStepState,
   completionSummary,
@@ -85,6 +86,7 @@ describe("welcomeFacts", () => {
     const facts = welcomeFacts(
       STUDENT_RECORD,
       (year, level) => `${year}-${level}`,
+      Locale.Tr,
     );
     expect(facts).toEqual([
       { key: WelcomeFact.FullName, value: "Ayşe Yılmaz" },
@@ -93,6 +95,18 @@ describe("welcomeFacts", () => {
       { key: WelcomeFact.ClassYear, value: `3-${StudyLevel.Bachelor}` },
       { key: WelcomeFact.Advisor, value: "Doç. Dr. Elif Şahin" },
     ]);
+  });
+
+  it("names the department in the reader's language", () => {
+    const facts = welcomeFacts(
+      { ...STUDENT_RECORD, departmentName: "Endüstri Mühendisliği" },
+      () => null,
+      Locale.En,
+    );
+    expect(facts).toContainEqual({
+      key: WelcomeFact.Department,
+      value: "Industrial Engineering",
+    });
   });
 
   it("leaves missing values as null", () => {
@@ -106,6 +120,7 @@ describe("welcomeFacts", () => {
         advisor: null,
       },
       () => null,
+      Locale.Tr,
     );
     expect(facts.slice(1).every((fact) => fact.value === null)).toBe(true);
   });
