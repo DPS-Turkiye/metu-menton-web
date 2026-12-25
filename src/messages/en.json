@@ -5041,6 +5041,102 @@
       "shownCount": "{shown} of {total, plural, one {# participant} other {# participants}}",
       "mentoringTaken": "Took {count, plural, one {# session} other {# sessions}}",
       "mentoringGiven": "Gave {count, plural, one {# session} other {# sessions}}"
+    },
+    "summary": {
+      "title": "Management summary",
+      "hint": "The program's totals and the change from the period before. No names in it.",
+      "period": "Period",
+      "wholeSemester": "Whole semester",
+      "counted": "Counting {range}.",
+      "running": "The period is still running; the numbers go up to today.",
+      "comparedWith": "Compared with {range}",
+      "comparedWithProgram": "Compared with {program}, {range}",
+      "noPrevious": "There is no earlier period to compare with.",
+      "outside": "No data: the period is outside the program's dates or has not begun.",
+      "noData": "No data",
+      "peer": "Peer mentoring",
+      "iskur": "İŞKUR",
+      "iskurNotYours": "Only admins and coordinators who run all of the program's İŞKUR units can see the İŞKUR numbers.",
+      "change": {
+        "up": "Up {amount}",
+        "down": "Down {amount}",
+        "same": "No change",
+        "none": "No comparison",
+        "points": "{amount} points"
+      },
+      "tiles": {
+        "enrolledStudents": "Enrolled students",
+        "activeStudents": "Active students",
+        "peerMentors": "Peer mentors",
+        "mentorsWithSession": "Mentors who gave a session",
+        "activeMatches": "Active matches",
+        "sessionsHeld": "Sessions held",
+        "sessionHours": "Session hours",
+        "cancelled": "Cancelled sessions",
+        "noShow": "No-shows",
+        "notMarked": "Sessions not marked",
+        "rating": "Average rating",
+        "attendance": "Weekly attendance",
+        "newPeerMentors": "New peer mentors",
+        "badges": "Badges earned",
+        "teamHours": "Team hours",
+        "weeklyLogs": "Weekly logs sent"
+      },
+      "details": {
+        "enrolled": "Peer mentors included",
+        "rated": "{rated} of {held} sessions rated",
+        "checkIns": "{count, plural, one {# check-in} other {# check-ins}}",
+        "checkInsOfExpected": "{count} of {expected} expected check-ins",
+        "target": "Target: {hours} hours",
+        "noTarget": "Target: No data",
+        "until": "Up to {day}",
+        "withoutWorkDays": "{count, plural, one {# student has} other {# students have}} no work days set",
+        "logs": "Expected: {expected} · Approved: {approved}"
+      },
+      "topics": {
+        "title": "Sessions by topic",
+        "topic": "Topic",
+        "sessions": "Sessions",
+        "hours": "Hours",
+        "none": "No topic"
+      },
+      "tasks": {
+        "title": "Tasks by team",
+        "team": "Team",
+        "done": "Done",
+        "open": "Open",
+        "overdue": "Overdue",
+        "empty": "This program has no İŞKUR team."
+      },
+      "how": "How is this counted?",
+      "rules": {
+        "enrolledStudents": "Students approved in the program today. Not known for past periods.",
+        "activeStudents": "Students who asked for mentoring, had a session, checked in or sent an İŞKUR log in the period.",
+        "peerMentors": "People whose peer mentor badge for this program was valid at the end of the period.",
+        "mentorsWithSession": "Different mentors with at least one held session in the period.",
+        "activeMatches": "Matches still running at the end of the period. It counts matches, not people.",
+        "sessionsHeld": "Sessions that started in the period and were marked as held.",
+        "sessionHours": "The length in the mentor's sent report, or the planned length without one.",
+        "rating": "The average of the mentees' ratings (1–5) of held sessions. Not shown when fewer than 5 sessions were rated.",
+        "cancelled": "Sessions that were to start in the period and were cancelled.",
+        "noShow": "Sessions the mentor marked as a no-show.",
+        "notMarked": "Sessions whose time has passed with no mark on whether they were held.",
+        "attendance": "Check-ins divided by the people expected, over the program weeks that started in the period and have ended. The rate is not known for a finished semester.",
+        "newPeerMentors": "People who got their first peer mentor badge in the period, in this program.",
+        "badges": "Achievement badges the period's active students earned; the peer mentor badge is not one.",
+        "teamHours": "Team work in sent and approved logs. In a running period the hours and the target stop at the last finished week. The target uses today's work days.",
+        "weeklyLogs": "One log is expected from each placed student for every finished week whose Monday is in the period.",
+        "tasks": "Done: finished in the period. Open: not finished by its end. Overdue: open and past the due date. For past months, the real number of open and overdue tasks may be higher."
+      },
+      "general": {
+        "held": "A session is held once its mentor marks it as held or sends its report. A group session counts once.",
+        "noData": "“No data” means it is not known; 0 means we looked and there were none.",
+        "comparison": "A month is compared with the month before in the same program, a semester with the finished semester before it. A running period is compared with the same number of days."
+      },
+      "home": {
+        "label": "Management summary",
+        "choose": "Which program's summary?"
+      }
     }
   },
   "programDetail": {
