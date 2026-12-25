@@ -5138,6 +5138,18 @@
       "home": {
         "label": "Yönetim özeti",
         "choose": "Hangi programın özeti?"
+      },
+      "download": {
+        "language": "Dosya dili",
+        "languages": {
+          "tr": "Türkçe",
+          "en": "İngilizce"
+        },
+        "formats": {
+          "XLSX": "Excel indir",
+          "PDF": "PDF indir"
+        },
+        "failed": "Dosya hazırlanamadı. Tekrar deneyin."
       }
     }
   },

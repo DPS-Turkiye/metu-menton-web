@@ -1,10 +1,14 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ManagementSummarySection } from "@/components/coordinator/management-summary-section";
 import { IskurSummaryAccess } from "@/interfaces/program-report";
-import { getManagementSummary } from "@/lib/client/program-report";
+import {
+  downloadManagementSummary,
+  getManagementSummary,
+} from "@/lib/client/program-report";
+import { useToastStore } from "@/stores/toast-store";
 import {
   managementSummary,
   summaryIskur,
@@ -14,6 +18,7 @@ import {
 import { freezeDate, InLocale, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/program-report", () => ({
+  downloadManagementSummary: vi.fn(),
   getManagementSummary: vi.fn(),
 }));
 
@@ -218,6 +223,61 @@ describe("ManagementSummarySection", () => {
     vi.mocked(getManagementSummary).mockRejectedValue(new Error("Yetkin yok."));
     show();
     expect(await screen.findByText("Yetkin yok.")).toBeInTheDocument();
+  });
+
+  it("downloads the days shown, in the page's language or the one picked", async () => {
+    const user = userEvent.setup();
+    show();
+    const days = expect.objectContaining({
+      from: "2026-12-01",
+      to: "2026-12-31",
+    });
+
+    await user.click(
+      await screen.findByRole("button", { name: "Excel indir" }),
+    );
+    expect(downloadManagementSummary).toHaveBeenLastCalledWith(
+      "program-1",
+      days,
+      { language: "tr", format: "XLSX" },
+    );
+
+    await user.selectOptions(screen.getByLabelText("Dosya dili"), "İngilizce");
+    await user.click(screen.getByRole("button", { name: "PDF indir" }));
+    expect(downloadManagementSummary).toHaveBeenLastCalledWith(
+      "program-1",
+      days,
+      { language: "en", format: "PDF" },
+    );
+  });
+
+  it("says so when the file cannot be prepared", async () => {
+    vi.mocked(downloadManagementSummary).mockRejectedValueOnce(
+      new Error("down"),
+    );
+    show();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "PDF indir" }),
+    );
+
+    await waitFor(() =>
+      expect(
+        useToastStore.getState().toasts.map((toast) => toast.message),
+      ).toContain("down"),
+    );
+  });
+
+  it("offers no file for a period with no data", async () => {
+    vi.mocked(getManagementSummary).mockResolvedValue(
+      managementSummary({ period: summaryPeriod({ peer: null, iskur: null }) }),
+    );
+    show();
+    expect(await screen.findByLabelText("Dönem")).toBeVisible();
+    await waitFor(() => expect(getManagementSummary).toHaveBeenCalled());
+    expect(
+      screen.queryByRole("button", { name: "PDF indir" }),
+    ).not.toBeInTheDocument();
   });
 
   it("reads in English", async () => {

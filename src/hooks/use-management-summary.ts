@@ -1,10 +1,17 @@
 "use client";
 
-import { skipToken, useQuery } from "@tanstack/react-query";
+import { skipToken, useMutation, useQuery } from "@tanstack/react-query";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useCoordinatorPrograms } from "@/hooks/use-coordinator-programs";
-import { getManagementSummary } from "@/lib/client/program-report";
+import type { SummaryExportFormat } from "@/interfaces/program-report";
+import { ToastTone } from "@/interfaces/toast";
+import {
+  downloadManagementSummary,
+  getManagementSummary,
+} from "@/lib/client/program-report";
+import { isLocale, Locale } from "@/lib/i18n";
 import {
   iskurTiles,
   peerTiles,
@@ -14,6 +21,8 @@ import {
   summaryMonths,
 } from "@/lib/management-summary";
 import { toTurkishDate } from "@/lib/turkey-time";
+import { errorMessage } from "@/lib/utils";
+import { useToast } from "@/stores/toast-store";
 import type { SummaryProgramDates } from "@/types/management-summary";
 
 /**
@@ -43,6 +52,37 @@ export function useManagementSummary(
     summary,
     peerTiles: summary ? peerTiles(summary) : [],
     iskurTiles: summary ? iskurTiles(summary) : [],
+  };
+}
+
+/** The shown days as a file, in the page's language until the reader picks the other one. */
+export function useManagementSummaryExport(
+  programId: string,
+  range: { from: string; to: string },
+) {
+  const t = useTranslations("programReport.summary.download");
+  const { showToast } = useToast();
+  const pageLocale = useLocale();
+  const [language, setLanguage] = useState(
+    isLocale(pageLocale) ? pageLocale : Locale.Tr,
+  );
+  const download = useMutation({
+    mutationFn: (format: SummaryExportFormat) =>
+      downloadManagementSummary(programId, range, { language, format }),
+    onError: (error: Error) => {
+      showToast({
+        message: errorMessage(error, t("failed")),
+        tone: ToastTone.Error,
+      });
+    },
+  });
+  return {
+    language,
+    chooseLanguage: (value: string) => {
+      if (isLocale(value)) setLanguage(value);
+    },
+    isPreparing: download.isPending,
+    exportFile: (format: SummaryExportFormat) => download.mutate(format),
   };
 }
 

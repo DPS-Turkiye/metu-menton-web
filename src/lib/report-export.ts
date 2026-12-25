@@ -1,5 +1,9 @@
 import type { AttendanceRange } from "@/interfaces/program-attendance";
-import { SessionsExportFormat } from "@/interfaces/program-report";
+import {
+  SessionsExportFormat,
+  SummaryExportFormat,
+} from "@/interfaces/program-report";
+import { Locale } from "@/lib/i18n";
 
 function extension(format: SessionsExportFormat) {
   return format === SessionsExportFormat.Csv ? "csv" : "xlsx";
@@ -20,6 +24,17 @@ export function attendanceExportFilename(
 ) {
   const days = range ? `${range.from}-${range.to}` : "tum";
   return `katilim-${days}.${extension(format)}`;
+}
+
+/** The name the backend gives the management summary, in the file's own language. */
+export function summaryExportFilename(
+  range: { from: string; to: string },
+  language: Locale,
+  format: SummaryExportFormat,
+) {
+  const name = language === Locale.En ? "management-summary" : "yonetim-ozeti";
+  const ending = format === SummaryExportFormat.Pdf ? "pdf" : "xlsx";
+  return `${name}-${range.from}-${range.to}.${ending}`;
 }
 
 /** The name the backend gives the peer sessions file. */

@@ -5136,6 +5136,18 @@
       "home": {
         "label": "Management summary",
         "choose": "Which program's summary?"
+      },
+      "download": {
+        "language": "File language",
+        "languages": {
+          "tr": "Turkish",
+          "en": "English"
+        },
+        "formats": {
+          "XLSX": "Download Excel",
+          "PDF": "Download PDF"
+        },
+        "failed": "The file could not be prepared. Try again."
       }
     }
   },

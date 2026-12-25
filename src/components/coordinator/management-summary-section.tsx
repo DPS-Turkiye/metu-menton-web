@@ -6,14 +6,19 @@ import { useLocale, useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
 
 import { EmptyNote, Panel, QueryNotice } from "@/components/admin/admin-ui";
-import { useManagementSummary } from "@/hooks/use-management-summary";
+import {
+  useManagementSummary,
+  useManagementSummaryExport,
+} from "@/hooks/use-management-summary";
 import {
   IskurSummaryAccess,
+  SummaryExportFormat,
   type ManagementSummary,
   type ManagementSummaryIskur,
   type ManagementSummaryPeer,
   type ManagementSummaryPeriod,
 } from "@/interfaces/program-report";
+import { Locale } from "@/lib/i18n";
 import { occurrenceKeys } from "@/lib/keyed-list";
 import { summaryHours, summaryMonthRange } from "@/lib/management-summary";
 import { formatLongDate, formatLongDateRange } from "@/lib/utils";
@@ -28,6 +33,8 @@ import {
 
 const selectClass =
   "h-9 rounded-xl border border-[#e4e7ea] bg-white px-3 text-[13px] text-[#22262b] outline-none focus:border-[#26a4ff]";
+const buttonClass =
+  "inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-[#e9ecef] bg-white px-3.5 text-[12.5px] font-medium text-[#22262b] disabled:pointer-events-none disabled:text-[#aeb4bc]";
 const headClass = "px-4 py-2.5 font-medium";
 const cellClass = "px-4 py-2.5 text-right text-[#22262b]";
 
@@ -301,6 +308,41 @@ function IskurNumbers({
   );
 }
 
+/** Excel or a one-page PDF of the days shown, in Turkish or English whatever the page is in. */
+function DownloadFiles({ period }: { period: ManagementSummaryPeriod }) {
+  const t = useTranslations("programReport.summary.download");
+  const file = useManagementSummaryExport(period.programId, period);
+  return (
+    <div className="flex flex-wrap items-end gap-2">
+      <label className="flex flex-col gap-1 text-[12px] text-[#676e78]">
+        {t("language")}
+        <select
+          value={file.language}
+          onChange={(event) => file.chooseLanguage(event.target.value)}
+          className={selectClass}
+        >
+          {Object.values(Locale).map((language) => (
+            <option key={language} value={language}>
+              {t(`languages.${language}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {Object.values(SummaryExportFormat).map((format) => (
+        <button
+          key={format}
+          type="button"
+          disabled={file.isPreparing}
+          onClick={() => file.exportFile(format)}
+          className={buttonClass}
+        >
+          {t(`formats.${format}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** The days counted, and the days (or the earlier semester) they are compared with. */
 function PeriodLine({ period, previous }: ManagementSummary) {
   const t = useTranslations("programReport.summary");
@@ -436,7 +478,10 @@ function SummaryBody({
   }
   return (
     <div className="space-y-5">
-      <PeriodLine {...summary} />
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <PeriodLine {...summary} />
+        <DownloadFiles period={summary.period} />
+      </div>
       <PeerNumbers peer={peer} tiles={peerTiles} />
       {iskur ? <IskurNumbers iskur={iskur} tiles={iskurTiles} /> : null}
       {iskurAccess === IskurSummaryAccess.NotAvailableToYou ? (

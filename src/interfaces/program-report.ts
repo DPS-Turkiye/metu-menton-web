@@ -46,6 +46,12 @@ export enum SessionsExportFormat {
   Xlsx = "XLSX",
 }
 
+/** The files of a management summary; mirrors the backend's ManagementSummaryExport.Format. */
+export enum SummaryExportFormat {
+  Xlsx = "XLSX",
+  Pdf = "PDF",
+}
+
 /** One mentor, or one team (in an individual program, one student). */
 export type ProgramSessionsRow = {
   id: string;
