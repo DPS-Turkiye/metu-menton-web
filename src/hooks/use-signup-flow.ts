@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { clientText } from "@/i18n/client-texts";
 import type { RegisteredAccount, RegisterForm } from "@/interfaces/auth";
 import { UserRole } from "@/interfaces/session";
 import { SignupRole } from "@/interfaces/signup";
@@ -106,12 +107,12 @@ export function useSignupFlow() {
     try {
       const idToken = await currentIdToken();
       if (!idToken) {
-        throw new Error("Oturumunuz sona erdi. Lütfen tekrar giriş yapın.");
+        throw new Error(clientText("sessionExpired"));
       }
       try {
         const existing = await fetchAccountStatus(idToken);
         if (existing.role !== UserRole.Mentor) {
-          throw new Error("Bu e-posta başka bir hesap türüyle kayıtlı.");
+          throw new Error(t("otherAccountKind"));
         }
       } catch (error) {
         if (!(error instanceof ClientApiError) || error.status !== 401) {

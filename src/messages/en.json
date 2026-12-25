@@ -254,6 +254,7 @@
   },
   "signupFlow": {
     "mentorRegistrationFailed": "The mentor account could not be completed.",
+    "otherAccountKind": "This e-mail address is already registered with another account type.",
     "resumeTitle": "Complete your mentor account",
     "resumeIntro": "Complete your account details before opening your mentor profile.",
     "fullName": "Full name",

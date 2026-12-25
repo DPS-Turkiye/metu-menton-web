@@ -254,6 +254,7 @@
   },
   "signupFlow": {
     "mentorRegistrationFailed": "Mentor hesabı tamamlanamadı.",
+    "otherAccountKind": "Bu e-posta başka bir hesap türüyle kayıtlı.",
     "resumeTitle": "Mentor hesabını tamamla",
     "resumeIntro": "Mentor profilini açmadan önce hesap bilgilerini tamamla.",
     "fullName": "Ad soyad",
