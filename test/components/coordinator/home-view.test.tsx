@@ -189,6 +189,36 @@ describe("CoordinatorHomeView", () => {
     expect(getCoordinatorOverview).toHaveBeenCalledWith("program-1");
   });
 
+  it("links Aktif mentorluk to the ongoing matches of the chosen program in the ODTÜ edition", async () => {
+    vi.mocked(useEdition).mockReturnValue(Edition.Odtu);
+    vi.mocked(getCoordinatorOverview).mockResolvedValue(overview());
+    const user = userEvent.setup();
+    renderWithQueryClient(<CoordinatorHomeView />);
+
+    expect(
+      await screen.findByRole("link", { name: /Aktif mentorluk/ }),
+    ).toHaveAttribute("href", "/coordinator/mentorships?filter=ongoing");
+
+    await user.selectOptions(screen.getByRole("combobox"), "program-1");
+
+    expect(
+      await screen.findByRole("link", { name: /Aktif mentorluk/ }),
+    ).toHaveAttribute(
+      "href",
+      "/coordinator/mentorships?filter=ongoing&program=program-1",
+    );
+  });
+
+  it("keeps Aktif mentorluk plain in the Teknokent edition", async () => {
+    vi.mocked(getCoordinatorOverview).mockResolvedValue(overview());
+    renderWithQueryClient(<CoordinatorHomeView />);
+
+    expect(await screen.findByText("Aktif mentorluk")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /Aktif mentorluk/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it("says so when nothing needs a decision", async () => {
     vi.mocked(getCoordinatorOverview).mockResolvedValue(
       overview({

@@ -71,6 +71,19 @@ describe("useCoordinatorPeerMatchList", () => {
     expect(result.current.handMatchOpen).toBe(false);
   });
 
+  it("starts with the filter and the program it was given", async () => {
+    const { result } = renderHook(
+      () => useCoordinatorPeerMatchList("ongoing", "program-peer"),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.visible).toEqual([ongoing]));
+    expect(result.current.filter).toBe(PeerMatchFilter.Ongoing);
+    expect(result.current.programId).toBe("program-peer");
+    expect(getCoordinatorPeerMatches).toHaveBeenCalledWith("program-peer");
+    expect(getCoordinatorPeerMatches).not.toHaveBeenCalledWith(null);
+  });
+
   it("loads every program's matches and offers only peer programs to pick", async () => {
     const { result } = renderHook(() => useCoordinatorPeerMatchList(), {
       wrapper,
