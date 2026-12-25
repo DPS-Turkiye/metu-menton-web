@@ -10,6 +10,8 @@ import {
   dueOnWorkDay,
   editAssignForm,
   emptyAssignForm,
+  estimateFromHours,
+  isEstimateOverLimit,
   isHttpsLink,
   iskurTaskHref,
   isPlanFull,
@@ -55,7 +57,33 @@ describe("İŞKUR task helpers", () => {
     expect(stepEstimate(120, 1)).toBe(150);
     expect(stepEstimate(120, -1)).toBe(90);
     expect(stepEstimate(60, -1)).toBe(60);
-    expect(stepEstimate(450, 1)).toBe(450);
+    expect(stepEstimate(450, 1)).toBe(480);
+    expect(stepEstimate(1350, 1)).toBe(1380);
+  });
+
+  it.each([
+    ["16,5", 990],
+    ["16.5", 990],
+    [" 22,5 ", 1350],
+    ["23", 1380],
+    ["22,6", 1380],
+    ["1000", 60_000],
+    ["7,", 420],
+    // Off the half-hour step, and under an hour.
+    ["16,25", null],
+    ["0,5", null],
+    ["", null],
+    ["30 saat", null],
+    ["7:30", null],
+    ["-3", null],
+  ])("reads %j typed hours as %s minutes", (typed, minutes) => {
+    expect(estimateFromHours(typed)).toBe(minutes);
+  });
+
+  it("limits one task to 22.5 hours", () => {
+    expect(isEstimateOverLimit(1350)).toBe(false);
+    expect(isEstimateOverLimit(1380)).toBe(true);
+    expect(isEstimateOverLimit(null)).toBe(false);
   });
 
   it("puts a task back in the form, and leaves its own time out of the plan it already counts in", () => {
@@ -65,6 +93,7 @@ describe("İŞKUR task helpers", () => {
       kind: task.kind,
       assigneeId: MEMBER_ID,
       estimatedMinutes: 120,
+      estimateText: null,
       dueDate: task.dueDate,
       needsOutput: false,
       description: "",
@@ -126,6 +155,7 @@ describe("İŞKUR task helpers", () => {
       kind: IskurTaskKind.TeamTask,
       assigneeId: MEMBER_ID,
       estimatedMinutes: 120,
+      estimateText: null,
       dueDate: "2026-11-19",
       needsOutput: false,
       description: "",

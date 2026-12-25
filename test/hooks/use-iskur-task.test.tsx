@@ -12,6 +12,7 @@ import {
   updateIskurTask,
   uploadIskurTaskOutput,
 } from "@/lib/client/iskur-tasks";
+import { ISKUR_WEEK_KEY } from "@/lib/iskur-weeks";
 import { useToastStore } from "@/stores/toast-store";
 import { IskurCompleteBlock } from "@/types/iskur-tasks";
 import {
@@ -57,7 +58,8 @@ describe("useIskurTask", () => {
     vi.mocked(updateIskurTask).mockResolvedValue(
       createIskurTask({ status: IskurTaskStatus.Done, actualMinutes: 105 }),
     );
-    const { result } = await renderLoaded();
+    const { result, queryClient } = await renderLoaded();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
     expect(result.current.completeBlock).toBe(IskurCompleteBlock.ActualMissing);
     expect(result.current.canComplete).toBe(false);
 
@@ -84,6 +86,8 @@ describe("useIskurTask", () => {
     expect(useToastStore.getState().toasts.at(-1)?.message).toBe(
       "Görev tamamlandı.",
     );
+    // The work log and the home page read the task's time from the week.
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: [ISKUR_WEEK_KEY] });
   });
 
   it("saves the fields without moving the task, and hands it over with a reason", async () => {

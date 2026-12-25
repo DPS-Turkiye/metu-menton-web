@@ -78,7 +78,9 @@
     "help": "Cannot sign in? Get help",
     "odtuIntro": "If you are a METU student or academic, sign in with your METU account. No separate sign-up is needed.",
     "staffQuestion": "Do you have a coordinator, admin or startup program account?",
-    "emailLogin": "Sign in with e-mail"
+    "emailLogin": "Sign in with e-mail",
+    "resetEmailMissing": "Enter your e-mail address to get a password reset link.",
+    "resetSent": "The password reset link was sent to your e-mail address."
   },
   "otgLogin": {
     "signingIn": "Signing you in with your ODTÜ TEKNOKENT Girişimcilik account…",
@@ -115,6 +117,7 @@
     }
   },
   "auth": {
+    "passwordHint": "At least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character.",
     "firstName": "First name",
     "firstNamePlaceholder": "Your first name",
     "lastName": "Last name",
@@ -251,6 +254,7 @@
   },
   "signupFlow": {
     "mentorRegistrationFailed": "The mentor account could not be completed.",
+    "otherAccountKind": "This e-mail address is already registered with another account type.",
     "resumeTitle": "Complete your mentor account",
     "resumeIntro": "Complete your account details before opening your mentor profile.",
     "fullName": "Full name",
@@ -1041,6 +1045,7 @@
       "overlap": "{day}: the time ranges overlap.",
       "tooManyRanges": "You can add at most 21 time ranges.",
       "capacity": "The concurrent mentorship limit must be between 1 and 50.",
+      "rangeTooShort": "{day}: a time range is shorter than the meeting length. Make the range longer or the meeting shorter.",
       "duration": "The default meeting length must be between 15 and 480 minutes.",
       "buffer": "The buffer between meetings must be between 0 and 240 minutes.",
       "tooManyDates": "You can add at most 30 dates.",
@@ -1096,6 +1101,23 @@
     "uploadStalled": "The upload stopped moving; your connection may be slow or down. Try again.",
     "uploadNoAnswer": "The file was sent but the server did not answer. Check your files before trying again; it may already be there.",
     "uploadCanceled": "Upload canceled.",
+    "passwordTooShort": "The password must be at least {min} characters long.",
+    "passwordNoLowercase": "The password must contain at least one lowercase letter.",
+    "passwordNoUppercase": "The password must contain at least one uppercase letter.",
+    "passwordNoDigit": "The password must contain at least one number.",
+    "passwordNoSymbol": "The password must contain at least one special character (such as !, ?, #, @).",
+    "emailTurkishLetters": "An e-mail address can't contain ı, ş, ğ, ü, ö or ç. Use English letters (i instead of ı).",
+    "requestTimeout": "The request timed out. Check your connection and try again.",
+    "serverUnreachable": "The server could not be reached. Check your connection and try again.",
+    "uploadUnreachable": "The file server could not be reached. Check your connection and try again.",
+    "uploadTooLarge": "The file is over the size limit.",
+    "uploadDocumentOnly": "You can only upload a PDF, DOCX, XLSX or PPTX file.",
+    "uploadPdfOnly": "You can only upload a PDF file.",
+    "uploadImageOnly": "You can only upload a PNG, JPG or WebP image.",
+    "uploadEmpty": "An empty file can't be uploaded.",
+    "uploadUnreadable": "The file could not be read.",
+    "uploadPdfBroken": "The PDF file seems to be damaged.",
+    "uploadImageBroken": "The image file seems to be damaged.",
     "alreadyProgramCoordinator": "This person is already a coordinator of this program.",
     "onlyApprovedCoordinator": "Only an approved coordinator can be assigned to a program.",
     "attendanceQrNotValid": "This QR code is not valid right now.",
@@ -2688,7 +2710,8 @@
     "homeLabel": "hocam by menton home",
     "wordmark": "hocam",
     "wordmarkBy": "<light>by </light>menton",
-    "toastRegion": "Notifications"
+    "toastRegion": "Notifications",
+    "closeToast": "Close notification"
   },
   "optionValues": {
     "stage": {
@@ -3789,7 +3812,7 @@
     "unscheduledMatches": "Matches with no session planned",
     "unscheduledMatchesSummary": "{count, plural, one {# match} other {# matches}} · still no session 3 days after acceptance",
     "peerMatches": "Matches",
-    "peerMatchesLabel": "Open the match of {mentor} and {mentee} in Mentorluklarım",
+    "peerMatchesLabel": "Open the match of {mentor} and {mentee} in Mentorships",
     "waitingRequests": "Requests waiting for an answer",
     "waitingRequestsSummary": "{count, plural, one {# request} other {# requests}} · the mentor has not answered for over 3 days",
     "waiting": "Waiting",
@@ -4101,8 +4124,8 @@
       "opening": "Opening…",
       "open": "Open the conversation"
     },
-    "iskurAnnouncements": "This is an İŞKUR program: its announcements are posted in the Genel Duyurular channel, so its students read them all in one place.",
-    "openIskurChannels": "Go to Genel Duyurular"
+    "iskurAnnouncements": "This is an İŞKUR program: its announcements are posted in the General announcements channel, so its students read them all in one place.",
+    "openIskurChannels": "Go to General announcements"
   },
   "proposalPanel": {
     "reminded": "Reminded",
@@ -4914,11 +4937,31 @@
       "formats": {
         "ONLINE": "Online",
         "IN_PERSON": "In person"
+      },
+      "detail": {
+        "open": "{when}, {mentee}: open the session's details",
+        "title": "Session details",
+        "close": "Close",
+        "noRating": "Not rated yet",
+        "noCategory": "No category chosen",
+        "noFormat": "Format not given",
+        "report": "Meeting report",
+        "openReport": "Open the meeting report",
+        "reports": {
+          "NOT_EXPECTED": "No report is expected for this session: it was cancelled, didn't take place, or hasn't started yet.",
+          "NOT_SENT": "There's no report to read yet.",
+          "WITH_WEEKLY_SUMMARY": "The report is sent; you can read it here once the mentor sends that week's summary.",
+          "OUTSIDE_PROGRAM": "The report is sent, but it isn't filed as this program's report, so it can't be opened here.",
+          "OWN_REPORT": "You mentored this session, so your own report doesn't open here."
+        },
+        "loading": "Loading the session…",
+        "loadFailed": "Couldn't load the state of this session's report.",
+        "retry": "Try again"
       }
     },
     "attendance": {
       "title": "Weekly attendance",
-      "hint": "The weeks participants checked in on Süreç. Without dates, from the program's start to today.",
+      "hint": "The weeks participants checked in on Process. Without dates, from the program's start to today.",
       "from": "From",
       "to": "To",
       "wholeProgram": "Whole program",
@@ -6310,7 +6353,7 @@
       "listLabel": "E-mails and scores",
       "decisionLegend": "Decision",
       "decisions": {
-        "APPROVED": "Approve as Akran mentor",
+        "APPROVED": "Approve as peer mentor",
         "RETAKE": "Take the test again"
       },
       "parsed": "{count, plural, =0 {No addresses yet} one {# address read} other {# addresses read}}",
@@ -6324,7 +6367,7 @@
       "outcomes": {
         "APPROVED": "Approved, badge awarded",
         "RETAKE": "Will take the test again, notified",
-        "ALREADY_MENTOR": "Already an Akran mentor, no change",
+        "ALREADY_MENTOR": "Already a peer mentor, no change",
         "NOT_FOUND": "Not found in this program",
         "NOT_ELIGIBLE": "Not eligible (account not approved, or badge taken back)"
       },
@@ -6400,7 +6443,7 @@
     "saved": "The training is live.",
     "saveFailed": "Could not save the training.",
     "prismTitle": "Prism training",
-    "prismIntro": "The Akran Mentoru training and test are on Prism. Students open this link with the button on their training page.",
+    "prismIntro": "The peer mentor training and test are on Prism. Students open this link with the button on their training page.",
     "prismLink": "Prism link",
     "prismHint": "Only links starting with https:// are accepted.",
     "prismSave": "Save link",
@@ -6408,7 +6451,7 @@
     "prismSaved": "Link saved.",
     "prismSaveFailed": "Could not save the link.",
     "prismUpdated": "Last updated: {date}",
-    "quizOff": "The in-app quiz is off on this system. You approve Akran mentors from their Prism results in Participants › Students."
+    "quizOff": "The in-app quiz is off on this system. You approve peer mentors from their Prism results in Participants › Students."
   },
   "studentTraining": {
     "title": "Peer Mentor training",
@@ -6433,10 +6476,10 @@
     "passed": "Congratulations, you earned the Peer Mentor badge!",
     "failed": "Not this time.",
     "score": "{score}/{total} right",
-    "badgeActiveTitle": "Approved: you are an Akran mentor now",
+    "badgeActiveTitle": "Approved: you are a peer mentor now",
     "internsOnly": "Peer mentoring is open to İŞKUR interns.",
     "prismTodoTitle": "Complete the training on Prism",
-    "prismTodoBody": "The Akran Mentoru training and test are on Prism. The Prism admin sends your result to your coordinator; once they approve it, you become an Akran mentor.",
+    "prismTodoBody": "The peer mentor training and test are on Prism. The Prism admin sends your result to your coordinator; once they approve it, you become a peer mentor.",
     "prismOpen": "Go to training",
     "prismMarkDone": "I completed the Prism training",
     "prismMarking": "Saving…",
@@ -7811,7 +7854,7 @@
       "estimate": "Estimate",
       "less": "30 minutes less",
       "more": "30 minutes more",
-      "estimateHint": "Min 1 h · max 7.5 h · 30 min steps",
+      "estimateHint": "Min 1 h · max 22.5 h · 30 min steps",
       "dueDate": "Due date",
       "preview": "{name}: {before} → {after} / {target}",
       "previewOver": "{name}: {before} → {after} / {target} · over the target",
@@ -7822,7 +7865,7 @@
       "submit": "Assign task",
       "footnote": "The task appears in the person's This Week area on the home page and in their work log; they get a notification.",
       "workDay": "A work day for {name} ✓",
-      "notWorkDay": "This day is not a work day for {name}.",
+      "notWorkDay": "This day is not a work day for {name}; you can still choose it.",
       "titleFor": "Assign task · {name}",
       "editTitle": "Edit task · {name}",
       "reassignTitle": "Give to another member",
@@ -7918,6 +7961,14 @@
       "convertCancel": "Cancel"
     }
   },
+  "iskurEstimate": {
+    "hours": "Estimated time (hours)",
+    "unit": "h",
+    "unread": "Enter the time in hours: at least 1, in half-hour steps (e.g. 2.5).",
+    "limitTitle": "A task can be at most {max} hours",
+    "limitBody": "The task was not saved. Lower the time or split the work into more than one task.",
+    "limitClose": "OK"
+  },
   "iskurTask": {
     "loading": "Loading the task…",
     "loadFailed": "The task could not be loaded.",
@@ -7980,7 +8031,7 @@
       "delete": "Delete task",
       "deleteConfirm": "Delete this task? This cannot be undone.",
       "deleteYes": "Yes, delete",
-      "footnote": "The actual time goes into the work log; the team leader sees it in the weekly review."
+      "footnote": "The actual time is not added to the weekly total by itself. Add a line for this task in the work log; the team leader sees that line in the weekly review."
     },
     "block": {
       "actualMissing": "Enter the actual time to complete it.",
@@ -8873,6 +8924,8 @@
     "requestHint": "{topic} · {date}",
     "missingDay": "No work log for {day}",
     "missingDayHint": "Planned {planned} · you have not added a line for that day yet",
+    "unloggedTask": "Not in your work log: {title}",
+    "unloggedTaskHint": "You entered {minutes} on the task; add a line to the log so it counts in the weekly total.",
     "revision": "A correction was requested on this week's log",
     "revisionPrevious": "A correction was requested on last week's log",
     "revisionHint": "Reviewer's note: {reason}",
@@ -8883,6 +8936,7 @@
     "submitToday": "Send your weekly summary to your leader today",
     "submitTodayHint": "In the İŞKUR program the weekly summary goes to your leader on Friday.",
     "actions": {
+      "addToLog": "Add to log",
       "writeReport": "Fill in the report",
       "reply": "Reply",
       "complete": "Complete",

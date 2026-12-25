@@ -69,6 +69,31 @@
         "growth": "How they grew as a mentor",
         "nextWeekPlan": "Plan for next week"
       }
+    },
+    "meeting": {
+      "back": "Sessions",
+      "title": "Meeting report",
+      "subtitle": "{mentor} · {mentee} · {date}",
+      "readOnly": "Meeting reports are approved with the weekly summary; here they are read-only.",
+      "plannedDuration": "Planned duration",
+      "preparation": "Preparation time",
+      "followUpTime": "Report and follow-up time",
+      "noTopics": "No topic chosen.",
+      "noSkills": "No skill chosen.",
+      "owners": {
+        "MENTEE": "Mentee",
+        "MENTOR": "Mentor"
+      },
+      "actionDue": "Due: {date}",
+      "actionDone": "Done",
+      "followUpNo": "No follow-up session needed",
+      "productivityValue": "{value}/5",
+      "loading": "Loading the report…",
+      "loadFailed": "Couldn't load the report.",
+      "otherProgram": "This report belongs to another program; open it from that program's report page.",
+      "retry": "Try again",
+      "followUpLabel": "Follow-up session",
+      "followUpUndated": "Needed, no time given"
     }
   }
 }

@@ -15,6 +15,8 @@ export interface IskurGroupTaskForm {
   kind: IskurTaskKind;
   /** null: no guide for the leaders. */
   estimatedMinutes: number | null;
+  /** The hours as they are being typed; null shows the minutes. */
+  estimateText: string | null;
   /** "yyyy-mm-dd" within the week, or "" for none. */
   dueDate: string;
   needsOutput: boolean;

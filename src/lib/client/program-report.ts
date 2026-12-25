@@ -4,6 +4,7 @@ import type {
   ProgramCancelledSessions,
   ProgramMeetingFeedback,
   ProgramMeetingRatings,
+  ProgramPeerSessionDetail,
   ProgramPeerSessions,
   ProgramPeerSessionsFilter,
   ProgramSessions,
@@ -110,6 +111,18 @@ export async function downloadProgramSessions(
     `${programUrl(programId)}/sessions/export`,
     range,
     sessionsExportFilename(range, range.format),
+  );
+}
+
+/** One session of the program, with where its meeting report stands for the caller. */
+export async function getProgramPeerSession(
+  programId: string,
+  meetingId: string,
+) {
+  return requireSuccess(
+    await backendHttp.get<ProgramPeerSessionDetail>(
+      `${programUrl(programId)}/peer-sessions/${encodeURIComponent(meetingId)}`,
+    ),
   );
 }
 

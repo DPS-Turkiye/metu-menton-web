@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  EMAIL_TURKISH_CHAR_MESSAGE,
   emailCharacterError,
   formatEmailDomains,
   isAllowedEmailDomain,
   parseEmailDomains,
 } from "@/lib/email";
+import { clientTextsIn } from "@test/client-texts";
 
 describe("emailCharacterError", () => {
   it("accepts an ASCII address", () => {
@@ -14,12 +14,14 @@ describe("emailCharacterError", () => {
   });
 
   it("rejects Turkish dotted and undotted letters in the address", () => {
-    expect(emailCharacterError("süde@gmail.com")).toBe(
-      EMAIL_TURKISH_CHAR_MESSAGE,
-    );
-    expect(emailCharacterError("sude@gmaıl.com")).toBe(
-      EMAIL_TURKISH_CHAR_MESSAGE,
-    );
+    expect(emailCharacterError("süde@gmail.com")).toMatch(/ı yerine i/);
+    expect(emailCharacterError("sude@gmaıl.com")).toMatch(/ı yerine i/);
+  });
+
+  it("answers in English when the app is in English", () => {
+    clientTextsIn("en");
+
+    expect(emailCharacterError("süde@gmail.com")).toMatch(/i instead of ı/);
   });
 });
 

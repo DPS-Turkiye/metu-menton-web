@@ -69,6 +69,31 @@
         "growth": "Mentor olarak gelişimi",
         "nextWeekPlan": "Gelecek hafta planı"
       }
+    },
+    "meeting": {
+      "back": "Görüşmeler",
+      "title": "Görüşme raporu",
+      "subtitle": "{mentor} · {mentee} · {date}",
+      "readOnly": "Görüşme raporları haftalık özetle birlikte onaylanır; burada yalnızca okunur.",
+      "plannedDuration": "Planlanan süre",
+      "preparation": "Hazırlık süresi",
+      "followUpTime": "Rapor ve takip süresi",
+      "noTopics": "Konu seçilmedi.",
+      "noSkills": "Beceri seçilmedi.",
+      "owners": {
+        "MENTEE": "Mentee",
+        "MENTOR": "Mentor"
+      },
+      "actionDue": "Son tarih: {date}",
+      "actionDone": "Tamamlandı",
+      "followUpNo": "Takip görüşmesi gerekmiyor",
+      "productivityValue": "{value}/5",
+      "loading": "Rapor yükleniyor…",
+      "loadFailed": "Rapor yüklenemedi.",
+      "otherProgram": "Bu rapor başka bir programa ait; o programın Program raporu sayfasından aç.",
+      "retry": "Tekrar dene",
+      "followUpLabel": "Takip görüşmesi",
+      "followUpUndated": "Gerekiyor, zamanı belirtilmedi"
     }
   }
 }

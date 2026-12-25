@@ -17,6 +17,7 @@ import {
   reloadAndCheckEmailVerified,
 } from "@/lib/firebase/auth";
 import { backendUser } from "@test/fixtures/session";
+import { InLocale } from "@test/test-utils";
 
 const push = vi.fn();
 const login = vi.fn();
@@ -305,5 +306,19 @@ describe("ODTÜ student sign-up", () => {
       );
       expect(registerStudent).not.toHaveBeenCalled();
     });
+  });
+
+  it("gives the password rules in English when that is the chosen language", async () => {
+    render(
+      <InLocale locale="en">
+        <StudentSignupFlow />
+      </InLocale>,
+    );
+
+    expect(
+      await screen.findByText(
+        "At least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character.",
+      ),
+    ).toBeInTheDocument();
   });
 });

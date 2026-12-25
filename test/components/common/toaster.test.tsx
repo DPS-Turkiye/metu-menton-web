@@ -77,4 +77,20 @@ describe("Toaster", () => {
 
     expect(screen.getByLabelText("Notifications")).toBeInTheDocument();
   });
+
+  it("names the close button in English when that is the chosen language", async () => {
+    const user = userEvent.setup();
+    render(
+      <InLocale locale="en">
+        <ToastTrigger />
+        <Toaster />
+      </InLocale>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Kaydet" }));
+
+    expect(
+      screen.getByRole("button", { name: "Close notification" }),
+    ).toBeInTheDocument();
+  });
 });

@@ -1,9 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 
 import { useSession } from "@/components/providers/session-provider";
+import { clientText } from "@/i18n/client-texts";
 import { LoginFlowStep } from "@/interfaces/login";
 import { accountNotReadyHref } from "@/lib/account-not-ready";
 import { ClientApiError } from "@/lib/client/api";
@@ -19,6 +21,7 @@ import {
 
 export function useLoginFlow() {
   const router = useRouter();
+  const t = useTranslations("login");
   const { login } = useSession();
   const [step, setStep] = useState<LoginFlowStep>(LoginFlowStep.Login);
   const [email, setEmail] = useState("");
@@ -78,7 +81,7 @@ export function useLoginFlow() {
   async function continueAfterEmailVerified() {
     const idToken = await currentIdToken();
     if (!idToken) {
-      throw new Error("Oturumunuz sona erdi. Lütfen tekrar giriş yapın.");
+      throw new Error(clientText("sessionExpired"));
     }
     try {
       await login(idToken);
@@ -94,14 +97,12 @@ export function useLoginFlow() {
     setLoginError("");
     setNotice("");
     if (!email.trim()) {
-      setLoginError(
-        "Şifre sıfırlama bağlantısı için e-posta adresinizi girin.",
-      );
+      setLoginError(t("resetEmailMissing"));
       return;
     }
     try {
       await requestPasswordReset(email);
-      setNotice("Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.");
+      setNotice(t("resetSent"));
     } catch (error) {
       setLoginError(describeAuthError(error));
     }

@@ -74,7 +74,8 @@ export type MentorProgramRoleInput = { programId: string; role: string };
 export interface MentorProfile {
   id: string;
   fullName: string;
-  email: string;
+  /** Null when the caller may not reach this person by e-mail; the backend decides. */
+  email: string | null;
   initials: string;
   professionalTitle: string;
   company: string;

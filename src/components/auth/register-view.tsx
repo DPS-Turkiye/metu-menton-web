@@ -8,7 +8,6 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { EmailDomainNote } from "@/components/auth/email-domain-note";
 import { useRegisterForm } from "@/hooks/use-auth-form";
 import type { RegisterForm } from "@/interfaces/auth";
-import { PASSWORD_HINT } from "@/lib/password";
 
 export function RegisterView({
   onSubmit,
@@ -104,7 +103,7 @@ export function RegisterView({
               label={fields("password")}
               required
               type="password"
-              placeholder={PASSWORD_HINT}
+              placeholder={fields("passwordHint")}
               value={form.password}
               onChange={(value) => update("password", value)}
             />
@@ -113,7 +112,9 @@ export function RegisterView({
                 {passwordStrengthErrorMessage}
               </p>
             ) : (
-              <p className="mt-1.5 text-xs text-[#6b7280]">{PASSWORD_HINT}</p>
+              <p className="mt-1.5 text-xs text-[#6b7280]">
+                {fields("passwordHint")}
+              </p>
             )}
           </div>
           <div>

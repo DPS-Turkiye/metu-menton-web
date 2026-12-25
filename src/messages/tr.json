@@ -78,7 +78,9 @@
     "help": "Giriş yapamıyor musun? Yardım al",
     "odtuIntro": "ODTÜ öğrencisi veya akademisyeniysen ODTÜ hesabınla giriş yap. Ayrı bir kayıt gerekmez.",
     "staffQuestion": "Koordinatör, admin veya girişim programı hesabın mı var?",
-    "emailLogin": "E-posta ile giriş yap"
+    "emailLogin": "E-posta ile giriş yap",
+    "resetEmailMissing": "Şifre sıfırlama bağlantısı için e-posta adresinizi girin.",
+    "resetSent": "Şifre sıfırlama bağlantısı e-posta adresinize gönderildi."
   },
   "otgLogin": {
     "signingIn": "ODTÜ TEKNOKENT Girişimcilik hesabınla giriş yapılıyor…",
@@ -115,6 +117,7 @@
     }
   },
   "auth": {
+    "passwordHint": "En az 8 karakter; büyük harf, küçük harf, rakam ve özel karakter kullanın.",
     "firstName": "Ad",
     "firstNamePlaceholder": "Adınız",
     "lastName": "Soyad",
@@ -251,6 +254,7 @@
   },
   "signupFlow": {
     "mentorRegistrationFailed": "Mentor hesabı tamamlanamadı.",
+    "otherAccountKind": "Bu e-posta başka bir hesap türüyle kayıtlı.",
     "resumeTitle": "Mentor hesabını tamamla",
     "resumeIntro": "Mentor profilini açmadan önce hesap bilgilerini tamamla.",
     "fullName": "Ad soyad",
@@ -1043,6 +1047,7 @@
       "overlap": "{day}: saat aralıkları çakışıyor.",
       "tooManyRanges": "En fazla 21 saat aralığı ekleyebilirsin.",
       "capacity": "Eş zamanlı mentorluk limiti 1 ile 50 arasında olmalı.",
+      "rangeTooShort": "{day}: bir saat aralığı görüşme süresinden kısa. Aralığı uzat ya da süreyi kısalt.",
       "duration": "Varsayılan görüşme süresi 15 ile 480 dakika arasında olmalı.",
       "buffer": "İki görüşme arası tampon 0 ile 240 dakika arasında olmalı.",
       "tooManyDates": "En fazla 30 tarih ekleyebilirsin.",
@@ -1098,6 +1103,23 @@
     "uploadStalled": "Yükleme ilerlemiyor; bağlantın yavaş ya da kesilmiş olabilir. Tekrar dene.",
     "uploadNoAnswer": "Dosya gönderildi ama sunucu yanıt vermedi. Tekrar denemeden önce dosyalarına bak; yüklenmiş olabilir.",
     "uploadCanceled": "Yükleme iptal edildi.",
+    "passwordTooShort": "Şifre en az {min} karakter olmalı.",
+    "passwordNoLowercase": "Şifre en az bir küçük harf içermeli.",
+    "passwordNoUppercase": "Şifre en az bir büyük harf içermeli.",
+    "passwordNoDigit": "Şifre en az bir rakam içermeli.",
+    "passwordNoSymbol": "Şifre en az bir özel karakter içermeli (!, ?, #, @ gibi).",
+    "emailTurkishLetters": "E-posta adresinde ı, ş, ğ, ü, ö, ç kullanılamaz. İngilizce harf yazın (ı yerine i).",
+    "requestTimeout": "İstek zaman aşımına uğradı. Bağlantını kontrol edip tekrar dene.",
+    "serverUnreachable": "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+    "uploadUnreachable": "Dosya sunucusuna ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+    "uploadTooLarge": "Dosya boyut sınırını aşıyor.",
+    "uploadDocumentOnly": "Yalnızca PDF, DOCX, XLSX veya PPTX dosyası yükleyebilirsin.",
+    "uploadPdfOnly": "Yalnızca PDF dosyası yükleyebilirsin.",
+    "uploadImageOnly": "Yalnızca PNG, JPG veya WebP görsel yükleyebilirsin.",
+    "uploadEmpty": "Boş bir dosya yüklenemez.",
+    "uploadUnreadable": "Dosya okunamadı.",
+    "uploadPdfBroken": "PDF dosyası bozuk görünüyor.",
+    "uploadImageBroken": "Görsel dosyası bozuk görünüyor.",
     "alreadyProgramCoordinator": "Bu kişi zaten bu programın koordinatörü.",
     "onlyApprovedCoordinator": "Yalnızca onaylı bir koordinatör programa atanabilir.",
     "attendanceQrNotValid": "Bu QR şu an geçerli değil.",
@@ -2690,7 +2712,8 @@
     "homeLabel": "hocam by menton ana sayfa",
     "wordmark": "hocam",
     "wordmarkBy": "<light>by </light>menton",
-    "toastRegion": "İşlem bildirimleri"
+    "toastRegion": "İşlem bildirimleri",
+    "closeToast": "Bildirimi kapat"
   },
   "optionValues": {
     "stage": {
@@ -4916,6 +4939,26 @@
       "formats": {
         "ONLINE": "Çevrim içi",
         "IN_PERSON": "Yüz yüze"
+      },
+      "detail": {
+        "open": "{when}, {mentee}: görüşmenin ayrıntılarını aç",
+        "title": "Görüşme ayrıntısı",
+        "close": "Kapat",
+        "noRating": "Henüz puanlanmadı",
+        "noCategory": "Kategori seçilmedi",
+        "noFormat": "Biçim belirtilmedi",
+        "report": "Görüşme raporu",
+        "openReport": "Görüşme raporunu aç",
+        "reports": {
+          "NOT_EXPECTED": "Bu görüşme için rapor beklenmiyor: iptal edildi, gerçekleşmedi ya da henüz başlamadı.",
+          "NOT_SENT": "Okunacak bir rapor henüz yok.",
+          "WITH_WEEKLY_SUMMARY": "Rapor gönderildi; mentor o haftanın özetini gönderince buradan okuyabilirsin.",
+          "OUTSIDE_PROGRAM": "Rapor gönderildi, ancak bu programın raporu olarak kaydedilmedi; buradan açılamaz.",
+          "OWN_REPORT": "Bu görüşmenin mentoru sensin; kendi raporun burada açılmaz."
+        },
+        "loading": "Görüşme yükleniyor…",
+        "loadFailed": "Görüşmenin rapor durumu yüklenemedi.",
+        "retry": "Tekrar dene"
       }
     },
     "attendance": {
@@ -7813,7 +7856,7 @@
       "estimate": "Tahmini süre",
       "less": "Süreyi 30 dakika azalt",
       "more": "Süreyi 30 dakika artır",
-      "estimateHint": "Min 1 sa · maks 7,5 sa · 30 dk adım",
+      "estimateHint": "Min 1 sa · maks 22,5 sa · 30 dk adım",
       "dueDate": "Son tarih",
       "preview": "{name}: {before} → {after} / {target}",
       "previewOver": "{name}: {before} → {after} / {target} · hedef aşılıyor",
@@ -7824,7 +7867,7 @@
       "submit": "Görevi ata",
       "footnote": "Atanan görev kişinin Ana Sayfa’sındaki Bu Haftam alanına ve çalışma kaydına düşer; kişi bildirim alır.",
       "workDay": "{name} için görev günü ✓",
-      "notWorkDay": "Bu gün {name} için görev günü değil.",
+      "notWorkDay": "Bu gün {name} için görev günü değil; yine de seçebilirsin.",
       "titleFor": "Görev ata · {name}",
       "editTitle": "Görevi düzenle · {name}",
       "reassignTitle": "Başka üyeye ata",
@@ -7920,6 +7963,14 @@
       "convertCancel": "Vazgeç"
     }
   },
+  "iskurEstimate": {
+    "hours": "Tahmini süre (saat)",
+    "unit": "sa",
+    "unread": "Süreyi saat olarak yaz: en az 1, yarım saatlik adımlarla (ör. 2,5).",
+    "limitTitle": "Bir görev en fazla {max} saat olabilir",
+    "limitBody": "Görev kaydedilmedi. Süreyi azalt ya da işi birden fazla göreve böl.",
+    "limitClose": "Tamam"
+  },
   "iskurTask": {
     "loading": "Görev yükleniyor…",
     "loadFailed": "Görev yüklenemedi.",
@@ -7982,7 +8033,7 @@
       "delete": "Görevi sil",
       "deleteConfirm": "Görev silinsin mi? Bu geri alınamaz.",
       "deleteYes": "Evet, sil",
-      "footnote": "Gerçekleşen süre çalışma kaydına yansır; ekip lideri haftalık değerlendirmede görür."
+      "footnote": "Gerçekleşen süre haftalık toplama kendiliğinden eklenmez. Çalışma kaydı’nda bu görev için bir satır ekle; ekip lideri haftalık değerlendirmede o satırı görür."
     },
     "block": {
       "actualMissing": "Tamamlamak için gerçekleşen süreyi gir.",
@@ -8875,6 +8926,8 @@
     "requestHint": "{topic} · {date}",
     "missingDay": "{day} için çalışma kaydı yok",
     "missingDayHint": "Planlanan {planned} · o gün için henüz bir satır girmedin",
+    "unloggedTask": "Çalışma kaydında yok: {title}",
+    "unloggedTaskHint": "Göreve {minutes} girdin; haftalık toplama sayılması için kayda bir satır ekle.",
     "revision": "Bu haftanın kaydı için düzeltme istendi",
     "revisionPrevious": "Geçen haftanın kaydı için düzeltme istendi",
     "revisionHint": "Değerlendirenin notu: {reason}",
@@ -8885,6 +8938,7 @@
     "submitToday": "Haftalık özetini bugün liderine gönder",
     "submitTodayHint": "İŞKUR programında haftalık özet cuma günü liderine gider.",
     "actions": {
+      "addToLog": "Kayda ekle",
       "writeReport": "Raporu doldur",
       "reply": "Yanıtla",
       "complete": "Tamamla",

@@ -21,6 +21,8 @@ export interface IskurAssignForm {
   kind: IskurTaskKind;
   assigneeId: string | null;
   estimatedMinutes: number;
+  /** The hours as they are being typed; null shows the minutes. */
+  estimateText: string | null;
   /** "yyyy-mm-dd". */
   dueDate: string;
   needsOutput: boolean;

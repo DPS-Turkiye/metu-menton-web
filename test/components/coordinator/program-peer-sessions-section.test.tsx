@@ -6,6 +6,7 @@ import { ProgramPeerSessionsSection } from "@/components/coordinator/program-pee
 import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import {
+  PeerSessionReportState,
   PeerSessionState,
   SessionsExportFormat,
   type ProgramPeerSessions,
@@ -13,6 +14,7 @@ import {
 } from "@/interfaces/program-report";
 import {
   downloadProgramPeerSessions,
+  getProgramPeerSession,
   getProgramPeerSessions,
 } from "@/lib/client/program-report";
 import { useToastStore } from "@/stores/toast-store";
@@ -21,7 +23,17 @@ import { renderWithQueryClient } from "@test/test-utils";
 vi.mock("@/lib/client/program-report", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/client/program-report")>()),
   getProgramPeerSessions: vi.fn(),
+  getProgramPeerSession: vi.fn(),
   downloadProgramPeerSessions: vi.fn(),
+}));
+const navigation = vi.hoisted(() => ({
+  search: "",
+  replace: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/coordinator/programs/program-1/report",
+  useRouter: () => ({ replace: navigation.replace }),
+  useSearchParams: () => new URLSearchParams(navigation.search),
 }));
 
 const MONTH: ProgramPeerSessionsFilter = {
@@ -86,6 +98,9 @@ describe("ProgramPeerSessionsSection", () => {
   });
 
   afterEach(() => {
+    navigation.search = "";
+    navigation.replace.mockReset();
+    window.getSelection()?.removeAllRanges();
     vi.useRealTimers();
     vi.mocked(getProgramPeerSessions).mockReset();
     vi.mocked(downloadProgramPeerSessions).mockReset();
@@ -110,6 +125,83 @@ describe("ProgramPeerSessionsSection", () => {
     expect(
       screen.getByRole("navigation", { name: "Görüşme sayfaları" }),
     ).toHaveTextContent("1 / 3");
+  });
+
+  it("opens a session's details from its date or anywhere on its row", async () => {
+    const user = userEvent.setup();
+    const [held, noShow] = sessions().sessions.content;
+    if (!held || !noShow) throw new Error("fixture has two rows");
+    vi.mocked(getProgramPeerSession).mockImplementation(
+      async (_programId, meetingId) => ({
+        session: meetingId === held.meetingId ? held : noShow,
+        report: PeerSessionReportState.NotSent,
+        reportId: null,
+      }),
+    );
+    renderWithQueryClient(<ProgramPeerSessionsSection programId="program-1" />);
+
+    const table = await screen.findByRole("table", { name: "Görüşmeler" });
+    const [, , noShowRow] = within(table).getAllByRole("row");
+    if (!noShowRow) throw new Error("no-show row missing");
+    await user.click(within(noShowRow).getByText("Gelmedi"));
+    expect(
+      screen.getByRole("dialog", { name: "Görüşme ayrıntısı" }),
+    ).toHaveTextContent("Henüz puanlanmadı");
+    expect(getProgramPeerSession).toHaveBeenCalledWith(
+      "program-1",
+      "meeting-2",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Kapat" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await user.click(
+      within(table).getByRole("button", {
+        name: /Ayşe Yıldız: görüşmenin ayrıntılarını aç/,
+      }),
+    );
+    expect(screen.getByRole("dialog")).toHaveTextContent("Mert Demir");
+  });
+
+  it("doesn't open a row when a click ends selecting its text", async () => {
+    renderWithQueryClient(<ProgramPeerSessionsSection programId="program-1" />);
+    const table = await screen.findByRole("table", { name: "Görüşmeler" });
+    const name = within(table).getByText("Mert Demir");
+    const range = document.createRange();
+    range.selectNodeContents(name);
+    window.getSelection()?.addRange(range);
+
+    fireEvent.click(name);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens on the filters and page in the address and keeps the address in step", async () => {
+    navigation.search =
+      "from=2026-11-01&to=2026-11-30&mentorId=mentor-1&state=HELD&page=2";
+    renderWithQueryClient(<ProgramPeerSessionsSection programId="program-1" />);
+
+    await screen.findByRole("table", { name: "Görüşmeler" });
+    expect(getProgramPeerSessions).toHaveBeenCalledWith(
+      "program-1",
+      {
+        from: "2026-11-01",
+        to: "2026-11-30",
+        mentorId: "mentor-1",
+        menteeId: "",
+        state: PeerSessionState.Held,
+      },
+      1,
+    );
+    expect(navigation.replace).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("Durum"), {
+      target: { value: PeerSessionState.NoShow },
+    });
+    await waitFor(() =>
+      expect(navigation.replace).toHaveBeenLastCalledWith(
+        "/coordinator/programs/program-1/report?from=2026-11-01&to=2026-11-30&mentorId=mentor-1&state=NO_SHOW",
+        { scroll: false },
+      ),
+    );
   });
 
   it("filters by mentor, mentee and status, back on the first page", async () => {

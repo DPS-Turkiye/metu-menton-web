@@ -50,7 +50,8 @@ export type AppSession = {
 
 export type BackendUser = {
   id: string;
-  email: string;
+  /** Null when the caller may not reach this person by e-mail; the backend decides. */
+  email: string | null;
   fullName: string;
   role: UserRole;
   status?: UserAccountStatus;

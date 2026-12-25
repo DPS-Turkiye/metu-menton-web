@@ -5,6 +5,7 @@ import { ClientApiError } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
 import { uploadDocument } from "@/lib/client/documents";
 import { currentIdToken } from "@/lib/firebase/auth";
+import { clientTextsIn } from "@test/client-texts";
 import { itemAt } from "@test/fixtures/list-assertions";
 
 vi.mock("@/lib/client/backend-http", async () =>
@@ -52,6 +53,18 @@ describe("uploadDocument", () => {
     await expect(
       uploadDocument(file, DocumentKind.PitchDeck, "id-token"),
     ).rejects.toThrow("Dosya boyut sınırını aşıyor.");
+  });
+
+  it("says it in English when the app is in English", async () => {
+    clientTextsIn("en");
+    vi.mocked(backendHttp.post).mockResolvedValue({
+      status: 400,
+      data: { status: 400, message: "Please upload a PDF." },
+    });
+
+    await expect(
+      uploadDocument(file, DocumentKind.PitchDeck, "id-token"),
+    ).rejects.toThrow("You can only upload a PDF file.");
   });
 
   it("asks the user to check the connection when the backend does not answer", async () => {

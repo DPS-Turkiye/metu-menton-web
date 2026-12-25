@@ -1,7 +1,11 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useIskurThisWeek, useIskurWorkLog } from "@/hooks/use-iskur-week";
+import {
+  iskurWeekQueryKey,
+  useIskurThisWeek,
+  useIskurWorkLog,
+} from "@/hooks/use-iskur-week";
 import {
   IskurWeekDecision,
   IskurWeekStatus,
@@ -162,10 +166,10 @@ describe("useIskurWorkLog", () => {
   });
 
   async function renderLoaded() {
-    const { wrapper } = queryWrapper();
+    const { wrapper, queryClient } = queryWrapper();
     const view = renderHook(() => useIskurWorkLog(), { wrapper });
     await waitFor(() => expect(view.result.current.week).not.toBeNull());
-    return view;
+    return { ...view, queryClient };
   }
 
   it("reads the week and day from the URL and moves through them", async () => {
@@ -192,7 +196,8 @@ describe("useIskurWorkLog", () => {
 
   it("edits the day's lines as a draft and saves them", async () => {
     vi.mocked(saveIskurWeekEntries).mockResolvedValue(createIskurWeek());
-    const { result } = await renderLoaded();
+    const { result, queryClient } = await renderLoaded();
+    queryClient.setQueryData(iskurWeekQueryKey(null), createIskurWeek());
     expect(result.current.canSave).toBe(false);
     act(() => result.current.addTeamLine());
     expect(result.current.dirty).toBe(true);
@@ -218,6 +223,23 @@ describe("useIskurWorkLog", () => {
     act(() => result.current.save());
     await waitFor(() => expect(result.current.dirty).toBe(false));
     expect(vi.mocked(saveIskurWeekEntries).mock.calls[0]?.[1]).toHaveLength(3);
+    // The home page's own copy of the week is read again, so its to-dos follow the new lines.
+    expect(
+      queryClient.getQueryState(iskurWeekQueryKey(null))?.isInvalidated,
+    ).toBe(true);
+  });
+
+  it("fills a task's line with the time entered on the task, less what is already logged", async () => {
+    const saved = createIskurWeek();
+    vi.mocked(getIskurWeek).mockResolvedValue({
+      ...saved,
+      tasks: saved.tasks.map((task) => ({ ...task, actualMinutes: 250 })),
+    });
+    const { result } = await renderLoaded();
+    act(() => result.current.setPickedTask("task-1"));
+    act(() => result.current.addTeamLine());
+    // The week already has 180 minutes on this task.
+    expect(result.current.dayLines[1]?.minutes).toBe("70");
   });
 
   it("flags a day over 7.5 hours, and can drop a draft", async () => {
