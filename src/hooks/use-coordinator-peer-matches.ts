@@ -9,13 +9,11 @@ import { MENTORSHIP_PAGE_SIZE } from "@/lib/coordinator-mentorships";
 import {
   filterPeerMatches,
   initialMentorshipsTab,
+  initialPeerMatchChoice,
   peerMatchFilterCounts,
   peerMatchPrograms,
 } from "@/lib/coordinator-peer-matches";
-import {
-  PeerMatchFilter,
-  type CoordinatorMentorshipsTab,
-} from "@/types/coordinator-peer-matches";
+import type { CoordinatorMentorshipsTab } from "@/types/coordinator-peer-matches";
 
 export const COORDINATOR_PEER_MATCHES_QUERY_KEY = [
   "coordinator-peer-matches",
@@ -40,10 +38,14 @@ export function useCoordinatorMentorshipsTab(
 }
 
 /** Akran eşleşmeleri: the program, ongoing/ended and search filters, paging and the open match. */
-export function useCoordinatorPeerMatchList() {
+export function useCoordinatorPeerMatchList(
+  filterParam: string | null = null,
+  programParam: string | null = null,
+) {
   const programs = useCoordinatorPrograms();
-  const [programId, setProgramIdState] = useState<string | null>(null);
-  const [filter, setFilterState] = useState(PeerMatchFilter.All);
+  const initial = initialPeerMatchChoice(filterParam, programParam);
+  const [programId, setProgramIdState] = useState(initial.programId);
+  const [filter, setFilterState] = useState(initial.filter);
   const [search, setSearchState] = useState("");
   const [limit, setLimit] = useState(MENTORSHIP_PAGE_SIZE);
   const [selectedId, setSelectedId] = useState<string | null>(null);

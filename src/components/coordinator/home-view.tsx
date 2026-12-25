@@ -3,7 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 
 import {
   EmptyNote,
@@ -27,7 +27,10 @@ import {
   meetingSlotLabel,
   weeklyReportHref,
 } from "@/lib/coordinator-home";
-import { COORDINATOR_PEER_MATCHES_HREF } from "@/lib/coordinator-peer-matches";
+import {
+  COORDINATOR_PEER_MATCHES_HREF,
+  ongoingPeerMatchesHref,
+} from "@/lib/coordinator-peer-matches";
 import { formatDateTime, formatDayMonth } from "@/lib/utils";
 
 export function CoordinatorHomeView() {
@@ -41,7 +44,15 @@ export function CoordinatorHomeView() {
       <QueryNotice isLoading={home.query.isLoading} error={home.query.error} />
       {data ? (
         <>
-          <MetricCards metrics={data.metrics} />
+          <MetricCards
+            metrics={data.metrics}
+            programId={home.programId}
+            onShowWaitingRequests={
+              data.actions.waitingRequests.length > 0
+                ? home.showWaitingRequests
+                : null
+            }
+          />
           <IskurWeeksHomeBox programId={home.programId} enabled={odtu} />
           <CoordinatorWarningsBox programId={home.programId} enabled={odtu} />
           <section aria-labelledby="coordinator-week" className="space-y-4">
@@ -76,6 +87,9 @@ export function CoordinatorHomeView() {
             data={data}
             programId={home.programId}
             onProgramChange={home.setProgramId}
+            waitingRequestsOpen={home.waitingRequestsOpen}
+            onToggleWaitingRequests={home.toggleWaitingRequests}
+            waitingRequestsRef={home.waitingRequestsRef}
           />
         </>
       ) : null}
@@ -83,7 +97,16 @@ export function CoordinatorHomeView() {
   );
 }
 
-function MetricCards({ metrics }: { metrics: CoordinatorOverview["metrics"] }) {
+function MetricCards({
+  metrics,
+  programId,
+  onShowWaitingRequests,
+}: {
+  metrics: CoordinatorOverview["metrics"];
+  programId: string | null;
+  /** Null when no request waits, so there is no row to open. */
+  onShowWaitingRequests: (() => void) | null;
+}) {
   const t = useTranslations("coordinatorHome.metrics");
   // ODTÜ's programs count peer matches, so the notes say what the numbers mean there.
   const odtu = useEdition() === Edition.Odtu;
@@ -96,6 +119,7 @@ function MetricCards({ metrics }: { metrics: CoordinatorOverview["metrics"] }) {
         mentors: metrics.activeMentors,
       }),
       border: "border-[#26a4ff]",
+      href: odtu ? ongoingPeerMatchesHref(programId) : null,
     },
     {
       label: t("stale"),
@@ -120,24 +144,65 @@ function MetricCards({ metrics }: { metrics: CoordinatorOverview["metrics"] }) {
       value: metrics.slowMentors,
       note: t(odtu ? "odtu.slowMentorsNote" : "slowMentorsNote"),
       border: "border-[#e9ecef]",
+      onClick: odtu ? onShowWaitingRequests : null,
     },
   ];
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       {cards.map((card) => (
-        <div
-          key={card.label}
-          className={`rounded-2xl border bg-white px-5 py-4 ${card.border}`}
-        >
-          <p className="text-[12.5px] text-[#676e78]">{card.label}</p>
-          <p className="mt-2 text-[28px] font-semibold text-[#22262b]">
-            {card.value}
-          </p>
-          <p className="mt-1 text-[12px] text-[#858c96]">{card.note}</p>
-        </div>
+        <MetricCard key={card.label} {...card} />
       ))}
     </div>
   );
+}
+
+const CLICKABLE_CARD_CLASS =
+  "transition hover:border-[#22262b] hover:bg-[#f4f5f7]";
+
+function MetricCard({
+  label,
+  value,
+  note,
+  border,
+  href,
+  onClick,
+}: {
+  label: string;
+  value: number;
+  note: string;
+  border: string;
+  href?: string | null | undefined;
+  onClick?: (() => void) | null | undefined;
+}) {
+  const className = `rounded-2xl border bg-white px-5 py-4 ${border}`;
+  const content = (
+    <>
+      <span className="block text-[12.5px] text-[#676e78]">{label}</span>
+      <span className="mt-2 block text-[28px] font-semibold text-[#22262b]">
+        {value}
+      </span>
+      <span className="mt-1 block text-[12px] text-[#858c96]">{note}</span>
+    </>
+  );
+  if (href) {
+    return (
+      <Link href={href} className={`${className} ${CLICKABLE_CARD_CLASS}`}>
+        {content}
+      </Link>
+    );
+  }
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={`flex flex-col text-left ${className} ${CLICKABLE_CARD_CLASS}`}
+      >
+        {content}
+      </button>
+    );
+  }
+  return <div className={className}>{content}</div>;
 }
 
 function WindowButton({
@@ -292,10 +357,16 @@ function ActionsSection({
   data,
   programId,
   onProgramChange,
+  waitingRequestsOpen,
+  onToggleWaitingRequests,
+  waitingRequestsRef,
 }: {
   data: CoordinatorOverview;
   programId: string | null;
   onProgramChange: (programId: string | null) => void;
+  waitingRequestsOpen: boolean;
+  onToggleWaitingRequests: () => void;
+  waitingRequestsRef: RefObject<HTMLButtonElement | null>;
 }) {
   const t = useTranslations("coordinatorHome");
   const locale = useLocale();
@@ -440,7 +511,10 @@ function ActionsSection({
           ) : null}
           {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
           {waitingRequests.length > 0 ? (
-            <ActionRow
+            <ActionRowPanel
+              open={waitingRequestsOpen}
+              onToggle={onToggleWaitingRequests}
+              buttonRef={waitingRequestsRef}
               title={t("waitingRequests")}
               summary={t("waitingRequestsSummary", {
                 count: waitingRequests.length,
@@ -455,7 +529,7 @@ function ActionsSection({
                   days={request.waitingDays}
                 />
               ))}
-            </ActionRow>
+            </ActionRowPanel>
           ) : null}
         </div>
       ) : (
@@ -465,24 +539,44 @@ function ActionsSection({
   );
 }
 
-function ActionRow({
-  title,
-  summary,
-  chip,
-  children,
-}: {
+type ActionRowProps = {
   title: string;
   summary: string;
   chip: string;
   children: ReactNode;
-}) {
+};
+
+function ActionRow(props: ActionRowProps) {
   const [open, setOpen] = useState(false);
+  return (
+    <ActionRowPanel
+      {...props}
+      open={open}
+      onToggle={() => setOpen((value) => !value)}
+    />
+  );
+}
+
+function ActionRowPanel({
+  title,
+  summary,
+  chip,
+  children,
+  open,
+  onToggle,
+  buttonRef,
+}: ActionRowProps & {
+  open: boolean;
+  onToggle: () => void;
+  buttonRef?: RefObject<HTMLButtonElement | null>;
+}) {
   return (
     <div className="py-1">
       <button
+        ref={buttonRef}
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
+        onClick={onToggle}
         className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left"
       >
         <span className="min-w-0 flex-1">

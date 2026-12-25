@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -99,6 +99,27 @@ function overview(
   };
 }
 
+function overviewWithTwoRequestsOfOneMentor() {
+  const request = {
+    requestId: "request-1",
+    programId: "program-1",
+    programName: "İŞKUR 26-27",
+    mentorName: "Ece Mentor",
+    menteeName: "Elif Su",
+    waitingDays: 4,
+  };
+  return overview({
+    metrics: { ...overview().metrics, slowMentors: 1 },
+    actions: {
+      ...NO_ACTIONS,
+      waitingRequests: [
+        request,
+        { ...request, requestId: "request-2", menteeName: "Deniz Ak" },
+      ],
+    },
+  });
+}
+
 describe("CoordinatorHomeView", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -187,6 +208,99 @@ describe("CoordinatorHomeView", () => {
     await user.selectOptions(await screen.findByRole("combobox"), "program-1");
 
     expect(getCoordinatorOverview).toHaveBeenCalledWith("program-1");
+  });
+
+  it("links Aktif mentorluk to the ongoing matches of the chosen program in the ODTÜ edition", async () => {
+    vi.mocked(useEdition).mockReturnValue(Edition.Odtu);
+    vi.mocked(getCoordinatorOverview).mockResolvedValue(overview());
+    const user = userEvent.setup();
+    renderWithQueryClient(<CoordinatorHomeView />);
+
+    expect(
+      await screen.findByRole("link", { name: /Aktif mentorluk/ }),
+    ).toHaveAttribute("href", "/coordinator/mentorships?filter=ongoing");
+
+    await user.selectOptions(screen.getByRole("combobox"), "program-1");
+
+    expect(
+      await screen.findByRole("link", { name: /Aktif mentorluk/ }),
+    ).toHaveAttribute(
+      "href",
+      "/coordinator/mentorships?filter=ongoing&program=program-1",
+    );
+  });
+
+  it("opens the waiting requests from Katılım / iletişim problemi and moves the focus to their row", async () => {
+    vi.mocked(useEdition).mockReturnValue(Edition.Odtu);
+    vi.mocked(getCoordinatorOverview).mockResolvedValue(
+      overviewWithTwoRequestsOfOneMentor(),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<CoordinatorHomeView />);
+
+    const card = await screen.findByRole("button", {
+      name: /Katılım \/ iletişim problemi/,
+    });
+    const row = screen.getByRole("button", { name: /Yanıt bekleyen talep/ });
+    expect(row).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(card);
+
+    expect(row).toHaveAttribute("aria-expanded", "true");
+    expect(row).toHaveFocus();
+  });
+
+  it("counts one mentor on the card and lists both of their requests in the row", async () => {
+    vi.mocked(useEdition).mockReturnValue(Edition.Odtu);
+    vi.mocked(getCoordinatorOverview).mockResolvedValue(
+      overviewWithTwoRequestsOfOneMentor(),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<CoordinatorHomeView />);
+
+    const card = await screen.findByRole("button", {
+      name: /Katılım \/ iletişim problemi/,
+    });
+    expect(within(card).getByText("1")).toBeInTheDocument();
+
+    await user.click(card);
+
+    expect(
+      screen.getByRole("button", { name: /Yanıt bekleyen talep/ }),
+    ).toHaveTextContent("2 talep");
+    expect(screen.getByText("Elif Su → Ece Mentor")).toBeInTheDocument();
+    expect(screen.getByText("Deniz Ak → Ece Mentor")).toBeInTheDocument();
+  });
+
+  it("keeps Katılım / iletişim problemi plain when no request waits", async () => {
+    vi.mocked(useEdition).mockReturnValue(Edition.Odtu);
+    vi.mocked(getCoordinatorOverview).mockResolvedValue(
+      overview({ actions: NO_ACTIONS }),
+    );
+    renderWithQueryClient(<CoordinatorHomeView />);
+
+    expect(
+      await screen.findByText("Katılım / iletişim problemi"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Katılım \/ iletişim problemi/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps both cards plain in the Teknokent edition", async () => {
+    vi.mocked(getCoordinatorOverview).mockResolvedValue(
+      overviewWithTwoRequestsOfOneMentor(),
+    );
+    renderWithQueryClient(<CoordinatorHomeView />);
+
+    expect(await screen.findByText("Aktif mentorluk")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /Aktif mentorluk/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Katılım / iletişim problemi")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Katılım \/ iletişim problemi/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("says so when nothing needs a decision", async () => {

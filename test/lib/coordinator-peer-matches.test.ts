@@ -13,8 +13,10 @@ import {
   filterPeerMatches,
   handMatchWarnings,
   initialMentorshipsTab,
+  initialPeerMatchChoice,
   mentorsForCategory,
   MENTORSHIPS_TAB_PARAM,
+  ongoingPeerMatchesHref,
   peerMatchFilterCounts,
   peerMatchPrograms,
   peerMatchSessionSummary,
@@ -180,6 +182,36 @@ describe("initialMentorshipsTab", () => {
       "/coordinator/mentorships?tab=mentorships",
     );
   });
+});
+
+describe("ongoingPeerMatchesHref", () => {
+  it("asks for the ongoing matches, and for the program only when one is picked", () => {
+    expect(ongoingPeerMatchesHref(null)).toBe(
+      "/coordinator/mentorships?filter=ongoing",
+    );
+    expect(ongoingPeerMatchesHref("program-1")).toBe(
+      "/coordinator/mentorships?filter=ongoing&program=program-1",
+    );
+  });
+});
+
+describe("initialPeerMatchChoice", () => {
+  it("starts with the filter and the program the address names", () => {
+    expect(initialPeerMatchChoice("ongoing", "program-1")).toEqual({
+      filter: PeerMatchFilter.Ongoing,
+      programId: "program-1",
+    });
+  });
+
+  it.each([null, "", "unknown"])(
+    "shows every match of every program when the filter is %j and no program is named",
+    (filterParam) => {
+      expect(initialPeerMatchChoice(filterParam, "")).toEqual({
+        filter: PeerMatchFilter.All,
+        programId: null,
+      });
+    },
+  );
 });
 
 describe("handMatchWarnings", () => {

@@ -61,6 +61,31 @@ describe("CoordinatorMentorshipsTabs", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("starts the peer matches with the address's filter and program", async () => {
+    vi.mocked(getCoordinatorPeerMatches).mockResolvedValue([
+      coordinatorPeerMatch(),
+      coordinatorPeerMatch({
+        requestId: "request-2",
+        mentee: { id: "mentee-2", name: "Can Kaya" },
+        ended: true,
+      }),
+    ]);
+    renderWithQueryClient(
+      <CoordinatorMentorshipsTabs
+        initialSelectedId={null}
+        tabParam={null}
+        filterParam="ongoing"
+        programParam="program-peer"
+      />,
+    );
+
+    expect(
+      await screen.findByText("Mert Demir ↔ Ayşe Yıldız"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Mert Demir ↔ Can Kaya")).not.toBeInTheDocument();
+    expect(getCoordinatorPeerMatches).toHaveBeenCalledWith("program-peer");
+  });
+
   it("opens on the mentorships when the address asks for their tab", async () => {
     renderWithQueryClient(
       <CoordinatorMentorshipsTabs
