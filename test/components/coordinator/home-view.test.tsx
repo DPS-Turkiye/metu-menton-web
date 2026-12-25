@@ -10,15 +10,21 @@ import {
 } from "@/interfaces/coordinator-overview";
 import { ProgramLifecycle } from "@/interfaces/coordinator-program";
 import { Edition } from "@/interfaces/edition";
+import { ProgramFeature, ProgramType } from "@/interfaces/program";
 import { getCoordinatorOverview } from "@/lib/client/coordinator-overview";
+import { getCoordinatorPrograms } from "@/lib/client/coordinator-programs";
 import { getCoordinatorWarnings } from "@/lib/client/coordinator-warnings";
 import { getIskurWeekSummary } from "@/lib/client/iskur-weeks";
+import { coordinatorProgram } from "@test/fixtures/coordinator-programs";
 import { createCoordinatorWarning } from "@test/fixtures/coordinator-warnings";
 import { createIskurWeekSummary } from "@test/fixtures/iskur-weeks";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/coordinator-overview", () => ({
   getCoordinatorOverview: vi.fn(),
+}));
+vi.mock("@/lib/client/coordinator-programs", () => ({
+  getCoordinatorPrograms: vi.fn(async () => []),
 }));
 vi.mock("@/hooks/use-edition", () => ({ useEdition: vi.fn() }));
 vi.mock("@/lib/client/iskur-weeks", () => ({
@@ -331,6 +337,24 @@ describe("CoordinatorHomeView", () => {
     expect(await screen.findAllByText("METU Stars 2026")).not.toHaveLength(0);
     expect(getIskurWeekSummary).not.toHaveBeenCalled();
     expect(getCoordinatorWarnings).not.toHaveBeenCalled();
+    expect(getCoordinatorPrograms).not.toHaveBeenCalled();
+  });
+
+  it("opens the running program's management summary", async () => {
+    vi.mocked(useEdition).mockReturnValue(Edition.Odtu);
+    vi.mocked(getCoordinatorOverview).mockResolvedValue(overview());
+    vi.mocked(getCoordinatorPrograms).mockResolvedValueOnce([
+      coordinatorProgram({
+        type: ProgramType.Semester,
+        features: [ProgramFeature.PeerMentoring],
+        myFeatures: [ProgramFeature.PeerMentoring],
+        startDate: null,
+      }),
+    ]);
+    renderWithQueryClient(<CoordinatorHomeView />);
+    expect(
+      await screen.findByRole("link", { name: "Yönetim özeti" }),
+    ).toHaveAttribute("href", "/coordinator/programs/program-1/report");
   });
 
   it("shows the warnings box for the chosen program in the ODTÜ edition", async () => {

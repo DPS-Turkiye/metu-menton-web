@@ -46,6 +46,12 @@ export enum SessionsExportFormat {
   Xlsx = "XLSX",
 }
 
+/** The files of a management summary; mirrors the backend's ManagementSummaryExport.Format. */
+export enum SummaryExportFormat {
+  Xlsx = "XLSX",
+  Pdf = "PDF",
+}
+
 /** One mentor, or one team (in an individual program, one student). */
 export type ProgramSessionsRow = {
   id: string;
@@ -160,4 +166,85 @@ export type ProgramPeerSessionsFilter = {
   mentorId: string;
   menteeId: string;
   state: PeerSessionState | null;
+};
+
+/** Why a management summary may come without the program's İŞKUR numbers; mirrors the backend's IskurSummaryAccess. */
+export enum IskurSummaryAccess {
+  Available = "AVAILABLE",
+  /** The program runs İŞKUR, but the reader does not run all of it. */
+  NotAvailableToYou = "NOT_AVAILABLE_TO_YOU",
+  NotInProgram = "NOT_IN_PROGRAM",
+}
+
+/** The peer mentoring side of a management summary. A null number is not known; 0 means there were none. */
+export type ManagementSummaryPeer = {
+  people: {
+    /** Peer mentors included; null when the period has no today in it. */
+    enrolledStudents: number | null;
+    activeStudents: number;
+    peerMentors: number;
+    mentorsWithSession: number;
+    newPeerMentors: number;
+    badgesEarned: number;
+  };
+  activeMatches: number;
+  sessions: {
+    held: number;
+    heldMinutes: number;
+    cancelled: number;
+    noShow: number;
+    notMarked: number;
+    /** Every category and one without (null); they add up to the held sessions. */
+    topics: {
+      category: PeerTopicCategory | null;
+      sessions: number;
+      minutes: number;
+    }[];
+  };
+  /** The average is null while too few sessions are rated. */
+  rating: {
+    average: number | null;
+    ratedSessions: number;
+    heldSessions: number;
+  };
+  /** Expected and rate (percent) are null when who was expected is not known. */
+  attendance: {
+    checkIns: number;
+    expected: number | null;
+    rate: number | null;
+  };
+};
+
+export type ManagementSummaryIskur = {
+  /** Null until a week of a running period has finished. */
+  hours: {
+    /** The last day of both numbers. */
+    countedTo: string;
+    minutes: number;
+    targetMinutes: number | null;
+    studentsWithoutWorkDays: number;
+  } | null;
+  /** Null when no weekly log was due. */
+  logs: { expected: number; sent: number; approved: number } | null;
+  tasks: { team: string; done: number; open: number; overdue: number }[];
+};
+
+export type ManagementSummaryPeriod = {
+  programId: string;
+  programName: string;
+  from: string;
+  to: string;
+  /** The last day counted: today in a running period, null before it begins. */
+  countedTo: string | null;
+  running: boolean;
+  /** Null when the period lies outside the program's dates or has not begun. */
+  peer: ManagementSummaryPeer | null;
+  iskurAccess: IskurSummaryAccess;
+  iskur: ManagementSummaryIskur | null;
+};
+
+/** A program's totals for a period, and for the one before it (null when there is nothing to compare with). */
+export type ManagementSummary = {
+  period: ManagementSummaryPeriod;
+  previous: ManagementSummaryPeriod | null;
 };

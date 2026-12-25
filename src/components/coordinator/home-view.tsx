@@ -12,8 +12,10 @@ import {
 } from "@/components/admin/admin-ui";
 import { CoordinatorWarningsBox } from "@/components/coordinator/coordinator-warnings-box";
 import { IskurWeeksHomeBox } from "@/components/coordinator/iskur-weeks-home-box";
+import { ManagementSummaryButton } from "@/components/coordinator/management-summary-button";
 import { useCoordinatorHome } from "@/hooks/use-coordinator-overview";
 import { useEdition } from "@/hooks/use-edition";
+import { useCoordinatorSummaryPrograms } from "@/hooks/use-management-summary";
 import type {
   CoordinatorAgendaItem,
   CoordinatorNextMeeting,
@@ -35,9 +37,14 @@ export function CoordinatorHomeView() {
   const home = useCoordinatorHome();
   const data = home.query.data;
   const odtu = useEdition() === Edition.Odtu;
+  const summaryPrograms = useCoordinatorSummaryPrograms(odtu);
 
   return (
     <div className="space-y-8">
+      <ManagementSummaryButton
+        programs={summaryPrograms}
+        listHref="/coordinator/programs"
+      />
       <QueryNotice isLoading={home.query.isLoading} error={home.query.error} />
       {data ? (
         <>
