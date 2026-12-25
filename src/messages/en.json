@@ -4917,7 +4917,7 @@
         "IN_PERSON": "In person"
       },
       "detail": {
-        "open": "Open the details of the session on {when}",
+        "open": "{when}, {mentee}: open the session's details",
         "title": "Session details",
         "close": "Close",
         "noRating": "Not rated yet",
@@ -4926,9 +4926,10 @@
         "report": "Meeting report",
         "openReport": "Open the meeting report",
         "reports": {
-          "NOT_SENT": "The mentor hasn't sent this session's report yet.",
+          "NOT_EXPECTED": "No report is expected for this session: it was cancelled, didn't take place, or hasn't started yet.",
+          "NOT_SENT": "There's no report to read yet.",
           "WITH_WEEKLY_SUMMARY": "The report is sent; you can read it here once the mentor sends that week's summary.",
-          "OUTSIDE_PROGRAM": "The report is sent, but it isn't filed under this program, so it can't be opened here.",
+          "OUTSIDE_PROGRAM": "The report is sent, but it isn't filed as this program's report, so it can't be opened here.",
           "OWN_REPORT": "You mentored this session, so your own report doesn't open here."
         },
         "loading": "Loading the session…",

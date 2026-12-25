@@ -14,8 +14,10 @@ import { REVIEW_PROGRAM } from "@test/fixtures/peer-report-review";
 import { completePeerMeetingReportFixture } from "@test/fixtures/peer-reports";
 import { renderWithQueryClient } from "@test/test-utils";
 
+const search = vi.hoisted(() => ({ current: "" }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/coordinator/programs/p1/peer-reports/meetings/report-1",
+  useSearchParams: () => new URLSearchParams(search.current),
 }));
 vi.mock("@/components/coordinator/program-detail-frame", () => ({
   ProgramDetailFrame: ({
@@ -55,6 +57,7 @@ function show() {
 }
 
 beforeEach(() => {
+  search.current = "";
   vi.mocked(getPeerMeetingReport).mockReset().mockResolvedValue(reviewed());
 });
 
@@ -77,6 +80,7 @@ describe("PeerMeetingReportView", () => {
     expect(screen.getByText("4/5")).toBeInTheDocument();
     expect(screen.getByText("Süreyi planlamak.")).toBeInTheDocument();
     expect(screen.getByText("Evet")).toBeInTheDocument();
+    expect(screen.getByText("Takip görüşmesi")).toBeInTheDocument();
     expect(screen.getByText("Takip görüşmesi gerekmiyor")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Onayla" }),
@@ -84,6 +88,52 @@ describe("PeerMeetingReportView", () => {
     expect(screen.getByRole("link", { name: "Görüşmeler" })).toHaveAttribute(
       "href",
       "/coordinator/programs/p1/report",
+    );
+  });
+
+  it("shows when a follow-up is needed, or that no time was given for it", async () => {
+    vi.mocked(getPeerMeetingReport).mockResolvedValueOnce(
+      reviewed({
+        meeting: completePeerMeetingReportFixture({
+          followUpNeeded: true,
+          followUpAt: "2026-11-19T11:00:00Z",
+        }),
+      }),
+    );
+    show();
+
+    expect(await screen.findByText("Takip görüşmesi")).toBeInTheDocument();
+    expect(screen.getByText(/19 Kasım 2026/)).toBeInTheDocument();
+    expect(
+      screen.queryByText("Takip görüşmesi gerekmiyor"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("says a follow-up is needed even when its time is not set", async () => {
+    vi.mocked(getPeerMeetingReport).mockResolvedValueOnce(
+      reviewed({
+        meeting: completePeerMeetingReportFixture({
+          followUpNeeded: true,
+          followUpAt: null,
+        }),
+      }),
+    );
+    show();
+
+    expect(
+      await screen.findByText("Gerekiyor, zamanı belirtilmedi"),
+    ).toBeInTheDocument();
+  });
+
+  it("goes back to Görüşmeler with the filters and page it came with", async () => {
+    search.current = "from=2026-11-01&to=2026-11-30&state=HELD&page=3&evil=1";
+    show();
+
+    expect(
+      await screen.findByRole("link", { name: "Görüşmeler" }),
+    ).toHaveAttribute(
+      "href",
+      "/coordinator/programs/p1/report?from=2026-11-01&to=2026-11-30&state=HELD&page=3",
     );
   });
 

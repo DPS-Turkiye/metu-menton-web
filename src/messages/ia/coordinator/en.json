@@ -91,7 +91,9 @@
       "loading": "Loading the report…",
       "loadFailed": "Couldn't load the report.",
       "otherProgram": "This report belongs to another program; open it from that program's report page.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "followUpLabel": "Follow-up session",
+      "followUpUndated": "Needed, no time given"
     }
   }
 }

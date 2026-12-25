@@ -48,9 +48,14 @@ function detail(
   return { session, report, reportId };
 }
 
-function show(shown = row(), onClose = vi.fn()) {
+function show(shown = row(), onClose = vi.fn(), search = "") {
   renderWithQueryClient(
-    <ProgramPeerSessionDialog programId="p1" row={shown} onClose={onClose} />,
+    <ProgramPeerSessionDialog
+      programId="p1"
+      row={shown}
+      search={search}
+      onClose={onClose}
+    />,
   );
   return onClose;
 }
@@ -84,6 +89,35 @@ describe("ProgramPeerSessionDialog", () => {
     expect(getProgramPeerSession).toHaveBeenCalledWith("p1", "meeting-1");
   });
 
+  it("carries Görüşmeler's filters to the report, so its way back shows the same rows", async () => {
+    vi.mocked(getProgramPeerSession).mockResolvedValue(
+      detail(PeerSessionReportState.Readable, "report-1"),
+    );
+    show(row(), vi.fn(), "from=2026-11-01&to=2026-11-30&page=2");
+
+    expect(
+      await screen.findByRole("link", { name: "Görüşme raporunu aç" }),
+    ).toHaveAttribute(
+      "href",
+      "/coordinator/programs/p1/peer-reports/meetings/report-1?from=2026-11-01&to=2026-11-30&page=2",
+    );
+  });
+
+  it("says it failed rather than anything else when a readable report comes without its id", async () => {
+    vi.mocked(getProgramPeerSession).mockResolvedValue(
+      detail(PeerSessionReportState.Readable, null),
+    );
+    show();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Görüşmenin rapor durumu yüklenemedi.",
+    );
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Okunacak bir rapor henüz yok."),
+    ).not.toBeInTheDocument();
+  });
+
   it("opens the admin's own report page from the admin screens", async () => {
     pathname.current = "/admin/programs/p1/report";
     vi.mocked(getProgramPeerSession).mockResolvedValue(
@@ -111,9 +145,7 @@ describe("ProgramPeerSessionDialog", () => {
     expect(dialog).toHaveTextContent("Biçim belirtilmedi");
     expect(dialog).toHaveTextContent("Silinmiş hesap");
     expect(
-      await screen.findByText(
-        "Mentor bu görüşmenin raporunu henüz göndermedi.",
-      ),
+      await screen.findByText("Okunacak bir rapor henüz yok."),
     ).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
@@ -125,7 +157,11 @@ describe("ProgramPeerSessionDialog", () => {
     ],
     [
       PeerSessionReportState.OutsideProgram,
-      "Rapor gönderildi, ancak bu programa bağlı değil; buradan açılamaz.",
+      "Rapor gönderildi, ancak bu programın raporu olarak kaydedilmedi; buradan açılamaz.",
+    ],
+    [
+      PeerSessionReportState.NotExpected,
+      "Bu görüşme için rapor beklenmiyor: iptal edildi, gerçekleşmedi ya da henüz başlamadı.",
     ],
     [
       PeerSessionReportState.OwnReport,
@@ -166,9 +202,7 @@ describe("ProgramPeerSessionDialog", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("Mert Demir");
     await user.click(screen.getByRole("button", { name: "Tekrar dene" }));
     expect(
-      await screen.findByText(
-        "Mentor bu görüşmenin raporunu henüz göndermedi.",
-      ),
+      await screen.findByText("Okunacak bir rapor henüz yok."),
     ).toBeInTheDocument();
   });
 

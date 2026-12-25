@@ -122,11 +122,13 @@ export type ProgramPeerSessionRow = {
 
 /** Where a session's meeting report stands for the staff member who opened it; mirrors the backend's PeerSessionReportState. */
 export enum PeerSessionReportState {
+  /** Cancelled, missed, or not started yet, with no sent report: none is expected. */
+  NotExpected = "NOT_EXPECTED",
   /** No report yet, a draft, or one back with its mentor for changes. */
   NotSent = "NOT_SENT",
   /** Sent, but only the week is reviewed: it opens once its week's summary is sent. */
   WithWeeklySummary = "WITH_WEEKLY_SUMMARY",
-  /** Sent, but under no program the viewer reviews (an older report, or another program's): it doesn't open here. */
+  /** Sent, but it doesn't open on this program's page: filed under another program or none, or its week was. */
   OutsideProgram = "OUTSIDE_PROGRAM",
   Readable = "READABLE",
   /** The viewer mentored the session: nobody reviews their own reports. */

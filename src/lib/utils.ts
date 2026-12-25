@@ -236,3 +236,8 @@ export const ISO_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 export function foldTurkish(text: string) {
   return text.toLocaleLowerCase("tr").replaceAll("ı", "i");
 }
+
+/** Whether the person has text selected, as when a click ends a drag to copy a name off a clickable row. */
+export function hasTextSelection() {
+  return (window.getSelection()?.toString() ?? "") !== "";
+}

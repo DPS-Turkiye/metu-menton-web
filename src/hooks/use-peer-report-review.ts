@@ -2,9 +2,11 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { iskurWorkspaceQueryKey } from "@/hooks/use-iskur-workspace";
+import { useProgramNavigation } from "@/hooks/use-program-navigation";
 import {
   PEER_REVISION_NOTE_MAX,
   type PeerReviewedReport,
@@ -31,6 +33,10 @@ import {
   reviewUnits,
   weekOfProgram,
 } from "@/lib/peer-report-review";
+import {
+  keptPeerSessionsSearch,
+  withPeerSessionsSearch,
+} from "@/lib/program-peer-sessions";
 import { useToast } from "@/stores/toast-store";
 import { ALL_UNITS, ReviewStatusFilter } from "@/types/peer-report-review";
 
@@ -171,6 +177,8 @@ export function usePeerWeeklyReport(programId: string, reportId: string) {
 
 /** One sent meeting report, read-only: the staff only decide on the week it belongs to. */
 export function usePeerMeetingReport(programId: string, reportId: string) {
+  const navigation = useProgramNavigation(programId);
+  const params = useSearchParams();
   const report = useQuery({
     queryKey: peerMeetingReportKey(reportId),
     queryFn: () => getPeerMeetingReport(reportId),
@@ -184,5 +192,10 @@ export function usePeerMeetingReport(programId: string, reportId: string) {
     elsewhere: data !== null && meeting === null,
     loading: report.isPending,
     retry: () => void report.refetch(),
+    /** Görüşmeler with the filters and page it was left with: they came along in this page's address. */
+    backHref: withPeerSessionsSearch(
+      `${navigation.baseHref}/report`,
+      keptPeerSessionsSearch(params),
+    ),
   };
 }

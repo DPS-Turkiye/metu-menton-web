@@ -114,7 +114,6 @@ export async function downloadProgramSessions(
   );
 }
 
-/** One page of the program's peer sessions, with the filters set. */
 /** One session of the program, with where its meeting report stands for the caller. */
 export async function getProgramPeerSession(
   programId: string,
@@ -127,6 +126,7 @@ export async function getProgramPeerSession(
   );
 }
 
+/** One page of the program's peer sessions, with the filters set. */
 export async function getProgramPeerSessions(
   programId: string,
   filter: ProgramPeerSessionsFilter,

@@ -14,7 +14,7 @@ import {
 } from "@/interfaces/program-report";
 import { isEnumValue } from "@/lib/enum";
 import { PEER_SESSION_STATE_CHIP } from "@/lib/program-peer-sessions";
-import { formatDateTime } from "@/lib/utils";
+import { formatDateTime, hasTextSelection } from "@/lib/utils";
 
 const buttonClass =
   "inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-[#e9ecef] bg-white px-3.5 text-[12.5px] font-medium text-[#22262b] disabled:pointer-events-none disabled:text-[#aeb4bc]";
@@ -184,10 +184,13 @@ export function ProgramPeerSessionsSection({
                 </thead>
                 <tbody>
                   {list.rows.map((row) => (
-                    // The date is the row's button for the keyboard; a click anywhere on the row opens it too.
+                    // The date is the row's button for the keyboard; a click anywhere on the row opens it too,
+                    // unless it ends a text selection (copying a name).
                     <tr
                       key={row.meetingId}
-                      onClick={() => setOpened(row)}
+                      onClick={() => {
+                        if (!hasTextSelection()) setOpened(row);
+                      }}
                       className="cursor-pointer border-t border-[#f1f3f5] hover:bg-[#f8f9fa]"
                     >
                       <td className="px-5 py-2.5 whitespace-nowrap text-[#22262b]">
@@ -199,6 +202,7 @@ export function ProgramPeerSessionsSection({
                           }}
                           aria-label={tDetail("open", {
                             when: formatDateTime(row.scheduledAt, locale),
+                            mentee: row.mentee.name,
                           })}
                           className="font-medium text-[#1b7fd1] hover:underline"
                         >
@@ -249,6 +253,7 @@ export function ProgramPeerSessionsSection({
         <ProgramPeerSessionDialog
           programId={programId}
           row={opened}
+          search={list.search}
           onClose={() => setOpened(null)}
         />
       ) : null}

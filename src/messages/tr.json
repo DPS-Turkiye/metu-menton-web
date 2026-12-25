@@ -4919,7 +4919,7 @@
         "IN_PERSON": "Yüz yüze"
       },
       "detail": {
-        "open": "{when} görüşmesinin ayrıntılarını aç",
+        "open": "{when}, {mentee}: görüşmenin ayrıntılarını aç",
         "title": "Görüşme ayrıntısı",
         "close": "Kapat",
         "noRating": "Henüz puanlanmadı",
@@ -4928,9 +4928,10 @@
         "report": "Görüşme raporu",
         "openReport": "Görüşme raporunu aç",
         "reports": {
-          "NOT_SENT": "Mentor bu görüşmenin raporunu henüz göndermedi.",
+          "NOT_EXPECTED": "Bu görüşme için rapor beklenmiyor: iptal edildi, gerçekleşmedi ya da henüz başlamadı.",
+          "NOT_SENT": "Okunacak bir rapor henüz yok.",
           "WITH_WEEKLY_SUMMARY": "Rapor gönderildi; mentor o haftanın özetini gönderince buradan okuyabilirsin.",
-          "OUTSIDE_PROGRAM": "Rapor gönderildi, ancak bu programa bağlı değil; buradan açılamaz.",
+          "OUTSIDE_PROGRAM": "Rapor gönderildi, ancak bu programın raporu olarak kaydedilmedi; buradan açılamaz.",
           "OWN_REPORT": "Bu görüşmenin mentoru sensin; kendi raporun burada açılmaz."
         },
         "loading": "Görüşme yükleniyor…",

@@ -37,11 +37,6 @@ export function peerMeetingReportHref(programId: string, reportId: string) {
   return `${peerReportsHref(programId)}/meetings/${encodeURIComponent(reportId)}`;
 }
 
-/** Program raporu, where Görüşmeler lists the sessions a meeting report is opened from. */
-export function programReportHref(programId: string) {
-  return `/coordinator/programs/${encodeURIComponent(programId)}/report`;
-}
-
 /** The meeting report of the program's own, or null when it is another program's (or not a meeting report). */
 export function meetingOfProgram(
   report: PeerReviewedReport | null,

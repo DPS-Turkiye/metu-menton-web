@@ -12,7 +12,6 @@ import {
   peerMeetingReportHref,
   peerReportsHref,
   peerWeeklyReportHref,
-  programReportHref,
   REVIEW_LIST_STATUSES,
   reviewUnits,
   unitsByMentor,
@@ -220,10 +219,9 @@ describe("meetingOfProgram", () => {
 });
 
 describe("meeting report links", () => {
-  it("opens the report under the program's reports and goes back to Program raporu", () => {
+  it("opens the report under the program's reports", () => {
     expect(peerMeetingReportHref("p 1", "r/1")).toBe(
       "/coordinator/programs/p%201/peer-reports/meetings/r%2F1",
     );
-    expect(programReportHref("p 1")).toBe("/coordinator/programs/p%201/report");
   });
 });

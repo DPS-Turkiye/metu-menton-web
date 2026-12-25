@@ -14,7 +14,10 @@ import {
   type ProgramPeerSessionRow,
 } from "@/interfaces/program-report";
 import { peerMeetingReportHref } from "@/lib/peer-report-review";
-import { PEER_SESSION_STATE_CHIP } from "@/lib/program-peer-sessions";
+import {
+  PEER_SESSION_STATE_CHIP,
+  withPeerSessionsSearch,
+} from "@/lib/program-peer-sessions";
 import { formatDateTime } from "@/lib/utils";
 
 /**
@@ -24,10 +27,13 @@ import { formatDateTime } from "@/lib/utils";
 export function ProgramPeerSessionDialog({
   programId,
   row,
+  search,
   onClose,
 }: {
   programId: string;
   row: ProgramPeerSessionRow;
+  /** Görüşmeler's filters and page, carried to the report so its way back shows the same rows. */
+  search: string;
   onClose: () => void;
 }) {
   const t = useTranslations("programReport.peerSessions");
@@ -92,7 +98,7 @@ export function ProgramPeerSessionDialog({
         <h3 className="text-[13px] font-semibold text-[#22262b]">
           {tDetail("report")}
         </h3>
-        <ReportPart programId={programId} detail={detail} />
+        <ReportPart programId={programId} search={search} detail={detail} />
       </section>
     </ModalDialog>
   );
@@ -109,9 +115,11 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 function ReportPart({
   programId,
+  search,
   detail,
 }: {
   programId: string;
+  search: string;
   detail: ReturnType<typeof useProgramPeerSession>;
 }) {
   const t = useTranslations("programReport.peerSessions.detail");
@@ -124,25 +132,17 @@ function ReportPart({
     );
   }
   if (!detail.data) {
-    return (
-      <div role="alert" className="text-[12.5px] text-[#d9464b]">
-        <p>{t("loadFailed")}</p>
-        <button
-          type="button"
-          onClick={() => void detail.refetch()}
-          className="mt-1 font-medium text-[#1b7fd1] hover:underline"
-        >
-          {t("retry")}
-        </button>
-      </div>
-    );
+    return <LoadFailed retry={() => void detail.refetch()} />;
   }
   const { report, reportId } = detail.data;
-  if (report === PeerSessionReportState.Readable && reportId) {
+  if (report === PeerSessionReportState.Readable) {
+    // A readable report always comes with its id; without one, the only true thing to say is that it failed.
+    if (!reportId) return <LoadFailed retry={() => void detail.refetch()} />;
     return (
       <Link
-        href={navigation.resolveHref(
-          peerMeetingReportHref(programId, reportId),
+        href={withPeerSessionsSearch(
+          navigation.resolveHref(peerMeetingReportHref(programId, reportId)),
+          search,
         )}
         className="inline-flex text-[13px] font-medium text-[#1b7fd1] hover:underline"
       >
@@ -150,12 +150,23 @@ function ReportPart({
       </Link>
     );
   }
-  // A readable report without its id can't be opened; it is said as not sent rather than guessed at.
-  const shown =
-    report === PeerSessionReportState.Readable
-      ? PeerSessionReportState.NotSent
-      : report;
   return (
-    <p className="text-[12.5px] text-[#676e78]">{t(`reports.${shown}`)}</p>
+    <p className="text-[12.5px] text-[#676e78]">{t(`reports.${report}`)}</p>
+  );
+}
+
+function LoadFailed({ retry }: { retry: () => void }) {
+  const t = useTranslations("programReport.peerSessions.detail");
+  return (
+    <div role="alert" className="text-[12.5px] text-[#d9464b]">
+      <p>{t("loadFailed")}</p>
+      <button
+        type="button"
+        onClick={retry}
+        className="mt-1 font-medium text-[#1b7fd1] hover:underline"
+      >
+        {t("retry")}
+      </button>
+    </div>
   );
 }

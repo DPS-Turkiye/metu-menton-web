@@ -2,7 +2,8 @@
 
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import type {
   ProgramPeerSessionsFilter,
@@ -13,22 +14,16 @@ import {
   downloadProgramPeerSessions,
   getProgramPeerSessions,
 } from "@/lib/client/program-report";
-import { currentMonthRange } from "@/lib/coordinator-calendar";
 import {
+  currentMonthPeerFilter,
   dayRangeProblem,
+  keptPeerSessionsSearch,
+  peerSessionsFromSearch,
+  peerSessionsSearch,
   withoutMissingPeople,
 } from "@/lib/program-peer-sessions";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
-
-function currentMonthFilter(): ProgramPeerSessionsFilter {
-  return {
-    ...currentMonthRange(),
-    mentorId: "",
-    menteeId: "",
-    state: null,
-  };
-}
 
 /**
  * Görüşmeler: the program's peer sessions one row each, the current month to start with. Any filter change goes
@@ -37,8 +32,21 @@ function currentMonthFilter(): ProgramPeerSessionsFilter {
 export function useProgramPeerSessions(programId: string) {
   const t = useTranslations("programReport.peerSessions");
   const { showToast } = useToast();
-  const [filter, setFilter] = useState(() => currentMonthFilter());
-  const [page, setPage] = useState(0);
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  // The address holds the filters and page, so the way back from a report (or a reload) opens the same rows.
+  const [initial] = useState(() =>
+    peerSessionsFromSearch(params, currentMonthPeerFilter()),
+  );
+  const [filter, setFilter] = useState(initial.filter);
+  const [page, setPage] = useState(initial.page);
+  const search = peerSessionsSearch(filter, page);
+  useEffect(() => {
+    if (search !== keptPeerSessionsSearch(params)) {
+      router.replace(`${pathname}?${search}`, { scroll: false });
+    }
+  }, [search, params, pathname, router]);
   const rangeProblem = dayRangeProblem(filter);
   const valid = rangeProblem === null;
   const query = useQuery({
@@ -70,6 +78,8 @@ export function useProgramPeerSessions(programId: string) {
   const totalPages = query.data?.sessions.totalPages ?? 0;
   return {
     filter,
+    /** The filters and page as the address keeps them, for a page opened from a row to come back to. */
+    search,
     valid,
     rangeProblem,
     query,

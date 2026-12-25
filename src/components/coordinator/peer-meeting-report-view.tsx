@@ -17,14 +17,12 @@ import { InlineAlert } from "@/components/ia/inline-alert";
 import { StatusTone } from "@/components/ia/status-badge";
 import { ReportStatusPill } from "@/components/student/reports/report-status-pill";
 import { usePeerMeetingReport } from "@/hooks/use-peer-report-review";
-import { useProgramNavigation } from "@/hooks/use-program-navigation";
 import {
   useReportDayLabel,
   useReportDuration,
 } from "@/hooks/use-report-format";
 import type { PeerMeetingReport } from "@/interfaces/peer-reports";
 import { ProgramTab } from "@/lib/coordinator-program-detail";
-import { programReportHref } from "@/lib/peer-report-review";
 import { peerReportBadge } from "@/lib/peer-reports";
 import { formatDateTime } from "@/lib/utils";
 
@@ -53,12 +51,11 @@ function MeetingBody({
   reportId: string;
 }) {
   const t = useTranslations("iaCoordinator.peerReports.meeting");
-  const navigation = useProgramNavigation(programId);
   const reviewed = usePeerMeetingReport(programId, reportId);
   return (
     <div className="flex flex-col gap-6">
       <Link
-        href={navigation.resolveHref(programReportHref(programId))}
+        href={reviewed.backHref}
         className="inline-flex w-fit items-center gap-1 type-label-sm text-text-link hover:underline"
       >
         <ChevronLeft aria-hidden className="size-4" strokeWidth={1.5} />
@@ -232,7 +229,7 @@ function MeetingSections({ meeting }: { meeting: PeerMeetingReport }) {
               </ul>
             )}
           </Field>
-          <Field label={tForm("followUp")}>
+          <Field label={t("followUpLabel")}>
             <FollowUp meeting={meeting} />
           </Field>
         </Fields>
@@ -259,10 +256,9 @@ function MeetingSections({ meeting }: { meeting: PeerMeetingReport }) {
 
 function FollowUp({ meeting }: { meeting: PeerMeetingReport }) {
   const t = useTranslations("iaCoordinator.peerReports.meeting");
-  const tForm = useTranslations("iaIskurReports.meeting");
   const locale = useLocale();
   if (!meeting.followUpNeeded) return t("followUpNo");
-  if (!meeting.followUpAt) return tForm("followUp");
+  if (!meeting.followUpAt) return t("followUpUndated");
   return formatDateTime(meeting.followUpAt, locale);
 }
 

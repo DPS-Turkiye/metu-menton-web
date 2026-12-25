@@ -12,6 +12,7 @@ import {
   formatShortDate,
   formatTime,
   formatWeekdayDayMonth,
+  hasTextSelection,
   httpUrlOrNull,
   isAdminArea,
   isPlainText,
@@ -235,5 +236,20 @@ describe("isPlainText", () => {
     expect(isPlainText("<b>")).toBe(false);
     expect(isPlainText("</p>")).toBe(false);
     expect(isPlainText("<!-- x -->")).toBe(false);
+  });
+});
+
+describe("hasTextSelection", () => {
+  it("is true only while some text is selected", () => {
+    const text = document.createElement("p");
+    text.textContent = "Mert Demir";
+    document.body.append(text);
+    expect(hasTextSelection()).toBe(false);
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    window.getSelection()?.addRange(range);
+    expect(hasTextSelection()).toBe(true);
+    window.getSelection()?.removeAllRanges();
+    text.remove();
   });
 });

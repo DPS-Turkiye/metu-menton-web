@@ -91,7 +91,9 @@
       "loading": "Rapor yükleniyor…",
       "loadFailed": "Rapor yüklenemedi.",
       "otherProgram": "Bu rapor başka bir programa ait; o programın Program raporu sayfasından aç.",
-      "retry": "Tekrar dene"
+      "retry": "Tekrar dene",
+      "followUpLabel": "Takip görüşmesi",
+      "followUpUndated": "Gerekiyor, zamanı belirtilmedi"
     }
   }
 }
