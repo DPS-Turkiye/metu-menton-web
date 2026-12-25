@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { QueryNotice } from "@/components/admin/admin-ui";
 import { ProgramReporting } from "@/components/admin/reporting-view";
+import { ManagementSummarySection } from "@/components/coordinator/management-summary-section";
 import { ProgramAttendanceSection } from "@/components/coordinator/program-attendance-section";
 import { ProgramGlyph } from "@/components/coordinator/program-glyph";
 import { ProgramPeerSessionsSection } from "@/components/coordinator/program-peer-sessions-section";
@@ -55,6 +56,10 @@ export function ProgramReportView({ programId }: { programId: string }) {
           </p>
         </div>
       </header>
+
+      {program && hasFeature(program, ProgramFeature.PeerMentoring) ? (
+        <ManagementSummarySection program={program} />
+      ) : null}
 
       <ProgramReporting data={data} fixedProgram />
 
