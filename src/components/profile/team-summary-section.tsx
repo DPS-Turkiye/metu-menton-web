@@ -59,8 +59,7 @@ export function TeamSummarySection() {
                   {member.fullName}
                 </p>
                 <p className="text-xs text-[#6a7282]">
-                  {member.email}
-                  {member.jobTitle ? ` · ${member.jobTitle}` : ""}
+                  {[member.email, member.jobTitle].filter(Boolean).join(" · ")}
                 </p>
               </div>
             </div>

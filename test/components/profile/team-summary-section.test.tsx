@@ -95,6 +95,16 @@ describe("TeamSummarySection", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows only the title of a member whose e-mail is not sent", () => {
+    mockUseOrganizationMembers.mockReturnValue(
+      membersResult({ data: [member({ email: null })] }),
+    );
+
+    render(<TeamSummarySection />);
+
+    expect(screen.getByText("CTO")).toBeInTheDocument();
+  });
+
   it("previews the first four members and counts the rest", () => {
     mockUseOrganizationMembers.mockReturnValue(
       membersResult({

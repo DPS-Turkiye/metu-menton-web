@@ -1,6 +1,7 @@
 export type OrganizationMember = {
   id: string;
-  email: string;
+  /** Null when the caller may not reach this person by e-mail; the backend decides. */
+  email: string | null;
   fullName: string;
   role: string;
   organizationId?: string;
