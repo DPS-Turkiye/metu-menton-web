@@ -4901,6 +4901,8 @@
     "peerSessions": {
       "title": "Görüşmeler",
       "hint": "Bu aralıktaki tüm akran görüşmeleri, birer satır. Öğrencilerin yazdığı metinler burada yer almaz.",
+      "semester": "Dönem",
+      "chosenDays": "Seçilen tarihler",
       "from": "Başlangıç",
       "to": "Bitiş",
       "mentor": "Mentor",

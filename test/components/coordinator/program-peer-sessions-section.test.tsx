@@ -3,8 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProgramPeerSessionsSection } from "@/components/coordinator/program-peer-sessions-section";
+import { ProgramLifecycle } from "@/interfaces/coordinator-program";
 import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
+import { ProgramFeature, ProgramType } from "@/interfaces/program";
 import {
   PeerSessionReportState,
   PeerSessionState,
@@ -12,12 +14,14 @@ import {
   type ProgramPeerSessions,
   type ProgramPeerSessionsFilter,
 } from "@/interfaces/program-report";
+import { getCoordinatorPrograms } from "@/lib/client/coordinator-programs";
 import {
   downloadProgramPeerSessions,
   getProgramPeerSession,
   getProgramPeerSessions,
 } from "@/lib/client/program-report";
 import { useToastStore } from "@/stores/toast-store";
+import { coordinatorProgram } from "@test/fixtures/coordinator-programs";
 import { renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/program-report", async (importOriginal) => ({
@@ -26,15 +30,46 @@ vi.mock("@/lib/client/program-report", async (importOriginal) => ({
   getProgramPeerSession: vi.fn(),
   downloadProgramPeerSessions: vi.fn(),
 }));
+vi.mock("@/lib/client/coordinator-programs", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@/lib/client/coordinator-programs")
+  >()),
+  getCoordinatorPrograms: vi.fn(),
+}));
 const navigation = vi.hoisted(() => ({
+  pathname: "/coordinator/programs/program-1/report",
   search: "",
+  push: vi.fn(),
   replace: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/coordinator/programs/program-1/report",
-  useRouter: () => ({ replace: navigation.replace }),
+  usePathname: () => navigation.pathname,
+  useRouter: () => ({ push: navigation.push, replace: navigation.replace }),
   useSearchParams: () => new URLSearchParams(navigation.search),
 }));
+
+const PEER_SEMESTER = {
+  type: ProgramType.Semester,
+  features: [ProgramFeature.PeerMentoring],
+  myFeatures: [ProgramFeature.PeerMentoring],
+};
+const SEMESTERS = [
+  coordinatorProgram({
+    ...PEER_SEMESTER,
+    id: "program-0",
+    name: "2026 Bahar",
+    lifecycle: ProgramLifecycle.Completed,
+    startDate: "2026-02-16",
+    endDate: "2026-06-12",
+  }),
+  coordinatorProgram({
+    ...PEER_SEMESTER,
+    id: "program-1",
+    name: "2026 Güz",
+    startDate: "2026-09-28",
+    endDate: "2027-01-15",
+  }),
+];
 
 const MONTH: ProgramPeerSessionsFilter = {
   from: "2026-12-01",
@@ -94,11 +129,14 @@ describe("ProgramPeerSessionsSection", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 11, 12) });
     vi.mocked(getProgramPeerSessions).mockResolvedValue(sessions());
+    vi.mocked(getCoordinatorPrograms).mockResolvedValue(SEMESTERS);
     vi.mocked(downloadProgramPeerSessions).mockResolvedValue(undefined);
   });
 
   afterEach(() => {
     navigation.search = "";
+    navigation.pathname = "/coordinator/programs/program-1/report";
+    navigation.push.mockReset();
     navigation.replace.mockReset();
     window.getSelection()?.removeAllRanges();
     vi.useRealTimers();
@@ -382,5 +420,62 @@ describe("ProgramPeerSessionsSection", () => {
     expect(
       screen.queryByRole("navigation", { name: "Görüşme sayfaları" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("shows the whole semester, and says so until the days change", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<ProgramPeerSessionsSection programId="program-1" />);
+    const semester = await screen.findByLabelText("Dönem");
+    expect(semester).toHaveDisplayValue("Seçilen tarihler");
+    expect(
+      within(semester)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Seçilen tarihler", "2026 Güz", "2026 Bahar"]);
+
+    await user.selectOptions(semester, "2026 Güz");
+
+    await waitFor(() =>
+      expect(getProgramPeerSessions).toHaveBeenLastCalledWith(
+        "program-1",
+        { ...MONTH, from: "2026-09-28", to: "2027-01-15" },
+        0,
+      ),
+    );
+    expect(semester).toHaveDisplayValue("2026 Güz");
+    expect(navigation.push).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("Başlangıç"), {
+      target: { value: "2026-10-01" },
+    });
+    expect(semester).toHaveDisplayValue("Seçilen tarihler");
+  });
+
+  it.each(["coordinator", "admin"])(
+    "opens another semester's report for its whole range, in the %s area",
+    async (area) => {
+      navigation.pathname = `/${area}/programs/program-1/report`;
+      const user = userEvent.setup();
+      renderWithQueryClient(
+        <ProgramPeerSessionsSection programId="program-1" />,
+      );
+
+      await user.selectOptions(
+        await screen.findByLabelText("Dönem"),
+        "2026 Bahar",
+      );
+
+      expect(navigation.push).toHaveBeenCalledWith(
+        `/${area}/programs/program-0/report?from=2026-02-16&to=2026-06-12`,
+      );
+    },
+  );
+
+  it("offers no semester when none can be shown whole", async () => {
+    vi.mocked(getCoordinatorPrograms).mockResolvedValue([]);
+    renderWithQueryClient(<ProgramPeerSessionsSection programId="program-1" />);
+
+    await screen.findByRole("table", { name: "Görüşmeler" });
+    expect(screen.queryByLabelText("Dönem")).not.toBeInTheDocument();
   });
 });
