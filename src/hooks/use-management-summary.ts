@@ -56,17 +56,28 @@ export function useManagementSummary(
   };
 }
 
-/** The shown days as a summary file or as the detail list with names, in the page's language until the reader picks the other one. */
-export function useManagementSummaryExport(
-  programId: string,
-  range: { from: string; to: string },
-) {
-  const t = useTranslations("programReport.summary.download");
-  const { showToast } = useToast();
+/** The files' language: the page's until the reader picks the other one. */
+export function useSummaryFileLanguage() {
   const pageLocale = useLocale();
   const [language, setLanguage] = useState(
     isLocale(pageLocale) ? pageLocale : Locale.Tr,
   );
+  return {
+    language,
+    chooseLanguage: (value: string) => {
+      if (isLocale(value)) setLanguage(value);
+    },
+  };
+}
+
+/** The shown days as a summary file or as the detail list with names. */
+export function useManagementSummaryExport(
+  programId: string,
+  range: { from: string; to: string },
+  language: Locale,
+) {
+  const t = useTranslations("programReport.summary.download");
+  const { showToast } = useToast();
   const download = useMutation({
     mutationFn: (fetchFile: () => Promise<void>) => fetchFile(),
     onError: (error: Error) => {
@@ -77,10 +88,6 @@ export function useManagementSummaryExport(
     },
   });
   return {
-    language,
-    chooseLanguage: (value: string) => {
-      if (isLocale(value)) setLanguage(value);
-    },
     isPreparing: download.isPending,
     exportSummary: (format: SummaryExportFormat) =>
       download.mutate(() =>

@@ -5126,14 +5126,14 @@
         "attendance": "Dönemde başlayıp biten program haftalarında, yoklamaların beklenen kişi sayısına oranı. Tamamlanmış bir dönem için oran bilinmiyor.",
         "newPeerMentors": "İlk akran mentor rozetini dönemde bu programda alan kişiler.",
         "badges": "Dönemin aktif öğrencilerinin kazandığı başarı rozetleri; akran mentor rozeti sayılmaz.",
-        "teamHours": "Gönderilen ve onaylanan kayıtlardaki ekip çalışması. Süren bir dönemde saat ve hedef, biten son haftada durur. Hedef, bugünkü çalışma günlerine göre hesaplanır.",
+        "teamHours": "Gönderilen ve onaylanan kayıtlardaki ekip çalışması. Süren bir dönemde saat ve hedef, yalnız dönemde başlayıp biten haftaları sayar. Hedef, bugünkü çalışma günlerine göre hesaplanır.",
         "weeklyLogs": "Pazartesisi dönemde olan ve biten haftalar için, yerleşmiş her öğrenciden bir kayıt beklenir.",
         "tasks": "Biten: dönemde tamamlanan. Açık: dönemin sonunda bitmemiş. Geciken: açık olup son tarihi geçmiş. Geçmiş aylarda açık ve geciken görev sayısı gerçekte daha yüksek olabilir."
       },
       "general": {
         "held": "Bir görüşme, mentoru “Görüşme yapıldı” dediğinde ya da raporunu gönderdiğinde yapılmış sayılır. Grup görüşmesi bir kez sayılır.",
         "noData": "“Veri yok” bilinmiyor demektir; 0 ise bakıldığını ve hiç olmadığını gösterir.",
-        "comparison": "Ay, aynı programın bir önceki ayıyla; dönem, bir önceki tamamlanmış dönemle karşılaştırılır. Süren bir dönem, öncekinin aynı sayıda günüyle karşılaştırılır."
+        "comparison": "Ay, aynı programın bir önceki ayıyla; dönem, bir önceki tamamlanmış dönemle karşılaştırılır. Süren bir dönemde günlük sayılar öncekinin aynı sayıda günüyle; ekip çalışması saati, haftalık kayıtlar ve yoklama ise aynı sayıda biten haftasıyla karşılaştırılır."
       },
       "home": {
         "label": "Yönetim özeti",

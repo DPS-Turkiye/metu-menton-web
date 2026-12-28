@@ -5124,14 +5124,14 @@
         "attendance": "Check-ins divided by the people expected, over the program weeks that started in the period and have ended. The rate is not known for a finished semester.",
         "newPeerMentors": "People who got their first peer mentor badge in the period, in this program.",
         "badges": "Achievement badges the period's active students earned; the peer mentor badge is not one.",
-        "teamHours": "Team work in sent and approved logs. In a running period the hours and the target stop at the last finished week. The target uses today's work days.",
+        "teamHours": "Team work in sent and approved logs. In a running period the hours and the target cover only the weeks that started in it and have ended. The target uses today's work days.",
         "weeklyLogs": "One log is expected from each placed student for every finished week whose Monday is in the period.",
         "tasks": "Done: finished in the period. Open: not finished by its end. Overdue: open and past the due date. For past months, the real number of open and overdue tasks may be higher."
       },
       "general": {
         "held": "A session is held once its mentor marks it as held or sends its report. A group session counts once.",
         "noData": "“No data” means it is not known; 0 means we looked and there were none.",
-        "comparison": "A month is compared with the month before in the same program, a semester with the finished semester before it. A running period is compared with the same number of days."
+        "comparison": "A month is compared with the month before in the same program, a semester with the finished semester before it. In a running period, daily numbers are compared with the same number of days, and team hours, weekly logs and attendance with the same number of finished weeks."
       },
       "home": {
         "label": "Management summary",
