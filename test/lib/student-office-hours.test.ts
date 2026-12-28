@@ -83,6 +83,17 @@ describe("filterAcademicians", () => {
     ).toEqual(["Can Öztürk"]);
   });
 
+  it("finds an English department name in lower case", () => {
+    const [academician] = OFFICE_HOURS_ACADEMICIANS_SAMPLE;
+    if (!academician) throw new Error("no sample academician");
+    const industrial = { ...academician, department: "Endüstri Mühendisliği" };
+    for (const query of ["industrial", "Industrial", "ENDÜSTRİ"]) {
+      expect(filterAcademicians([industrial], { ...ALL, query }, none)).toEqual(
+        [industrial],
+      );
+    }
+  });
+
   it("narrows by faculty and department", () => {
     const engineering = filterAcademicians(
       OFFICE_HOURS_ACADEMICIANS_SAMPLE,

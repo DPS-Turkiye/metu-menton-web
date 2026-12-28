@@ -12,6 +12,7 @@ import type {
 import { isOnCalendarDay, startOfWeek, weekDays } from "@/lib/calendar";
 import { odtuUnitSearchText } from "@/lib/odtu-departments";
 import { startOfTurkishDay, toTurkishWallClock } from "@/lib/turkey-time";
+import { foldTurkish } from "@/lib/utils";
 
 /** The student's own advisor is not in the directory: the screens build the entry from the institutional record. */
 export const ADVISOR_ACADEMICIAN_ID = "advisor";
@@ -68,7 +69,7 @@ export function filterAcademicians(
   filter: OfficeHoursFilter,
   hasFreeSlot: (id: string) => boolean,
 ) {
-  const needle = filter.query.trim().toLocaleLowerCase("tr");
+  const needle = foldTurkish(filter.query.trim());
   return academicians.filter(
     (item) =>
       (!needle ||
@@ -76,7 +77,7 @@ export function filterAcademicians(
           academicianName(item),
           odtuUnitSearchText(item.department),
           ...item.tags,
-        ].some((text) => text.toLocaleLowerCase("tr").includes(needle))) &&
+        ].some((text) => foldTurkish(text).includes(needle))) &&
       (filter.faculty === null || item.faculty === filter.faculty) &&
       (filter.department === null || item.department === filter.department) &&
       (!filter.availableOnly || hasFreeSlot(item.id)),
