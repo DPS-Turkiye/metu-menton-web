@@ -4899,6 +4899,8 @@
     "peerSessions": {
       "title": "Sessions",
       "hint": "Every peer session in this range, one row each. Nothing the students wrote is shown here.",
+      "semester": "Semester",
+      "chosenDays": "Chosen dates",
       "from": "From",
       "to": "To",
       "mentor": "Mentor",
