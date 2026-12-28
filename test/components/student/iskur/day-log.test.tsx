@@ -4,8 +4,13 @@ import { describe, expect, it } from "vitest";
 import {
   IskurDayCountsLine,
   IskurDayList,
+  IskurQueueStatusBadge,
 } from "@/components/student/iskur/day-log";
-import { IskurReportFrequency } from "@/interfaces/iskur-weeks";
+import {
+  IskurReportFrequency,
+  IskurWeekStatus,
+  type IskurLeaderQueueRow,
+} from "@/interfaces/iskur-weeks";
 import { createIskurWorkDay } from "@test/fixtures/iskur-weeks";
 
 describe("IskurDayCountsLine", () => {
@@ -47,5 +52,27 @@ describe("IskurDayList", () => {
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     rerender(<IskurDayList frequency={IskurReportFrequency.Daily} days={[]} />);
     expect(screen.getByText("Bu hafta kayıtlı gün yok.")).toBeInTheDocument();
+  });
+});
+
+describe("IskurQueueStatusBadge", () => {
+  const row: IskurLeaderQueueRow = {
+    userId: "member-1",
+    fullName: "Mert Demir",
+    weekId: null,
+    status: null,
+    submittedAt: null,
+    teamMinutes: 0,
+    mentoringMinutes: 0,
+    days: { sent: 0, waiting: 0, approved: 0, missed: 2 },
+  };
+
+  it.each([
+    ["Gönderilmedi", row],
+    ["Başlamadı", { ...row, days: null }],
+    ["Onay bekliyor", { ...row, status: IskurWeekStatus.Submitted }],
+  ])("reads %s", (label, given) => {
+    render(<IskurQueueStatusBadge row={given} />);
+    expect(screen.getByText(label)).toBeInTheDocument();
   });
 });

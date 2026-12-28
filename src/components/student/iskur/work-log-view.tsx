@@ -93,7 +93,9 @@ export function IskurWorkLogView() {
       </nav>
       <div>
         <h1 className="type-h1 text-text-primary">{t("title")}</h1>
-        <p className="mt-1 type-body-sm text-text-secondary">{t("intro")}</p>
+        <p className="mt-1 type-body-sm text-text-secondary">
+          {t(log.daily ? "introDaily" : "intro")}
+        </p>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Segmented
@@ -748,7 +750,7 @@ function DaySend({ log, week }: { log: Log; week: IskurWeek }) {
             ? t("weekSent")
             : day
               ? t(`after.${dayStanding(day, week.frequency)}`)
-              : t("empty")}
+              : t(log.dayUnsaved ? "saveFirst" : "empty")}
         </p>
       )}
     </Card>

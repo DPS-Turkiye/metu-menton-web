@@ -394,4 +394,38 @@ describe("useIskurWorkLog in a daily program", () => {
     );
     expect(objectToIskurWeek).not.toHaveBeenCalled();
   });
+
+  it("keeps each day's objection apart, and unsaved lines through one", async () => {
+    vi.mocked(getIskurWeek).mockResolvedValue({
+      ...daily,
+      days: daily.days.map((day) => ({ ...day, decision: rejected })),
+    });
+    vi.mocked(objectToIskurDay).mockResolvedValue(daily);
+    search = new URLSearchParams("view=daily&week=2026-11-16&day=2026-11-17");
+    const { wrapper } = queryWrapper();
+    const { result, rerender } = renderHook(() => useIskurWorkLog(), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.week).not.toBeNull());
+    act(() => result.current.addTeamLine());
+    expect(result.current.dayUnsaved).toBe(true);
+    act(() => result.current.setObjection("Salı için"));
+
+    search = new URLSearchParams("view=daily&week=2026-11-16&day=2026-11-16");
+    rerender();
+    expect(result.current.objection).toBe("");
+    act(() => result.current.setObjection("Pazartesi için"));
+    act(() => result.current.object());
+    await waitFor(() => expect(result.current.objection).toBe(""));
+    expect(objectToIskurDay).toHaveBeenCalledWith(
+      "2026-11-16",
+      "2026-11-16",
+      "Pazartesi için",
+    );
+
+    search = new URLSearchParams("view=daily&week=2026-11-16&day=2026-11-17");
+    rerender();
+    expect(result.current.objection).toBe("Salı için");
+    expect(result.current.dayLines).toHaveLength(2);
+  });
 });

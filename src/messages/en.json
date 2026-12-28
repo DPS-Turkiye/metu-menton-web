@@ -7888,7 +7888,6 @@
       "title": "Weekly logs · {week}",
       "empty": "No log to review this week.",
       "totals": "Team {team} · Mentoring {mentoring}",
-      "notStarted": "Not started",
       "open": "Review",
       "privacy": "On the mentoring side only time, meeting count and report status show.",
       "loading": "Loading weekly logs…",
@@ -8598,7 +8597,8 @@
       "supportEmpty": "The coordinator has not set up the support activity pool yet.",
       "cancel": "Cancel",
       "loadFailed": "This week could not be loaded.",
-      "badgePending": "Badge pending"
+      "badgePending": "Badge pending",
+      "supportTodaySent": "You sent today, so nothing can be added to it. You can add the activity to another day in your work log."
     },
     "line": {
       "remove": "Remove {title}",
@@ -8646,7 +8646,8 @@
     },
     "dailyView": "Daily log",
     "weeklyView": "Weekly summary",
-    "lockedDay": "This day was sent and cannot change."
+    "lockedDay": "This day was sent and cannot change.",
+    "introDaily": "Peer mentoring and team work come together in one log; each day goes to review on its own."
   },
   "iskurReview": {
     "loading": "Loading the weekly log…",
@@ -8717,7 +8718,6 @@
       "loading": "Loading…",
       "empty": "No log for the coordinators to review this week.",
       "totals": "Team {team} · Mentoring {mentoring}",
-      "notStarted": "Not started",
       "open": "Open",
       "failed": "The logs could not be loaded.",
       "previousWeek": "Previous week",
@@ -9253,8 +9253,8 @@
     },
     "note": {
       "current": {
-        "DAILY": "In this program each day is sent and approved on its own. The week's hours are the approved days; you do not send the week.",
-        "BOTH": "In this program you send each day for your leader to read; the whole week is approved once, at its end."
+        "DAILY": "This week each day is sent and approved on its own. The week's hours are the approved days; you do not send the week.",
+        "BOTH": "This week you send each day for your leader to read; the whole week is approved once."
       },
       "upcoming": {
         "WEEKLY": "From {day}, only the weekly log is sent.",

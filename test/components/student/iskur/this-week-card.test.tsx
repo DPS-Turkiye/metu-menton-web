@@ -138,6 +138,38 @@ describe("IskurThisWeekCard", () => {
     expect(screen.getByText("Pzt, 16 Kasım")).toBeInTheDocument();
   });
 
+  it("sends the support pick to the work log once today is locked", async () => {
+    vi.mocked(getIskurWeek).mockImplementation((weekStart) =>
+      weekStart === null
+        ? Promise.resolve(
+            createIskurWeek({
+              frequency: IskurReportFrequency.Daily,
+              canSubmit: false,
+              needsSupportActivity: true,
+              days: [
+                createIskurWorkDay({
+                  date: "2026-11-18",
+                  status: IskurWeekStatus.Submitted,
+                  editable: false,
+                  canSubmit: false,
+                }),
+              ],
+            }),
+          )
+        : Promise.reject(new ClientApiError("x", 404)),
+    );
+    renderWithQueryClient(<IskurThisWeekCard />);
+
+    const today = await screen.findByRole("region", { name: /Yapılacaklar/ });
+    expect(within(today).getByText(/Bugünü gönderdin/)).toBeInTheDocument();
+    expect(
+      within(today).getByRole("link", { name: "Çalışma kaydını aç" }),
+    ).toHaveAttribute("href", "/student/work-log");
+    expect(
+      within(today).queryByRole("button", { name: "Faaliyet seç" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("lists today's to-dos above the week's hours, each with its action", async () => {
     const user = userEvent.setup();
     gate.state = PeerMentorGateState.Earned;

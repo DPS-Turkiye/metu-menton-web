@@ -6,12 +6,14 @@ import Link from "next/link";
 
 import { Card } from "@/components/ia/card";
 import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
+import { WEEK_STATUS_TONES } from "@/components/student/iskur/week-status";
 import {
   useReportDayLabel,
   useReportDuration,
 } from "@/hooks/use-report-format";
 import type {
   IskurDayCounts,
+  IskurLeaderQueueRow,
   IskurReportedDay,
   IskurReportFrequency,
 } from "@/interfaces/iskur-weeks";
@@ -39,6 +41,24 @@ export function IskurDayStandingBadge({
   const standing = dayStanding(day, frequency);
   return (
     <StatusBadge tone={STANDING_TONES[standing]}>{t(standing)}</StatusBadge>
+  );
+}
+
+/** Where a person of a review queue stands; a daily week with only unsent days is not sent, not "not started". */
+export function IskurQueueStatusBadge({ row }: { row: IskurLeaderQueueRow }) {
+  const t = useTranslations("iskurReview");
+  const tDays = useTranslations("iskurDays.standing");
+  if (row.status) {
+    return (
+      <StatusBadge tone={WEEK_STATUS_TONES[row.status]}>
+        {t(`status.${row.status}`)}
+      </StatusBadge>
+    );
+  }
+  return (
+    <StatusBadge tone={StatusTone.Neutral}>
+      {row.days?.missed ? tDays("missed") : t("notStarted")}
+    </StatusBadge>
   );
 }
 

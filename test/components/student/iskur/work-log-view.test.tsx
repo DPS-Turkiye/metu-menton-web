@@ -235,6 +235,9 @@ describe("IskurWorkLogView where days are sent", () => {
     expect(
       await screen.findByText(/her gün ayrı gönderilir ve ayrı onaylanır/),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(/her gün ayrı değerlendirmeye gider/),
+    ).toBeInTheDocument();
     // The week is never sent, so its "Taslak" would mislead.
     expect(screen.queryByText("Taslak")).not.toBeInTheDocument();
     const days = screen.getByRole("list", { name: "Haftanın günleri" });
@@ -257,13 +260,18 @@ describe("IskurWorkLogView where days are sent", () => {
     );
   });
 
-  it("says there is nothing to send on a day without work", async () => {
+  it("says there is nothing to send on a day without work, or to save first", async () => {
+    const user = userEvent.setup();
     vi.mocked(getIskurWeek).mockResolvedValue(
       createIskurWeek({ frequency: IskurReportFrequency.Both, entries: [] }),
     );
     renderWithQueryClient(<IskurWorkLogView />);
     expect(
       await screen.findByText(/Yalnızca çalışma olan günler gönderilir/),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Ekle" }));
+    expect(
+      screen.getByText("Önce değişikliklerini kaydet."),
     ).toBeInTheDocument();
   });
 

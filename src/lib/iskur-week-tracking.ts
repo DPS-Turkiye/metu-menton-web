@@ -38,15 +38,22 @@ export function isLate(week: IskurTrackedWeek, waitDays: number) {
   );
 }
 
+/** Where only the week is decided, no day waits or is approved, and a missed day holds nothing up. */
+function missedDailyDays({ days }: IskurTrackedWeek) {
+  return days != null && days.missed > 0 && days.waiting + days.approved > 0;
+}
+
 /**
  * Whether a week needs the coordinator's eye: late, sent back, rejected or objected to; and, for last week only, not
- * sent at all (this week is still under way, so an unsent one is normal).
+ * sent at all (this week is still under way, so an unsent one is normal). A daily program's finished week with an
+ * unsent day counts as not sent, like in the home box's number.
  */
 export function weekNeedsAttention(
   week: IskurTrackedWeek,
   waitDays: number,
   finished: boolean,
 ) {
+  if (finished && missedDailyDays(week)) return true;
   switch (week.state) {
     case IskurWeekTrackingState.NotSent:
       return finished;

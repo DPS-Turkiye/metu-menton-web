@@ -7890,7 +7890,6 @@
       "title": "Haftalık kayıtlar · {week}",
       "empty": "Bu hafta değerlendireceğin bir kayıt yok.",
       "totals": "Ekip {team} · Mentorluk {mentoring}",
-      "notStarted": "Başlamadı",
       "open": "İncele",
       "privacy": "Mentorluk tarafında yalnızca süre, görüşme sayısı ve rapor durumu görünür.",
       "loading": "Haftalık kayıtlar yükleniyor…",
@@ -8600,7 +8599,8 @@
       "supportEmpty": "Koordinatör henüz destek faaliyeti havuzu oluşturmadı.",
       "cancel": "Vazgeç",
       "loadFailed": "Bu Haftam yüklenemedi.",
-      "badgePending": "Rozet bekleniyor"
+      "badgePending": "Rozet bekleniyor",
+      "supportTodaySent": "Bugünü gönderdin, bugüne ekleme yapılamaz. Faaliyeti Çalışma kaydı’ndan başka bir güne ekleyebilirsin."
     },
     "line": {
       "remove": "{title} satırını sil",
@@ -8648,7 +8648,8 @@
     },
     "dailyView": "Günlük kayıt",
     "weeklyView": "Haftalık özet",
-    "lockedDay": "Bu gün gönderildi; değiştirilemez."
+    "lockedDay": "Bu gün gönderildi; değiştirilemez.",
+    "introDaily": "Akran Mentörlüğü ve Ekip Çalışmaları aynı kayıtta birleşir; her gün ayrı değerlendirmeye gider."
   },
   "iskurReview": {
     "loading": "Haftalık kayıt yükleniyor…",
@@ -8719,7 +8720,6 @@
       "loading": "Yükleniyor…",
       "empty": "Bu haftada koordinatörün inceleyeceği bir kayıt yok.",
       "totals": "Ekip {team} · Mentorluk {mentoring}",
-      "notStarted": "Başlamadı",
       "open": "Aç",
       "failed": "Kayıtlar yüklenemedi.",
       "previousWeek": "Önceki hafta",
@@ -9255,8 +9255,8 @@
     },
     "note": {
       "current": {
-        "DAILY": "Bu programda her gün ayrı gönderilir ve ayrı onaylanır. Haftanın saati, onaylanan günlerin toplamıdır; haftayı ayrıca göndermezsin.",
-        "BOTH": "Bu programda her günü liderinin okuması için gönderirsin; hafta sonunda haftanın tamamı bir kez onaylanır."
+        "DAILY": "Bu hafta her gün ayrı gönderilir ve ayrı onaylanır. Haftanın saati, onaylanan günlerin toplamıdır; haftayı ayrıca göndermezsin.",
+        "BOTH": "Bu hafta her günü liderinin okuması için gönderirsin; haftanın tamamı bir kez onaylanır."
       },
       "upcoming": {
         "WEEKLY": "{day} gününden itibaren yalnızca haftalık kayıt gönderilecek.",

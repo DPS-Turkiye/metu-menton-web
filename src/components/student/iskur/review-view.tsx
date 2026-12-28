@@ -11,7 +11,10 @@ import {
   InitialsAvatar,
   ISKUR_FIELD_CLASS,
 } from "@/components/student/iskur-ui";
-import { IskurDayList } from "@/components/student/iskur/day-log";
+import {
+  IskurDayList,
+  IskurQueueStatusBadge,
+} from "@/components/student/iskur/day-log";
 import { IskurProgressCard } from "@/components/student/iskur/progress-card";
 import { IskurWeekHistory } from "@/components/student/iskur/week-history";
 import { WEEK_STATUS_TONES } from "@/components/student/iskur/week-status";
@@ -474,13 +477,7 @@ function Queue({ review }: { review: Review }) {
                 {row.fullName}
               </span>
             )}
-            <StatusBadge
-              tone={
-                row.status ? WEEK_STATUS_TONES[row.status] : StatusTone.Neutral
-              }
-            >
-              {row.status ? t(`status.${row.status}`) : t("notStarted")}
-            </StatusBadge>
+            <IskurQueueStatusBadge row={row} />
           </li>
         ))}
       </ul>

@@ -32,8 +32,10 @@ import {
   TabPanel,
   UnderlineTabs,
 } from "@/components/student/iskur-ui";
-import { IskurDayCountsLine } from "@/components/student/iskur/day-log";
-import { WEEK_STATUS_TONES } from "@/components/student/iskur/week-status";
+import {
+  IskurDayCountsLine,
+  IskurQueueStatusBadge,
+} from "@/components/student/iskur/day-log";
 import { useIskurTeam } from "@/hooks/use-iskur-team";
 import { useIskurTeamGroupTasks } from "@/hooks/use-iskur-team-group-tasks";
 import { useReportDuration } from "@/hooks/use-report-format";
@@ -922,7 +924,6 @@ function Chip({
 
 function WeekQueue({ team }: { team: Team }) {
   const t = useTranslations("iskurTeam.weeks");
-  const tStatus = useTranslations("iskurReview.status");
   const duration = useReportDuration();
   const { people } = team.reviews;
   return (
@@ -963,15 +964,7 @@ function WeekQueue({ team }: { team: Team }) {
                 </span>
                 <IskurDayCountsLine counts={row.days} />
               </span>
-              <StatusBadge
-                tone={
-                  row.status
-                    ? WEEK_STATUS_TONES[row.status]
-                    : StatusTone.Neutral
-                }
-              >
-                {row.status ? tStatus(row.status) : t("notStarted")}
-              </StatusBadge>
+              <IskurQueueStatusBadge row={row} />
               {row.weekId ? (
                 <Button
                   size={ButtonSize.Small}

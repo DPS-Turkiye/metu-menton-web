@@ -6,10 +6,11 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { ProgramDetailFrame } from "@/components/coordinator/program-detail-frame";
-import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
-import { IskurDayCountsLine } from "@/components/student/iskur/day-log";
+import {
+  IskurDayCountsLine,
+  IskurQueueStatusBadge,
+} from "@/components/student/iskur/day-log";
 import { IskurReviewView } from "@/components/student/iskur/review-view";
-import { WEEK_STATUS_TONES } from "@/components/student/iskur/week-status";
 import { useIskurFallbackQueue } from "@/hooks/use-iskur-review";
 import { useReportDuration } from "@/hooks/use-report-format";
 import { ProgramTab } from "@/lib/coordinator-program-detail";
@@ -30,7 +31,6 @@ export function IskurFallbackWeeksView({ programId }: { programId: string }) {
 
 function QueueBody({ programId }: { programId: string }) {
   const t = useTranslations("iskurReview.fallback");
-  const tStatus = useTranslations("iskurReview.status");
   const duration = useReportDuration();
   const queue = useIskurFallbackQueue(programId);
   return (
@@ -100,15 +100,7 @@ function QueueBody({ programId }: { programId: string }) {
                 </span>
                 <IskurDayCountsLine counts={row.days} />
               </span>
-              <StatusBadge
-                tone={
-                  row.status
-                    ? WEEK_STATUS_TONES[row.status]
-                    : StatusTone.Neutral
-                }
-              >
-                {row.status ? tStatus(row.status) : t("notStarted")}
-              </StatusBadge>
+              <IskurQueueStatusBadge row={row} />
               {row.weekId ? (
                 <Link
                   href={queue.hrefOf(row.weekId)}
