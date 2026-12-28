@@ -820,7 +820,7 @@
       "send": "Send",
       "sending": "Sending…",
       "failed": "Couldn't send your rating. Try again.",
-      "visibility": "The program's coordinators see your rating with your name. Your mentor only sees the average of all their sessions.",
+      "visibility": "Only the program's coordinators and admins see your rating, with your name. It isn't shown to your mentor.",
       "alreadyRated": "You have already rated this session."
     }
   }

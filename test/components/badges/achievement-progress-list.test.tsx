@@ -15,8 +15,6 @@ function row(overrides: Partial<AchievementProgress>): AchievementProgress {
     awardedAt: null,
     current: 0,
     target: 1,
-    average: null,
-    averageTarget: null,
     ...overrides,
   };
 }
@@ -33,8 +31,6 @@ describe("AchievementProgressList", () => {
         code: BadgeCode.WellRated,
         current: 3,
         target: 5,
-        average: 4.7,
-        averageTarget: 4.5,
       }),
       row({ code: BadgeCode.ActiveMentee, current: 1, target: 3 }),
     ]);
@@ -45,9 +41,8 @@ describe("AchievementProgressList", () => {
     expect(items[0]).toHaveTextContent("tarihinde kazanıldı");
     expect(items[1]).toHaveTextContent("4/10 görüşme");
     expect(items[2]).toHaveTextContent("6/25 saat");
-    expect(items[3]).toHaveTextContent(
-      "3/5 değerlendirme · ortalama 4,7 (en az 4,5)",
-    );
+    expect(items[3]).toHaveTextContent("3/5 değerlendirme");
+    expect(items[3]).not.toHaveTextContent("ortalama");
     expect(items[4]).toHaveTextContent("Geri bildirim verdiğin 1/3 görüşme");
     expect(
       screen.getByRole("progressbar", { name: "10 Görüşme" }),

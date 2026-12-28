@@ -4,7 +4,6 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { useMeetings } from "@/hooks/use-meetings";
 import { useMentorAvailabilitySettings } from "@/hooks/use-mentor-profile";
-import { useMentorRating } from "@/hooks/use-mentor-rating";
 import { useMentorshipRequests } from "@/hooks/use-mentorship-requests";
 import { useOptionLabel } from "@/hooks/use-option-label";
 import type { MentorProfile } from "@/interfaces/mentor";
@@ -20,7 +19,6 @@ import {
   mentorshipHistory,
   profileSubtitle,
   programDetail,
-  ratingLabel,
   weeklyAvailabilityRows,
   workingStyleBullets,
 } from "@/lib/mentor-profile-overview";
@@ -43,13 +41,6 @@ export function useMentorProfileOverview(profile: MentorProfile) {
   const settingsQuery = useMentorAvailabilitySettings();
   const requestsQuery = useMentorshipRequests(UserRole.Mentor);
   const meetingsQuery = useMeetings();
-  const ratingQuery = useMentorRating(profile.id);
-  const ratingByRequest = Object.fromEntries(
-    (ratingQuery.data?.mentorships ?? []).map((row) => [
-      row.mentorshipRequestId,
-      row.average,
-    ]),
-  );
 
   const settings = settingsQuery.data;
   const meetings = meetingsQuery.data ?? [];
@@ -90,12 +81,6 @@ export function useMentorProfileOverview(profile: MentorProfile) {
           : String(completedSessionCount(meetings)),
       },
       {
-        label: t("stats.rating"),
-        value: ratingQuery.isLoading
-          ? LOADING
-          : (ratingLabel(ratingQuery.data?.average, locale) ?? MISSING),
-      },
-      {
         label: t("stats.duration"),
         value: requestsQuery.isLoading
           ? LOADING
@@ -114,7 +99,7 @@ export function useMentorProfileOverview(profile: MentorProfile) {
     isAvailabilityLoading: settingsQuery.isLoading,
     preferences: meetingPreferenceRows(profile, settings, texts),
     workingStyle: workingStyleBullets(profile, texts),
-    history: mentorshipHistory(accepted, meetings, texts, ratingByRequest),
+    history: mentorshipHistory(accepted, meetings, texts),
     isHistoryLoading: requestsQuery.isLoading || meetingsQuery.isLoading,
   };
 }
