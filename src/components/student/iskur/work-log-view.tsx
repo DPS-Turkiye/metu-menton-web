@@ -502,7 +502,11 @@ function SaveBar({ log }: { log: Log }) {
   return (
     <div className="flex flex-wrap justify-end gap-3">
       {log.dirty ? (
-        <Button variant={ButtonVariant.Ghost} onClick={log.discard}>
+        <Button
+          variant={ButtonVariant.Ghost}
+          onClick={log.discard}
+          disabled={log.busy}
+        >
           {t("discard")}
         </Button>
       ) : null}

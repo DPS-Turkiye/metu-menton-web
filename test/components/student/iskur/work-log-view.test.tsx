@@ -263,6 +263,31 @@ describe("IskurWorkLogView where days are sent", () => {
     );
   });
 
+  it("holds the day's lines still while the day is being sent", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getIskurWeek).mockResolvedValue(
+      createIskurWeek({
+        frequency: IskurReportFrequency.Daily,
+        canSubmit: false,
+        days: [createIskurWorkDay()],
+      }),
+    );
+    vi.mocked(submitIskurDay).mockReturnValue(
+      new Promise(() => {
+        // Never answers, so the send stays on its way.
+      }),
+    );
+    renderWithQueryClient(<IskurWorkLogView />);
+    const send = await screen.findByRole("button", { name: "Bu günü gönder" });
+    const add = screen.getByRole("button", { name: "Ekle" });
+    const remove = () => screen.getByRole("button", { name: /satırını sil/ });
+    expect(add).toBeEnabled();
+    expect(remove()).toBeEnabled();
+    await user.click(send);
+    expect(add).toBeDisabled();
+    expect(remove()).toBeDisabled();
+  });
+
   it("says there is nothing to send on a day without work, or to save first", async () => {
     const user = userEvent.setup();
     vi.mocked(getIskurWeek).mockResolvedValue(
