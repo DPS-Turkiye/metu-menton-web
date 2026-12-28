@@ -8,6 +8,7 @@ import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
 import { Card } from "@/components/ia/card";
 import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
 import { ISKUR_FIELD_CLASS } from "@/components/student/iskur-ui";
+import { IskurDayCountsLine } from "@/components/student/iskur/day-log";
 import {
   useIskurWeekTracking,
   type IskurWeekTrackingView,
@@ -327,6 +328,7 @@ function WeekCell({
           {t("waitingDays", { days: week.waitingDays })}
         </span>
       ) : null}
+      <IskurDayCountsLine counts={week.days} />
       {week.decidedBy ? (
         <span className="type-caption text-text-muted">
           {t("decidedBy", { name: week.decidedBy.fullName })}

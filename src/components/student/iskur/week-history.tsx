@@ -6,6 +6,7 @@ import { useId } from "react";
 
 import { Card } from "@/components/ia/card";
 import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
+import { useReportDayLabel } from "@/hooks/use-report-format";
 import {
   IskurWeekEventKind,
   type IskurWeekHistoryEvent,
@@ -21,7 +22,7 @@ const KIND_TONES: Record<IskurWeekEventKind, StatusTone> = {
 };
 
 /**
- * "Hafta geçmişi": every send, decision and objection of a week, oldest first. The intern, the reviewing leader and
+ * "Hafta geçmişi": every send, decision and objection of a week or its days, oldest first. The intern, the reviewing leader and
  * the coordinators all read the same steps; nothing in them comes from peer mentoring.
  */
 export function IskurWeekHistory({
@@ -31,6 +32,7 @@ export function IskurWeekHistory({
 }) {
   const t = useTranslations("iskurWeekHistory");
   const locale = useLocale();
+  const dayLabel = useReportDayLabel();
   const titleId = useId();
   if (events.length === 0) return null;
   return (
@@ -48,6 +50,11 @@ export function IskurWeekHistory({
               <StatusBadge tone={KIND_TONES[event.kind]}>
                 {t(`kinds.${event.kind}`)}
               </StatusBadge>
+              {event.date ? (
+                <span className="type-label-sm text-text-primary">
+                  {dayLabel(event.date)}
+                </span>
+              ) : null}
               <time
                 dateTime={event.at}
                 className="type-caption text-text-muted"

@@ -32,6 +32,7 @@ import {
   TabPanel,
   UnderlineTabs,
 } from "@/components/student/iskur-ui";
+import { IskurDayCountsLine } from "@/components/student/iskur/day-log";
 import { WEEK_STATUS_TONES } from "@/components/student/iskur/week-status";
 import { useIskurTeam } from "@/hooks/use-iskur-team";
 import { useIskurTeamGroupTasks } from "@/hooks/use-iskur-team-group-tasks";
@@ -960,6 +961,7 @@ function WeekQueue({ team }: { team: Team }) {
                     mentoring: duration(row.mentoringMinutes),
                   })}
                 </span>
+                <IskurDayCountsLine counts={row.days} />
               </span>
               <StatusBadge
                 tone={

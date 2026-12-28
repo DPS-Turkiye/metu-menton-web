@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
+  IskurReportFrequency,
   IskurWeekStatus,
   type IskurLeaderWeek,
   type IskurWeekDecision,
@@ -12,7 +13,9 @@ import {
 import { ToastTone } from "@/interfaces/toast";
 import { ClientApiError } from "@/lib/client/api";
 import {
+  decideIskurFallbackDays,
   decideIskurFallbackWeek,
+  decideIskurLeaderDays,
   decideIskurLeaderWeek,
   getIskurFallbackQueue,
   getIskurFallbackWeek,
@@ -112,6 +115,7 @@ export function useIskurReview(reviewer: IskurReviewer, weekId: string) {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const [form, setForm] = useState<IskurDecisionForm>(emptyDecisionForm);
+  const [pickedDays, setPickedDays] = useState<readonly string[]>([]);
   const query = useQuery({
     queryKey: reviewKey(reviewer, weekId),
     queryFn: () =>
@@ -122,10 +126,25 @@ export function useIskurReview(reviewer: IskurReviewer, weekId: string) {
       !(error instanceof ClientApiError && error.status === 404) &&
       failures < 1,
   });
-  const input = decisionInput(form);
+  const week = query.data ?? null;
+  const daily = week?.frequency === IskurReportFrequency.Daily;
+  const daysToDecide = week?.days.filter((day) => day.canDecide) ?? [];
+  // Read off the days still waiting: another leader may have decided one meanwhile.
+  const dates = daysToDecide
+    .map((day) => day.date)
+    .filter((date) => pickedDays.includes(date));
+  const input = daily && dates.length === 0 ? null : decisionInput(form);
   const decide = useMutation({
     mutationFn: () => {
       if (!input) throw new Error(t("decisionIncomplete"));
+      if (daily) {
+        return reviewer.programId == null
+          ? decideIskurLeaderDays(weekId, { ...input, dates })
+          : decideIskurFallbackDays(reviewer.programId, weekId, {
+              ...input,
+              dates,
+            });
+      }
       return reviewer.programId == null
         ? decideIskurLeaderWeek(weekId, input)
         : decideIskurFallbackWeek(reviewer.programId, weekId, input);
@@ -143,6 +162,7 @@ export function useIskurReview(reviewer: IskurReviewer, weekId: string) {
         queryKey: [ISKUR_WEEK_SUMMARY_KEY],
       });
       setForm(emptyDecisionForm());
+      setPickedDays([]);
       showToast({ message: t("decided"), tone: ToastTone.Success });
     },
     onError: (failure: Error) =>
@@ -153,9 +173,19 @@ export function useIskurReview(reviewer: IskurReviewer, weekId: string) {
   });
   const update = (patch: Partial<IskurDecisionForm>) =>
     setForm((current) => ({ ...current, ...patch }));
-  const week = query.data ?? null;
+  const canDecide = week != null && (week.canDecide || daysToDecide.length > 0);
   return {
     week,
+    daily,
+    canDecide,
+    daysToDecide,
+    isPicked: (date: string) => dates.includes(date),
+    toggleDay: (date: string) =>
+      setPickedDays((picked) =>
+        picked.includes(date)
+          ? picked.filter((day) => day !== date)
+          : [...picked, date],
+      ),
     /** The other people of the queue: the reviewed person is the screen itself. */
     others:
       week?.queue.filter((row) => row.userId !== week.person.userId) ?? [],
@@ -163,8 +193,10 @@ export function useIskurReview(reviewer: IskurReviewer, weekId: string) {
     /** A coordinator's read-only look at a week its leader has not decided yet. */
     awaitingLeader:
       week !== null &&
-      !week.canDecide &&
-      week.status === IskurWeekStatus.Submitted,
+      !canDecide &&
+      (daily ? week.days : [week]).some(
+        ({ status }) => status === IskurWeekStatus.Submitted,
+      ),
     loading: query.isPending,
     notFound:
       query.error instanceof ClientApiError && query.error.status === 404,

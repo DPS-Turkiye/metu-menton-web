@@ -1,6 +1,9 @@
 import type {
+  IskurDayDecisionInput,
   IskurLeaderQueue,
   IskurLeaderWeek,
+  IskurReportFrequency,
+  IskurReportFrequencySetting,
   IskurSupportEntryInput,
   IskurWeek,
   IskurWeekDecisionInput,
@@ -59,6 +62,27 @@ export async function objectToIskurWeek(weekStart: string, objection: string) {
   );
 }
 
+const day = (weekStart: string, date: string) =>
+  `${week(weekStart)}/days/${encodeURIComponent(date)}`;
+
+export async function submitIskurDay(weekStart: string, date: string) {
+  return requireSuccess(
+    await backendHttp.post<IskurWeek>(`${day(weekStart, date)}/submit`),
+  );
+}
+
+export async function objectToIskurDay(
+  weekStart: string,
+  date: string,
+  objection: string,
+) {
+  return requireSuccess(
+    await backendHttp.post<IskurWeek>(`${day(weekStart, date)}/objection`, {
+      objection,
+    }),
+  );
+}
+
 export async function getIskurLeaderQueue(weekStart: string | null) {
   return requireSuccess(
     await backendHttp.get<IskurLeaderQueue>(
@@ -82,6 +106,18 @@ export async function decideIskurLeaderWeek(
   return requireSuccess(
     await backendHttp.post<IskurLeaderWeek>(
       `/api/iskur/leader/weeks/${encodeURIComponent(weekId)}/decision`,
+      input,
+    ),
+  );
+}
+
+export async function decideIskurLeaderDays(
+  weekId: string,
+  input: IskurDayDecisionInput,
+) {
+  return requireSuccess(
+    await backendHttp.post<IskurLeaderWeek>(
+      `/api/iskur/leader/weeks/${encodeURIComponent(weekId)}/days/decision`,
       input,
     ),
   );
@@ -115,6 +151,40 @@ export async function decideIskurFallbackWeek(
     await backendHttp.post<IskurLeaderWeek>(
       `${fallback(programId)}/${encodeURIComponent(weekId)}/decision`,
       input,
+    ),
+  );
+}
+
+export async function decideIskurFallbackDays(
+  programId: string,
+  weekId: string,
+  input: IskurDayDecisionInput,
+) {
+  return requireSuccess(
+    await backendHttp.post<IskurLeaderWeek>(
+      `${fallback(programId)}/${encodeURIComponent(weekId)}/days/decision`,
+      input,
+    ),
+  );
+}
+
+export async function getIskurReportFrequency(programId: string) {
+  return requireSuccess(
+    await backendHttp.get<IskurReportFrequencySetting>(
+      `${fallback(programId)}/frequency`,
+    ),
+  );
+}
+
+/** Starts next Monday; choosing the current option drops a change that waits. */
+export async function setIskurReportFrequency(
+  programId: string,
+  frequency: IskurReportFrequency,
+) {
+  return requireSuccess(
+    await backendHttp.put<IskurReportFrequencySetting>(
+      `${fallback(programId)}/frequency`,
+      { frequency },
     ),
   );
 }

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { IskurOnboardingForm } from "@/interfaces/iskur-onboarding";
 import { IskurTaskStatus } from "@/interfaces/iskur-tasks";
 import {
+  IskurReportFrequency,
   IskurWeekDecision,
   IskurWeekStatus,
   type IskurWeek,
@@ -17,7 +18,10 @@ import {
 } from "@/lib/iskur-today";
 import { IskurTodoKind } from "@/types/iskur-weeks";
 import { completeForm } from "@test/fixtures/iskur-onboarding";
-import { createIskurWeek } from "@test/fixtures/iskur-weeks";
+import {
+  createIskurWeek,
+  createIskurWorkDay,
+} from "@test/fixtures/iskur-weeks";
 import { receivedPeerRequest } from "@test/fixtures/peer-mentoring";
 
 /** Mert works Mon 4 h, Tue 3.5 h, Wed and Thu 7.5 h; the form went in before the week began. */
@@ -411,5 +415,98 @@ describe("todoHref", () => {
       }),
     ).toBe("/student/team/tasks/task-1");
     expect(todoHref({ kind: IskurTodoKind.Support })).toBeNull();
+  });
+});
+
+describe("todayTodos where days are sent", () => {
+  const days = [
+    createIskurWorkDay({ date: "2026-11-16", missed: true }),
+    createIskurWorkDay({
+      date: "2026-11-17",
+      status: IskurWeekStatus.RevisionRequested,
+      decision: {
+        decision: IskurWeekDecision.Revision,
+        reason: "Çıktıyı ekle.",
+        timeMatchesWork: true,
+        effortDocumented: false,
+        outputsSufficient: false,
+        decidedAt: "2026-11-18T08:00:00Z",
+        decidedBy: null,
+      },
+    }),
+    createIskurWorkDay({ date: "2026-11-18", missed: true }),
+    // Today's work is not late.
+    createIskurWorkDay({ date: FRIDAY }),
+  ];
+  const kinds = [
+    IskurTodoKind.DayRevision,
+    IskurTodoKind.UnsentDays,
+    IskurTodoKind.Revision,
+    IskurTodoKind.Submit,
+    IskurTodoKind.FridaySubmit,
+  ];
+  const sendTodos = (week: IskurWeek) =>
+    todayTodos({
+      week,
+      previousWeek: null,
+      form: null,
+      requests: [],
+      today: FRIDAY,
+    }).filter((todo) => kinds.includes(todo.kind));
+
+  it("asks a daily program for the days, never for the week, even on a Friday", () => {
+    const todos = sendTodos(
+      createIskurWeek({
+        frequency: IskurReportFrequency.Daily,
+        canSubmit: false,
+        days,
+      }),
+    );
+    expect(todos).toEqual([
+      {
+        kind: IskurTodoKind.DayRevision,
+        weekStart: "2026-11-16",
+        date: "2026-11-17",
+        reason: "Çıktıyı ekle.",
+      },
+      {
+        kind: IskurTodoKind.UnsentDays,
+        weekStart: "2026-11-16",
+        dates: ["2026-11-16", "2026-11-18"],
+      },
+    ]);
+    expect(todos.map(todoHref)).toEqual([
+      "/student/work-log?view=daily&week=2026-11-16&day=2026-11-17",
+      "/student/work-log?view=daily&week=2026-11-16&day=2026-11-16",
+    ]);
+  });
+
+  it("asks for both the missed days and the week when both are sent", () => {
+    const week = createIskurWeek({
+      frequency: IskurReportFrequency.Both,
+      days: days.filter((day) => day.status == null),
+    });
+    expect(sendTodos(week).map((todo) => todo.kind)).toEqual([
+      IskurTodoKind.UnsentDays,
+      IskurTodoKind.FridaySubmit,
+    ]);
+  });
+
+  it("drops the missed days once the week is sent and they can no longer go", () => {
+    const week = createIskurWeek({
+      frequency: IskurReportFrequency.Both,
+      status: IskurWeekStatus.Submitted,
+      editable: false,
+      canSubmit: false,
+      days: [
+        createIskurWorkDay({
+          date: "2026-11-16",
+          missed: true,
+          editable: false,
+          canSubmit: false,
+        }),
+      ],
+    });
+    expect(sendTodos(week)).toEqual([]);
   });
 });

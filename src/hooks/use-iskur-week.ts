@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useIskurMentorRequests } from "@/hooks/use-iskur-home";
 import { iskurOnboardingQueryKey } from "@/hooks/use-iskur-onboarding";
 import {
+  IskurReportFrequency,
   IskurWeekDecision,
   IskurWeekStatus,
   IskurWorkEntryKind,
@@ -19,8 +20,10 @@ import { getIskurOnboarding } from "@/lib/client/iskur-onboarding";
 import {
   addIskurSupportEntry,
   getIskurWeek,
+  objectToIskurDay,
   objectToIskurWeek,
   saveIskurWeekEntries,
+  submitIskurDay,
   submitIskurWeek,
 } from "@/lib/client/iskur-weeks";
 import { todayTodos } from "@/lib/iskur-today";
@@ -29,6 +32,7 @@ import {
   dayMinutes,
   entriesInput,
   entryDrafts,
+  isDayLocked,
   ISKUR_REVIEW_QUEUE_KEY,
   ISKUR_SUPPORT_DEFAULT_MINUTES,
   iskurWeekDays,
@@ -49,7 +53,7 @@ import {
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 import type { IskurEntryDraft } from "@/types/iskur-weeks";
-import type { PeerReportView } from "@/types/peer-reports";
+import { PeerReportView } from "@/types/peer-reports";
 
 export { iskurWeekQueryKey } from "@/lib/iskur-weeks";
 
@@ -204,6 +208,7 @@ export function useIskurWorkLog() {
   } | null>(null);
   const [objectionDraft, setObjectionDraft] = useState<{
     weekStart: string;
+    day: string | null;
     text: string;
   } | null>(null);
   // The two "add" pickers of the day: a task (empty = a line without one) and a support activity.
@@ -212,8 +217,17 @@ export function useIskurWorkLog() {
   const current = draft?.weekStart === search.week ? draft : null;
   const dirty = current != null;
   const lines = current ? current.lines : week ? entryDrafts(week.entries) : [];
+  const daily = week?.frequency === IskurReportFrequency.Daily;
+  const workDay = week?.days.find(({ date }) => date === search.day) ?? null;
+  // The decision on screen: the selected day's where days are decided, otherwise the week's.
+  const reviewedDay =
+    daily && search.view === PeerReportView.Daily ? search.day : null;
+  const reviewed = reviewedDay ? workDay : week;
   const objection =
-    objectionDraft?.weekStart === search.week ? objectionDraft.text : "";
+    objectionDraft?.weekStart === search.week &&
+    objectionDraft.day === reviewedDay
+      ? objectionDraft.text
+      : "";
   const changes = useWeekChanges(search.week, (data) => {
     // A save that answers after a move to another week leaves that week's draft alone.
     setDraft((current) =>
@@ -235,12 +249,17 @@ export function useIskurWorkLog() {
   const edit = (next: IskurEntryDraft[]) => {
     if (week) setDraft({ weekStart: search.week, lines: next });
   };
-  const input = entriesInput(lines);
+  // The backend keeps the lines of a locked day itself and refuses a save that names them.
+  const input = entriesInput(
+    week ? lines.filter((line) => !isDayLocked(week, line.date)) : lines,
+  );
   const editable = week?.editable ?? false;
+  const dayEditable =
+    week != null && editable && !isDayLocked(week, search.day);
   const canObjectHere =
-    week?.decision != null &&
-    week.decision.decision !== IskurWeekDecision.Approve &&
-    week.objection == null;
+    reviewed?.decision != null &&
+    reviewed.decision.decision !== IskurWeekDecision.Approve &&
+    reviewed.objection == null;
 
   return {
     week,
@@ -263,11 +282,17 @@ export function useIskurWorkLog() {
     today,
     selectDay: (day: string) => go({ day }),
     editable,
+    daily,
+    /** Whether days are sent, for approval or only to be read. */
+    sendsDays: week != null && week.frequency !== IskurReportFrequency.Weekly,
+    /** The selected day once it has logged work or was sent; null in a weekly program. */
+    workDay,
+    dayEditable,
     lines,
     dayLines: lines.filter((line) => line.date === search.day),
     dayMinutes: dayMinutes(lines, search.day),
     dayMentoringMinutes: week ? dayMentoringMinutes(week, search.day) : 0,
-    canAddToDay: editable && search.day <= today,
+    canAddToDay: dayEditable && search.day <= today,
     taskIds: week?.tasks.map((task) => task.id) ?? [],
     /** Haftalık shows what is saved, not an unsaved draft. */
     savedTeamLines: entryDrafts(week?.entries ?? []).filter(
@@ -318,14 +343,21 @@ export function useIskurWorkLog() {
     },
     canSubmit: (week?.canSubmit ?? false) && !dirty && !changes.busy,
     submit: () => changes.run(() => submitIskurWeek(search.week)),
+    canSubmitDay: (workDay?.canSubmit ?? false) && !dirty && !changes.busy,
+    submitDay: () => changes.run(() => submitIskurDay(search.week, search.day)),
     objection,
     setObjection: (text: string) =>
-      setObjectionDraft({ weekStart: search.week, text }),
+      setObjectionDraft({ weekStart: search.week, day: reviewedDay, text }),
     canObjectHere,
     canObject: canObjectHere && objection.trim().length > 0 && !changes.busy,
     object: () => {
       const text = objection.trim();
-      if (text) changes.run(() => objectToIskurWeek(search.week, text));
+      if (!text) return;
+      changes.run(() =>
+        reviewedDay
+          ? objectToIskurDay(search.week, reviewedDay, text)
+          : objectToIskurWeek(search.week, text),
+      );
     },
   };
 }

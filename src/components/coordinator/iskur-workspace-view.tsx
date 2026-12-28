@@ -9,6 +9,7 @@ import { IskurAnnounceDialog } from "@/components/coordinator/iskur-announce-dia
 import { IskurAssessmentStatementsCard } from "@/components/coordinator/iskur-assessment-statements-card";
 import { IskurGroupTasksCard } from "@/components/coordinator/iskur-group-tasks-card";
 import { IskurPreferencesPanel } from "@/components/coordinator/iskur-preferences-panel";
+import { IskurReportFrequencyCard } from "@/components/coordinator/iskur-report-frequency-card";
 import { IskurTaskOutputsCard } from "@/components/coordinator/iskur-task-outputs-card";
 import { IskurTeamChangesCard } from "@/components/coordinator/iskur-team-changes-card";
 import { IskurUnitSkillsCard } from "@/components/coordinator/iskur-unit-skills-card";
@@ -109,6 +110,7 @@ function WorkspaceBody({
     <div className="space-y-6">
       <Summary state={state} workspace={workspace} />
       <IskurWeekTrackingCard programId={programId} />
+      <IskurReportFrequencyCard programId={programId} />
       <IskurTeamChangesCard
         programId={programId}
         onMove={state.openPlacementOf}

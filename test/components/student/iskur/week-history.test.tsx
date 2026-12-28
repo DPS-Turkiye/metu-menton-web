@@ -32,6 +32,18 @@ describe("IskurWeekHistory", () => {
     expect(card.querySelectorAll("time")).toHaveLength(5);
   });
 
+  it("names the day a step is about", () => {
+    const steps = createIskurWeekHistory().map((step) => ({
+      ...step,
+      date: step.step === 0 ? "2026-11-17" : null,
+    }));
+    render(<IskurWeekHistory events={steps} />);
+
+    const items = screen.getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent("Sal · 17 Kasım");
+    expect(items[1]).not.toHaveTextContent("17 Kasım");
+  });
+
   it("shows nothing for a week that was never sent", () => {
     const { container } = render(<IskurWeekHistory events={[]} />);
 

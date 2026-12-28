@@ -7,6 +7,7 @@ import {
   useIskurWorkLog,
 } from "@/hooks/use-iskur-week";
 import {
+  IskurReportFrequency,
   IskurWeekDecision,
   IskurWeekStatus,
   IskurWorkEntryKind,
@@ -17,8 +18,10 @@ import { getIskurOnboarding } from "@/lib/client/iskur-onboarding";
 import {
   addIskurSupportEntry,
   getIskurWeek,
+  objectToIskurDay,
   objectToIskurWeek,
   saveIskurWeekEntries,
+  submitIskurDay,
   submitIskurWeek,
 } from "@/lib/client/iskur-weeks";
 import {
@@ -32,7 +35,12 @@ import {
   emptyForm,
   onboarding,
 } from "@test/fixtures/iskur-onboarding";
-import { ACTIVITY_ID, createIskurWeek } from "@test/fixtures/iskur-weeks";
+import {
+  ACTIVITY_ID,
+  createIskurWeek,
+  createIskurWorkDay,
+  createIskurWorkEntry,
+} from "@test/fixtures/iskur-weeks";
 import {
   peerMentorProfileFixture,
   receivedPeerRequest,
@@ -49,8 +57,10 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/client/iskur-weeks", () => ({
   addIskurSupportEntry: vi.fn(),
   getIskurWeek: vi.fn(),
+  objectToIskurDay: vi.fn(),
   objectToIskurWeek: vi.fn(),
   saveIskurWeekEntries: vi.fn(),
+  submitIskurDay: vi.fn(),
   submitIskurWeek: vi.fn(),
 }));
 vi.mock("@/lib/client/iskur-onboarding", () => ({
@@ -297,5 +307,91 @@ describe("useIskurWorkLog", () => {
         "Bağlantıyı notta paylaştım",
       ),
     );
+  });
+});
+
+describe("useIskurWorkLog in a daily program", () => {
+  const rejected = {
+    decision: IskurWeekDecision.Reject,
+    reason: "Süre tutarsız",
+    timeMatchesWork: false,
+    effortDocumented: true,
+    outputsSufficient: true,
+    decidedAt: "2026-11-18T10:00:00Z",
+    decidedBy: null,
+  };
+  const daily = createIskurWeek({
+    frequency: IskurReportFrequency.Daily,
+    canSubmit: false,
+    entries: [
+      createIskurWorkEntry({ id: "monday", date: "2026-11-16" }),
+      createIskurWorkEntry(),
+    ],
+    days: [
+      createIskurWorkDay({
+        date: "2026-11-16",
+        status: IskurWeekStatus.Rejected,
+        editable: false,
+        canSubmit: false,
+        decision: rejected,
+      }),
+      createIskurWorkDay(),
+    ],
+  });
+
+  async function renderDay(day: string) {
+    search = new URLSearchParams(`view=daily&week=2026-11-16&day=${day}`);
+    const { wrapper } = queryWrapper();
+    const view = renderHook(() => useIskurWorkLog(), { wrapper });
+    await waitFor(() => expect(view.result.current.week).not.toBeNull());
+    return view.result;
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(getIskurWeek).mockResolvedValue(daily);
+  });
+
+  it("saves the open days' lines only, then sends the day", async () => {
+    vi.mocked(saveIskurWeekEntries).mockResolvedValue(daily);
+    vi.mocked(submitIskurDay).mockResolvedValue(daily);
+    const result = await renderDay("2026-11-17");
+    expect(result.current.canSubmitDay).toBe(true);
+    const line = result.current.dayLines[0];
+    if (!line) throw new Error("no line");
+    act(() => result.current.updateLine(line.key, { minutes: "90" }));
+    // An unsaved change would not be in what the reviewer gets.
+    expect(result.current.canSubmitDay).toBe(false);
+    act(() => result.current.save());
+    await waitFor(() => expect(result.current.dirty).toBe(false));
+    const sent = vi.mocked(saveIskurWeekEntries).mock.calls[0]?.[1];
+    expect(sent?.map(({ date, minutes }) => [date, minutes])).toEqual([
+      ["2026-11-17", 90],
+    ]);
+
+    await waitFor(() => expect(result.current.canSubmitDay).toBe(true));
+    act(() => result.current.submitDay());
+    await waitFor(() =>
+      expect(submitIskurDay).toHaveBeenCalledWith("2026-11-16", "2026-11-17"),
+    );
+    expect(submitIskurWeek).not.toHaveBeenCalled();
+  });
+
+  it("locks a decided day and takes an objection to that day", async () => {
+    vi.mocked(objectToIskurDay).mockResolvedValue(daily);
+    const result = await renderDay("2026-11-16");
+    expect(result.current.dayEditable).toBe(false);
+    expect(result.current.canAddToDay).toBe(false);
+    expect(result.current.canObjectHere).toBe(true);
+    act(() => result.current.setObjection(" Süre doğru "));
+    act(() => result.current.object());
+    await waitFor(() =>
+      expect(objectToIskurDay).toHaveBeenCalledWith(
+        "2026-11-16",
+        "2026-11-16",
+        "Süre doğru",
+      ),
+    );
+    expect(objectToIskurWeek).not.toHaveBeenCalled();
   });
 });

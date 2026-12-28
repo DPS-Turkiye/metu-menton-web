@@ -1,20 +1,29 @@
 import { describe, vi } from "vitest";
 
-import { IskurWeekDecision } from "@/interfaces/iskur-weeks";
+import {
+  IskurReportFrequency,
+  IskurWeekDecision,
+} from "@/interfaces/iskur-weeks";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
   addIskurSupportEntry,
+  decideIskurFallbackDays,
   decideIskurFallbackWeek,
+  decideIskurLeaderDays,
   decideIskurLeaderWeek,
   getIskurFallbackQueue,
   getIskurFallbackWeek,
   getIskurLeaderQueue,
   getIskurLeaderWeek,
+  getIskurReportFrequency,
   getIskurWeek,
   getIskurWeekSummary,
   getIskurWeekTracking,
+  objectToIskurDay,
   objectToIskurWeek,
   saveIskurWeekEntries,
+  setIskurReportFrequency,
+  submitIskurDay,
   submitIskurWeek,
 } from "@/lib/client/iskur-weeks";
 import {
@@ -33,6 +42,7 @@ const decision = {
   outputsSufficient: false,
   reason: "Eksik",
 };
+const dayDecision = { ...decision, dates: ["2026-11-17", "2026-11-18"] };
 const support = { activityId: "a1", date: "2026-11-18", minutes: 60 };
 const WEEK = "/api/iskur/week/2026-11-16";
 const FALLBACK = "/api/coordinator/programs/p%2F1/iskur/weeks";
@@ -73,6 +83,42 @@ const calls: ClientCall[] = [
     call: () => objectToIskurWeek("2026-11-16", "Katılmıyorum"),
     method: "post",
     args: [`${WEEK}/objection`, { objection: "Katılmıyorum" }],
+  },
+  {
+    title: "submitIskurDay sends one day",
+    call: () => submitIskurDay("2026-11-16", "2026-11-17"),
+    method: "post",
+    args: [`${WEEK}/days/2026-11-17/submit`],
+  },
+  {
+    title: "objectToIskurDay objects to a day's decision",
+    call: () => objectToIskurDay("2026-11-16", "2026-11-17", "Katılmıyorum"),
+    method: "post",
+    args: [`${WEEK}/days/2026-11-17/objection`, { objection: "Katılmıyorum" }],
+  },
+  {
+    title: "decideIskurLeaderDays decides days",
+    call: () => decideIskurLeaderDays("w1", dayDecision),
+    method: "post",
+    args: ["/api/iskur/leader/weeks/w1/days/decision", dayDecision],
+  },
+  {
+    title: "decideIskurFallbackDays decides a fallback week's days",
+    call: () => decideIskurFallbackDays("p/1", "w1", dayDecision),
+    method: "post",
+    args: [`${FALLBACK}/w1/days/decision`, dayDecision],
+  },
+  {
+    title: "getIskurReportFrequency reads the program's choice",
+    call: () => getIskurReportFrequency("p/1"),
+    method: "get",
+    args: [`${FALLBACK}/frequency`],
+  },
+  {
+    title: "setIskurReportFrequency saves it",
+    call: () => setIskurReportFrequency("p/1", IskurReportFrequency.Both),
+    method: "put",
+    args: [`${FALLBACK}/frequency`, { frequency: IskurReportFrequency.Both }],
   },
   {
     title: "getIskurLeaderQueue reads the queue",

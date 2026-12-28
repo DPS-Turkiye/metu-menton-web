@@ -7,6 +7,7 @@ import Link from "next/link";
 
 import { ProgramDetailFrame } from "@/components/coordinator/program-detail-frame";
 import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
+import { IskurDayCountsLine } from "@/components/student/iskur/day-log";
 import { IskurReviewView } from "@/components/student/iskur/review-view";
 import { WEEK_STATUS_TONES } from "@/components/student/iskur/week-status";
 import { useIskurFallbackQueue } from "@/hooks/use-iskur-review";
@@ -97,6 +98,7 @@ function QueueBody({ programId }: { programId: string }) {
                     mentoring: duration(row.mentoringMinutes),
                   })}
                 </span>
+                <IskurDayCountsLine counts={row.days} />
               </span>
               <StatusBadge
                 tone={

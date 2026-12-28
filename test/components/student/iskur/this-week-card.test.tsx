@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IskurThisWeekCard } from "@/components/student/iskur/this-week-card";
 import { IskurTaskStatus } from "@/interfaces/iskur-tasks";
-import { IskurWeekDecision, IskurWeekStatus } from "@/interfaces/iskur-weeks";
+import {
+  IskurReportFrequency,
+  IskurWeekDecision,
+  IskurWeekStatus,
+} from "@/interfaces/iskur-weeks";
 import { PeerMentorGateState } from "@/interfaces/peer-mentoring";
 import { ClientApiError } from "@/lib/client/api";
 import { getMyIskurAssessmentStatement } from "@/lib/client/iskur-assessment-statement";
@@ -19,7 +23,10 @@ import {
   emptyForm,
   onboarding,
 } from "@test/fixtures/iskur-onboarding";
-import { createIskurWeek } from "@test/fixtures/iskur-weeks";
+import {
+  createIskurWeek,
+  createIskurWorkDay,
+} from "@test/fixtures/iskur-weeks";
 import {
   peerMentorProfileFixture,
   receivedPeerRequest,
@@ -93,6 +100,42 @@ describe("IskurThisWeekCard", () => {
       }),
     ).toHaveAttribute("href", "/student/work-log?view=daily&week=2026-11-16");
     expect(screen.getByText(/Göreve 1 sa 40 dk girdin/)).toBeInTheDocument();
+  });
+
+  it("asks for the unsent days and a day sent back, each opening on that day", async () => {
+    vi.mocked(getIskurWeek).mockImplementation((weekStart) =>
+      weekStart === null
+        ? Promise.resolve(
+            createIskurWeek({
+              frequency: IskurReportFrequency.Daily,
+              canSubmit: false,
+              days: [
+                createIskurWorkDay({ date: "2026-11-16", missed: true }),
+                createIskurWorkDay({
+                  status: IskurWeekStatus.RevisionRequested,
+                }),
+              ],
+            }),
+          )
+        : Promise.reject(new ClientApiError("x", 404)),
+    );
+    renderWithQueryClient(<IskurThisWeekCard />);
+
+    expect(
+      await screen.findByRole("link", {
+        name: "Düzelt: Sal, 17 Kasım kaydı için düzeltme istendi",
+      }),
+    ).toHaveAttribute(
+      "href",
+      "/student/work-log?view=daily&week=2026-11-16&day=2026-11-17",
+    );
+    expect(
+      screen.getByRole("link", { name: "Gönder: 1 günün kaydı gönderilmedi" }),
+    ).toHaveAttribute(
+      "href",
+      "/student/work-log?view=daily&week=2026-11-16&day=2026-11-16",
+    );
+    expect(screen.getByText("Pzt, 16 Kasım")).toBeInTheDocument();
   });
 
   it("lists today's to-dos above the week's hours, each with its action", async () => {

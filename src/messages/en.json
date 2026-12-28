@@ -8558,7 +8558,8 @@
       "otherWork": "Other activities",
       "supportWork": "Support activities",
       "privacy": "Your team leader does not see meeting contents; only time and report status reach the summary.",
-      "openWeeklyReport": "Write your weekly evaluation under Activity reports →"
+      "openWeeklyReport": "Write your weekly evaluation under Activity reports →",
+      "approved": "Approved time: {minutes}"
     },
     "previousWeek": "Previous week",
     "nextWeek": "Next week",
@@ -8644,7 +8645,8 @@
       "REJECT": "Rejected"
     },
     "dailyView": "Daily log",
-    "weeklyView": "Weekly summary"
+    "weeklyView": "Weekly summary",
+    "lockedDay": "This day was sent and cannot change."
   },
   "iskurReview": {
     "loading": "Loading the weekly log…",
@@ -8703,7 +8705,10 @@
       "notSent": "This week has not been sent yet.",
       "objection": "The student's objection: {text}",
       "decidedBy": "Decided by {name}",
-      "awaitingLeader": "Waiting for the team leader's decision. You can only view this week."
+      "awaitingLeader": "Waiting for the team leader's decision. You can only view this week.",
+      "days": "Days to decide on",
+      "noDays": "No day is waiting for a decision.",
+      "footnoteDays": "The decision applies to every day you pick. Approved days count in the week's hours."
     },
     "fallback": {
       "back": "← İŞKUR teams",
@@ -8717,7 +8722,8 @@
       "failed": "The logs could not be loaded.",
       "previousWeek": "Previous week",
       "nextWeek": "Next week"
-    }
+    },
+    "approvedOnly": "Only the time of approved days counts."
   },
   "iskurWeekTracking": {
     "title": "Weekly logs",
@@ -8944,7 +8950,9 @@
       "send": "Send",
       "open": "Open task",
       "upload": "Upload output"
-    }
+    },
+    "dayRevision": "A correction was requested on {day}",
+    "unsentDays": "{count, plural, one {# day's log has not been sent} other {# days' logs have not been sent}}"
   },
   "iskurTeamChange": {
     "title": "Team change",
@@ -9220,5 +9228,84 @@
     "handleNote": "\"Handled\" hides the warning from all of the program's coordinators for 7 days; it comes back if things get worse.",
     "handled": "Warning hidden for 7 days.",
     "handleFailed": "The warning could not be marked."
+  },
+  "iskurDays": {
+    "standing": {
+      "notSent": "Not sent yet",
+      "missed": "Not sent",
+      "sent": "Sent",
+      "waiting": "Awaiting approval",
+      "approved": "Approved",
+      "revisionRequested": "Revision requested",
+      "rejected": "Rejected"
+    },
+    "counts": {
+      "sent": "{count, plural, =0 {No days sent} one {# day sent} other {# days sent}}",
+      "waiting": "{count, plural, one {# day awaiting approval} other {# days awaiting approval}}",
+      "approved": "{count, plural, one {# day approved} other {# days approved}}",
+      "missed": "{count, plural, one {# day not sent} other {# days not sent}}"
+    },
+    "list": {
+      "title": "Days",
+      "empty": "No days logged this week.",
+      "decidedBy": "Decided by {name}",
+      "objection": "Objection: {text}"
+    },
+    "note": {
+      "current": {
+        "DAILY": "In this program each day is sent and approved on its own. The week's hours are the approved days; you do not send the week.",
+        "BOTH": "In this program you send each day for your leader to read; the whole week is approved once, at its end."
+      },
+      "upcoming": {
+        "WEEKLY": "From {day}, only the weekly log is sent.",
+        "DAILY": "From {day}, each day is sent and approved on its own.",
+        "BOTH": "From {day}, both the days and the week are sent."
+      }
+    },
+    "send": {
+      "title": "Send the day",
+      "submit": "Send this day",
+      "resend": "Send the corrected day again",
+      "saveFirst": "Save your changes first.",
+      "hintDaily": "Once sent, the day cannot change; it opens again if a revision is requested.",
+      "hintBoth": "You can still correct a sent day until the week is sent; your leader sees the latest version.",
+      "empty": "No work logged on this day. Only days with work are sent.",
+      "weekSent": "The week was sent; its days can no longer be sent on their own.",
+      "after": {
+        "notSent": "This day cannot be sent yet.",
+        "missed": "This day was not sent.",
+        "sent": "Day sent. You can correct it until the week is sent; your leader sees the latest version.",
+        "waiting": "Waiting for the review.",
+        "approved": "Day approved; its time counts in the week.",
+        "revisionRequested": "A revision was requested.",
+        "rejected": "The day was rejected."
+      }
+    }
+  },
+  "iskurReportFrequency": {
+    "title": "How often work logs are sent",
+    "hint": "Applies to every team member in this program.",
+    "loading": "Loading…",
+    "loadFailed": "The sending frequency could not be loaded.",
+    "current": "Now: {option}.",
+    "upcoming": "From {day}: {option}.",
+    "options": {
+      "WEEKLY": {
+        "name": "Weekly",
+        "hint": "The week is sent once and approved once."
+      },
+      "DAILY": {
+        "name": "Daily",
+        "hint": "Each day with work is sent and approved on its own. The week's hours are the approved days."
+      },
+      "BOTH": {
+        "name": "Daily and weekly",
+        "hint": "Each day is sent for the leader to read; the week is approved once."
+      }
+    },
+    "save": "Save",
+    "startsOn": "A change starts on {day}.",
+    "saved": "Sending frequency saved.",
+    "saveFailed": "The sending frequency could not be saved."
   }
 }

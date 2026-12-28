@@ -167,6 +167,8 @@ function IskurToday({ state }: { state: ThisWeek }) {
 const TODO_ICONS: Record<IskurTodoKind, LucideIcon> = {
   [IskurTodoKind.Reports]: Hourglass,
   [IskurTodoKind.Revision]: RotateCcw,
+  [IskurTodoKind.DayRevision]: RotateCcw,
+  [IskurTodoKind.UnsentDays]: Send,
   [IskurTodoKind.Request]: User,
   [IskurTodoKind.MissingDay]: Clock,
   [IskurTodoKind.UnloggedTask]: Clock,
@@ -229,6 +231,20 @@ function useTodoText(todo: IskurTodo): TodoText {
           ? t("revisionHint", { reason: todo.reason })
           : t("revisionNoReason"),
         action: t("actions.fix"),
+      };
+    case IskurTodoKind.DayRevision:
+      return {
+        title: t("dayRevision", { day: dayLabel(todo.date) }),
+        hint: todo.reason
+          ? t("revisionHint", { reason: todo.reason })
+          : t("revisionNoReason"),
+        action: t("actions.fix"),
+      };
+    case IskurTodoKind.UnsentDays:
+      return {
+        title: t("unsentDays", { count: todo.dates.length }),
+        hint: todo.dates.map(dayLabel).join(" · "),
+        action: t("actions.send"),
       };
     case IskurTodoKind.Submit:
       return {

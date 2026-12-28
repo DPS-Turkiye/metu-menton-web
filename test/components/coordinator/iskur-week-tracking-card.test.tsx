@@ -167,6 +167,26 @@ describe("IskurWeekTrackingCard", () => {
     ).toHaveAttribute("href", "/coordinator/programs/p1/iskur/weeks/week-old");
   });
 
+  it("counts the sent and missed days where the program sends days", async () => {
+    vi.mocked(getIskurWeekTracking).mockResolvedValue(
+      createIskurWeekTracking({
+        rows: [
+          createTrackingRow({
+            thisWeek: createTrackedWeek({
+              days: { sent: 2, waiting: 1, approved: 1, missed: 1 },
+            }),
+          }),
+        ],
+      }),
+    );
+    renderWithQueryClient(<IskurWeekTrackingCard programId="p1" />);
+    expect(
+      await screen.findByText(
+        "2 gün gönderildi · 1 gün onay bekliyor · 1 gün onaylandı · 1 gün gönderilmedi",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("says when no intern is placed yet, or the table cannot be read", async () => {
     vi.mocked(getIskurWeekTracking).mockResolvedValueOnce(
       createIskurWeekTracking({ rows: [] }),
