@@ -9,6 +9,7 @@ import { EmptyNote, Panel, QueryNotice } from "@/components/admin/admin-ui";
 import {
   useManagementSummary,
   useManagementSummaryExport,
+  useSummaryFileLanguage,
 } from "@/hooks/use-management-summary";
 import {
   IskurSummaryAccess,
@@ -49,6 +50,8 @@ const ISKUR_ONLY: readonly SummaryNumber[] = [
   SummaryNumber.TeamHours,
   SummaryNumber.WeeklyLogs,
 ];
+type FileLanguage = ReturnType<typeof useSummaryFileLanguage>;
+
 const GENERAL_RULES = ["held", "noData", "comparison"] as const;
 
 function useNumberFormat() {
@@ -309,16 +312,26 @@ function IskurNumbers({
 }
 
 /** Excel or a one-page PDF of the days shown, in Turkish or English whatever the page is in. */
-function DownloadFiles({ period }: { period: ManagementSummaryPeriod }) {
+function DownloadFiles({
+  period,
+  fileLanguage,
+}: {
+  period: ManagementSummaryPeriod;
+  fileLanguage: FileLanguage;
+}) {
   const t = useTranslations("programReport.summary.download");
-  const file = useManagementSummaryExport(period.programId, period);
+  const file = useManagementSummaryExport(
+    period.programId,
+    period,
+    fileLanguage.language,
+  );
   return (
     <div className="flex flex-wrap items-end gap-2">
       <label className="flex flex-col gap-1 text-[12px] text-[#676e78]">
         {t("language")}
         <select
-          value={file.language}
-          onChange={(event) => file.chooseLanguage(event.target.value)}
+          value={fileLanguage.language}
+          onChange={(event) => fileLanguage.chooseLanguage(event.target.value)}
           className={selectClass}
         >
           {Object.values(Locale).map((language) => (
@@ -407,6 +420,8 @@ export function ManagementSummarySection({
   const locale = useLocale();
   const titleId = useId();
   const view = useManagementSummary(program);
+  // Kept here because the body goes away while another period loads, and the choice must not go with it.
+  const fileLanguage = useSummaryFileLanguage();
   const monthName = new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric",
@@ -447,6 +462,7 @@ export function ManagementSummarySection({
           summary={view.summary}
           peerTiles={view.peerTiles}
           iskurTiles={view.iskurTiles}
+          fileLanguage={fileLanguage}
         />
       ) : (
         <QueryNotice
@@ -462,10 +478,12 @@ function SummaryBody({
   summary,
   peerTiles,
   iskurTiles,
+  fileLanguage,
 }: {
   summary: ManagementSummary;
   peerTiles: SummaryTile[];
   iskurTiles: SummaryTile[];
+  fileLanguage: FileLanguage;
 }) {
   const t = useTranslations("programReport.summary");
   const { peer, iskur, iskurAccess } = summary.period;
@@ -480,7 +498,7 @@ function SummaryBody({
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <PeriodLine {...summary} />
-        <DownloadFiles period={summary.period} />
+        <DownloadFiles period={summary.period} fileLanguage={fileLanguage} />
       </div>
       <PeerNumbers peer={peer} tiles={peerTiles} />
       {iskur ? <IskurNumbers iskur={iskur} tiles={iskurTiles} /> : null}

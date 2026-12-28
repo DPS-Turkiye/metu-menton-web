@@ -251,6 +251,27 @@ describe("ManagementSummarySection", () => {
     );
   });
 
+  it("keeps the picked file language when the period changes", async () => {
+    const user = userEvent.setup();
+    show();
+    await user.selectOptions(
+      await screen.findByLabelText("Dosya dili"),
+      "İngilizce",
+    );
+
+    await user.selectOptions(screen.getByLabelText("Dönem"), "Kasım 2026");
+
+    expect(await screen.findByLabelText("Dosya dili")).toHaveDisplayValue(
+      "İngilizce",
+    );
+    await user.click(screen.getByRole("button", { name: "Excel indir" }));
+    expect(downloadManagementSummary).toHaveBeenLastCalledWith(
+      "program-1",
+      expect.anything(),
+      { language: "en", format: "XLSX" },
+    );
+  });
+
   it("says so when the file cannot be prepared", async () => {
     vi.mocked(downloadManagementSummary).mockRejectedValueOnce(
       new Error("down"),
