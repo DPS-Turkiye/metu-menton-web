@@ -12,6 +12,8 @@ import { dayMinutes } from "@/lib/iskur-onboarding";
 import { iskurTaskHref, weekdayOf } from "@/lib/iskur-tasks";
 import {
   dayMentoringMinutes,
+  isDayLocked,
+  iskurWeekDays,
   iskurWorkLogHref,
   PEER_REPORTS_HREF,
   weekTodos,
@@ -85,11 +87,13 @@ export function missingLogDays(
 /**
  * The tasks closed with a time on them that have no line in either week, while the week they are due in can still be
  * changed: the time typed on a task counts only once it is in the log. Both weeks' lines are checked, since a task
- * due on Monday may have been worked on the week before.
+ * due on Monday may have been worked on the week before. A day already sent for approval takes no more lines: this
+ * week's task then waits until today is a day that is still open, and last week's opens on an open day of its week.
  */
 function unloggedTasks(
   week: IskurWeek,
   previousWeek: IskurWeek | null,
+  today: string,
 ): IskurTodo[] {
   const weeks = previousWeek ? [previousWeek, week] : [week];
   const logged = new Set(
@@ -97,22 +101,32 @@ function unloggedTasks(
   );
   return weeks
     .filter(({ editable }) => editable)
-    .flatMap(({ weekStart, tasks }) =>
-      tasks.flatMap(({ id, title, status, actualMinutes, dueDate }) =>
-        status !== IskurTaskStatus.Open && actualMinutes && !logged.has(id)
-          ? [
-              {
-                kind: IskurTodoKind.UnloggedTask as const,
-                taskId: id,
-                title,
-                minutes: actualMinutes,
-                weekStart,
-                // Without a day, last week opens on its Sunday.
-                day: weekStart === week.weekStart ? null : dueDate,
-              },
-            ]
-          : [],
-      ),
+    .flatMap((source) =>
+      source.tasks.flatMap(({ id, title, status, actualMinutes, dueDate }) => {
+        if (
+          status === IskurTaskStatus.Open ||
+          !actualMinutes ||
+          logged.has(id)
+        ) {
+          return [];
+        }
+        const current = source.weekStart === week.weekStart;
+        const open = (
+          current ? [today] : [dueDate, ...iskurWeekDays(source.weekStart)]
+        ).find((date) => !isDayLocked(source, date));
+        if (!open) return [];
+        return [
+          {
+            kind: IskurTodoKind.UnloggedTask as const,
+            taskId: id,
+            title,
+            minutes: actualMinutes,
+            weekStart: source.weekStart,
+            // Without a day, last week opens on its Sunday.
+            day: current ? null : open,
+          },
+        ];
+      }),
     );
 }
 
@@ -230,7 +244,7 @@ export function todayTodos({
     ...ofKind(weeks, IskurTodoKind.DayRevision),
     ...newRequests,
     ...missing,
-    ...unloggedTasks(week, previousWeek),
+    ...unloggedTasks(week, previousWeek, today),
     ...ofKind(weeks, IskurTodoKind.UnsentDays),
     ...ofKind(weeks, IskurTodoKind.FridaySubmit),
     ...ofKind(weeks, IskurTodoKind.Submit),

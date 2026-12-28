@@ -230,6 +230,30 @@ describe("useIskurReview in a daily program", () => {
     await waitFor(() => expect(result.current.isPicked(MONDAY)).toBe(false));
   });
 
+  it("reads the days again after a refused decision", async () => {
+    vi.mocked(getIskurLeaderWeek).mockResolvedValueOnce(waiting);
+    vi.mocked(getIskurLeaderWeek).mockResolvedValue({
+      ...waiting,
+      days: [createIskurLeaderDay({ date: TUESDAY })],
+    });
+    vi.mocked(decideIskurLeaderDays).mockRejectedValue(new Error("409"));
+    const { wrapper } = queryWrapper();
+    const { result } = renderHook(
+      () => useIskurReview({ programId: null }, WEEK_ID),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.canDecide).toBe(true));
+    act(() => result.current.setDecision(IskurWeekDecision.Approve));
+    act(() => result.current.toggleDay(MONDAY));
+    act(() => result.current.submit());
+    await waitFor(() =>
+      expect(result.current.daysToDecide.map((day) => day.date)).toEqual([
+        TUESDAY,
+      ]),
+    );
+    expect(result.current.isPicked(MONDAY)).toBe(false);
+  });
+
   it("decides a leader's own day through the coordinators' endpoint, and can unpick", async () => {
     vi.mocked(getIskurFallbackWeek).mockResolvedValue(waiting);
     vi.mocked(decideIskurFallbackDays).mockResolvedValue(waiting);

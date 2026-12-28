@@ -98,7 +98,10 @@ function QueueBody({ programId }: { programId: string }) {
                     mentoring: duration(row.mentoringMinutes),
                   })}
                 </span>
-                <IskurDayCountsLine counts={row.days} />
+                <IskurDayCountsLine
+                  counts={row.days}
+                  missedDays={row.missedDays}
+                />
               </span>
               <IskurQueueStatusBadge row={row} />
               {row.weekId ? (

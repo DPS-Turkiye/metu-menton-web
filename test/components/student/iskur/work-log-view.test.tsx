@@ -233,7 +233,7 @@ describe("IskurWorkLogView where days are sent", () => {
     });
     renderWithQueryClient(<IskurWorkLogView />);
     expect(
-      await screen.findByText(/her gün ayrı gönderilir ve ayrı onaylanır/),
+      await screen.findByText(/Her gün ayrı gönderilir ve ayrı onaylanır/),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/her gün ayrı değerlendirmeye gider/),
@@ -251,6 +251,9 @@ describe("IskurWorkLogView where days are sent", () => {
     expect(within(days).getByText("Onay bekliyor")).toBeInTheDocument();
     expect(
       screen.getByText("Bu gün gönderildi; değiştirilemez."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/mentorluk süresi de değiştirilemez/),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Taslak olarak kaydet" }),

@@ -962,7 +962,10 @@ function WeekQueue({ team }: { team: Team }) {
                     mentoring: duration(row.mentoringMinutes),
                   })}
                 </span>
-                <IskurDayCountsLine counts={row.days} />
+                <IskurDayCountsLine
+                  counts={row.days}
+                  missedDays={row.missedDays}
+                />
               </span>
               <IskurQueueStatusBadge row={row} />
               {row.weekId ? (

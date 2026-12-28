@@ -225,6 +225,32 @@ describe("todayTodos", () => {
       ).toEqual([]);
     });
 
+    it("never opens on a day already sent for approval", () => {
+      const daily = (dates: string[]): Partial<IskurWeek> => ({
+        frequency: IskurReportFrequency.Daily,
+        days: dates.map((date) =>
+          createIskurWorkDay({
+            date,
+            status: IskurWeekStatus.Submitted,
+            editable: false,
+            canSubmit: false,
+          }),
+        ),
+      });
+      expect(
+        unlogged(closed(IskurTaskStatus.Done, 100, daily(["2026-11-18"]))),
+      ).toEqual([]);
+      expect(
+        unlogged(closed(IskurTaskStatus.Done, 100, daily(["2026-11-17"]))),
+      ).toEqual([row]);
+      expect(
+        unlogged(createIskurWeek({ entries: [], ...noTasks }), {
+          ...lastWeek,
+          ...daily(["2026-11-12", "2026-11-09"]),
+        }),
+      ).toEqual([{ ...row, weekStart: "2026-11-09", day: "2026-11-10" }]);
+    });
+
     it("is not asked for when either week has a line on it", () => {
       const { entries } = createIskurWeek();
       expect(unlogged(closed(IskurTaskStatus.Done, 100, { entries }))).toEqual(

@@ -29,6 +29,15 @@ describe("IskurDayCountsLine", () => {
       />,
     );
     expect(container).toHaveTextContent(/^Gönderilen gün yok$/);
+    rerender(
+      <IskurDayCountsLine
+        counts={{ sent: 0, waiting: 0, approved: 0, missed: 2 }}
+        missedDays={["2026-11-16", "2026-11-18"]}
+      />,
+    );
+    expect(
+      screen.getByText("Gönderilmeyen: Pzt · 16 Kasım, Çar · 18 Kasım"),
+    ).toBeInTheDocument();
     rerender(<IskurDayCountsLine counts={null} />);
     expect(container).toBeEmptyDOMElement();
   });
@@ -65,6 +74,7 @@ describe("IskurQueueStatusBadge", () => {
     teamMinutes: 0,
     mentoringMinutes: 0,
     days: { sent: 0, waiting: 0, approved: 0, missed: 2 },
+    missedDays: ["2026-11-16", "2026-11-18"],
   };
 
   it.each([

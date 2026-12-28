@@ -257,6 +257,13 @@ function Daily({ log, week }: { log: Log; week: IskurWeek }) {
                 minutes: duration(log.dayMentoringMinutes),
               })}
             </p>
+            {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+            {log.dayLocked ? (
+              <p className="flex items-start gap-2 type-body-sm text-text-muted">
+                <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
+                {t("mentoringLocked")}
+              </p>
+            ) : null}
             {log.dailyReportHref ? (
               <Link
                 href={log.dailyReportHref}
@@ -304,6 +311,7 @@ function Daily({ log, week }: { log: Log; week: IskurWeek }) {
                 <Button
                   size={ButtonSize.Small}
                   variant={ButtonVariant.Secondary}
+                  disabled={log.busy}
                   onClick={log.addTeamLine}
                 >
                   {t("add")}
@@ -332,7 +340,7 @@ function Daily({ log, week }: { log: Log; week: IskurWeek }) {
                     <Button
                       size={ButtonSize.Small}
                       variant={ButtonVariant.Secondary}
-                      disabled={!log.pickedActivity}
+                      disabled={!log.pickedActivity || log.busy}
                       onClick={log.addSupportLine}
                     >
                       {t("addSupportButton")}
@@ -399,6 +407,7 @@ function LineEditor({ log, line }: { log: Log; line: IskurEntryDraft }) {
         {log.dayEditable ? (
           <button
             type="button"
+            disabled={log.busy}
             onClick={() => log.removeLine(line.key)}
             aria-label={t("remove", { title: line.title || t("untitled") })}
             className="grid size-8 place-items-center rounded-full text-text-muted hover:bg-background-subtle focus-visible:outline-2 focus-visible:outline-border-selected"

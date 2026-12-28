@@ -62,13 +62,19 @@ export function IskurQueueStatusBadge({ row }: { row: IskurLeaderQueueRow }) {
   );
 }
 
-/** "3 gün gönderildi · 1 gün gönderilmedi"; nothing in a weekly program. */
+/**
+ * "3 gün gönderildi · 1 gün gönderilmedi", with the days not sent named where they are known; nothing in a weekly
+ * program.
+ */
 export function IskurDayCountsLine({
   counts,
+  missedDays = [],
 }: {
   counts: IskurDayCounts | null;
+  missedDays?: readonly string[];
 }) {
   const t = useTranslations("iskurDays.counts");
+  const dayLabel = useReportDayLabel();
   if (!counts) return null;
   return (
     <span className="block type-caption text-text-muted">
@@ -80,6 +86,11 @@ export function IskurDayCountsLine({
       ]
         .filter((part) => part != null)
         .join(" · ")}
+      {missedDays.length > 0 ? (
+        <span className="block">
+          {t("missedDays", { days: missedDays.map(dayLabel).join(", ") })}
+        </span>
+      ) : null}
     </span>
   );
 }

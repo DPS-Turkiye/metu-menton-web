@@ -8522,6 +8522,7 @@
       "mentoring": "Peer mentoring",
       "mentoringHint": "Meetings and their reports are under Activity reports; their time shows here by itself, so do not add a line for it.",
       "mentoringLogged": "Mentoring this day: {minutes}",
+      "mentoringLocked": "This day was sent, so its mentoring time cannot change either. It opens again if a revision is requested.",
       "openDailyReport": "Open the daily report →",
       "lines": "Team work and support activities",
       "noLines": "No lines for this day yet.",
@@ -9243,7 +9244,8 @@
       "sent": "{count, plural, =0 {No days sent} one {# day sent} other {# days sent}}",
       "waiting": "{count, plural, one {# day awaiting approval} other {# days awaiting approval}}",
       "approved": "{count, plural, one {# day approved} other {# days approved}}",
-      "missed": "{count, plural, one {# day not sent} other {# days not sent}}"
+      "missed": "{count, plural, one {# day not sent} other {# days not sent}}",
+      "missedDays": "Not sent: {days}"
     },
     "list": {
       "title": "Days",
@@ -9253,8 +9255,8 @@
     },
     "note": {
       "current": {
-        "DAILY": "This week each day is sent and approved on its own. The week's hours are the approved days; you do not send the week.",
-        "BOTH": "This week you send each day for your leader to read; the whole week is approved once."
+        "DAILY": "Each day is sent and approved on its own. The week's hours are the approved days; you do not send the week.",
+        "BOTH": "You send each day for your leader to read; the whole week is approved once."
       },
       "upcoming": {
         "WEEKLY": "From {day}, only the weekly log is sent.",
@@ -9267,7 +9269,7 @@
       "submit": "Send this day",
       "resend": "Send the corrected day again",
       "saveFirst": "Save your changes first.",
-      "hintDaily": "Once sent, the day cannot change; it opens again if a revision is requested.",
+      "hintDaily": "Once sent, the day cannot change, its mentoring time included; it opens again if a revision is requested.",
       "hintBoth": "You can still correct a sent day until the week is sent; your leader sees the latest version.",
       "empty": "No work logged on this day. Only days with work are sent.",
       "weekSent": "The week was sent; its days can no longer be sent on their own.",

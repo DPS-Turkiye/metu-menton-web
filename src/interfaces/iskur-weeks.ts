@@ -237,6 +237,8 @@ export interface IskurLeaderQueueRow {
   mentoringMinutes: number;
   /** null in a weekly program. */
   days: IskurDayCounts | null;
+  /** The days `days.missed` counts, "yyyy-mm-dd": a week with nothing sent does not open, so they show here. */
+  missedDays: string[];
 }
 
 export interface IskurLeaderQueue {

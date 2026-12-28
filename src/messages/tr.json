@@ -8524,6 +8524,7 @@
       "mentoring": "Akran Mentörlüğü",
       "mentoringHint": "Görüşmeler ve görüşme raporları Faaliyet Raporum’da; süreleri buraya kendiliğinden yansır, ayrıca satır ekleme.",
       "mentoringLogged": "Bu günün mentorluk süresi: {minutes}",
+      "mentoringLocked": "Bu gün gönderildi; mentorluk süresi de değiştirilemez. Revizyon istenirse yeniden açılır.",
       "openDailyReport": "Günlük raporu aç →",
       "lines": "Ekip çalışmaları ve destek faaliyetleri",
       "noLines": "Bu güne henüz satır eklemedin.",
@@ -9245,7 +9246,8 @@
       "sent": "{count, plural, =0 {Gönderilen gün yok} other {# gün gönderildi}}",
       "waiting": "{count, plural, other {# gün onay bekliyor}}",
       "approved": "{count, plural, other {# gün onaylandı}}",
-      "missed": "{count, plural, other {# gün gönderilmedi}}"
+      "missed": "{count, plural, other {# gün gönderilmedi}}",
+      "missedDays": "Gönderilmeyen: {days}"
     },
     "list": {
       "title": "Günler",
@@ -9255,8 +9257,8 @@
     },
     "note": {
       "current": {
-        "DAILY": "Bu hafta her gün ayrı gönderilir ve ayrı onaylanır. Haftanın saati, onaylanan günlerin toplamıdır; haftayı ayrıca göndermezsin.",
-        "BOTH": "Bu hafta her günü liderinin okuması için gönderirsin; haftanın tamamı bir kez onaylanır."
+        "DAILY": "Her gün ayrı gönderilir ve ayrı onaylanır. Haftanın saati, onaylanan günlerin toplamıdır; haftayı ayrıca göndermezsin.",
+        "BOTH": "Her günü liderinin okuması için gönderirsin; haftanın tamamı bir kez onaylanır."
       },
       "upcoming": {
         "WEEKLY": "{day} gününden itibaren yalnızca haftalık kayıt gönderilecek.",
@@ -9269,7 +9271,7 @@
       "submit": "Bu günü gönder",
       "resend": "Düzeltilmiş günü yeniden gönder",
       "saveFirst": "Önce değişikliklerini kaydet.",
-      "hintDaily": "Gönderdikten sonra gün değiştirilemez; revizyon istenirse yeniden açılır.",
+      "hintDaily": "Gönderdikten sonra gün, mentorluk süresiyle birlikte değiştirilemez; revizyon istenirse yeniden açılır.",
       "hintBoth": "Gönderdiğin günü hafta gönderilene kadar düzeltebilirsin; liderin son hâlini görür.",
       "empty": "Bu günde kayıtlı çalışma yok. Yalnızca çalışma olan günler gönderilir.",
       "weekSent": "Hafta gönderildi; günler artık ayrıca gönderilemez.",

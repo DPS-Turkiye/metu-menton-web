@@ -165,11 +165,16 @@ export function useIskurReview(reviewer: IskurReviewer, weekId: string) {
       setPickedDays([]);
       showToast({ message: t("decided"), tone: ToastTone.Success });
     },
-    onError: (failure: Error) =>
+    onError: (failure: Error) => {
+      // A refused decision usually means another leader decided first, or a day was sent again.
+      void queryClient.invalidateQueries({
+        queryKey: reviewKey(reviewer, weekId),
+      });
       showToast({
         message: errorMessage(failure, t("decideFailed")),
         tone: ToastTone.Error,
-      }),
+      });
+    },
   });
   const update = (patch: Partial<IskurDecisionForm>) =>
     setForm((current) => ({ ...current, ...patch }));

@@ -377,10 +377,33 @@ describe("useIskurWorkLog in a daily program", () => {
     expect(submitIskurWeek).not.toHaveBeenCalled();
   });
 
+  it("takes no line while the day is being sent", async () => {
+    let answer: (week: typeof daily) => void = () => undefined;
+    vi.mocked(submitIskurDay).mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const result = await renderDay("2026-11-17");
+    act(() => result.current.submitDay());
+    await waitFor(() => expect(result.current.busy).toBe(true));
+    act(() => result.current.addTeamLine());
+    const line = result.current.dayLines[0];
+    if (!line) throw new Error("no line");
+    act(() => result.current.removeLine(line.key));
+    expect(result.current.dirty).toBe(false);
+    expect(result.current.dayLines).toHaveLength(1);
+    act(() => answer(daily));
+    await waitFor(() => expect(result.current.busy).toBe(false));
+    act(() => result.current.addTeamLine());
+    expect(result.current.dayLines).toHaveLength(2);
+  });
+
   it("locks a decided day and takes an objection to that day", async () => {
     vi.mocked(objectToIskurDay).mockResolvedValue(daily);
     const result = await renderDay("2026-11-16");
     expect(result.current.dayEditable).toBe(false);
+    expect(result.current.dayLocked).toBe(true);
     expect(result.current.canAddToDay).toBe(false);
     expect(result.current.canObjectHere).toBe(true);
     act(() => result.current.setObjection(" Süre doğru "));

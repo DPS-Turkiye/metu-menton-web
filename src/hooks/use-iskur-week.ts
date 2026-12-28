@@ -243,16 +243,18 @@ export function useIskurWorkLog() {
     else target.set("day", next.day ?? search.day);
     router.replace(`${pathname}?${target.toString()}`, { scroll: false });
   }
+  // While a change is on its way the lines wait: one added to a day being sent would be dropped by the next save.
   const edit = (next: IskurEntryDraft[]) => {
-    if (week) setDraft({ weekStart: search.week, lines: next });
+    if (week && !changes.busy)
+      setDraft({ weekStart: search.week, lines: next });
   };
   // The backend keeps the lines of a locked day itself and refuses a save that names them.
   const input = entriesInput(
     week ? lines.filter((line) => !isDayLocked(week, line.date)) : lines,
   );
   const editable = week?.editable ?? false;
-  const dayEditable =
-    week != null && editable && !isDayLocked(week, search.day);
+  const dayLocked = week != null && isDayLocked(week, search.day);
+  const dayEditable = editable && !dayLocked;
   const canObjectHere =
     reviewed?.decision != null &&
     reviewed.decision.decision !== IskurWeekDecision.Approve &&
@@ -285,6 +287,8 @@ export function useIskurWorkLog() {
     /** The selected day once it has logged work or was sent; null in a weekly program. */
     workDay,
     dayEditable,
+    /** Sent for approval: the day's mentoring time is closed too, not only its lines. */
+    dayLocked: daily && dayLocked,
     lines,
     dayLines: lines.filter((line) => line.date === search.day),
     dayMinutes: dayMinutes(lines, search.day),

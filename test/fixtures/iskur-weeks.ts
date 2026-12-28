@@ -185,6 +185,7 @@ export function createIskurLeaderWeek(
         teamMinutes: 180,
         mentoringMinutes: 105,
         days: null,
+        missedDays: [],
       },
       {
         userId: "member-2",
@@ -195,6 +196,7 @@ export function createIskurLeaderWeek(
         teamMinutes: 0,
         mentoringMinutes: 0,
         days: null,
+        missedDays: [],
       },
     ],
     history: [],
