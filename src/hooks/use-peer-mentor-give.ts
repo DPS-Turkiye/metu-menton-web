@@ -18,6 +18,7 @@ import {
   MENTOR_PROFILE_QUERY_KEY,
   useMentorAvailabilitySettings,
 } from "@/hooks/use-mentor-profile";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { usePeerExperienceCards } from "@/hooks/use-peer-experience-cards";
 import {
   PEER_MENTOR_COUNTS_QUERY_KEY,
@@ -330,11 +331,12 @@ export type PeerGivePublished = ReturnType<typeof usePeerGivePublished>;
 
 /** Who the wizard's preview card shows: the student, from the session and the institution record. */
 export function usePeerMentorPreviewPerson() {
+  const unitName = useOdtuUnitName();
   const session = useAppSession();
   const institution = useInstitutionRecord();
   const gate = usePeerMentorGate();
   const fullName = session?.fullName ?? "";
-  const department = institution.data?.departmentName ?? null;
+  const department = unitName(institution.data?.departmentName ?? null);
   const classYear = institution.data?.classYear ?? null;
   return {
     fullName,

@@ -459,6 +459,7 @@ describe("matchesPeerSearch", () => {
     "IŞIL",
     "işil",
     "IKTISAT",
+    "economics",
     "denkliği",
     " ",
     "kariyer",

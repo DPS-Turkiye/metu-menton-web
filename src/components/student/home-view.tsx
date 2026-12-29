@@ -27,6 +27,7 @@ import {
   InitialsAvatar,
   SectionHeader,
 } from "@/components/student/ia/ui";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { useOfficeHoursOpen } from "@/hooks/use-office-hours-open";
 import { useStudentFeatures } from "@/hooks/use-student-features";
 import {
@@ -180,6 +181,7 @@ function NextAppointment({
   appointment: Appointment;
   home: StudentHomeModel;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaStudent.home.next");
   const tKind = useTranslations("iaStudent.common.kind");
   const tFormat = useTranslations("iaStudent.appointments.format");
@@ -225,7 +227,7 @@ function NextAppointment({
               : appointment.topic}
           </p>
           <p className="type-body-sm text-text-muted">
-            {[counterpartName(appointment), counterpart.department]
+            {[counterpartName(appointment), unitName(counterpart.department)]
               .filter(Boolean)
               .join(" · ")}
           </p>
@@ -404,6 +406,7 @@ function QuickActions({ home }: { home: StudentHomeModel }) {
 }
 
 function MentorRow({ mentor }: { mentor: PeerMentorCard }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaStudent.home.mentors");
   const reasons = mentor.recommendationReasons.slice(0, 2);
   return (
@@ -422,7 +425,7 @@ function MentorRow({ mentor }: { mentor: PeerMentorCard }) {
         <h3 className="type-label-lg text-text-primary">{mentor.fullName}</h3>
         <p className="type-body-sm text-text-muted">
           {[
-            mentor.department,
+            unitName(mentor.department),
             mentor.classYear
               ? t("classYear", { year: mentor.classYear })
               : null,

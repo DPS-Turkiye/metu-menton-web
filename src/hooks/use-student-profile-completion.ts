@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useProfilePhoto } from "@/hooks/use-profile-photo";
@@ -54,6 +54,7 @@ export function useStudentProfileCompletion() {
     queryKey: PROFILE_COMPLETION_CATEGORIES_QUERY_KEY,
     queryFn: getProfileCompletionCategories,
   });
+  const locale = useLocale();
   const t = useTranslations("iaProfile.welcome");
   const tLevel = useTranslations("studyLevel");
   const institution = useStudentInstitution();
@@ -118,12 +119,16 @@ export function useStudentProfileCompletion() {
     welcome: {
       firstName: splitFullName(fullName).firstName || null,
       facts: record
-        ? welcomeFacts(record, (year, level) => {
-            if (year && level)
-              return t("classAndLevel", { year, level: tLevel(level) });
-            if (year) return t("classOnly", { year });
-            return level ? tLevel(level) : null;
-          })
+        ? welcomeFacts(
+            record,
+            (year, level) => {
+              if (year && level)
+                return t("classAndLevel", { year, level: tLevel(level) });
+              if (year) return t("classOnly", { year });
+              return level ? tLevel(level) : null;
+            },
+            locale,
+          )
         : null,
       isLoading: institution.isLoading,
       missing: institution.missing,

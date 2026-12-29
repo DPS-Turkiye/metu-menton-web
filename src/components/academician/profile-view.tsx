@@ -13,6 +13,7 @@ import { InlineAlert } from "@/components/ia/inline-alert";
 import { StatusTone } from "@/components/ia/status-badge";
 import { Toggle } from "@/components/ia/toggle";
 import { useAcademicianProfile } from "@/hooks/use-academician-profile";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { OFFICE_HOURS_PROFILE_LIMITS as LIMITS } from "@/interfaces/office-hours-me";
 import { RESPONSE_DAY_OPTIONS } from "@/lib/academician-profile";
 import type { ProfileFormError } from "@/types/academician-profile";
@@ -600,6 +601,7 @@ function InstitutionBody({
 }: {
   institution: Profile["institution"];
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaAcademician.profile.institution");
   if (institution.isLoading) {
     return (
@@ -639,8 +641,8 @@ function InstitutionBody({
     <dl className="divide-y divide-border-default border-t border-border-default">
       <Row label={t("fullName")} value={record.fullName} />
       <Row label={t("academicTitle")} value={record.academicTitle} />
-      <Row label={t("department")} value={record.departmentName} />
-      <Row label={t("faculty")} value={record.faculty} />
+      <Row label={t("department")} value={unitName(record.departmentName)} />
+      <Row label={t("faculty")} value={unitName(record.faculty)} />
       <Row label={t("email")} value={record.email} />
     </dl>
   );

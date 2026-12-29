@@ -3,6 +3,8 @@ import {
   OfficeHoursFilter,
   type AdminAcademic,
 } from "@/interfaces/admin-academics";
+import { odtuUnitSearchText } from "@/lib/odtu-departments";
+import { foldTurkish } from "@/lib/utils";
 
 export const ACADEMIC_FILTERS = Object.values(AcademicFilter);
 
@@ -71,17 +73,22 @@ export function filterAcademics(
     department: string | null;
   },
 ) {
-  const needle = query.trim().toLocaleLowerCase("tr");
+  const needle = foldTurkish(query.trim());
   return rows.filter(
     (row) =>
       matchesFilter(row, filter) &&
       matchesOfficeHours(row, officeHours) &&
       (department == null || row.departmentName === department) &&
       (needle === "" ||
-        [row.fullName, row.email, row.departmentName, row.departmentCode]
-          .filter(Boolean)
-          .join(" ")
-          .toLocaleLowerCase("tr")
-          .includes(needle)),
+        foldTurkish(
+          [
+            row.fullName,
+            row.email,
+            odtuUnitSearchText(row.departmentName),
+            row.departmentCode,
+          ]
+            .filter(Boolean)
+            .join(" "),
+        ).includes(needle)),
   );
 }
