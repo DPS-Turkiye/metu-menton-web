@@ -24,6 +24,8 @@ export interface StudentRegistration {
   lastName: string;
   department: string;
   year: StudentYear;
+  /** Null when it was not asked: only the İŞKUR program runs. */
+  iskurStudent: boolean | null;
 }
 
 /** The profile half of the sign-up form; `year` is null until one is picked. */
@@ -32,6 +34,8 @@ export interface StudentProfileForm {
   lastName: string;
   department: string;
   year: StudentYear | null;
+  /** The answer to "Are you an İŞKUR student?"; null until given. */
+  iskurStudent: boolean | null;
 }
 
 export interface StudentAccountForm {

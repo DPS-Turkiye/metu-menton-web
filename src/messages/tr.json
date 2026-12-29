@@ -8854,7 +8854,35 @@
       "time": "Mesajlar çalışma süresine sayılmaz."
     }
   },
+  "iskurQuestion": {
+    "title": "Hangi programdasın?",
+    "question": "İŞKUR öğrencisi misin?",
+    "yes": "Evet, İŞKUR öğrencisiyim",
+    "yesHint": "İŞKUR Gençlik Programı ile ODTÜ’de çalışıyorum.",
+    "no": "Hayır, İŞKUR öğrencisi değilim",
+    "noHint": "Akran mentörlüğüne İŞKUR dışından katılıyorum.",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor…",
+    "failed": "Cevabın kaydedilemedi."
+  },
+  "kindCorrection": {
+    "action": {
+      "PEER_MENTORING": "İŞKUR öğrencisi değil: programını düzelt",
+      "ISKUR": "İŞKUR öğrencisi: programını düzelt"
+    },
+    "title": {
+      "PEER_MENTORING": "{name}, İŞKUR dışı akran mentörlüğü programına geçsin mi?",
+      "ISKUR": "{name}, İŞKUR programına geçsin mi?"
+    },
+    "note": "Akran mentoru onayı, rozeti ve tamamladığı eğitim onunla birlikte gider. Geçmiş mentorlukları bu programda kalır.",
+    "blocked": "Açık işler bitmeden bu programdan ayrılamaz:",
+    "confirm": "Programını değiştir",
+    "cancel": "Vazgeç",
+    "moved": "{name} diğer programa geçti.",
+    "failed": "Program değiştirilemedi."
+  },
   "studentSignup": {
+    "programClosed": "Bu program için kayıtlar henüz açılmadı.",
     "title": "ODTÜ öğrenci kaydı",
     "intro": "ODTÜ e-posta adresinle kayıt ol. Adresini doğruladıktan sonra hemen başlayabilirsin.",
     "profileTitle": "Kaydını tamamla",

@@ -34,6 +34,12 @@ export enum ProgramFeature {
   Iskur = "ISKUR",
 }
 
+/** The student programs that can run side by side; a student is in one of them. */
+export enum StudentProgramKind {
+  Iskur = "ISKUR",
+  PeerMentoring = "PEER_MENTORING",
+}
+
 /** The kinds of open work that keep a feature on or a student in their semester (409 `PROGRAM_WORK_OPEN`). */
 export enum ProgramBlockerKind {
   ActiveMentorship = "ACTIVE_MENTORSHIP",

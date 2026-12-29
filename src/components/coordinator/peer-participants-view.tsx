@@ -5,6 +5,7 @@ import { useId } from "react";
 
 import { GateBadgeTag } from "@/components/badges/gate-badge-tag";
 import { ModalDialog } from "@/components/common/modal-dialog";
+import { KindCorrectionDialog } from "@/components/coordinator/kind-correction-dialog";
 import { ProgramDetailFrame } from "@/components/coordinator/program-detail-frame";
 import { DataCell, DataTable } from "@/components/ia/data-table";
 import { ChipSelect } from "@/components/ia/filter-chip";
@@ -14,6 +15,7 @@ import { RowActionsMenu } from "@/components/ia/row-actions-menu";
 import { StatusTone } from "@/components/ia/status-badge";
 import { Tag } from "@/components/ia/tag";
 import { StaffPictureLink } from "@/components/people/staff-picture-link";
+import { useKindCorrection } from "@/hooks/use-kind-correction";
 import { usePeerParticipants } from "@/hooks/use-peer-participants";
 import { usePrismDecisions } from "@/hooks/use-prism-decisions";
 import {
@@ -25,6 +27,7 @@ import {
   type GateBadgeRow,
   type PrismDecisionResult,
 } from "@/interfaces/badges";
+import type { CoordinatorProgram } from "@/interfaces/coordinator-program";
 import { ProgramTab } from "@/lib/coordinator-program-detail";
 import { canAward, capacityOf } from "@/lib/peer-participants";
 import { prismRowStatus } from "@/lib/prism-decisions";
@@ -74,10 +77,10 @@ export function PeerParticipantsView({
         )
       }
     >
-      {() => (
+      {(detail) => (
         <ParticipantsBody
           participants={participants}
-          programId={programId}
+          program={detail.program}
           tab={tab}
         />
       )}
@@ -87,15 +90,16 @@ export function PeerParticipantsView({
 
 function ParticipantsBody({
   participants,
-  programId,
+  program,
   tab,
 }: {
   participants: Participants;
-  programId: string;
+  program: CoordinatorProgram;
   tab: ProgramTab.Students | ProgramTab.PeerMentors;
 }) {
   const t = useTranslations("peerParticipants");
-  const prism = usePrismDecisions(programId);
+  const prism = usePrismDecisions(program.id);
+  const correction = useKindCorrection(program);
 
   if (participants.isLoading) {
     return (
@@ -153,12 +157,14 @@ function ParticipantsBody({
         <StudentsTable
           participants={participants}
           onPrismDecision={prism.decideRow}
+          correction={correction}
         />
       )}
       <Footnote icon="/ia/icons/lock-small.svg" iconSize={14}>
         {t("footnote")}
       </Footnote>
       {prism.open ? <PrismDialog prism={prism} /> : null}
+      <KindCorrectionDialog correction={correction} />
       {participants.revoking ? (
         <RevokeDialog
           row={participants.revoking}
@@ -249,11 +255,15 @@ function MentorsTable({ participants }: { participants: Participants }) {
 function StudentsTable({
   participants,
   onPrismDecision,
+  correction,
 }: {
   participants: Participants;
   onPrismDecision: (row: GateBadgeRow, decision: PrismDecision) => void;
+  correction: ReturnType<typeof useKindCorrection>;
 }) {
   const t = useTranslations("peerParticipants");
+  const tCorrection = useTranslations("kindCorrection");
+  const correctionTo = correction.to;
   const locale = useLocale();
   return (
     <DataTable
@@ -304,31 +314,46 @@ function StudentsTable({
             {row.awardedAt ? formatLongDate(row.awardedAt, locale) : t("none")}
           </DataCell>
           <DataCell className="text-right">
-            {canAward(row) ? (
+            {canAward(row) || correctionTo ? (
               <span className="inline-flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={participants.awardingUserId === row.userId}
-                  onClick={() => participants.award(row.userId)}
-                  className="rounded-full bg-action-primary-bg px-3 py-1.5 type-label-sm text-action-primary-fg disabled:opacity-60"
-                >
-                  {t("award")}
-                </button>
+                {canAward(row) ? (
+                  <button
+                    type="button"
+                    disabled={participants.awardingUserId === row.userId}
+                    onClick={() => participants.award(row.userId)}
+                    className="rounded-full bg-action-primary-bg px-3 py-1.5 type-label-sm text-action-primary-fg disabled:opacity-60"
+                  >
+                    {t("award")}
+                  </button>
+                ) : null}
                 <RowActionsMenu
                   label={t("rowActions", { name: row.fullName })}
                   actions={[
-                    {
-                      id: "prism-approve",
-                      label: t("prism.rowApprove"),
-                      onSelect: () =>
-                        onPrismDecision(row, PrismDecision.Approved),
-                    },
-                    {
-                      id: "prism-retake",
-                      label: t("prism.rowRetake"),
-                      onSelect: () =>
-                        onPrismDecision(row, PrismDecision.Retake),
-                    },
+                    ...(canAward(row)
+                      ? [
+                          {
+                            id: "prism-approve",
+                            label: t("prism.rowApprove"),
+                            onSelect: () =>
+                              onPrismDecision(row, PrismDecision.Approved),
+                          },
+                          {
+                            id: "prism-retake",
+                            label: t("prism.rowRetake"),
+                            onSelect: () =>
+                              onPrismDecision(row, PrismDecision.Retake),
+                          },
+                        ]
+                      : []),
+                    ...(correctionTo
+                      ? [
+                          {
+                            id: "kind-correction",
+                            label: tCorrection(`action.${correctionTo}`),
+                            onSelect: () => correction.open(row),
+                          },
+                        ]
+                      : []),
                   ]}
                 />
               </span>

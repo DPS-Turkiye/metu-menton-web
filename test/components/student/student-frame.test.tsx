@@ -63,6 +63,10 @@ vi.mock("@/components/common/notification-menu", () => ({
 vi.mock("@/components/iskur/iskur-messages-menu", () => ({
   IskurMessagesMenu: () => <button type="button">İŞKUR Mesajlar</button>,
 }));
+vi.mock("@/lib/client/student-programs", () => ({
+  getProgramQuestionOpen: vi.fn(async () => false),
+  answerProgramQuestion: vi.fn(),
+}));
 vi.mock("@/lib/client/program-features", () => ({
   getMyProgramFeatures: vi.fn(),
 }));

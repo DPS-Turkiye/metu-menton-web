@@ -8852,7 +8852,35 @@
       "time": "Messages do not count as work time."
     }
   },
+  "iskurQuestion": {
+    "title": "Which program are you in?",
+    "question": "Are you an İŞKUR student?",
+    "yes": "Yes, I am an İŞKUR student",
+    "yesHint": "I work at METU through the İŞKUR Youth Program.",
+    "no": "No, I am not an İŞKUR student",
+    "noHint": "I am joining peer mentoring from outside İŞKUR.",
+    "save": "Save",
+    "saving": "Saving…",
+    "failed": "Could not save your answer."
+  },
+  "kindCorrection": {
+    "action": {
+      "PEER_MENTORING": "Not an İŞKUR student: correct the program",
+      "ISKUR": "İŞKUR student: correct the program"
+    },
+    "title": {
+      "PEER_MENTORING": "Move {name} to the peer mentoring program outside İŞKUR?",
+      "ISKUR": "Move {name} to the İŞKUR program?"
+    },
+    "note": "Their peer mentor approval, badge and finished training go with them. Past mentorships stay in this program.",
+    "blocked": "They cannot leave this program while this work is open:",
+    "confirm": "Change the program",
+    "cancel": "Cancel",
+    "moved": "{name} moved to the other program.",
+    "failed": "Could not change the program."
+  },
   "studentSignup": {
+    "programClosed": "Sign-up for this program is not open yet.",
     "title": "ODTÜ student sign-up",
     "intro": "Sign up with your ODTÜ e-mail address. Once you verify it, you can start right away.",
     "profileTitle": "Finish signing up",

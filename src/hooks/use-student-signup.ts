@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -11,6 +12,11 @@ import {
 } from "react";
 
 import { useSession } from "@/components/providers/session-provider";
+import {
+  STUDENT_KINDS_QUERY_KEY,
+  useStudentKinds,
+} from "@/hooks/use-student-kinds";
+import { StudentProgramKind } from "@/interfaces/program";
 import type {
   StudentAccountForm,
   StudentProfileForm,
@@ -20,6 +26,7 @@ import { registerStudent } from "@/lib/client/auth";
 import {
   ACCOUNT_ALREADY_REGISTERED,
   EMAIL_ALREADY_REGISTERED,
+  ISKUR_ANSWER_REQUIRED,
 } from "@/lib/const";
 import { emailCharacterError } from "@/lib/email";
 import {
@@ -57,6 +64,8 @@ export function useStudentSignup() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login } = useSession();
+  const queryClient = useQueryClient();
+  const { asksAboutIskur, runs } = useStudentKinds();
   const isResuming = searchParams.get("resume") === "1";
   const [step, setStep] = useState(
     isResuming ? StudentSignupStep.Loading : StudentSignupStep.Form,
@@ -112,7 +121,7 @@ export function useStudentSignup() {
   const registering = useRef(false);
 
   const register = useCallback(async () => {
-    const payload = studentRegistration(profile);
+    const payload = studentRegistration(profile, asksAboutIskur);
     if (!payload) {
       setStep(StudentSignupStep.Profile);
       return;
@@ -133,14 +142,35 @@ export function useStudentSignup() {
       router.push("/workspace");
     } catch (caught) {
       registering.current = false;
+      if (
+        caught instanceof ClientApiError &&
+        caught.code === ISKUR_ANSWER_REQUIRED
+      ) {
+        // The program started while the form was open: read it again, so the question shows.
+        void queryClient.invalidateQueries({
+          queryKey: STUDENT_KINDS_QUERY_KEY,
+        });
+      }
       setError(describeAuthError(caught));
       setStep(StudentSignupStep.Profile);
     }
-  }, [copy, login, profile, router]);
+  }, [asksAboutIskur, copy, login, profile, queryClient, router]);
+
+  // Said before a login is made for a program nobody can sign up to yet.
+  const programClosed =
+    asksAboutIskur &&
+    profile.iskurStudent !== null &&
+    !runs(
+      profile.iskurStudent
+        ? StudentProgramKind.Iskur
+        : StudentProgramKind.PeerMentoring,
+    );
+  const canCreateAccount =
+    !programClosed && canCreateStudentAccount(profile, account, asksAboutIskur);
 
   async function createAccount(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canCreateStudentAccount(profile, account) || submitting) return;
+    if (!canCreateAccount || submitting) return;
     setSubmitting(true);
     setError("");
     try {
@@ -168,8 +198,11 @@ export function useStudentSignup() {
     updateAccount,
     error,
     submitting: submitting || step === StudentSignupStep.Registering,
-    canCreateAccount: canCreateStudentAccount(profile, account),
-    canRegister: studentRegistration(profile) !== null,
+    asksAboutIskur,
+    programClosed,
+    canCreateAccount,
+    canRegister:
+      !programClosed && studentRegistration(profile, asksAboutIskur) !== null,
     emailCharacterErrorMessage: emailCharacterError(account.email),
     nonOdtuEmail: showsNonOdtuEmail(account.email),
     passwordStrengthErrorMessage: passwordStrengthError(account.password),

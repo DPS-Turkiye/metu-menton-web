@@ -20,6 +20,7 @@ export const EMPTY_STUDENT_PROFILE: StudentProfileForm = {
   lastName: "",
   department: "",
   year: null,
+  iskurStudent: null,
 };
 
 export const EMPTY_STUDENT_ACCOUNT: StudentAccountForm = {
@@ -41,9 +42,10 @@ export function showsNonOdtuEmail(email: string): boolean {
   return EMAIL_PATTERN.test(email.trim()) && !isOdtuStudentEmail(email);
 }
 
-/** The payload the backend takes, or null while a profile field is still empty. */
+/** The payload the backend takes, or null while a profile field, or the İŞKUR answer where it is asked, is missing. */
 export function studentRegistration(
   profile: StudentProfileForm,
+  asksAboutIskur: boolean,
 ): StudentRegistration | null {
   const firstName = profile.firstName.trim();
   const lastName = profile.lastName.trim();
@@ -51,7 +53,14 @@ export function studentRegistration(
   if (!firstName || !lastName || !department || profile.year === null) {
     return null;
   }
-  return { firstName, lastName, department, year: profile.year };
+  if (asksAboutIskur && profile.iskurStudent === null) return null;
+  return {
+    firstName,
+    lastName,
+    department,
+    year: profile.year,
+    iskurStudent: asksAboutIskur ? profile.iskurStudent : null,
+  };
 }
 
 export function passwordsMismatch(account: StudentAccountForm): boolean {
@@ -65,9 +74,10 @@ export function passwordsMismatch(account: StudentAccountForm): boolean {
 export function canCreateStudentAccount(
   profile: StudentProfileForm,
   account: StudentAccountForm,
+  asksAboutIskur: boolean,
 ): boolean {
   return (
-    studentRegistration(profile) !== null &&
+    studentRegistration(profile, asksAboutIskur) !== null &&
     isOdtuStudentEmail(account.email) &&
     emailCharacterError(account.email) === null &&
     account.password.length > 0 &&

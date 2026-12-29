@@ -12,16 +12,34 @@ import {
   type GateBadgeProfile,
   type GateBadgeRow,
 } from "@/interfaces/badges";
+import { ProgramLifecycle } from "@/interfaces/coordinator-program";
 import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
+import {
+  ProgramBlockerKind,
+  ProgramFeature,
+  ProgramType,
+  StudentProgramKind,
+} from "@/interfaces/program";
+import { ClientApiError } from "@/lib/client/api";
 import {
   getProgramBadgeRoster,
   postGateBadgeAward,
   postGateBadgeRevoke,
   postPrismDecisions,
 } from "@/lib/client/badges";
+import {
+  correctStudentKind,
+  getRunningStudentKinds,
+} from "@/lib/client/student-programs";
 import { ProgramTab } from "@/lib/coordinator-program-detail";
+import { coordinatorProgramDetail } from "@test/fixtures/coordinator-programs";
 import { renderWithQueryClient } from "@test/test-utils";
 
+const frame = vi.hoisted((): { program: unknown } => ({ program: null }));
+vi.mock("@/lib/client/student-programs", () => ({
+  correctStudentKind: vi.fn(),
+  getRunningStudentKinds: vi.fn(),
+}));
 vi.mock("@/components/coordinator/program-detail-frame", () => ({
   ProgramDetailFrame: ({
     children,
@@ -35,7 +53,7 @@ vi.mock("@/components/coordinator/program-detail-frame", () => ({
     <>
       <p data-testid="counts">{JSON.stringify(tabCounts)}</p>
       {participantFilters}
-      {children({})}
+      {children({ program: frame.program })}
     </>
   ),
 }));
@@ -114,9 +132,26 @@ const zeynepKoc = row({
   }),
 });
 
+function programWith(features: ProgramFeature[]) {
+  return {
+    ...coordinatorProgramDetail().program,
+    id: "p1",
+    type: ProgramType.Semester,
+    lifecycle: ProgramLifecycle.Active,
+    features,
+  };
+}
+
 describe("PeerParticipantsView", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    frame.program = programWith([
+      ProgramFeature.PeerMentoring,
+      ProgramFeature.Iskur,
+    ]);
+    vi.mocked(getRunningStudentKinds).mockResolvedValue([
+      StudentProgramKind.Iskur,
+    ]);
     vi.mocked(getProgramBadgeRoster).mockResolvedValue([
       row({}),
       mert,
@@ -598,5 +633,86 @@ describe("PeerParticipantsView", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Kararlar uygulanamadı.",
     );
+  });
+});
+
+describe("PeerParticipantsView › correcting the İŞKUR answer", () => {
+  const menu = { name: "Mert Demir için işlemler" };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(getProgramBadgeRoster).mockResolvedValue([mert]);
+    vi.mocked(getRunningStudentKinds).mockResolvedValue([
+      StudentProgramKind.Iskur,
+      StudentProgramKind.PeerMentoring,
+    ]);
+  });
+
+  async function openCorrection(label: RegExp) {
+    const user = userEvent.setup();
+    renderWithQueryClient(
+      <PeerParticipantsView programId="p1" tab={ProgramTab.Students} />,
+    );
+    await user.click(await screen.findByRole("button", menu));
+    await user.click(await screen.findByRole("button", { name: label }));
+    return user;
+  }
+
+  it("is not offered while only one of the programs runs", async () => {
+    frame.program = programWith([
+      ProgramFeature.PeerMentoring,
+      ProgramFeature.Iskur,
+    ]);
+    vi.mocked(getRunningStudentKinds).mockResolvedValue([
+      StudentProgramKind.Iskur,
+    ]);
+    renderWithQueryClient(
+      <PeerParticipantsView programId="p1" tab={ProgramTab.Students} />,
+    );
+
+    expect(await screen.findByText("Mert Demir")).toBeVisible();
+    expect(screen.queryByRole("button", menu)).toBeNull();
+  });
+
+  it("moves an İŞKUR student out after a confirmation, and reads the list again", async () => {
+    frame.program = programWith([
+      ProgramFeature.PeerMentoring,
+      ProgramFeature.Iskur,
+    ]);
+    vi.mocked(correctStudentKind).mockResolvedValue(undefined);
+    const user = await openCorrection(/İŞKUR öğrencisi değil/);
+    expect(correctStudentKind).not.toHaveBeenCalled();
+    vi.mocked(getProgramBadgeRoster).mockResolvedValue([]);
+    await user.click(
+      screen.getByRole("button", { name: "Programını değiştir" }),
+    );
+
+    expect(correctStudentKind).toHaveBeenCalledWith("p1", "u2");
+    expect(
+      await screen.findByText("Mert Demir diğer programa geçti."),
+    ).toBeVisible();
+    await waitFor(() => expect(screen.queryByText("Mert Demir")).toBeNull());
+  });
+
+  it("names the open work that keeps a student in the program", async () => {
+    frame.program = programWith([ProgramFeature.PeerMentoring]);
+    vi.mocked(correctStudentKind).mockRejectedValue(
+      new ClientApiError("Açık iş var.", 409, "PROGRAM_WORK_OPEN", {}, [
+        {
+          kind: ProgramBlockerKind.ActiveMentorship,
+          feature: ProgramFeature.PeerMentoring,
+          count: 1,
+        },
+      ]),
+    );
+    const user = await openCorrection(/^İŞKUR öğrencisi: /);
+    await user.click(
+      screen.getByRole("button", { name: "Programını değiştir" }),
+    );
+
+    expect(
+      await screen.findByText("Açık işler bitmeden bu programdan ayrılamaz:"),
+    ).toBeVisible();
+    expect(screen.getByRole("dialog")).toBeVisible();
   });
 });
