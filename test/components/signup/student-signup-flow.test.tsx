@@ -321,7 +321,7 @@ describe("ODTÜ student sign-up", () => {
   });
 
   it("names the departments in English but keeps the stored Turkish value", () => {
-    render(
+    renderWithQueryClient(
       <InLocale locale="en">
         <StudentSignupFlow />
       </InLocale>,
