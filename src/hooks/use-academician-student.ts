@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 
 import { useInstitutionAdvisees } from "@/hooks/use-institution-record";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { appointmentsHref } from "@/lib/academician-calendar";
 import {
   ACADEMICIAN_APPOINTMENTS_QUERY_KEY,
@@ -34,6 +35,7 @@ export function useAcademicianStudent(
   userId: string,
   from: StudentProfileOrigin,
 ) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaAcademician.student");
   const tLevel = useTranslations("studyLevel");
   const locale = useLocale();
@@ -86,7 +88,7 @@ export function useAcademicianStudent(
       userId: profile.userId,
       name: profile.fullName,
       subtitle: [
-        profile.department,
+        unitName(profile.department),
         profile.classYear === null
           ? null
           : t("classYear", { year: profile.classYear }),
@@ -99,7 +101,7 @@ export function useAcademicianStudent(
         {
           key: "department",
           label: t("department"),
-          value: profile.department,
+          value: unitName(profile.department),
         },
         {
           key: "classYear",

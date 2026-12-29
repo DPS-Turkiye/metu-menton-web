@@ -77,9 +77,9 @@ export const ACCOUNT_NOT_APPROVED = "ACCOUNT_NOT_APPROVED";
 /** A program-coordinator assignment that already exists; the admin flow treats it as done. */
 export const ALREADY_COORDINATOR = "ALREADY_COORDINATOR";
 export const REGISTRATION_REQUIRED = "REGISTRATION_REQUIRED";
-/** Sign-up met a login or an address that already has an account; the person signs in instead. */
 /** Sign-up without the İŞKUR answer while a program outside İŞKUR runs. */
 export const ISKUR_ANSWER_REQUIRED = "ISKUR_ANSWER_REQUIRED";
+/** Sign-up met a login or an address that already has an account; the person signs in instead. */
 export const ACCOUNT_ALREADY_REGISTERED = "ACCOUNT_ALREADY_REGISTERED";
 export const EMAIL_ALREADY_REGISTERED = "EMAIL_ALREADY_REGISTERED";
 /** A save of the office hours met a meeting or request the academician had not been shown (FR-OH-29). */

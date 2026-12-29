@@ -16,6 +16,7 @@ import { StatusTone } from "@/components/ia/status-badge";
 import { Tag } from "@/components/ia/tag";
 import { StaffPictureLink } from "@/components/people/staff-picture-link";
 import { useKindCorrection } from "@/hooks/use-kind-correction";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { usePeerParticipants } from "@/hooks/use-peer-participants";
 import { usePrismDecisions } from "@/hooks/use-prism-decisions";
 import {
@@ -377,18 +378,19 @@ function PersonCell({ userId, name }: { userId: string; name: string }) {
 }
 
 function DepartmentLine({ profile }: { profile: GateBadgeProfile | null }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("peerParticipants");
   if (!profile?.department)
     return <span className="text-text-muted">{t("none")}</span>;
   return profile.classYear !== null ? (
     <>
       {t("departmentYear", {
-        department: profile.department,
+        department: unitName(profile.department),
         year: profile.classYear,
       })}
     </>
   ) : (
-    <>{profile.department}</>
+    <>{unitName(profile.department)}</>
   );
 }
 

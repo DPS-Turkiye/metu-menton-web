@@ -1,7 +1,7 @@
 // TEST UI: placeholder until the design team's screen; replace when it arrives.
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 
 import {
@@ -20,6 +20,7 @@ import { isEnumValue } from "@/lib/enum";
 import {
   isOdtuDepartment,
   ODTU_DEPARTMENT_GROUPS,
+  odtuUnitOptions,
 } from "@/lib/odtu-departments";
 import {
   ODTU_STUDENT_EMAIL_DOMAIN,
@@ -33,6 +34,7 @@ const hintClass = "mt-1.5 text-xs text-text-secondary";
 const fieldErrorClass = "mt-1.5 text-xs text-status-error-text";
 
 function ProfileFields({ signup }: { signup: StudentSignup }) {
+  const locale = useLocale();
   const copy = useTranslations("studentSignup");
   const fields = useTranslations("auth");
   const { profile, updateProfile } = signup;
@@ -80,9 +82,9 @@ function ProfileFields({ signup }: { signup: StudentSignup }) {
           </option>
           {ODTU_DEPARTMENT_GROUPS.map(({ group, departments }) => (
             <optgroup key={group} label={copy(`departmentGroups.${group}`)}>
-              {departments.map((department) => (
-                <option key={department} value={department}>
-                  {department}
+              {odtuUnitOptions(departments, locale).map(({ value, label }) => (
+                <option key={value} value={value}>
+                  {label}
                 </option>
               ))}
             </optgroup>

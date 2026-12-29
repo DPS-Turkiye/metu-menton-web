@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PeerParticipantsView } from "@/components/coordinator/peer-participants-view";
+import { STUDENT_KINDS_QUERY_KEY } from "@/hooks/use-student-kinds";
 import {
   BadgeSource,
   GateBadgeState,
@@ -666,11 +667,14 @@ describe("PeerParticipantsView › correcting the İŞKUR answer", () => {
     vi.mocked(getRunningStudentKinds).mockResolvedValue([
       StudentProgramKind.Iskur,
     ]);
-    renderWithQueryClient(
+    const { queryClient } = renderWithQueryClient(
       <PeerParticipantsView programId="p1" tab={ProgramTab.Students} />,
     );
 
     expect(await screen.findByText("Mert Demir")).toBeVisible();
+    await waitFor(() =>
+      expect(queryClient.getQueryData(STUDENT_KINDS_QUERY_KEY)).toBeDefined(),
+    );
     expect(screen.queryByRole("button", menu)).toBeNull();
   });
 
@@ -692,6 +696,20 @@ describe("PeerParticipantsView › correcting the İŞKUR answer", () => {
       await screen.findByText("Mert Demir diğer programa geçti."),
     ).toBeVisible();
     await waitFor(() => expect(screen.queryByText("Mert Demir")).toBeNull());
+  });
+
+  it("says why a correction failed and stays open", async () => {
+    frame.program = programWith([ProgramFeature.PeerMentoring]);
+    vi.mocked(correctStudentKind).mockRejectedValue(
+      new ClientApiError("Diğer program yürümüyor.", 409),
+    );
+    const user = await openCorrection(/^İŞKUR öğrencisi: /);
+    await user.click(
+      screen.getByRole("button", { name: "Programını değiştir" }),
+    );
+
+    expect(await screen.findByText("Diğer program yürümüyor.")).toBeVisible();
+    expect(screen.getByRole("dialog")).toBeVisible();
   });
 
   it("names the open work that keeps a student in the program", async () => {

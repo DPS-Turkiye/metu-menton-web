@@ -4,8 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { useProgramCache } from "@/hooks/use-coordinator-program";
-import { rosterQueryKey } from "@/hooks/use-program-badges";
+import { COORDINATOR_PROGRAM_QUERY_ROOT } from "@/hooks/use-coordinator-program";
+import { COORDINATOR_PROGRAMS_QUERY_KEY } from "@/hooks/use-coordinator-programs";
 import { useStudentKinds } from "@/hooks/use-student-kinds";
 import type { GateBadgeRow } from "@/interfaces/badges";
 import {
@@ -28,7 +28,6 @@ export function useKindCorrection(program: CoordinatorProgram) {
   const t = useTranslations("kindCorrection");
   const { showToast } = useToast();
   const queryClient = useQueryClient();
-  const cache = useProgramCache(program.id);
   const kinds = useStudentKinds();
   const [target, setTarget] = useState<GateBadgeRow | null>(null);
   const save = useMutation({
@@ -40,9 +39,12 @@ export function useKindCorrection(program: CoordinatorProgram) {
         tone: ToastTone.Success,
       });
       setTarget(null);
-      void cache.refresh();
+      // Both programs changed: their rosters are under the list's key, their details under their own.
       void queryClient.invalidateQueries({
-        queryKey: rosterQueryKey(program.id),
+        queryKey: COORDINATOR_PROGRAMS_QUERY_KEY,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: COORDINATOR_PROGRAM_QUERY_ROOT,
       });
     },
   });

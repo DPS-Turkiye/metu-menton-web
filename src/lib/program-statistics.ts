@@ -5,6 +5,7 @@ import {
   type ProgramStatisticsMentorLoad,
   type ProgramStatisticsRow,
 } from "@/interfaces/program-statistics";
+import { odtuUnitSearchText } from "@/lib/odtu-departments";
 import { foldTurkish } from "@/lib/utils";
 
 export enum ParticipantRoleFilter {
@@ -55,7 +56,7 @@ function matchesQuery(row: ProgramStatisticsRow, needle: string) {
   return (
     foldTurkish(row.fullName).includes(needle) ||
     foldTurkish(row.email).includes(needle) ||
-    (row.department ? foldTurkish(row.department).includes(needle) : false)
+    foldTurkish(odtuUnitSearchText(row.department)).includes(needle)
   );
 }
 

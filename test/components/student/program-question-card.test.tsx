@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProgramQuestionCard } from "@/components/student/program-question-card";
+import { PROGRAM_QUESTION_QUERY_KEY } from "@/hooks/use-program-question";
 import {
   answerProgramQuestion,
   getProgramQuestionOpen,
@@ -23,9 +24,11 @@ describe("ProgramQuestionCard", () => {
 
   it("shows nothing to a student who has a program", async () => {
     vi.mocked(getProgramQuestionOpen).mockResolvedValue(false);
-    renderWithQueryClient(<ProgramQuestionCard />);
+    const { queryClient } = renderWithQueryClient(<ProgramQuestionCard />);
 
-    await waitFor(() => expect(getProgramQuestionOpen).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(queryClient.getQueryData(PROGRAM_QUESTION_QUERY_KEY)).toBe(false),
+    );
     expect(screen.queryByRole("region", title)).toBeNull();
   });
 
@@ -44,6 +47,20 @@ describe("ProgramQuestionCard", () => {
     await user.click(save);
 
     expect(vi.mocked(answerProgramQuestion).mock.calls[0]?.[0]).toBe(false);
+    await waitFor(() => expect(screen.queryByRole("region", title)).toBeNull());
+  });
+
+  it("goes away when it was already answered in another tab", async () => {
+    vi.mocked(getProgramQuestionOpen)
+      .mockResolvedValueOnce(true)
+      .mockResolvedValue(false);
+    vi.mocked(answerProgramQuestion).mockRejectedValue(new Error("Cevaplandı"));
+    const user = userEvent.setup();
+    renderWithQueryClient(<ProgramQuestionCard />);
+
+    await user.click(await screen.findByRole("radio", { name: /^Hayır/ }));
+    await user.click(screen.getByRole("button", { name: "Kaydet" }));
+
     await waitFor(() => expect(screen.queryByRole("region", title)).toBeNull());
   });
 

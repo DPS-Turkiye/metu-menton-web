@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { StudentSignupFlow } from "@/components/signup/student-signup-flow";
+import { STUDENT_KINDS_QUERY_KEY } from "@/hooks/use-student-kinds";
 import { StudentProgramKind } from "@/interfaces/program";
 import { StudentYear } from "@/interfaces/student-signup";
 import { ClientApiError } from "@/lib/client/api";
@@ -319,6 +320,21 @@ describe("ODTÜ student sign-up", () => {
     });
   });
 
+  it("names the departments in English but keeps the stored Turkish value", () => {
+    render(
+      <InLocale locale="en">
+        <StudentSignupFlow />
+      </InLocale>,
+    );
+
+    expect(
+      screen.getByRole("option", { name: "Computer Engineering" }),
+    ).toHaveValue("Bilgisayar Mühendisliği");
+    expect(
+      screen.queryByRole("option", { name: "Bilgisayar Mühendisliği" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("gives the password rules in English when that is the chosen language", async () => {
     renderWithQueryClient(
       <InLocale locale="en">
@@ -339,9 +355,13 @@ describe("ODTÜ student sign-up › the İŞKUR question", () => {
   const no = { name: /Hayır, İŞKUR öğrencisi değilim/ };
 
   it("is not asked while only the İŞKUR program runs", async () => {
-    renderWithQueryClient(<StudentSignupFlow />);
+    const { queryClient } = renderWithQueryClient(<StudentSignupFlow />);
 
-    await waitFor(() => expect(getRunningStudentKinds).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(queryClient.getQueryData(STUDENT_KINDS_QUERY_KEY)).toEqual([
+        StudentProgramKind.Iskur,
+      ]),
+    );
     expect(screen.queryByRole("group", question)).toBeNull();
   });
 

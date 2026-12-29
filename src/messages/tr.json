@@ -4366,7 +4366,7 @@
       "loadFailed": "Başlatma özeti yüklenemedi.",
       "completes": "{previous} tamamlanır. Oradaki mentorluklar, talepler ve raporlar okunur olarak kalır.",
       "moves": "Yeni döneme geçenler: {students} öğrenci, {peerMentors} akran mentoru.",
-      "noPrevious": "Şu an aktif bir dönem yok; kimse otomatik geçmez. Öğrenciler bu döneme katıldıkça eklenir.",
+      "noPrevious": "Bu türde yürüyen bir dönem yok; kimse otomatik geçmez. Yürüyen diğer dönemler devam eder. Öğrenciler bu döneme katıldıkça eklenir.",
       "keeps": "Rozetler ve mentor profilleri aynen kalır; kimsenin yeniden eğitim alması gerekmez.",
       "officeHours": "Office Hours üniversite genelinde sürer; saatler, talepler ve görüşmeler aynen kalır.",
       "confirm": "Programı başlat",

@@ -50,7 +50,7 @@ import {
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 
-const COORDINATOR_PROGRAM_QUERY_ROOT = ["coordinator-program"] as const;
+export const COORDINATOR_PROGRAM_QUERY_ROOT = ["coordinator-program"] as const;
 
 export const coordinatorProgramQueryKey = (programId: string) =>
   [...COORDINATOR_PROGRAM_QUERY_ROOT, programId] as const;

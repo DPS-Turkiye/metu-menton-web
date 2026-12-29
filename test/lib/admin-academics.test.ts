@@ -71,6 +71,22 @@ describe("admin academics list", () => {
     ).toEqual([]);
   });
 
+  it("finds an English department name in lower case", () => {
+    const industrial = adminAcademic({
+      departmentCode: "IE",
+      departmentName: "Endüstri Mühendisliği",
+    });
+    for (const query of ["industrial", "Industrial", "ENDÜSTRİ"]) {
+      expect(
+        filterAcademics([industrial], {
+          filter: AcademicFilter.All,
+          query,
+          department: null,
+        }),
+      ).toEqual([industrial]);
+    }
+  });
+
   it("filters by whether Office Hours are set", () => {
     const all = { filter: AcademicFilter.All, query: "", department: null };
     expect(

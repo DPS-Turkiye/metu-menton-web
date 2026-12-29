@@ -9,6 +9,7 @@ import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
 import { ChipSelect, ToggleChip } from "@/components/ia/filter-chip";
 import { PageHeader } from "@/components/ia/page-header";
 import { Chip, InitialsAvatar } from "@/components/student/ia/ui";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import {
   officeHoursBookingHref,
   officeHoursProfileHref,
@@ -19,21 +20,21 @@ import type {
   StudentOfficeHoursSlot,
 } from "@/interfaces/student-office-hours";
 import { shortWeekday } from "@/lib/calendar";
+import type { Locale } from "@/lib/i18n";
+import { odtuUnitOptions } from "@/lib/odtu-departments";
 import { academicianName } from "@/lib/student-office-hours";
 import { formatTurkishTime } from "@/lib/turkey-time";
 import { formatWeekdayDayMonth } from "@/lib/utils";
 
 /** The filter's own name stands for "any". */
-function asOptions(any: string, names: readonly string[]) {
-  return [
-    { value: "", label: any },
-    ...names.map((name) => ({ value: name, label: name })),
-  ];
+function asOptions(any: string, names: readonly string[], locale: Locale) {
+  return [{ value: "", label: any }, ...odtuUnitOptions(names, locale)];
 }
 
 /** Office Hours (Figma 3.2): the advisor first, then every ODTÜ academician with their nearest free time. */
 export function StudentOfficeHoursView() {
   const t = useTranslations("iaStudent.officeHours.list");
+  const locale = useLocale();
   const office = useStudentOfficeHours();
 
   return (
@@ -66,13 +67,13 @@ export function StudentOfficeHoursView() {
         <ChipSelect
           label={t("faculty")}
           value={office.filter.faculty ?? ""}
-          options={asOptions(t("faculty"), office.faculties)}
+          options={asOptions(t("faculty"), office.faculties, locale)}
           onChange={(value) => office.setFaculty(value || null)}
         />
         <ChipSelect
           label={t("department")}
           value={office.filter.department ?? ""}
-          options={asOptions(t("department"), office.departments)}
+          options={asOptions(t("department"), office.departments, locale)}
           onChange={(value) => office.setDepartment(value || null)}
         />
         <ToggleChip
@@ -124,6 +125,7 @@ function AdvisorStrip({
   academician: OfficeHoursAcademician;
   slots: StudentOfficeHoursSlot[];
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaStudent.officeHours.advisor");
   const locale = useLocale();
   const name = academicianName(academician);
@@ -148,7 +150,9 @@ function AdvisorStrip({
             >
               {name}
             </Link>
-            {academician.department ? ` · ${academician.department}` : null}
+            {academician.department
+              ? ` · ${unitName(academician.department)}`
+              : null}
           </p>
         </div>
       </div>
@@ -184,6 +188,7 @@ function AcademicianRow({
   nearest: StudentOfficeHoursSlot | null;
   tourAnchor: string | undefined;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaStudent.officeHours.list");
   const locale = useLocale();
   return (
@@ -204,7 +209,9 @@ function AcademicianRow({
             {academicianName(academician)}
           </Link>
         </h2>
-        <p className="type-body-sm text-text-muted">{academician.department}</p>
+        <p className="type-body-sm text-text-muted">
+          {unitName(academician.department)}
+        </p>
       </div>
       {academician.tags.length > 0 ? (
         <ul className="flex flex-wrap gap-1.5">

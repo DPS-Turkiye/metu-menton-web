@@ -25,6 +25,9 @@ export function useProgramQuestion() {
     mutationFn: answerProgramQuestion,
     // Every student page reads the program they are in, so all of it is read again.
     onSuccess: () => queryClient.invalidateQueries(),
+    // Answered in another tab, or placed by an admin meanwhile: then there is no question left.
+    onError: () =>
+      queryClient.invalidateQueries({ queryKey: PROGRAM_QUESTION_QUERY_KEY }),
   });
   return {
     open: question.data === true,

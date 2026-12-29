@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useInstitutionAdvisees } from "@/hooks/use-institution-record";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { AppointmentStatus } from "@/interfaces/appointment";
 import {
   ACADEMICIAN_APPOINTMENTS_QUERY_KEY,
@@ -49,6 +50,7 @@ export type AdviseeTableRow = {
  * failed load is reported (`meetings`) so empty columns don't pass for students without meetings.
  */
 export function useAcademicianAdvisees() {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaAcademician.advisees");
   const locale = useLocale();
   const [search, setSearch] = useState("");
@@ -144,7 +146,7 @@ export function useAcademicianAdvisees() {
           key: `${person.userId ?? "none"}-${person.fullName}`,
           name: person.fullName,
           detail: [
-            person.departmentName,
+            unitName(person.departmentName),
             person.classYear === null ? null : String(person.classYear),
           ]
             .filter((part) => part !== null)

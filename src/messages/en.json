@@ -4364,7 +4364,7 @@
       "loadFailed": "The launch summary could not be loaded.",
       "completes": "{previous} will be completed. Its mentorships, requests and reports stay there, read-only.",
       "moves": "Moving into the new semester: {students, plural, one {# student} other {# students}}, {peerMentors, plural, one {# peer mentor} other {# peer mentors}}.",
-      "noPrevious": "No semester is active now, so nobody moves automatically. Students are added as they join this one.",
+      "noPrevious": "No semester of this kind is running, so nobody moves automatically. Other running semesters continue. Students are added as they join this one.",
       "keeps": "Badges and mentor profiles carry over, so nobody needs to retrain.",
       "officeHours": "Office Hours carries on university-wide; hours, requests and meetings stay as they are.",
       "confirm": "Launch program",
