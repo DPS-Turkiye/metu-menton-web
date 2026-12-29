@@ -371,7 +371,6 @@ export function usePeerMentor(
             level: mentor.levels[answers.topic] ?? null,
           })
         : context.reasonsOf(mentor),
-    requestsClosed: context.requestsClosed,
     badgeVerified: mentor ? hasPeerMentorBadge(mentor.badges) : false,
     availability,
     /** The mentor takes nobody now; a request of the student's own is said on the button instead. */
@@ -574,11 +573,15 @@ export function usePeerMentorRequestForm(
     mutationFn: (input: CreatePeerMentoringRequestInput) =>
       createPeerMentoringRequest(input),
     onSuccess: () => invalidatePeerRequests(queryClient),
-    // Someone else may have just taken the time: show what is still free.
-    onError: () =>
-      queryClient.invalidateQueries({
+    // Someone else may have just taken the time, or the coordinator closed the requests: show what still holds.
+    onError: () => {
+      void queryClient.invalidateQueries({
+        queryKey: PEER_REQUEST_WINDOW_QUERY_KEY,
+      });
+      return queryClient.invalidateQueries({
         queryKey: [...PEER_MENTOR_SLOTS_QUERY_KEY, mentor.mentorId],
-      }),
+      });
+    },
   });
 
   // A failed background refetch keeps the times already shown.

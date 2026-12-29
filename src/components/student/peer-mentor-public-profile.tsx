@@ -23,6 +23,7 @@ import { formatYearMonth } from "@/lib/peer-mentoring";
 import { httpUrlOrNull, initials } from "@/lib/utils";
 import {
   PeerMatchNextStep,
+  PeerRequestAvailability,
   type PeerMatchAnswers,
 } from "@/types/iskur-student";
 
@@ -268,7 +269,7 @@ export function PeerMentorPublicProfile({
                     onRequest={view.openRequest}
                   />
                   <p className="type-caption text-text-muted">
-                    {view.requestsClosed
+                    {view.availability === PeerRequestAvailability.Closed
                       ? tDiscover("programClosedNote")
                       : t("requestNote", { name: mentor.fullName })}
                   </p>
