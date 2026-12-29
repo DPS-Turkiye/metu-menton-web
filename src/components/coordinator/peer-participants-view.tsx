@@ -315,7 +315,7 @@ function StudentsTable({
             {row.awardedAt ? formatLongDate(row.awardedAt, locale) : t("none")}
           </DataCell>
           <DataCell className="text-right">
-            {canAward(row) || correctionTo ? (
+            {canAward(row) || (correctionTo && row.programStudent) ? (
               <span className="inline-flex items-center gap-1.5">
                 {canAward(row) ? (
                   <button
@@ -346,7 +346,7 @@ function StudentsTable({
                           },
                         ]
                       : []),
-                    ...(correctionTo
+                    ...(correctionTo && row.programStudent
                       ? [
                           {
                             id: "kind-correction",

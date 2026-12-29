@@ -101,6 +101,8 @@ export type GateBadgeRow = {
   prism: GateBadgePrism | null;
   /** On the program's İŞKUR intern list: without the badge they still work in İŞKUR ("Rozet bekleniyor"). */
   iskurIntern: boolean;
+  /** A student of the program now; false for someone who only holds its badge or mentors there. */
+  programStudent: boolean;
 };
 
 /** A coordinator's decision on a Prism result: the Akran Mentoru badge, or "take the test again". */

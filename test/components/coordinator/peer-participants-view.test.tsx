@@ -97,6 +97,7 @@ function row(overrides: Partial<GateBadgeRow>): GateBadgeRow {
     profile: profile({ mentorProfile: false, categories: [], classYear: 2 }),
     prism: null,
     iskurIntern: false,
+    programStudent: true,
     ...overrides,
   };
 }
@@ -676,6 +677,23 @@ describe("PeerParticipantsView › correcting the İŞKUR answer", () => {
       expect(queryClient.getQueryData(STUDENT_KINDS_QUERY_KEY)).toBeDefined(),
     );
     expect(screen.queryByRole("button", menu)).toBeNull();
+  });
+
+  it("is not offered for a corrected mentor who is only listed for the badge they had here", async () => {
+    frame.program = programWith([ProgramFeature.PeerMentoring]);
+    vi.mocked(getProgramBadgeRoster).mockResolvedValue([
+      mert,
+      { ...mert, userId: "u3", fullName: "Ece Kaya", programStudent: false },
+    ]);
+    renderWithQueryClient(
+      <PeerParticipantsView programId="p1" tab={ProgramTab.Students} />,
+    );
+
+    expect(await screen.findByRole("button", menu)).toBeVisible();
+    expect(screen.getByText("Ece Kaya")).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Ece Kaya için işlemler" }),
+    ).toBeNull();
   });
 
   it("moves an İŞKUR student out after a confirmation, and reads the list again", async () => {

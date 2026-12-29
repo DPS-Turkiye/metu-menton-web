@@ -120,6 +120,7 @@ function ProfileFields({ signup }: { signup: StudentSignup }) {
           ))}
         </select>
       </div>
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
       {signup.asksAboutIskur ? (
         <div>
           <IskurQuestion

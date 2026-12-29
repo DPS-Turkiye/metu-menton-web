@@ -45,6 +45,7 @@ function student(overrides: Partial<AdminStudentRow>): AdminStudentRow {
     profile: null,
     prism: null,
     iskurIntern: false,
+    programStudent: true,
     student: true,
     ...overrides,
   };
