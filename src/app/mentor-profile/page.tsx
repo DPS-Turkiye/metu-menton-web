@@ -80,16 +80,8 @@ function MentorshipHistoryList({
       <ul className="flex flex-col gap-3">
         {pager.pageItems.map((row) => (
           <li key={row.id} className={listItemClass}>
-            <p className="flex items-center justify-between gap-3 text-[13px] font-medium leading-5 text-[#22262b]">
+            <p className="text-[13px] font-medium leading-5 text-[#22262b]">
               {row.title}
-              {row.rating ? (
-                <span
-                  className="shrink-0 text-[12px] text-[#b7791f]"
-                  aria-label={t("history.rating", { rating: row.rating })}
-                >
-                  ★ {row.rating}
-                </span>
-              ) : null}
             </p>
             <p className="text-[11.5px] leading-[18px] text-[#676e78]">
               {row.detail}
@@ -371,7 +363,7 @@ function ProfileBody({ profile }: { profile: MentorProfile }) {
 
         <section
           aria-label={t("summary")}
-          className="grid grid-cols-2 gap-6 rounded-xl border border-[#f5faff] px-0.5 py-[18px] sm:grid-cols-3 lg:grid-cols-5"
+          className="grid grid-cols-2 gap-6 rounded-xl border border-[#f5faff] px-0.5 py-[18px] lg:grid-cols-4"
         >
           {overview.stats.map((stat) => (
             <div

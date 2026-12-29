@@ -163,7 +163,7 @@ export function useStartupTeam() {
         mode: MemberFormMode.Edit,
         memberId: member.id,
         fullName: member.fullName,
-        email: member.email,
+        email: member.email ?? "",
         jobTitle: member.jobTitle ?? "",
       });
     },

@@ -3269,7 +3269,6 @@
     "history": {
       "title": "Mentorship history",
       "empty": "No accepted mentorships yet.",
-      "rating": "Rating {rating}",
       "pages": "Mentorship history pages",
       "sessions": "{count, plural, one {# session} other {# sessions}}"
     },
@@ -3305,7 +3304,6 @@
       "active": "Active mentorships",
       "completed": "Completed",
       "sessions": "Total sessions",
-      "rating": "Average rating",
       "duration": "Mentoring for",
       "lessThanMonth": "Under a month",
       "months": "{count, plural, one {# month} other {# months}}",
@@ -4899,6 +4897,8 @@
     "peerSessions": {
       "title": "Sessions",
       "hint": "Every peer session in this range, one row each. Nothing the students wrote is shown here.",
+      "semester": "Semester",
+      "chosenDays": "Chosen dates",
       "from": "From",
       "to": "To",
       "mentor": "Mentor",
@@ -6380,7 +6380,6 @@
       "loadFailed": "Achievement badges could not be loaded.",
       "earned": "Earned",
       "earnedOn": "Earned on {date}",
-      "average": " · average {average} (at least {needed})",
       "progress": {
         "FIRST_SESSION": "{current}/{target} sessions",
         "SESSIONS_10": "{current}/{target} sessions",

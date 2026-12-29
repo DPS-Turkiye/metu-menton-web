@@ -17,6 +17,7 @@ import {
   SubtopicPicker,
   TopicPicker,
 } from "@/components/student/interest-pickers";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { useProfilePhoto } from "@/hooks/use-profile-photo";
 import {
   useStudentInstitution,
@@ -187,6 +188,7 @@ function InstitutionPanel({
 }: {
   institution: ReturnType<typeof useStudentInstitution>;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaStudent.profile.institution");
   const { record } = institution;
   return (
@@ -236,7 +238,10 @@ function InstitutionPanel({
           <dl className="divide-y divide-border-default border-t border-border-default">
             <Row label={t("fullName")} value={record.fullName} />
             <Row label={t("email")} value={record.email} />
-            <Row label={t("department")} value={record.departmentName} />
+            <Row
+              label={t("department")}
+              value={unitName(record.departmentName)}
+            />
             <Row label={t("classYear")} value={institution.classLine} />
             {record.advisor ? (
               <Row

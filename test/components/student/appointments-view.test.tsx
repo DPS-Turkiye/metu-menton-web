@@ -1508,7 +1508,9 @@ describe("StudentAppointmentsView", () => {
       const dialog = await openRating();
 
       expect(
-        within(dialog).getByText(/koordinatörleri adınla birlikte görür/),
+        within(dialog).getByText(
+          /yalnızca programın koordinatörleri ve yöneticiler.*Mentoruna gösterilmez/,
+        ),
       ).toBeVisible();
     });
 

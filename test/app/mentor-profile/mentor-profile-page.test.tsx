@@ -207,7 +207,6 @@ const overview: ProfileOverview = {
       id: "r1",
       title: "NovaTech · Zeynep Er",
       detail: "Mar – Haz 2026 · 8 seans",
-      rating: null,
     },
   ],
 };
@@ -450,7 +449,6 @@ describe("MentorProfilePage", () => {
           id: `r${index + 1}`,
           title: `Girişim ${index + 1}`,
           detail: `Eyl 2026 · ${index} seans`,
-          rating: null,
         })),
       },
     });

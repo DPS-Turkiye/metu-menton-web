@@ -3271,7 +3271,6 @@
     "history": {
       "title": "Mentorluk geçmişi",
       "empty": "Henüz kabul edilmiş bir mentorluk yok.",
-      "rating": "Değerlendirme {rating}",
       "pages": "Mentorluk geçmişi sayfaları",
       "sessions": "{count} seans"
     },
@@ -3307,7 +3306,6 @@
       "active": "Aktif mentorluk",
       "completed": "Tamamlanan",
       "sessions": "Toplam seans",
-      "rating": "Ortalama değerlendirme",
       "duration": "Mentorluk süresi",
       "lessThanMonth": "1 aydan az",
       "months": "{count} ay",
@@ -4901,6 +4899,8 @@
     "peerSessions": {
       "title": "Görüşmeler",
       "hint": "Bu aralıktaki tüm akran görüşmeleri, birer satır. Öğrencilerin yazdığı metinler burada yer almaz.",
+      "semester": "Dönem",
+      "chosenDays": "Seçilen tarihler",
       "from": "Başlangıç",
       "to": "Bitiş",
       "mentor": "Mentor",
@@ -6382,7 +6382,6 @@
       "loadFailed": "Başarı rozetleri yüklenemedi.",
       "earned": "Kazanıldı",
       "earnedOn": "{date} tarihinde kazanıldı",
-      "average": " · ortalama {average} (en az {needed})",
       "progress": {
         "FIRST_SESSION": "{current}/{target} görüşme",
         "SESSIONS_10": "{current}/{target} görüşme",

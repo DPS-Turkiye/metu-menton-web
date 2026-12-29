@@ -12,6 +12,7 @@ import { Footnote } from "@/components/ia/footnote";
 import { InitialsAvatar } from "@/components/ia/initials-avatar";
 import { SearchInput } from "@/components/ia/search-input";
 import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { useProgramOfficeHoursStudents } from "@/hooks/use-program-office-hours-students";
 import type { ProgramOfficeHoursStudentRow } from "@/interfaces/program-office-hours";
 import { ProgramTab } from "@/lib/coordinator-program-detail";
@@ -147,8 +148,9 @@ function StudentsBody({
 }
 
 function DepartmentCell({ row }: { row: ProgramOfficeHoursStudentRow }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("programOhStudents");
-  const department = row.student.department;
+  const department = unitName(row.student.department);
   if (!department) return <span className="text-text-muted">{t("none")}</span>;
   return row.classYear !== null ? (
     <>{t("departmentYear", { department, year: row.classYear })}</>

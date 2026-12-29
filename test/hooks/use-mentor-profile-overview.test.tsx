@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useMeetings } from "@/hooks/use-meetings";
 import { useMentorAvailabilitySettings } from "@/hooks/use-mentor-profile";
 import { useMentorProfileOverview } from "@/hooks/use-mentor-profile-overview";
-import { useMentorRating } from "@/hooks/use-mentor-rating";
 import { useMentorshipRequests } from "@/hooks/use-mentorship-requests";
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import { MentorLanguage, type MentorProfile } from "@/interfaces/mentor";
@@ -14,7 +13,6 @@ import { mentorshipRequest } from "@test/fixtures/mentorship-requests";
 import { loadingQuery, successQuery } from "@test/mocks/query-results";
 
 vi.mock("@/hooks/use-meetings", () => ({ useMeetings: vi.fn() }));
-vi.mock("@/hooks/use-mentor-rating", () => ({ useMentorRating: vi.fn() }));
 vi.mock("@/hooks/use-mentor-profile", () => ({
   useMentorAvailabilitySettings: vi.fn(),
 }));
@@ -46,7 +44,7 @@ function profile(overrides: Partial<MentorProfile> = {}): MentorProfile {
   };
 }
 
-/** The mentor's meetings, requests, availability and rating, or all of them still loading. */
+/** The mentor's meetings, requests, and availability, or all of them still loading. */
 function mockQueries({ loading = false } = {}) {
   const meetings: MeetingItem[] = [
     {
@@ -69,13 +67,6 @@ function mockQueries({ loading = false } = {}) {
       createdAt: "2026-03-10T09:00:00Z",
     }),
   );
-  const rating = {
-    average: 4.75,
-    feedbackCount: 2,
-    mentorships: [
-      { mentorshipRequestId: "r1", average: 4.5, feedbackCount: 1 },
-    ],
-  };
   vi.mocked(useMeetings).mockReturnValue(
     loading ? loadingQuery() : successQuery(meetings),
   );
@@ -90,9 +81,6 @@ function mockQueries({ loading = false } = {}) {
       defaultMeetingDurationMinutes: 45,
       meetingBufferMinutes: 15,
     }),
-  );
-  vi.mocked(useMentorRating).mockReturnValue(
-    loading ? loadingQuery() : successQuery(rating),
   );
 }
 
@@ -173,17 +161,15 @@ describe("useMentorProfileOverview", () => {
     expect(result.current.languages).toBe("");
   });
 
-  it("shows the mentees' average rating and each mentorship's stars", () => {
+  it("keeps the mentees' ratings off the mentor's own page", () => {
     mockQueries();
     const { result } = renderHook(() => useMentorProfileOverview(profile()));
 
-    expect(statValue(result.current.stats, "Ortalama değerlendirme")).toBe(
-      "4,8",
-    );
-    expect(result.current.history.map((row) => row.rating)).toEqual([
-      "4,5",
-      null,
-      null,
+    expect(result.current.stats.map((stat) => stat.label)).toEqual([
+      "Aktif mentorluk",
+      "Tamamlanan",
+      "Toplam seans",
+      "Mentorluk süresi",
     ]);
   });
 });

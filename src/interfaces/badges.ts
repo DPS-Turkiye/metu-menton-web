@@ -57,7 +57,7 @@ export type AchievementCode = Exclude<BadgeCode, BadgeCode.PeerMentor>;
 /**
  * One achievement badge as its holder sees it (`GET /api/me/badges/achievements`): earned, or how far along.
  * `current`/`target` count sessions (FIRST_SESSION, SESSIONS_10), minutes (HOURS_25), rated feedbacks
- * (WELL_RATED, which also needs `average` ≥ `averageTarget`) or sessions with feedback given (ACTIVE_MENTEE).
+ * (WELL_RATED, which also needs a high average the holder is never shown) or sessions with feedback given (ACTIVE_MENTEE).
  */
 export type AchievementProgress = {
   code: AchievementCode;
@@ -65,8 +65,6 @@ export type AchievementProgress = {
   awardedAt: string | null;
   current: number;
   target: number;
-  average: number | null;
-  averageTarget: number | null;
 };
 
 /** An active badge as anyone who can see the person sees it (`GET /api/users/{id}/badges`). */

@@ -53,6 +53,25 @@ export function ProgramPeerSessionsSection({
       </div>
 
       <div className="flex flex-wrap items-end gap-2">
+        {list.semesters.length > 0 ? (
+          <label className={labelClass}>
+            {t("semester")}
+            <select
+              value={list.semesterId}
+              onChange={(event) => list.chooseSemester(event.target.value)}
+              className={inputClass}
+            >
+              <option value="" disabled>
+                {t("chosenDays")}
+              </option>
+              {list.semesters.map((semester) => (
+                <option key={semester.id} value={semester.id}>
+                  {semester.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         <label className={labelClass}>
           {t("from")}
           <input
