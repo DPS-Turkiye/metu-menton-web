@@ -22,6 +22,7 @@ import { downloadBackendFile } from "@/lib/client/download";
 import type { Locale } from "@/lib/i18n";
 import { peerSessionsQuery } from "@/lib/program-peer-sessions";
 import {
+  detailListFilename,
   peerSessionsExportFilename,
   sessionsExportFilename,
   statisticsExportFilename,
@@ -121,6 +122,19 @@ export async function downloadManagementSummary(
       format: file.format,
     },
     summaryExportFilename(range, file.language, file.format),
+  );
+}
+
+/** Fetches the Excel file with the names behind the totals and saves it. */
+export async function downloadDetailList(
+  programId: string,
+  range: { from: string; to: string },
+  language: Locale,
+) {
+  await downloadBackendFile(
+    `${programUrl(programId)}/management-detail/export`,
+    { from: range.from, to: range.to, language: language.toUpperCase() },
+    detailListFilename(range, language),
   );
 }
 

@@ -5149,7 +5149,9 @@
           "XLSX": "Excel indir",
           "PDF": "PDF indir"
         },
-        "failed": "Dosya hazırlanamadı. Tekrar deneyin."
+        "failed": "Dosya hazırlanamadı. Tekrar deneyin.",
+        "detailList": "Detay listesini indir",
+        "hasNames": "Bu dosya kişi adları içerir."
       }
     }
   },

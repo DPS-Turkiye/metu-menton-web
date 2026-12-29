@@ -11,6 +11,7 @@ import {
 import { backendHttp } from "@/lib/client/backend-http";
 import { downloadBackendFile } from "@/lib/client/download";
 import {
+  downloadDetailList,
   downloadManagementSummary,
   downloadProgramSessions,
   downloadProgramStatistics,
@@ -142,6 +143,24 @@ describe("program report client", () => {
       expect(downloadBackendFile).toHaveBeenCalledWith(
         `${P}/management-summary/export`,
         { ...range, ...asked },
+        name,
+      );
+    },
+  );
+
+  it.each([
+    [Locale.Tr, "TR", "detay-listesi-2026-12-01-2026-12-31.xlsx"],
+    [Locale.En, "EN", "detail-list-2026-12-01-2026-12-31.xlsx"],
+  ])(
+    "downloads the detail list in %s, named as the backend names it",
+    async (locale, language, name) => {
+      const range = { from: "2026-12-01", to: "2026-12-31" };
+
+      await downloadDetailList("prog/1", range, locale);
+
+      expect(downloadBackendFile).toHaveBeenCalledWith(
+        `${P}/management-detail/export`,
+        { ...range, language },
         name,
       );
     },

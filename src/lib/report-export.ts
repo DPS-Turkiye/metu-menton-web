@@ -37,6 +37,15 @@ export function summaryExportFilename(
   return `${name}-${range.from}-${range.to}.${ending}`;
 }
 
+/** The name the backend gives the detail list, in the file's own language. */
+export function detailListFilename(
+  range: { from: string; to: string },
+  language: Locale,
+) {
+  const name = language === Locale.En ? "detail-list" : "detay-listesi";
+  return `${name}-${range.from}-${range.to}.xlsx`;
+}
+
 /** The name the backend gives the peer sessions file. */
 export function peerSessionsExportFilename(
   range: { from: string; to: string },
