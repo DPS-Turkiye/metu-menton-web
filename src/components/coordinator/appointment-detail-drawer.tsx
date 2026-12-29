@@ -7,6 +7,7 @@ import { useId } from "react";
 import { ModalDialog } from "@/components/common/modal-dialog";
 import { AppointmentStatusPill } from "@/components/coordinator/appointment-status-pill";
 import { ProgramFeatureBadge } from "@/components/ia/program-type-badge";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { useProgramOfficeHoursAppointment } from "@/hooks/use-program-office-hours-appointment";
 import { ProgramFeature } from "@/interfaces/program";
 import type { ProgramOfficeHoursPerson } from "@/interfaces/program-office-hours";
@@ -180,6 +181,7 @@ function Participant({
   person: ProgramOfficeHoursPerson;
   role: string;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("programAppointments.detail");
   return (
     <div className="flex items-center gap-3">
@@ -193,7 +195,10 @@ function Participant({
         <p className="type-label text-text-primary">{personName(person)}</p>
         <p className="type-caption text-text-muted">
           {person.department
-            ? t("roleWithDepartment", { role, department: person.department })
+            ? t("roleWithDepartment", {
+                role,
+                department: unitName(person.department),
+              })
             : role}
         </p>
       </div>

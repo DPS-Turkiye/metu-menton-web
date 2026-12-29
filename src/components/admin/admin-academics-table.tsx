@@ -16,6 +16,7 @@ import {
   useAdminAcademics,
   type AcademicsList,
 } from "@/hooks/use-admin-academics";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import {
   AcademicFilter,
   OfficeHoursFilter,
@@ -23,6 +24,7 @@ import {
   type AdminAcademicOfficeHours,
 } from "@/interfaces/admin-academics";
 import { ACADEMIC_FILTERS, OFFICE_HOURS_FILTERS } from "@/lib/admin-academics";
+import { odtuUnitOptions } from "@/lib/odtu-departments";
 import { errorMessage, formatLongDate, initials } from "@/lib/utils";
 
 /** "Tüm bölümler" in the Bölüm chip; the hook keeps it as no department. */
@@ -54,6 +56,7 @@ export function AcademicsTable({
   intro: string;
   showContact: boolean;
 }) {
+  const locale = useLocale();
   const t = useTranslations("adminAcademics");
 
   return (
@@ -86,10 +89,7 @@ export function AcademicsTable({
           value={academics.department ?? ALL_DEPARTMENTS}
           options={[
             { value: ALL_DEPARTMENTS, label: t("allDepartments") },
-            ...academics.departments.map((name) => ({
-              value: name,
-              label: name,
-            })),
+            ...odtuUnitOptions(academics.departments, locale),
           ]}
           onChange={(value) => academics.setDepartment(value || null)}
         />
@@ -214,6 +214,7 @@ function AcademicRow({
   showContact: boolean;
   onOpen: () => void;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("adminAcademics");
   const name = [row.academicTitle, row.fullName].filter(Boolean).join(" ");
   return (
@@ -224,12 +225,12 @@ function AcademicRow({
           <span className="min-w-0">
             <span className="block">{name}</span>
             <span className="block type-caption text-text-muted">
-              {(showContact ? row.email : row.faculty) ?? "—"}
+              {(showContact ? row.email : unitName(row.faculty)) ?? "—"}
             </span>
           </span>
         </span>
       </DataCell>
-      <DataCell>{row.departmentName ?? "—"}</DataCell>
+      <DataCell>{unitName(row.departmentName) ?? "—"}</DataCell>
       {showContact ? <OfficeHoursCells officeHours={row.officeHours} /> : null}
       <DataCell>{row.adviseeCount}</DataCell>
       <DataCell>
@@ -282,6 +283,7 @@ function AcademicDrawer({
   showContact: boolean;
   onClose: () => void;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("adminAcademics");
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -290,7 +292,10 @@ function AcademicDrawer({
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
-  const department = [academic.departmentName, academic.departmentCode]
+  const department = [
+    unitName(academic.departmentName),
+    academic.departmentCode,
+  ]
     .filter(Boolean)
     .join(" · ");
   return (
@@ -335,7 +340,9 @@ function AcademicDrawer({
           <Field label={t("drawer.academicTitle")}>
             {academic.academicTitle ?? "—"}
           </Field>
-          <Field label={t("drawer.faculty")}>{academic.faculty ?? "—"}</Field>
+          <Field label={t("drawer.faculty")}>
+            {unitName(academic.faculty) ?? "—"}
+          </Field>
           <Field label={t("drawer.department")}>{department || "—"}</Field>
           {showContact ? (
             <Field label={t("drawer.email")}>{academic.email ?? "—"}</Field>
