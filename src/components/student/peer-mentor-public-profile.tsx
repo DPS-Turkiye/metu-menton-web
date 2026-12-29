@@ -268,6 +268,7 @@ export function PeerMentorPublicProfile({
                     availability={view.availability}
                     onRequest={view.openRequest}
                   />
+                  {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
                   <p className="type-caption text-text-muted">
                     {view.availability === PeerRequestAvailability.Closed
                       ? tDiscover("programClosedNote")
