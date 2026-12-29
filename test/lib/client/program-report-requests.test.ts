@@ -10,6 +10,7 @@ import { downloadBackendFile } from "@/lib/client/download";
 import {
   downloadProgramSessions,
   downloadProgramStatistics,
+  getManagementSummary,
   getProgramMeetingFeedback,
   getProgramMeetingRatings,
   getProgramReport,
@@ -29,6 +30,16 @@ vi.mock("@/lib/client/download", () => ({ downloadBackendFile: vi.fn() }));
 const P = "/api/coordinator/programs/prog%2F1";
 
 const calls: ClientCall[] = [
+  {
+    title: "getManagementSummary asks for the days chosen",
+    call: () =>
+      getManagementSummary("prog/1", { from: "2026-12-01", to: "2026-12-31" }),
+    method: "get",
+    args: [
+      `${P}/management-summary`,
+      { params: { from: "2026-12-01", to: "2026-12-31" } },
+    ],
+  },
   {
     title: "getProgramReport reads the encoded program's report",
     call: () => getProgramReport("prog/1"),

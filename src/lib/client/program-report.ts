@@ -1,6 +1,7 @@
 import type { AdminOverview } from "@/interfaces/admin-overview";
 import type { PageResponse } from "@/interfaces/page-response";
 import type {
+  ManagementSummary,
   ProgramCancelledSessions,
   ProgramMeetingFeedback,
   ProgramMeetingRatings,
@@ -84,6 +85,19 @@ export async function getProgramSessions(
       {
         params: { from, to },
       },
+    ),
+  );
+}
+
+/** The program's totals for the days, and for the month or semester before; no names in it. */
+export async function getManagementSummary(
+  programId: string,
+  range: { from: string; to: string },
+) {
+  return requireSuccess(
+    await backendHttp.get<ManagementSummary>(
+      `${programUrl(programId)}/management-summary`,
+      { params: { from: range.from, to: range.to } },
     ),
   );
 }
