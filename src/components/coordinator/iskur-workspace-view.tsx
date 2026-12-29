@@ -32,6 +32,7 @@ import {
   useIskurWorkspace,
   type IskurWorkspaceState,
 } from "@/hooks/use-iskur-workspace";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { IskurGroupTaskScope } from "@/interfaces/iskur-group-tasks";
 import {
   IskurAnnouncementMail,
@@ -284,6 +285,7 @@ function Pool({
 }
 
 function PersonLine({ person }: { person: IskurPerson }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iskurWorkspace");
   return (
     <div className="flex min-w-0 items-center gap-2">
@@ -296,7 +298,7 @@ function PersonLine({ person }: { person: IskurPerson }) {
         </p>
         <p className="truncate type-caption text-text-secondary">
           {[
-            person.department,
+            unitName(person.department),
             person.iskurParticipant ? t("iskurFlag") : null,
             // TEST UI: placeholder until the design team's screen; replace when it arrives.
             person.peerMentor ? t("peerMentorFlag") : t("badgePending"),

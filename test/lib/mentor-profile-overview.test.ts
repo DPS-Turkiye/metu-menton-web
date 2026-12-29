@@ -21,7 +21,6 @@ import {
   mentorshipHistory,
   profileSubtitle,
   programDetail,
-  ratingLabel,
   weeklyAvailabilityRows,
   workingStyleBullets,
   type MentorProfileTexts,
@@ -184,27 +183,16 @@ describe("mentorshipHistory", () => {
         id: "r1",
         title: "NovaTech · Zeynep Er",
         detail: expect.stringMatching(/^Mar\s?–\s?Haz 2026 · 2 seans$/),
-        rating: null,
       },
     ]);
     expect(
       mentorshipHistory(
         [request("r1", "2026-03-10T09:00:00Z")],
         meetings,
-        texts,
-        { r1: 4.25 },
-      )[0]?.rating,
-    ).toBe("4,3");
-    expect(
-      mentorshipHistory(
-        [request("r1", "2026-03-10T09:00:00Z")],
-        meetings,
         profileTexts("en"),
-        { r1: 4.25 },
       )[0],
     ).toMatchObject({
       detail: expect.stringMatching(/^Mar\s?–\s?Jun 2026 · 2 sessions$/),
-      rating: "4.3",
     });
   });
 
@@ -375,14 +363,5 @@ describe("weeklyAvailabilityRows", () => {
 
   it("has no rows when no day is open", () => {
     expect(weeklyAvailabilityRows([], rowTexts)).toEqual([]);
-  });
-});
-
-describe("ratingLabel", () => {
-  it("shows one decimal the Turkish way, and nothing before any feedback", () => {
-    expect(ratingLabel(4.8, "tr")).toBe("4,8");
-    expect(ratingLabel(5, "tr")).toBe("5,0");
-    expect(ratingLabel(4.8, "en")).toBe("4.8");
-    expect(ratingLabel(null, "tr")).toBeNull();
   });
 });

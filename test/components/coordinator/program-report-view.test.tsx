@@ -17,6 +17,12 @@ vi.mock("next/navigation", () => ({
   usePathname: vi.fn(() => "/coordinator/programs/program-1"),
 }));
 
+vi.mock("@/components/coordinator/management-summary-section", () => ({
+  ManagementSummarySection: ({ program }: { program: { id: string } }) => (
+    <div data-testid="management-summary">{program.id}</div>
+  ),
+}));
+
 vi.mock("@/components/coordinator/program-sessions-section", () => ({
   ProgramSessionsSection: ({ programId }: { programId: string }) => (
     <div data-testid="program-sessions">{programId}</div>
@@ -67,6 +73,7 @@ describe("coordinator Program raporu", () => {
       screen.queryByRole("button", { name: "Sistem Aktivitesi" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByTestId("program-statistics")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("management-summary")).not.toBeInTheDocument();
     expect(screen.getByTestId("program-sessions")).toHaveTextContent(
       "program-1",
     );
@@ -96,6 +103,9 @@ describe("coordinator Program raporu", () => {
     renderWithQueryClient(<ProgramReportView programId="program-1" />);
 
     expect(screen.getByTestId("program-statistics")).toHaveTextContent(
+      "program-1",
+    );
+    expect(screen.getByTestId("management-summary")).toHaveTextContent(
       "program-1",
     );
   });

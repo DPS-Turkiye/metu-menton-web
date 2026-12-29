@@ -820,7 +820,7 @@
       "send": "Gönder",
       "sending": "Gönderiliyor…",
       "failed": "Değerlendirme gönderilemedi. Tekrar dene.",
-      "visibility": "Puanını programın koordinatörleri adınla birlikte görür. Mentorun yalnızca tüm görüşmelerinin ortalamasını görür.",
+      "visibility": "Puanını yalnızca programın koordinatörleri ve yöneticiler adınla birlikte görür. Mentoruna gösterilmez.",
       "alreadyRated": "Bu görüşmeyi zaten değerlendirmişsin."
     }
   }

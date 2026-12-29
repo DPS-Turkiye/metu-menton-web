@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SessionsExportFormat } from "@/interfaces/program-report";
+import {
+  SessionsExportFormat,
+  SummaryExportFormat,
+} from "@/interfaces/program-report";
 import {
   ParticipantActivityFilter,
   ProgramParticipantRole,
@@ -8,14 +11,18 @@ import {
 import { backendHttp } from "@/lib/client/backend-http";
 import { downloadBackendFile } from "@/lib/client/download";
 import {
+  downloadDetailList,
+  downloadManagementSummary,
   downloadProgramSessions,
   downloadProgramStatistics,
+  getManagementSummary,
   getProgramMeetingFeedback,
   getProgramMeetingRatings,
   getProgramReport,
   getProgramSessions,
   getProgramStatistics,
 } from "@/lib/client/program-report";
+import { Locale } from "@/lib/i18n";
 import {
   itSendsEachClientCall,
   type ClientCall,
@@ -29,6 +36,16 @@ vi.mock("@/lib/client/download", () => ({ downloadBackendFile: vi.fn() }));
 const P = "/api/coordinator/programs/prog%2F1";
 
 const calls: ClientCall[] = [
+  {
+    title: "getManagementSummary asks for the days chosen",
+    call: () =>
+      getManagementSummary("prog/1", { from: "2026-12-01", to: "2026-12-31" }),
+    method: "get",
+    args: [
+      `${P}/management-summary`,
+      { params: { from: "2026-12-01", to: "2026-12-31" } },
+    ],
+  },
   {
     title: "getProgramReport reads the encoded program's report",
     call: () => getProgramReport("prog/1"),
@@ -104,6 +121,50 @@ describe("program report client", () => {
       "gorusmeler-2026-11-01-2026-11-30.xlsx",
     );
   });
+
+  it.each([
+    [
+      { language: Locale.Tr, format: SummaryExportFormat.Xlsx },
+      { language: "TR", format: "XLSX" },
+      "yonetim-ozeti-2026-12-01-2026-12-31.xlsx",
+    ],
+    [
+      { language: Locale.En, format: SummaryExportFormat.Pdf },
+      { language: "EN", format: "PDF" },
+      "management-summary-2026-12-01-2026-12-31.pdf",
+    ],
+  ])(
+    "downloads the management summary as asked, named as the backend names it",
+    async (file, asked, name) => {
+      const range = { from: "2026-12-01", to: "2026-12-31" };
+
+      await downloadManagementSummary("prog/1", range, file);
+
+      expect(downloadBackendFile).toHaveBeenCalledWith(
+        `${P}/management-summary/export`,
+        { ...range, ...asked },
+        name,
+      );
+    },
+  );
+
+  it.each([
+    [Locale.Tr, "TR", "detay-listesi-2026-12-01-2026-12-31.xlsx"],
+    [Locale.En, "EN", "detail-list-2026-12-01-2026-12-31.xlsx"],
+  ])(
+    "downloads the detail list in %s, named as the backend names it",
+    async (locale, language, name) => {
+      const range = { from: "2026-12-01", to: "2026-12-31" };
+
+      await downloadDetailList("prog/1", range, locale);
+
+      expect(downloadBackendFile).toHaveBeenCalledWith(
+        `${P}/management-detail/export`,
+        { ...range, language },
+        name,
+      );
+    },
+  );
 
   it("downloads the statistics file named as the backend names it", async () => {
     await downloadProgramStatistics(

@@ -11,6 +11,7 @@ import { BackButton } from "@/components/student/ia/back-button";
 import { SectionHeader } from "@/components/student/ia/ui";
 import { InitialsAvatar, Tag, TagTone } from "@/components/student/iskur-ui";
 import { PeerRequestCard } from "@/components/student/peer-request-card";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { usePeerMentee } from "@/hooks/use-peer-mentee";
 import { PEER_MENTOR_GIVE_HREF } from "@/lib/peer-mentoring";
 import { initials } from "@/lib/utils";
@@ -21,6 +22,7 @@ import { initials } from "@/lib/utils";
  * and goal) and the requests they sent this mentor, laid out like the academician's student page (Figma 10.8).
  */
 export function PeerMenteeProfileView({ menteeId }: { menteeId: string }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaIskur.give.menteeProfile");
   const tInterests = useTranslations("iaAcademician.student.interests");
   const view = usePeerMentee(menteeId);
@@ -46,7 +48,7 @@ export function PeerMenteeProfileView({ menteeId }: { menteeId: string }) {
                 <h1 className="type-h2 text-text-primary">{mentee.fullName}</h1>
                 {mentee.department ? (
                   <p className="type-body text-text-muted">
-                    {mentee.department}
+                    {unitName(mentee.department)}
                   </p>
                 ) : null}
                 <div>

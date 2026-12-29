@@ -29,22 +29,7 @@ export type MentorshipHistoryRow = {
   id: string;
   title: string;
   detail: string;
-  /** "4,5": the mentees' average for this mentorship, or null before any feedback. */
-  rating: string | null;
 };
-
-/** "4,8" for a 1–5 average; null before the first feedback. */
-export function ratingLabel(
-  average: number | null | undefined,
-  locale: string,
-) {
-  return average == null
-    ? null
-    : new Intl.NumberFormat(locale, {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      }).format(average);
-}
 
 /** "Design / UX Mentor · Döngü Labs · 12 yıl" */
 export function profileSubtitle(profile: MentorProfile) {
@@ -99,7 +84,6 @@ export function mentorshipHistory(
   accepted: MentorshipRequest[],
   meetings: MeetingItem[],
   { t, locale }: Pick<MentorProfileTexts, "t" | "locale">,
-  ratingByRequest: Record<string, number> = {},
 ): MentorshipHistoryRow[] {
   const completed = completedMeetings(meetings);
   return accepted.map((request) => {
@@ -118,7 +102,6 @@ export function mentorshipHistory(
           .filter(Boolean)
           .join(" · ") || request.supportArea,
       detail: `${periodLabel(new Date(start), new Date(end), locale)} · ${t("history.sessions", { count: sessions.length })}`,
-      rating: ratingLabel(ratingByRequest[request.id], locale),
     };
   });
 }

@@ -4,6 +4,8 @@ import {
   type ProfileCompletionCategory,
   type StudentProfileCompletion,
 } from "@/interfaces/student-profile-completion";
+import type { Locale } from "@/lib/i18n";
+import { odtuUnitName } from "@/lib/odtu-departments";
 import { CompletionStepState, WelcomeFact } from "@/types/profile-completion";
 
 export const PROFILE_COMPLETION_STEPS = [
@@ -62,11 +64,15 @@ export function titledName(title: string | null, fullName: string) {
 export function welcomeFacts(
   record: InstitutionRecord,
   classLabel: (year: number | null, level: StudyLevel | null) => string | null,
+  locale: Locale,
 ): { key: WelcomeFact; value: string | null }[] {
   return [
     { key: WelcomeFact.FullName, value: record.fullName },
     { key: WelcomeFact.Email, value: record.email },
-    { key: WelcomeFact.Department, value: record.departmentName },
+    {
+      key: WelcomeFact.Department,
+      value: odtuUnitName(record.departmentName, locale),
+    },
     {
       key: WelcomeFact.ClassYear,
       value: classLabel(record.classYear, record.programLevel),

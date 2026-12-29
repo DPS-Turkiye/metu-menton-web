@@ -1,13 +1,14 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useCoordinatorProgram } from "@/hooks/use-coordinator-program";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { ProgramFeature } from "@/interfaces/program";
 import { getProgramOfficeHoursAppointments } from "@/lib/client/program-office-hours";
+import { odtuUnitOptions } from "@/lib/odtu-departments";
 import { openFeaturesOf } from "@/lib/program-features";
 import {
   ALL_APPOINTMENTS,
@@ -38,6 +39,7 @@ export function useProgramOfficeHoursAppointments(
   programId: string,
   now: Date = new Date(),
 ) {
+  const locale = useLocale();
   const t = useTranslations("programAppointments");
   const [today] = useState(now);
   const [filters, setFilters] = useState(FIRST_VIEW);
@@ -71,10 +73,7 @@ export function useProgramOfficeHoursAppointments(
     ] satisfies { value: AppointmentFilters["status"]; label: string }[],
     facultyOptions: [
       { value: ALL_APPOINTMENTS, label: t("faculty") },
-      ...(result.data?.faculties ?? []).map((faculty) => ({
-        value: faculty,
-        label: faculty,
-      })),
+      ...odtuUnitOptions(result.data?.faculties ?? [], locale),
     ],
     setSearch: (value: string) => update({ search: value }),
     setStatus: (value: AppointmentFilters["status"]) =>

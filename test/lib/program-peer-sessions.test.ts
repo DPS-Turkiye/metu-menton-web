@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ProgramLifecycle } from "@/interfaces/coordinator-program";
+import { ProgramFeature, ProgramType } from "@/interfaces/program";
 import { PeerSessionState } from "@/interfaces/program-report";
 import {
   currentMonthPeerFilter,
@@ -8,10 +10,12 @@ import {
   peerSessionsFromSearch,
   peerSessionsQuery,
   peerSessionsSearch,
+  peerSessionsSemesters,
   withoutMissingPeople,
   withPeerSessionsSearch,
 } from "@/lib/program-peer-sessions";
 import { DayRangeProblem } from "@/types/program-peer-sessions";
+import { coordinatorProgram } from "@test/fixtures/coordinator-programs";
 
 describe("program peer sessions", () => {
   it("leaves an empty filter out of the query", () => {
@@ -57,6 +61,47 @@ describe("program peer sessions", () => {
     expect(dayRangeProblem({ from: "2026-12-01", to: "2027-12-02" })).toBe(
       DayRangeProblem.TooLong,
     );
+  });
+});
+
+describe("peerSessionsSemesters", () => {
+  const semester = (
+    overrides: Partial<Parameters<typeof coordinatorProgram>[0]>,
+  ) =>
+    coordinatorProgram({
+      type: ProgramType.Semester,
+      features: [ProgramFeature.PeerMentoring],
+      myFeatures: [ProgramFeature.PeerMentoring],
+      startDate: "2026-09-28",
+      endDate: "2027-01-15",
+      ...overrides,
+    });
+
+  it("lists the semesters latest first, summer included", () => {
+    const names = peerSessionsSemesters([
+      semester({
+        name: "2026 Bahar",
+        startDate: "2026-02-16",
+        endDate: "2026-06-12",
+      }),
+      semester({ name: "2026 Güz" }),
+      semester({
+        name: "2026 Yaz",
+        startDate: "2026-06-29",
+        endDate: "2026-08-14",
+      }),
+    ]).map(({ name }) => name);
+    expect(names).toEqual(["2026 Güz", "2026 Yaz", "2026 Bahar"]);
+  });
+
+  it.each([
+    ["a draft", { lifecycle: ProgramLifecycle.Draft }],
+    ["one without dates", { startDate: null, endDate: null }],
+    ["one without an end", { endDate: null }],
+    ["one longer than a year", { endDate: "2027-09-29" }],
+    ["one whose peer mentoring is not the caller's", { myFeatures: [] }],
+  ])("leaves out %s", (_what, overrides) => {
+    expect(peerSessionsSemesters([semester(overrides)])).toEqual([]);
   });
 });
 

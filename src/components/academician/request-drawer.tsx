@@ -17,6 +17,7 @@ import { ModalDialog } from "@/components/common/modal-dialog";
 import { Button, ButtonVariant } from "@/components/ia/button";
 import { InlineAlert } from "@/components/ia/inline-alert";
 import { StatusTone } from "@/components/ia/status-badge";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import {
   useRequestDrawer,
   type RequestDrawerState,
@@ -117,6 +118,7 @@ export function RequestDrawer({
   onOpenProfile: () => void;
   onClose: () => void;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaAcademician.requestDrawer");
   const drawer = useRequestDrawer(request, { source, now, onClose });
   const pickId = useId();
@@ -147,7 +149,7 @@ export function RequestDrawer({
               {isAdvisee ? <AdviseeChip /> : null}
             </p>
             <p className="type-caption text-text-muted">
-              {[request.student.department, drawer.classYear]
+              {[unitName(request.student.department), drawer.classYear]
                 .filter((part) => part !== null)
                 .join(" · ")}
             </p>

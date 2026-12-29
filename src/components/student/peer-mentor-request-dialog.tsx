@@ -18,6 +18,7 @@ import { StatusTone } from "@/components/ia/status-badge";
 import { SlotDayTimePicker } from "@/components/mentor-request/slot-day-time-picker";
 import { InitialsAvatar } from "@/components/student/ia/ui";
 import { RequestStatusBadge } from "@/components/student/iskur-ui";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { usePeerMentorRequestForm } from "@/hooks/use-peer-mentoring";
 import type {
   PeerMentorCard,
@@ -50,6 +51,7 @@ export function PeerMentorRequestDialog({
   answers?: PeerMatchAnswers | null;
   onClose: () => void;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaIskur.take.dialog");
   const tTopic = useTranslations("peerTopics");
   const form = usePeerMentorRequestForm(mentor, answers);
@@ -104,7 +106,9 @@ export function PeerMentorRequestDialog({
           <div className="min-w-0">
             <p className="type-label text-text-primary">{mentor.fullName}</p>
             <p className="type-body-sm text-text-muted">
-              {[t("role"), mentor.department].filter(Boolean).join(" · ")}
+              {[t("role"), unitName(mentor.department)]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
           </div>
         </div>

@@ -11,6 +11,7 @@ import {
   QueryNotice,
 } from "@/components/admin/admin-ui";
 import { PhotoAvatar } from "@/components/common/avatar";
+import { ManagementSummaryButton } from "@/components/coordinator/management-summary-button";
 import { useAdminOverview } from "@/hooks/use-admin-overview";
 import { useAdminUserTabs } from "@/hooks/use-admin-users";
 import type { AdminOverview, AdminProgram } from "@/interfaces/admin-overview";
@@ -36,6 +37,8 @@ import {
 } from "@/lib/admin-model";
 import { USER_TAB_HREFS, withoutClosedTabLinks } from "@/lib/admin-users";
 import { isEnumValue } from "@/lib/enum";
+import { runningSummaryPrograms } from "@/lib/management-summary";
+import { toTurkishDate } from "@/lib/turkey-time";
 import { initials } from "@/lib/utils";
 import {
   HomeInterventionKind,
@@ -126,6 +129,13 @@ function Home({ data }: { data: AdminOverview }) {
 
   return (
     <div className="space-y-10">
+      <ManagementSummaryButton
+        programs={runningSummaryPrograms(
+          data.programs,
+          toTurkishDate(new Date()),
+        )}
+        listHref="/admin/programs"
+      />
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {alerts.map((alert) => (
           <article

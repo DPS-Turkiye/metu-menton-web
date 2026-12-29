@@ -1,12 +1,21 @@
 import {
+  ProgramLifecycle,
+  type CoordinatorProgram,
+} from "@/interfaces/coordinator-program";
+import { ProgramFeature } from "@/interfaces/program";
+import {
   PeerSessionState,
   type ProgramPeerSessionPerson,
   type ProgramPeerSessionsFilter,
 } from "@/interfaces/program-report";
 import { currentMonthRange, isValidDayRange } from "@/lib/coordinator-calendar";
 import { isEnumValue } from "@/lib/enum";
+import { openFeaturesOf } from "@/lib/program-features";
 import { ISO_DAY_PATTERN } from "@/lib/utils";
-import { DayRangeProblem } from "@/types/program-peer-sessions";
+import {
+  DayRangeProblem,
+  type PeerSessionsSemester,
+} from "@/types/program-peer-sessions";
 
 /** A session state's chip colours, the same wherever a peer session is listed. */
 export const PEER_SESSION_STATE_CHIP: Record<PeerSessionState, string> = {
@@ -44,6 +53,37 @@ export function dayRangeProblem(filter: {
   if (!isValidDayRange(filter)) return DayRangeProblem.EndBeforeStart;
   if (filter.to > aYearAfter(filter.from)) return DayRangeProblem.TooLong;
   return null;
+}
+
+/**
+ * The semesters whose Görüşmeler the caller may read, latest first. Each semester is a program of its own; one without
+ * both dates, or longer than the backend takes, can't be shown whole and is left out.
+ */
+export function peerSessionsSemesters(
+  programs: readonly CoordinatorProgram[],
+): PeerSessionsSemester[] {
+  return programs
+    .filter(
+      (program) =>
+        program.lifecycle !== ProgramLifecycle.Draft &&
+        openFeaturesOf(program).includes(ProgramFeature.PeerMentoring),
+    )
+    .map((program) => ({
+      id: program.id,
+      name: program.name,
+      from: program.startDate ?? "",
+      to: program.endDate ?? "",
+    }))
+    .filter((semester) => dayRangeProblem(semester) === null)
+    .sort((a, b) => b.from.localeCompare(a.from));
+}
+
+/** Whether the filter's days are exactly the whole semester. */
+export function coversSemester(
+  filter: { from: string; to: string },
+  semester: PeerSessionsSemester,
+) {
+  return filter.from === semester.from && filter.to === semester.to;
 }
 
 /**
