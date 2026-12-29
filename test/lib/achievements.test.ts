@@ -10,8 +10,6 @@ function row(overrides: Partial<AchievementProgress>): AchievementProgress {
     awardedAt: null,
     current: 0,
     target: 10,
-    average: null,
-    averageTarget: null,
     ...overrides,
   };
 }
@@ -23,16 +21,14 @@ describe("achievement progress", () => {
     expect(achievementPercent(row({ current: 2, earned: true }))).toBe(100);
   });
 
-  it("keeps a well-rated mentor with enough ratings but a low average just short", () => {
+  it("keeps the well-rated badge just short on ratings alone, until it is earned", () => {
     const rated = row({
       code: BadgeCode.WellRated,
       current: 6,
       target: 5,
-      average: 4.2,
-      averageTarget: 4.5,
     });
     expect(achievementPercent(rated)).toBe(95);
-    expect(achievementPercent({ ...rated, average: 4.6 })).toBe(100);
+    expect(achievementPercent({ ...rated, earned: true })).toBe(100);
   });
 
   it("shows hours for the hours badge and never more than the target", () => {

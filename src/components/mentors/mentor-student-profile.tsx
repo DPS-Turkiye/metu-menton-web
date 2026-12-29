@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import type { StudentProfile } from "@/interfaces/mentor";
 
 // TEST UI: placeholder until the design team's screen; replace when it arrives.
@@ -15,9 +16,10 @@ export function MentorStudentProfile({
   cardClass: string;
   headingClass: string;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("mentorStudentProfile");
   const rows = [
-    { label: t("department"), value: profile.department },
+    { label: t("department"), value: unitName(profile.department) },
     { label: t("year"), value: profile.studyYear },
     { label: t("courses"), value: profile.strongCourses.join(", ") },
     { label: t("erasmus"), value: profile.erasmus },

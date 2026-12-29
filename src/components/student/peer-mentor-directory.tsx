@@ -19,6 +19,7 @@ import { StatusTone } from "@/components/ia/status-badge";
 import { ProfilePictureLink } from "@/components/people/profile-picture-link";
 import { Chip, SectionHeader } from "@/components/student/ia/ui";
 import { InitialsAvatar, Tag, TagTone } from "@/components/student/iskur-ui";
+import { useOdtuUnitName } from "@/hooks/use-odtu-unit-name";
 import { usePeerMentorDirectory } from "@/hooks/use-peer-mentoring";
 import {
   PeerTopicCategory,
@@ -295,6 +296,7 @@ function MentorHeading({
   href?: string;
   large?: boolean;
 }) {
+  const unitName = useOdtuUnitName();
   const t = useTranslations("iaIskur.take.discover");
   return (
     <div className="flex min-w-0 flex-1 basis-56 items-center gap-4">
@@ -313,7 +315,7 @@ function MentorHeading({
         </h3>
         <p className="type-body-sm text-text-muted">
           {[
-            mentor.department,
+            unitName(mentor.department),
             mentor.classYear
               ? t("classYear", { year: mentor.classYear })
               : null,

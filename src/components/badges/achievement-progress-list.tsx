@@ -20,7 +20,6 @@ import {
   type AchievementProgress,
 } from "@/interfaces/badges";
 import { achievementCounts, achievementPercent } from "@/lib/achievements";
-import { formatRating } from "@/lib/meeting-ratings";
 import { formatLongDate } from "@/lib/utils";
 
 const ICONS: Record<AchievementCode, LucideIcon> = {
@@ -136,12 +135,6 @@ function AchievementTile({ row }: { row: AchievementProgress }) {
             </div>
             <p className="text-xs leading-[18px] text-[#676e78]">
               {t(`achievements.progress.${row.code}`, counts)}
-              {row.code === BadgeCode.WellRated && row.average != null
-                ? t("achievements.average", {
-                    average: formatRating(row.average, locale),
-                    needed: formatRating(row.averageTarget, locale),
-                  })
-                : null}
             </p>
           </div>
         )}

@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { useCoordinatorPrograms } from "@/hooks/use-coordinator-programs";
+import { useProgramNavigation } from "@/hooks/use-program-navigation";
 import type {
   ProgramPeerSessionsFilter,
   SessionsExportFormat,
@@ -15,12 +17,15 @@ import {
   getProgramPeerSessions,
 } from "@/lib/client/program-report";
 import {
+  coversSemester,
   currentMonthPeerFilter,
   dayRangeProblem,
   keptPeerSessionsSearch,
   peerSessionsFromSearch,
   peerSessionsSearch,
+  peerSessionsSemesters,
   withoutMissingPeople,
+  withPeerSessionsSearch,
 } from "@/lib/program-peer-sessions";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
@@ -75,6 +80,12 @@ export function useProgramPeerSessions(programId: string) {
     );
     if (kept !== filter) setFilter(kept);
   }
+  const { listHref } = useProgramNavigation(programId);
+  const semesters = peerSessionsSemesters(useCoordinatorPrograms().data ?? []);
+  const update = (change: Partial<ProgramPeerSessionsFilter>) => {
+    setFilter((current) => ({ ...current, ...change }));
+    setPage(0);
+  };
   const totalPages = query.data?.sessions.totalPages ?? 0;
   return {
     filter,
@@ -94,9 +105,30 @@ export function useProgramPeerSessions(programId: string) {
     totalPages,
     goToPage: (pageNumber: number) =>
       setPage(Math.min(Math.max(pageNumber, 1), Math.max(totalPages, 1)) - 1),
-    update: (change: Partial<ProgramPeerSessionsFilter>) => {
-      setFilter((current) => ({ ...current, ...change }));
-      setPage(0);
+    update,
+    semesters,
+    /** The semester shown whole; empty while the days are any others. */
+    semesterId:
+      semesters.find(
+        (semester) =>
+          semester.id === programId && coversSemester(filter, semester),
+      )?.id ?? "",
+    /** Shows a whole semester. Another one is another program, so its own report opens, for everyone in it. */
+    chooseSemester: (id: string) => {
+      const semester = semesters.find((item) => item.id === id);
+      if (!semester) return;
+      const { from, to } = semester;
+      if (id === programId) {
+        update({ from, to });
+        return;
+      }
+      const whole = { ...currentMonthPeerFilter(), from, to };
+      router.push(
+        withPeerSessionsSearch(
+          `${listHref}/${encodeURIComponent(id)}/report`,
+          peerSessionsSearch(whole, 0),
+        ),
+      );
     },
     /** Whether a file can be asked for now: a valid range, and no file on its way. */
     canExport: valid && !download.isPending,

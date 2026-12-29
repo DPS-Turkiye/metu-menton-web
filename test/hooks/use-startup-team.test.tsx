@@ -148,6 +148,18 @@ describe("useStartupTeam", () => {
     expect(result.current.draft).toBeNull();
   });
 
+  it("opens the form of a member whose e-mail is not sent", () => {
+    signedInAs("founder");
+    const { result } = renderHook(() => useStartupTeam(), { wrapper });
+
+    act(() => result.current.openEdit({ ...cto, email: null }));
+
+    expect(result.current.draft).toMatchObject({
+      mode: MemberFormMode.Edit,
+      email: "",
+    });
+  });
+
   it("keeps the form open when saving fails", async () => {
     signedInAs("founder");
     vi.mocked(updateOrganizationMember).mockRejectedValue(
