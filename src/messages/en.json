@@ -5124,8 +5124,8 @@
         "attendance": "Check-ins divided by the people expected, over the program weeks that started in the period and have ended. The rate is not known for a finished semester.",
         "newPeerMentors": "People who got their first peer mentor badge in the period, in this program.",
         "badges": "Achievement badges the period's active students earned; the peer mentor badge is not one.",
-        "teamHours": "Team work in sent and approved logs. In a running period the hours and the target cover only the weeks that started in it and have ended. The target uses today's work days.",
-        "weeklyLogs": "One log is expected from each placed student for every finished week whose Monday is in the period.",
+        "teamHours": "Team work in sent and approved logs, or in approved days when reports are daily. In a running period the hours and the target cover only the weeks that started in it and have ended. The target uses today's work days.",
+        "weeklyLogs": "One log is expected from each placed student for every finished week whose Monday is in the period. Weeks reported daily are left out.",
         "tasks": "Done: finished in the period. Open: not finished by its end. Overdue: open and past the due date. For past months, the real number of open and overdue tasks may be higher."
       },
       "general": {

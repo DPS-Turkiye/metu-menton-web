@@ -5126,8 +5126,8 @@
         "attendance": "Dönemde başlayıp biten program haftalarında, yoklamaların beklenen kişi sayısına oranı. Tamamlanmış bir dönem için oran bilinmiyor.",
         "newPeerMentors": "İlk akran mentor rozetini dönemde bu programda alan kişiler.",
         "badges": "Dönemin aktif öğrencilerinin kazandığı başarı rozetleri; akran mentor rozeti sayılmaz.",
-        "teamHours": "Gönderilen ve onaylanan kayıtlardaki ekip çalışması. Süren bir dönemde saat ve hedef, yalnız dönemde başlayıp biten haftaları sayar. Hedef, bugünkü çalışma günlerine göre hesaplanır.",
-        "weeklyLogs": "Pazartesisi dönemde olan ve biten haftalar için, yerleşmiş her öğrenciden bir kayıt beklenir.",
+        "teamHours": "Gönderilen ve onaylanan kayıtlardaki, günlük raporlamada ise onaylanan günlerdeki ekip çalışması. Süren bir dönemde saat ve hedef, yalnız dönemde başlayıp biten haftaları sayar. Hedef, bugünkü çalışma günlerine göre hesaplanır.",
+        "weeklyLogs": "Pazartesisi dönemde olan ve biten haftalar için, yerleşmiş her öğrenciden bir kayıt beklenir. Günlük raporlanan haftalar sayılmaz.",
         "tasks": "Biten: dönemde tamamlanan. Açık: dönemin sonunda bitmemiş. Geciken: açık olup son tarihi geçmiş. Geçmiş aylarda açık ve geciken görev sayısı gerçekte daha yüksek olabilir."
       },
       "general": {
