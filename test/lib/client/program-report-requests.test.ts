@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SessionsExportFormat } from "@/interfaces/program-report";
+import {
+  SessionsExportFormat,
+  SummaryExportFormat,
+} from "@/interfaces/program-report";
 import {
   ParticipantActivityFilter,
   ProgramParticipantRole,
@@ -8,6 +11,7 @@ import {
 import { backendHttp } from "@/lib/client/backend-http";
 import { downloadBackendFile } from "@/lib/client/download";
 import {
+  downloadManagementSummary,
   downloadProgramSessions,
   downloadProgramStatistics,
   getManagementSummary,
@@ -17,6 +21,7 @@ import {
   getProgramSessions,
   getProgramStatistics,
 } from "@/lib/client/program-report";
+import { Locale } from "@/lib/i18n";
 import {
   itSendsEachClientCall,
   type ClientCall,
@@ -115,6 +120,32 @@ describe("program report client", () => {
       "gorusmeler-2026-11-01-2026-11-30.xlsx",
     );
   });
+
+  it.each([
+    [
+      { language: Locale.Tr, format: SummaryExportFormat.Xlsx },
+      { language: "TR", format: "XLSX" },
+      "yonetim-ozeti-2026-12-01-2026-12-31.xlsx",
+    ],
+    [
+      { language: Locale.En, format: SummaryExportFormat.Pdf },
+      { language: "EN", format: "PDF" },
+      "management-summary-2026-12-01-2026-12-31.pdf",
+    ],
+  ])(
+    "downloads the management summary as asked, named as the backend names it",
+    async (file, asked, name) => {
+      const range = { from: "2026-12-01", to: "2026-12-31" };
+
+      await downloadManagementSummary("prog/1", range, file);
+
+      expect(downloadBackendFile).toHaveBeenCalledWith(
+        `${P}/management-summary/export`,
+        { ...range, ...asked },
+        name,
+      );
+    },
+  );
 
   it("downloads the statistics file named as the backend names it", async () => {
     await downloadProgramStatistics(
