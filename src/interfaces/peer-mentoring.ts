@@ -150,6 +150,9 @@ export type PeerMentorMatches = {
   otherTopics: PeerCategoryCount[];
 };
 
+/** Whether the student's program takes mentoring requests now; its coordinator opens them. */
+export type PeerRequestWindow = { open: boolean };
+
 /** How many of the program's peer mentors offer an active category (`GET /api/peer-mentoring/mentor-counts`). */
 export type PeerCategoryCount = {
   category: PeerTopicCategory;

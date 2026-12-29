@@ -70,6 +70,7 @@ export function PeerMentorDirectory({
 
   return (
     <div className="flex flex-col gap-7">
+      {directory.requestsClosed ? <PeerRequestsClosedNote /> : null}
       {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
       <section
         aria-labelledby="peer-match-entry"
@@ -340,6 +341,7 @@ export function AvailabilityLine({
     [PeerRequestAvailability.Open]: null,
     [PeerRequestAvailability.Requested]: t("requested"),
     [PeerRequestAvailability.Mentoring]: t("mentoring"),
+    [PeerRequestAvailability.Closed]: t("programClosed"),
     [PeerRequestAvailability.Paused]: t("paused"),
     [PeerRequestAvailability.Full]: t("capacityFull"),
   }[availability];
@@ -381,6 +383,15 @@ export function WhyRecommended({ reasons }: { reasons: readonly string[] }) {
   );
 }
 
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
+/** The coordinator has not opened requests yet: the mentors are here to read about, not to ask. */
+export function PeerRequestsClosedNote() {
+  const t = useTranslations("iaIskur.take.discover");
+  return (
+    <InlineAlert tone={StatusTone.Info}>{t("programClosedNote")}</InlineAlert>
+  );
+}
+
 /** "Mentorluk talebi gönder", or why it can't be sent now (an open request, no places left). */
 export function RequestButton({
   mentor,
@@ -406,9 +417,11 @@ export function RequestButton({
         ? t("mentoring")
         : availability === PeerRequestAvailability.Requested
           ? t("requested")
-          : availability === PeerRequestAvailability.Paused
-            ? t("paused")
-            : t("full")}
+          : availability === PeerRequestAvailability.Closed
+            ? t("programClosed")
+            : availability === PeerRequestAvailability.Paused
+              ? t("paused")
+              : t("full")}
     </Button>
   );
 }

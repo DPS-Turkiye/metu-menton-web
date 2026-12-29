@@ -38,6 +38,7 @@ import {
   getPeerMentoringRequests,
   getPeerMentors,
   getPeerMentorSlots,
+  getPeerRequestWindow,
 } from "@/lib/client/peer-mentoring";
 import {
   getProfileCompletionCategories,
@@ -88,6 +89,11 @@ export const PEER_MENTORING_REQUESTS_QUERY_KEY = [
   "requests",
 ] as const;
 
+export const PEER_REQUEST_WINDOW_QUERY_KEY = [
+  "peer-mentoring",
+  "request-window",
+] as const;
+
 /** One query parameter of this page: read it, or replace it (null drops it) without scrolling. */
 function useQueryParam(name: string) {
   const params = useSearchParams();
@@ -125,6 +131,15 @@ export function usePeerMentoringRequests() {
   });
 }
 
+/** Open unless the backend says otherwise: it refuses a request to a closed program anyway. */
+export function usePeerRequestsClosed() {
+  const requestWindow = useQuery({
+    queryKey: PEER_REQUEST_WINDOW_QUERY_KEY,
+    queryFn: getPeerRequestWindow,
+  });
+  return requestWindow.data?.open === false;
+}
+
 /**
  * What every peer-mentor card needs besides the mentor: the "Neden önerildi?" lines (the student's matching interests
  * first, then the backend's reasons) and whether a request can be sent now.
@@ -139,6 +154,7 @@ function usePeerMentorContext() {
   });
   const interests = profile.data?.topics ?? [];
   const requests = usePeerMentoringRequests();
+  const requestsClosed = usePeerRequestsClosed();
   const openRequestMentorIds = useMemo(
     () =>
       new Set(
@@ -182,7 +198,10 @@ function usePeerMentorContext() {
         openRequestMentorIds.has(mentor.mentorId),
         mentor,
         activeByMentor.has(mentor.mentorId),
+        !requestsClosed,
       ),
+    /** The program's requests are not open yet: the mentors can be read, but nobody can be asked. */
+    requestsClosed,
     /** The student's running mentorship with this mentor (an accepted request), if any. */
     matchWith: (mentorId: string) => activeByMentor.get(mentorId) ?? null,
   };
@@ -352,6 +371,7 @@ export function usePeerMentor(
             level: mentor.levels[answers.topic] ?? null,
           })
         : context.reasonsOf(mentor),
+    requestsClosed: context.requestsClosed,
     badgeVerified: mentor ? hasPeerMentorBadge(mentor.badges) : false,
     availability,
     /** The mentor takes nobody now; a request of the student's own is said on the button instead. */

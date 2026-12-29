@@ -17,10 +17,14 @@ import { ClientApiError } from "@/lib/client/api";
 import {
   getCoordinatorProgram,
   getProgramEligibleEmails,
+  setCoordinatorProgramPeerRequests,
   setProgramCoordinatorFeatures,
   updateCoordinatorProgramFeatures,
 } from "@/lib/client/coordinator-programs";
-import { coordinatorProgramDetail } from "@test/fixtures/coordinator-programs";
+import {
+  coordinatorPeerDetail,
+  coordinatorProgramDetail,
+} from "@test/fixtures/coordinator-programs";
 import { renderWithQueryClient } from "@test/test-utils";
 
 // The settings body is the same in both editions; the Teknokent header needs the fewest mocks.
@@ -37,6 +41,7 @@ vi.mock("@/lib/client/coordinator-programs", () => ({
   updateCoordinatorProgramFeatures: vi.fn(),
   setProgramCoordinatorFeatures: vi.fn(),
   removeProgramCoordinator: vi.fn(),
+  setCoordinatorProgramPeerRequests: vi.fn(),
 }));
 vi.mock("@/components/coordinator/program-training-editor", () => ({
   ProgramTrainingEditor: () => <p>Eğitim düzenleyici</p>,
@@ -412,5 +417,64 @@ describe("Program Ayarları of a semester", () => {
         within(burcu).queryByText("Akran Mentörlüğü"),
       ).not.toBeInTheDocument();
     });
+  });
+});
+
+describe("ProgramSettingsView › Mentorluk talepleri", () => {
+  const peerSemester = (requestsOpen: boolean | null) => ({
+    ...semester(
+      [ProgramFeature.PeerMentoring],
+      [ProgramFeature.PeerMentoring],
+      ProgramLifecycle.Active,
+    ),
+    peer: coordinatorPeerDetail({ requestsOpen }),
+  });
+  const requestsSwitch = {
+    name: /Öğrenciler mentorluk talebi gönderebilsin/,
+  };
+
+  it("opens the requests at once", async () => {
+    vi.mocked(getCoordinatorProgram).mockResolvedValue(peerSemester(false));
+    vi.mocked(setCoordinatorProgramPeerRequests).mockResolvedValue(
+      peerSemester(true),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<ProgramSettingsView programId="program-1" />);
+
+    const toggle = await screen.findByRole("switch", requestsSwitch);
+    expect(toggle).not.toBeChecked();
+    await user.click(toggle);
+
+    expect(setCoordinatorProgramPeerRequests).toHaveBeenCalledWith(
+      "program-1",
+      true,
+    );
+    await waitFor(() => {
+      expect(screen.getByRole("switch", requestsSwitch)).toBeChecked();
+    });
+  });
+
+  it("stays as it was when the change is refused", async () => {
+    vi.mocked(getCoordinatorProgram).mockResolvedValue(peerSemester(true));
+    vi.mocked(setCoordinatorProgramPeerRequests).mockRejectedValue(
+      new Error("Olmadı"),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<ProgramSettingsView programId="program-1" />);
+
+    await user.click(await screen.findByRole("switch", requestsSwitch));
+
+    expect(await screen.findByText("Olmadı")).toBeInTheDocument();
+    expect(screen.getByRole("switch", requestsSwitch)).toBeChecked();
+  });
+
+  it("has no such switch in the İŞKUR program", async () => {
+    vi.mocked(getCoordinatorProgram).mockResolvedValue(peerSemester(null));
+    renderWithQueryClient(<ProgramSettingsView programId="program-1" />);
+
+    expect(
+      await screen.findByRole("region", { name: "Program özellikleri" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("switch", requestsSwitch)).toBeNull();
   });
 });

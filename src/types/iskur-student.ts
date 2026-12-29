@@ -79,6 +79,8 @@ export enum PeerRequestAvailability {
   Requested = "requested",
   /** This mentor already mentors the student (an accepted request). */
   Mentoring = "mentoring",
+  /** The coordinator has not opened the program's requests yet. */
+  Closed = "closed",
   /** Every place is taken. */
   /** The mentor takes no new requests for now. */
   Paused = "paused",

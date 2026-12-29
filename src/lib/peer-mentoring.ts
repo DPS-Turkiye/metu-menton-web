@@ -424,15 +424,18 @@ export function splitPeerRequests<
 
 /**
  * Whether the student can ask this mentor now. A running mentorship comes first, then an open request (the student
- * already asked, full or not), then a mentor who paused new requests, then a full capacity.
+ * already asked, full or not), then a program whose requests are not open yet, then a mentor who paused new requests,
+ * then a full capacity.
  */
 export function peerRequestAvailability(
   hasOpenRequest: boolean,
   mentor: Pick<PeerMentorCard, "capacityFull" | "acceptingRequests">,
   isMentoring = false,
+  programOpen = true,
 ): PeerRequestAvailability {
   if (isMentoring) return PeerRequestAvailability.Mentoring;
   if (hasOpenRequest) return PeerRequestAvailability.Requested;
+  if (!programOpen) return PeerRequestAvailability.Closed;
   if (!mentor.acceptingRequests) return PeerRequestAvailability.Paused;
   if (mentor.capacityFull) return PeerRequestAvailability.Full;
   return PeerRequestAvailability.Open;

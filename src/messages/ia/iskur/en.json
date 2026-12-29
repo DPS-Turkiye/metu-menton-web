@@ -474,6 +474,8 @@
       "mentoring": "Already your mentor",
       "book": "Book a session",
       "paused": "Not taking new mentees right now",
+      "programClosed": "Requests are not open yet",
+      "programClosedNote": "Mentoring requests are not open in your program yet. You can already read the mentors' profiles, and send a request once your coordinator opens them.",
       "allTitle": "All mentors",
       "seeProfileAndRequest": "View profile and send a request",
       "trained": "Training badge",

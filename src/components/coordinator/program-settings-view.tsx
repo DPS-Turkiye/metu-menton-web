@@ -17,6 +17,7 @@ import {
   useProgramArchive,
   useProgramCoordinators,
   useProgramFeatures,
+  useProgramPeerRequests,
   useProgramSettings,
 } from "@/hooks/use-coordinator-program";
 import { useProgramNavigation } from "@/hooks/use-program-navigation";
@@ -69,7 +70,8 @@ function SettingsBody({
   // the admin views a program's settings; its coordinators change them
   const locked = archived || navigation.admin;
   const draft = settings.draft;
-  const sections = settingsSections(detail.program);
+  const requestsOpen = detail.peer?.requestsOpen ?? null;
+  const sections = settingsSections(detail.program, requestsOpen !== null);
   const warnings = warningRules(detail.program);
 
   return (
@@ -437,6 +439,15 @@ function SettingsBody({
             />
           </Row>
         </Section>
+
+        {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        {requestsOpen !== null ? (
+          <PeerRequestsSection
+            programId={programId}
+            open={requestsOpen}
+            locked={locked}
+          />
+        ) : null}
 
         {sections.includes(SettingsSection.PeerCategories) ? (
           <ProgramPeerCategories
@@ -822,6 +833,36 @@ function Row({ children }: { children: ReactNode }) {
     <div className="border-b border-[#f0f2f4] px-6 py-4 last:border-0">
       {children}
     </div>
+  );
+}
+
+/** Opens a peer program's mentoring requests by hand; İŞKUR's are always open and have no such section. */
+function PeerRequestsSection({
+  programId,
+  open,
+  locked,
+}: {
+  programId: string;
+  open: boolean;
+  locked: boolean;
+}) {
+  const t = useTranslations("programSettings");
+  const requests = useProgramPeerRequests(programId);
+  return (
+    <Section
+      id={SettingsSection.PeerRequests}
+      title={t(`sections.${SettingsSection.PeerRequests}`)}
+    >
+      <Row>
+        <Toggle
+          title={t("peerRequests.label")}
+          hint={t("peerRequests.note")}
+          checked={open}
+          disabled={locked || requests.saving}
+          onChange={requests.setOpen}
+        />
+      </Row>
+    </Section>
   );
 }
 

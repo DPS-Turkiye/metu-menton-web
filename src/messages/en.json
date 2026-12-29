@@ -4445,6 +4445,7 @@
       "TRAINING": "Peer Mentor training",
       "ARCHIVE": "Archive",
       "CURRICULUM": "Curriculum & phases",
+      "PEER_REQUESTS": "Mentoring requests",
       "PEER_CATEGORIES": "Active mentoring categories",
       "FEATURES": "Program features"
     },
@@ -4493,6 +4494,13 @@
     "adminViewNote": "The program’s coordinators set up its settings; as an admin you only view them. You can assign coordinators here.",
     "coordinatorsByAdmin": "The admin assigns coordinators.",
     "type": "Program type",
+    "peerRequests": {
+      "note": "While this is off, students can see the mentors but cannot send a request. Mentors can still apply, and you can still match by hand.",
+      "label": "Students can send mentoring requests",
+      "opened": "Mentoring requests are open.",
+      "closed": "Mentoring requests are closed.",
+      "saveFailed": "Could not save the change."
+    },
     "peerCategoriesNote": "Students can look for mentors only in active categories; mentors choose from these categories. None is active at the start.",
     "coordinatorFeaturesLabel": "Which features {name} runs",
     "coordinatorFeaturesFailed": "The coordinator's features could not be saved.",

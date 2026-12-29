@@ -538,6 +538,21 @@ describe("peerRequestAvailability", () => {
     );
   });
 
+  it("says a program whose requests are not open yet before the mentor's own state, not before the student's", () => {
+    expect(peerRequestAvailability(false, open, false, false)).toBe(
+      PeerRequestAvailability.Closed,
+    );
+    expect(peerRequestAvailability(false, paused, false, false)).toBe(
+      PeerRequestAvailability.Closed,
+    );
+    expect(peerRequestAvailability(true, open, false, false)).toBe(
+      PeerRequestAvailability.Requested,
+    );
+    expect(peerRequestAvailability(true, open, true, false)).toBe(
+      PeerRequestAvailability.Mentoring,
+    );
+  });
+
   it("says a mentor who paused requests takes none, full or not", () => {
     expect(peerRequestAvailability(false, paused)).toBe(
       PeerRequestAvailability.Paused,

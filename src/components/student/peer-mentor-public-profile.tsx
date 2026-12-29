@@ -266,7 +266,9 @@ export function PeerMentorPublicProfile({
                     onRequest={view.openRequest}
                   />
                   <p className="type-caption text-text-muted">
-                    {t("requestNote", { name: mentor.fullName })}
+                    {view.requestsClosed
+                      ? tDiscover("programClosedNote")
+                      : t("requestNote", { name: mentor.fullName })}
                   </p>
                 </>
               )}

@@ -440,6 +440,16 @@ describe("settingsSections", () => {
     ).not.toContain(SettingsSection.Training);
   });
 
+  it("lists Mentorluk talepleri only where the program has the switch", () => {
+    const { program } = coordinatorProgramDetail();
+    expect(settingsSections(program)).not.toContain(
+      SettingsSection.PeerRequests,
+    );
+    expect(settingsSections(program, true)).toContain(
+      SettingsSection.PeerRequests,
+    );
+  });
+
   it("lists Akran kategorileri only for peer programs, before Arşiv, and no Arşiv for a draft", () => {
     const peer = sectionsOf(ProgramType.PeerMentoring, ProgramLifecycle.Active);
     expect(peer).toContain(SettingsSection.PeerCategories);
