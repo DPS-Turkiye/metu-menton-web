@@ -21,7 +21,12 @@ import { useIskurThisWeek } from "@/hooks/use-iskur-week";
 import { useReportDuration } from "@/hooks/use-report-format";
 import { ISKUR_TEAM_HREF } from "@/lib/iskur-tasks";
 import { todoHref } from "@/lib/iskur-today";
-import { iskurWeekLabel, iskurWorkLogHref, todoKey } from "@/lib/iskur-weeks";
+import {
+  ISKUR_WORK_LOG_HREF,
+  iskurWeekLabel,
+  iskurWorkLogHref,
+  todoKey,
+} from "@/lib/iskur-weeks";
 import { formatReportDay } from "@/lib/peer-weekly-report";
 import { formatDateTime } from "@/lib/utils";
 import { IskurTodoKind, type IskurTodo } from "@/types/iskur-weeks";
@@ -167,6 +172,8 @@ function IskurToday({ state }: { state: ThisWeek }) {
 const TODO_ICONS: Record<IskurTodoKind, LucideIcon> = {
   [IskurTodoKind.Reports]: Hourglass,
   [IskurTodoKind.Revision]: RotateCcw,
+  [IskurTodoKind.DayRevision]: RotateCcw,
+  [IskurTodoKind.UnsentDays]: Send,
   [IskurTodoKind.Request]: User,
   [IskurTodoKind.MissingDay]: Clock,
   [IskurTodoKind.UnloggedTask]: Clock,
@@ -229,6 +236,20 @@ function useTodoText(todo: IskurTodo): TodoText {
           ? t("revisionHint", { reason: todo.reason })
           : t("revisionNoReason"),
         action: t("actions.fix"),
+      };
+    case IskurTodoKind.DayRevision:
+      return {
+        title: t("dayRevision", { day: dayLabel(todo.date) }),
+        hint: todo.reason
+          ? t("revisionHint", { reason: todo.reason })
+          : t("revisionNoReason"),
+        action: t("actions.fix"),
+      };
+    case IskurTodoKind.UnsentDays:
+      return {
+        title: t("unsentDays", { count: todo.dates.length }),
+        hint: todo.dates.map(dayLabel).join(" · "),
+        action: t("actions.send"),
       };
     case IskurTodoKind.Submit:
       return {
@@ -293,8 +314,18 @@ function SupportTodo({ state }: { state: ThisWeek }) {
       <LifeBuoy aria-hidden className="mt-1 size-4 shrink-0 text-text-muted" />
       <div className="min-w-0 flex-1 space-y-2">
         <p className="type-body text-text-primary">{t("support")}</p>
-        <p className="type-caption text-text-muted">{t("supportHint")}</p>
-        {state.picking ? (
+        <p className="type-caption text-text-muted">
+          {t(state.todayLocked ? "supportTodaySent" : "supportHint")}
+        </p>
+        {state.todayLocked ? (
+          <Button
+            size={ButtonSize.Small}
+            variant={ButtonVariant.Secondary}
+            href={ISKUR_WORK_LOG_HREF}
+          >
+            {t("openLog")}
+          </Button>
+        ) : state.picking ? (
           <div className="flex flex-wrap items-center gap-2">
             <label className="sr-only" htmlFor="iskur-support-pick">
               {t("supportPick")}

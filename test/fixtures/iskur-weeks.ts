@@ -1,17 +1,21 @@
 import { IskurTaskKind, IskurTaskStatus } from "@/interfaces/iskur-tasks";
 import {
+  IskurReportFrequency,
   IskurWeekEventKind,
   IskurWeekReviewerKind,
   IskurWeekStatus,
   IskurWeekTrackingState,
   IskurWorkEntryKind,
+  type IskurLeaderDay,
   type IskurLeaderWeek,
+  type IskurReportedDay,
   type IskurTrackedWeek,
   type IskurWeek,
   type IskurWeekHistoryEvent,
   type IskurWeekSummary,
   type IskurWeekTracking,
   type IskurWeekTrackingRow,
+  type IskurWorkDay,
   type IskurWorkEntry,
 } from "@/interfaces/iskur-weeks";
 import { IskurTeamRole } from "@/interfaces/iskur-workspace";
@@ -85,6 +89,39 @@ export function createIskurWeek(overrides: Partial<IskurWeek> = {}): IskurWeek {
       { id: ACTIVITY_ID, title: "Açık ofis saati", description: null },
     ],
     history: [],
+    frequency: IskurReportFrequency.Weekly,
+    upcomingFrequency: null,
+    days: [],
+    approvedTotals: null,
+    ...overrides,
+  };
+}
+
+/** Tuesday of the fixture week, with work logged and not sent. */
+const reportedDay: IskurReportedDay = {
+  date: "2026-11-17",
+  status: null,
+  missed: false,
+  submittedAt: null,
+  totals: { teamMinutes: 180, mentoringMinutes: 160 },
+  decision: null,
+  objection: null,
+};
+
+export function createIskurWorkDay(
+  overrides: Partial<IskurWorkDay> = {},
+): IskurWorkDay {
+  return { ...reportedDay, editable: true, canSubmit: true, ...overrides };
+}
+
+export function createIskurLeaderDay(
+  overrides: Partial<IskurLeaderDay> = {},
+): IskurLeaderDay {
+  return {
+    ...reportedDay,
+    status: IskurWeekStatus.Submitted,
+    submittedAt: "2026-11-17T15:00:00Z",
+    canDecide: true,
     ...overrides,
   };
 }
@@ -147,6 +184,8 @@ export function createIskurLeaderWeek(
         submittedAt: "2026-11-20T15:40:00Z",
         teamMinutes: 180,
         mentoringMinutes: 105,
+        days: null,
+        missedDays: [],
       },
       {
         userId: "member-2",
@@ -156,9 +195,13 @@ export function createIskurLeaderWeek(
         submittedAt: null,
         teamMinutes: 0,
         mentoringMinutes: 0,
+        days: null,
+        missedDays: [],
       },
     ],
     history: [],
+    frequency: IskurReportFrequency.Weekly,
+    days: [],
     ...overrides,
   };
 }
@@ -168,12 +211,14 @@ export function createIskurWeekHistory(): IskurWeekHistoryEvent[] {
   const intern = { userId: "member-1", fullName: "Mert Demir" };
   const leader = { userId: "leader-1", fullName: "Zeynep Kaya" };
   const plain = {
+    date: null,
     text: null,
     timeMatchesWork: null,
     effortDocumented: null,
     outputsSufficient: null,
   };
   const checked = {
+    date: null,
     timeMatchesWork: true,
     effortDocumented: true,
     outputsSufficient: false,
@@ -236,6 +281,7 @@ export function createTrackedWeek(
     decidedBy: null,
     decidedAt: null,
     objected: false,
+    days: null,
     ...overrides,
   };
 }

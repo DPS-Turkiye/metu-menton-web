@@ -11,12 +11,20 @@ import {
   InitialsAvatar,
   ISKUR_FIELD_CLASS,
 } from "@/components/student/iskur-ui";
+import {
+  IskurDayList,
+  IskurQueueStatusBadge,
+} from "@/components/student/iskur/day-log";
 import { IskurProgressCard } from "@/components/student/iskur/progress-card";
 import { IskurWeekHistory } from "@/components/student/iskur/week-history";
 import { WEEK_STATUS_TONES } from "@/components/student/iskur/week-status";
 import { useIskurReview, type IskurReviewer } from "@/hooks/use-iskur-review";
-import { useReportDuration } from "@/hooks/use-report-format";
 import {
+  useReportDayLabel,
+  useReportDuration,
+} from "@/hooks/use-report-format";
+import {
+  IskurReportFrequency,
   IskurWeekDecision,
   type IskurLeaderWeek,
 } from "@/interfaces/iskur-weeks";
@@ -104,7 +112,10 @@ export function IskurReviewView({
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
-          <Summary week={week} />
+          <Summary week={week} daily={review.daily} />
+          {week.frequency === IskurReportFrequency.Weekly ? null : (
+            <IskurDayList days={week.days} frequency={week.frequency} />
+          )}
           <Team week={week} />
           <Mentoring week={week} />
         </div>
@@ -118,7 +129,7 @@ export function IskurReviewView({
   );
 }
 
-function Summary({ week }: { week: IskurLeaderWeek }) {
+function Summary({ week, daily }: { week: IskurLeaderWeek; daily: boolean }) {
   const t = useTranslations("iskurReview");
   return (
     <Card labelledBy="iskur-review-summary" className="space-y-4">
@@ -126,9 +137,12 @@ function Summary({ week }: { week: IskurLeaderWeek }) {
         <h2 id="iskur-review-summary" className="type-h3 text-text-primary">
           {t("summary")}
         </h2>
-        <StatusBadge tone={WEEK_STATUS_TONES[week.status]}>
-          {t(`status.${week.status}`)}
-        </StatusBadge>
+        {/* A daily program never sends the week, so its own status says nothing. */}
+        {daily ? null : (
+          <StatusBadge tone={WEEK_STATUS_TONES[week.status]}>
+            {t(`status.${week.status}`)}
+          </StatusBadge>
+        )}
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         <IskurProgressCard
@@ -144,6 +158,9 @@ function Summary({ week }: { week: IskurLeaderWeek }) {
           target={week.split?.teamMinutes ?? null}
         />
       </div>
+      {daily ? (
+        <p className="type-body-sm text-text-secondary">{t("approvedOnly")}</p>
+      ) : null}
       <p className="type-caption text-text-muted">{t("officialNote")}</p>
     </Card>
   );
@@ -259,7 +276,8 @@ function Mentoring({ week }: { week: IskurLeaderWeek }) {
 
 function Decision({ review, week }: { review: Review; week: IskurLeaderWeek }) {
   const t = useTranslations("iskurReview.decision");
-  if (!week.canDecide) {
+  const dayLabel = useReportDayLabel();
+  if (!review.canDecide) {
     return (
       <Card labelledBy="iskur-review-decision" className="space-y-2">
         <h2 id="iskur-review-decision" className="type-h3 text-text-primary">
@@ -283,7 +301,9 @@ function Decision({ review, week }: { review: Review; week: IskurLeaderWeek }) {
           </>
         ) : (
           <p className="type-body-sm text-text-muted">
-            {review.awaitingLeader ? t("awaitingLeader") : t("notSent")}
+            {review.awaitingLeader
+              ? t("awaitingLeader")
+              : t(review.daily ? "noDays" : "notSent")}
           </p>
         )}
         {week.objection ? (
@@ -307,6 +327,22 @@ function Decision({ review, week }: { review: Review; week: IskurLeaderWeek }) {
         <h2 id="iskur-review-decision" className="type-h3 text-text-primary">
           {t("title")}
         </h2>
+        {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        {review.daily ? (
+          <fieldset className="space-y-2">
+            <legend className="type-label text-text-primary">
+              {t("days")}
+            </legend>
+            {review.daysToDecide.map(({ date }) => (
+              <Checkbox
+                key={date}
+                label={dayLabel(date)}
+                checked={review.isPicked(date)}
+                onChange={() => review.toggleDay(date)}
+              />
+            ))}
+          </fieldset>
+        ) : null}
         <fieldset className="space-y-2">
           <legend className="sr-only">{t("checks")}</legend>
           <Checkbox
@@ -383,7 +419,9 @@ function Decision({ review, week }: { review: Review; week: IskurLeaderWeek }) {
         >
           {t("submit")}
         </Button>
-        <p className="type-caption text-text-muted">{t("footnote")}</p>
+        <p className="type-caption text-text-muted">
+          {t(review.daily ? "footnoteDays" : "footnote")}
+        </p>
       </form>
     </Card>
   );
@@ -439,13 +477,7 @@ function Queue({ review }: { review: Review }) {
                 {row.fullName}
               </span>
             )}
-            <StatusBadge
-              tone={
-                row.status ? WEEK_STATUS_TONES[row.status] : StatusTone.Neutral
-              }
-            >
-              {row.status ? t(`status.${row.status}`) : t("notStarted")}
-            </StatusBadge>
+            <IskurQueueStatusBadge row={row} />
           </li>
         ))}
       </ul>

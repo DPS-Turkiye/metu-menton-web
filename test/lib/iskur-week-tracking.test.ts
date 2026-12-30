@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { IskurWeekTrackingState } from "@/interfaces/iskur-weeks";
+import {
+  IskurWeekTrackingState,
+  type IskurDayCounts,
+} from "@/interfaces/iskur-weeks";
 import {
   filterTrackingRows,
   iskurWeekTrackingHref,
@@ -48,6 +51,16 @@ describe("weekNeedsAttention", () => {
     const unsent = createTrackedWeek();
     expect(weekNeedsAttention(unsent, 3, true)).toBe(true);
     expect(weekNeedsAttention(unsent, 3, false)).toBe(false);
+  });
+
+  it("flags a daily program's finished week with a missed day, not one approved as a whole", () => {
+    const approved = (days: IskurDayCounts) =>
+      createTrackedWeek({ state: IskurWeekTrackingState.Approved, days });
+    const daily = approved({ sent: 1, waiting: 0, approved: 1, missed: 1 });
+    expect(weekNeedsAttention(daily, 3, true)).toBe(true);
+    expect(weekNeedsAttention(daily, 3, false)).toBe(false);
+    const both = approved({ sent: 1, waiting: 0, approved: 0, missed: 1 });
+    expect(weekNeedsAttention(both, 3, true)).toBe(false);
   });
 
   it("flags late, sent back and rejected weeks, and an approved one only with an objection", () => {

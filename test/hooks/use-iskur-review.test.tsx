@@ -6,20 +6,32 @@ import {
   useIskurReview,
   useIskurReviewQueue,
 } from "@/hooks/use-iskur-review";
-import { IskurWeekDecision, IskurWeekStatus } from "@/interfaces/iskur-weeks";
 import {
+  IskurReportFrequency,
+  IskurWeekDecision,
+  IskurWeekStatus,
+} from "@/interfaces/iskur-weeks";
+import {
+  decideIskurFallbackDays,
   decideIskurFallbackWeek,
+  decideIskurLeaderDays,
   decideIskurLeaderWeek,
   getIskurFallbackQueue,
   getIskurFallbackWeek,
   getIskurLeaderQueue,
   getIskurLeaderWeek,
 } from "@/lib/client/iskur-weeks";
-import { createIskurLeaderWeek, WEEK_ID } from "@test/fixtures/iskur-weeks";
+import {
+  createIskurLeaderDay,
+  createIskurLeaderWeek,
+  WEEK_ID,
+} from "@test/fixtures/iskur-weeks";
 import { queryWrapper } from "@test/fixtures/query-wrapper";
 
 vi.mock("@/lib/client/iskur-weeks", () => ({
+  decideIskurFallbackDays: vi.fn(),
   decideIskurFallbackWeek: vi.fn(),
+  decideIskurLeaderDays: vi.fn(),
   decideIskurLeaderWeek: vi.fn(),
   getIskurFallbackQueue: vi.fn(),
   getIskurFallbackWeek: vi.fn(),
@@ -163,5 +175,118 @@ describe("useIskurReviewQueue", () => {
       expect(coordinators.result.current.people).toHaveLength(2),
     );
     expect(getIskurFallbackQueue).toHaveBeenCalledWith("p1", null);
+  });
+});
+
+describe("useIskurReview in a daily program", () => {
+  const MONDAY = "2026-11-16";
+  const TUESDAY = "2026-11-17";
+  const waiting = createIskurLeaderWeek({
+    frequency: IskurReportFrequency.Daily,
+    status: IskurWeekStatus.Draft,
+    canDecide: false,
+    days: [
+      createIskurLeaderDay({ date: MONDAY }),
+      createIskurLeaderDay({ date: TUESDAY }),
+      createIskurLeaderDay({
+        date: "2026-11-18",
+        status: IskurWeekStatus.Approved,
+        canDecide: false,
+      }),
+    ],
+  });
+  const approve = {
+    decision: IskurWeekDecision.Approve,
+    timeMatchesWork: false,
+    effortDocumented: false,
+    outputsSufficient: false,
+    reason: null,
+  };
+
+  it("needs a day picked, then decides the picked days together", async () => {
+    vi.mocked(getIskurLeaderWeek).mockResolvedValue(waiting);
+    vi.mocked(decideIskurLeaderDays).mockResolvedValue(waiting);
+    const { wrapper } = queryWrapper();
+    const { result } = renderHook(
+      () => useIskurReview({ programId: null }, WEEK_ID),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.canDecide).toBe(true));
+    expect(result.current.daysToDecide.map((day) => day.date)).toEqual([
+      MONDAY,
+      TUESDAY,
+    ]);
+    act(() => result.current.setDecision(IskurWeekDecision.Approve));
+    expect(result.current.canSubmit).toBe(false);
+    act(() => result.current.toggleDay(TUESDAY));
+    act(() => result.current.toggleDay(MONDAY));
+    act(() => result.current.submit());
+    await waitFor(() =>
+      expect(decideIskurLeaderDays).toHaveBeenCalledWith(WEEK_ID, {
+        ...approve,
+        dates: [MONDAY, TUESDAY],
+      }),
+    );
+    await waitFor(() => expect(result.current.isPicked(MONDAY)).toBe(false));
+  });
+
+  it("reads the days again after a refused decision", async () => {
+    vi.mocked(getIskurLeaderWeek).mockResolvedValueOnce(waiting);
+    vi.mocked(getIskurLeaderWeek).mockResolvedValue({
+      ...waiting,
+      days: [createIskurLeaderDay({ date: TUESDAY })],
+    });
+    vi.mocked(decideIskurLeaderDays).mockRejectedValue(new Error("409"));
+    const { wrapper } = queryWrapper();
+    const { result } = renderHook(
+      () => useIskurReview({ programId: null }, WEEK_ID),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.canDecide).toBe(true));
+    act(() => result.current.setDecision(IskurWeekDecision.Approve));
+    act(() => result.current.toggleDay(MONDAY));
+    act(() => result.current.submit());
+    await waitFor(() =>
+      expect(result.current.daysToDecide.map((day) => day.date)).toEqual([
+        TUESDAY,
+      ]),
+    );
+    expect(result.current.isPicked(MONDAY)).toBe(false);
+  });
+
+  it("decides a leader's own day through the coordinators' endpoint, and can unpick", async () => {
+    vi.mocked(getIskurFallbackWeek).mockResolvedValue(waiting);
+    vi.mocked(decideIskurFallbackDays).mockResolvedValue(waiting);
+    const { wrapper } = queryWrapper();
+    const { result } = renderHook(
+      () => useIskurReview({ programId: "p1" }, WEEK_ID),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.canDecide).toBe(true));
+    act(() => result.current.setDecision(IskurWeekDecision.Approve));
+    act(() => result.current.toggleDay(MONDAY));
+    act(() => result.current.toggleDay(TUESDAY));
+    act(() => result.current.toggleDay(MONDAY));
+    act(() => result.current.submit());
+    await waitFor(() =>
+      expect(decideIskurFallbackDays).toHaveBeenCalledWith("p1", WEEK_ID, {
+        ...approve,
+        dates: [TUESDAY],
+      }),
+    );
+  });
+
+  it("tells a coordinator that a member's sent day waits for the leader", async () => {
+    vi.mocked(getIskurFallbackWeek).mockResolvedValue({
+      ...waiting,
+      days: [createIskurLeaderDay({ canDecide: false })],
+    });
+    const { wrapper } = queryWrapper();
+    const { result } = renderHook(
+      () => useIskurReview({ programId: "p1" }, WEEK_ID),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.week).not.toBeNull());
+    expect(result.current.awaitingLeader).toBe(true);
   });
 });

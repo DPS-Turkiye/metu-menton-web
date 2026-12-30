@@ -1,6 +1,10 @@
 import type { IskurOnboardingForm } from "@/interfaces/iskur-onboarding";
 import { IskurTaskStatus } from "@/interfaces/iskur-tasks";
-import { IskurWeekStatus, type IskurWeek } from "@/interfaces/iskur-weeks";
+import {
+  IskurReportFrequency,
+  IskurWeekStatus,
+  type IskurWeek,
+} from "@/interfaces/iskur-weeks";
 import { Weekday } from "@/interfaces/mentor";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import type { PeerMentoringRequest } from "@/interfaces/peer-mentoring";
@@ -8,6 +12,8 @@ import { dayMinutes } from "@/lib/iskur-onboarding";
 import { iskurTaskHref, weekdayOf } from "@/lib/iskur-tasks";
 import {
   dayMentoringMinutes,
+  isDayLocked,
+  iskurWeekDays,
   iskurWorkLogHref,
   PEER_REPORTS_HREF,
   weekTodos,
@@ -81,11 +87,13 @@ export function missingLogDays(
 /**
  * The tasks closed with a time on them that have no line in either week, while the week they are due in can still be
  * changed: the time typed on a task counts only once it is in the log. Both weeks' lines are checked, since a task
- * due on Monday may have been worked on the week before.
+ * due on Monday may have been worked on the week before. A day already sent for approval takes no more lines: this
+ * week's task then waits until today is a day that is still open, and last week's opens on an open day of its week.
  */
 function unloggedTasks(
   week: IskurWeek,
   previousWeek: IskurWeek | null,
+  today: string,
 ): IskurTodo[] {
   const weeks = previousWeek ? [previousWeek, week] : [week];
   const logged = new Set(
@@ -93,22 +101,32 @@ function unloggedTasks(
   );
   return weeks
     .filter(({ editable }) => editable)
-    .flatMap(({ weekStart, tasks }) =>
-      tasks.flatMap(({ id, title, status, actualMinutes, dueDate }) =>
-        status !== IskurTaskStatus.Open && actualMinutes && !logged.has(id)
-          ? [
-              {
-                kind: IskurTodoKind.UnloggedTask as const,
-                taskId: id,
-                title,
-                minutes: actualMinutes,
-                weekStart,
-                // Without a day, last week opens on its Sunday.
-                day: weekStart === week.weekStart ? null : dueDate,
-              },
-            ]
-          : [],
-      ),
+    .flatMap((source) =>
+      source.tasks.flatMap(({ id, title, status, actualMinutes, dueDate }) => {
+        if (
+          status === IskurTaskStatus.Open ||
+          !actualMinutes ||
+          logged.has(id)
+        ) {
+          return [];
+        }
+        const current = source.weekStart === week.weekStart;
+        const open = (
+          current ? [today] : [dueDate, ...iskurWeekDays(source.weekStart)]
+        ).find((date) => !isDayLocked(source, date));
+        if (!open) return [];
+        return [
+          {
+            kind: IskurTodoKind.UnloggedTask as const,
+            taskId: id,
+            title,
+            minutes: actualMinutes,
+            weekStart: source.weekStart,
+            // Without a day, last week opens on its Sunday.
+            day: current ? null : open,
+          },
+        ];
+      }),
     );
 }
 
@@ -135,7 +153,10 @@ function weekTodo(
   form: IskurOnboardingForm | null,
   today: string,
 ): IskurTodo | null {
-  if (!week.editable) return null;
+  // In a daily program the week itself is never sent; see dayTodos.
+  if (!week.editable || week.frequency === IskurReportFrequency.Daily) {
+    return null;
+  }
   if (week.status === IskurWeekStatus.RevisionRequested) {
     return {
       kind: IskurTodoKind.Revision,
@@ -158,9 +179,32 @@ function weekTodo(
   return null;
 }
 
+/** Where the program sends days: each day sent back, and the past days with work that were not sent, as one line. */
+function dayTodos({ weekStart, frequency, days }: IskurWeek): IskurTodo[] {
+  const revisions = days
+    .filter(
+      ({ status, canSubmit }) =>
+        frequency === IskurReportFrequency.Daily &&
+        canSubmit &&
+        status === IskurWeekStatus.RevisionRequested,
+    )
+    .map(({ date, decision }) => ({
+      kind: IskurTodoKind.DayRevision as const,
+      weekStart,
+      date,
+      reason: decision?.reason ?? null,
+    }));
+  const dates = days
+    .filter(({ missed, canSubmit }) => missed && canSubmit)
+    .map(({ date }) => date);
+  return dates.length > 0
+    ? [...revisions, { kind: IskurTodoKind.UnsentDays, weekStart, dates }]
+    : revisions;
+}
+
 /**
- * "Yapılacaklar" on the İŞKUR home: meeting reports first, then a week sent back, new mentoring
- * requests, work days with no log, closed tasks missing from the log, a week to send, the open tasks and the
+ * "Yapılacaklar" on the İŞKUR home: meeting reports first, then a week or a day sent back, new mentoring
+ * requests, work days with no log, closed tasks missing from the log, days or a week to send, the open tasks and the
  * support-activity prompt.
  */
 export function todayTodos({
@@ -174,6 +218,8 @@ export function todayTodos({
   const weeks = [
     previousWeek ? weekTodo(previousWeek, true, form, today) : null,
     weekTodo(week, false, form, today),
+    ...(previousWeek ? dayTodos(previousWeek) : []),
+    ...dayTodos(week),
   ].filter((todo) => todo != null);
   const ofKind = (todos: readonly IskurTodo[], kind: IskurTodoKind) =>
     todos.filter((todo) => todo.kind === kind);
@@ -195,9 +241,11 @@ export function todayTodos({
   return [
     ...ofKind(base, IskurTodoKind.Reports),
     ...ofKind(weeks, IskurTodoKind.Revision),
+    ...ofKind(weeks, IskurTodoKind.DayRevision),
     ...newRequests,
     ...missing,
-    ...unloggedTasks(week, previousWeek),
+    ...unloggedTasks(week, previousWeek, today),
+    ...ofKind(weeks, IskurTodoKind.UnsentDays),
     ...ofKind(weeks, IskurTodoKind.FridaySubmit),
     ...ofKind(weeks, IskurTodoKind.Submit),
     ...ofKind(base, IskurTodoKind.Task),
@@ -215,7 +263,10 @@ export function todoHref(todo: IskurTodo): string | null {
       return PEER_REPORTS_HREF;
     case IskurTodoKind.Request:
       return PEER_MENTOR_GIVE_HREF;
+    case IskurTodoKind.UnsentDays:
+      return iskurWorkLogHref(todo.weekStart, false, todo.dates[0] ?? null);
     case IskurTodoKind.MissingDay:
+    case IskurTodoKind.DayRevision:
       return iskurWorkLogHref(todo.weekStart, false, todo.date);
     case IskurTodoKind.UnloggedTask:
       return iskurWorkLogHref(todo.weekStart, false, todo.day);

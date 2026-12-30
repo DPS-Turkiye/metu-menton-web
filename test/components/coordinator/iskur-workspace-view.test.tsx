@@ -114,6 +114,11 @@ vi.mock("@/lib/client/iskur-group-tasks", () => ({
   copyIskurGroupTasks: vi.fn(),
 }));
 
+vi.mock("@/components/coordinator/iskur-report-frequency-card", () => ({
+  IskurReportFrequencyCard: ({ programId }: { programId: string }) => (
+    <p>report frequency of {programId}</p>
+  ),
+}));
 vi.mock("@/components/coordinator/iskur-week-tracking-card", () => ({
   IskurWeekTrackingCard: ({ programId }: { programId: string }) => (
     <p>weekly logs of {programId}</p>

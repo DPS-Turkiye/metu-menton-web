@@ -1,7 +1,10 @@
 import { IskurTaskStatus } from "@/interfaces/iskur-tasks";
 import {
+  IskurReportFrequency,
   IskurWeekDecision,
+  IskurWeekStatus,
   IskurWorkEntryKind,
+  type IskurReportedDay,
   type IskurWeek,
   type IskurWeekDecisionInput,
   type IskurWeekTask,
@@ -15,6 +18,7 @@ import { reportWeekLabel } from "@/lib/peer-daily-report";
 import { PEER_MENTOR_GIVE_HREF } from "@/lib/peer-mentoring";
 import { shiftReportDay } from "@/lib/peer-reports";
 import {
+  IskurDayStanding,
   IskurLineKind,
   IskurLineProblem,
   IskurTodoKind,
@@ -192,6 +196,33 @@ export function entriesInput(
   return overflowingDays(drafts).length > 0 ? null : lines;
 }
 
+const SENT_STANDINGS: Record<IskurWeekStatus, IskurDayStanding> = {
+  [IskurWeekStatus.Draft]: IskurDayStanding.NotSent,
+  [IskurWeekStatus.Submitted]: IskurDayStanding.Waiting,
+  [IskurWeekStatus.Approved]: IskurDayStanding.Approved,
+  [IskurWeekStatus.RevisionRequested]: IskurDayStanding.RevisionRequested,
+  [IskurWeekStatus.Rejected]: IskurDayStanding.Rejected,
+};
+
+/** Where a day stands. When only the week is decided, a sent day waits for nothing: it is just sent. */
+export function dayStanding(
+  day: Pick<IskurReportedDay, "status" | "missed">,
+  frequency: IskurReportFrequency,
+): IskurDayStanding {
+  if (day.status == null) {
+    return day.missed ? IskurDayStanding.Missed : IskurDayStanding.NotSent;
+  }
+  return frequency === IskurReportFrequency.Both
+    ? IskurDayStanding.Sent
+    : SENT_STANDINGS[day.status];
+}
+
+/** A sent day whose lines can no longer change; a day sent back opens again. */
+export function isDayLocked(week: IskurWeek, date: string) {
+  const day = week.days.find((candidate) => candidate.date === date);
+  return day?.status != null && !day.editable;
+}
+
 /** Minutes typed for a day so far; a line not yet a number counts as zero. */
 export function dayMinutes(drafts: readonly IskurEntryDraft[], date: string) {
   return drafts
@@ -240,7 +271,9 @@ export function todoKey(todo: IskurTodo): string {
     case IskurTodoKind.Request:
       return `${todo.kind}-${todo.requestId}`;
     case IskurTodoKind.MissingDay:
+    case IskurTodoKind.DayRevision:
       return `${todo.kind}-${todo.date}`;
+    case IskurTodoKind.UnsentDays:
     case IskurTodoKind.Revision:
     case IskurTodoKind.Submit:
     case IskurTodoKind.FridaySubmit:

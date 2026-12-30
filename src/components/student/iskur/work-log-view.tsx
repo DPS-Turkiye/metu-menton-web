@@ -9,18 +9,35 @@ import { Button, ButtonSize, ButtonVariant } from "@/components/ia/button";
 import { Card } from "@/components/ia/card";
 import { StatusBadge, StatusTone } from "@/components/ia/status-badge";
 import { ISKUR_FIELD_CLASS, Segmented } from "@/components/student/iskur-ui";
+import {
+  IskurDayList,
+  IskurDayStandingBadge,
+} from "@/components/student/iskur/day-log";
 import { IskurProgressCard } from "@/components/student/iskur/progress-card";
 import { IskurWeekHistory } from "@/components/student/iskur/week-history";
 import { WEEK_STATUS_TONES } from "@/components/student/iskur/week-status";
 import { useIskurWorkLog } from "@/hooks/use-iskur-week";
-import { useReportDuration } from "@/hooks/use-report-format";
-import { IskurWorkEntryKind, type IskurWeek } from "@/interfaces/iskur-weeks";
+import {
+  useReportDayLabel,
+  useReportDuration,
+} from "@/hooks/use-report-format";
+import {
+  IskurReportFrequency,
+  IskurWorkEntryKind,
+  type IskurWeek,
+  type IskurWorkDay,
+} from "@/interfaces/iskur-weeks";
 import {
   ISKUR_NOTE_MAX,
   ISKUR_TEAM_HREF,
   parseMinutes,
 } from "@/lib/iskur-tasks";
-import { ISKUR_ENTRY_TITLE_MAX, lineKind } from "@/lib/iskur-weeks";
+import {
+  dayStanding,
+  ISKUR_ENTRY_TITLE_MAX,
+  iskurWorkLogHref,
+  lineKind,
+} from "@/lib/iskur-weeks";
 import { reportWeekHref } from "@/lib/peer-reports";
 import { formatReportDay } from "@/lib/peer-weekly-report";
 import { IskurLineProblem, type IskurEntryDraft } from "@/types/iskur-weeks";
@@ -76,7 +93,9 @@ export function IskurWorkLogView() {
       </nav>
       <div>
         <h1 className="type-h1 text-text-primary">{t("title")}</h1>
-        <p className="mt-1 type-body-sm text-text-secondary">{t("intro")}</p>
+        <p className="mt-1 type-body-sm text-text-secondary">
+          {t(log.daily ? "introDaily" : "intro")}
+        </p>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Segmented
@@ -103,20 +122,47 @@ export function IskurWorkLogView() {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <StatusBadge tone={WEEK_STATUS_TONES[week.status]}>
-          {t(`status.${week.status}`)}
-        </StatusBadge>
+        {/* A daily program never sends the week, so its own status says nothing. */}
+        {log.daily ? null : (
+          <StatusBadge tone={WEEK_STATUS_TONES[week.status]}>
+            {t(`status.${week.status}`)}
+          </StatusBadge>
+        )}
         {week.reviewer ? (
           <span className="type-caption text-text-muted">
             {t("reviewer", { name: week.reviewer.fullName })}
           </span>
         ) : null}
       </div>
+      <SendingNote week={week} />
       {log.view === PeerReportView.Daily ? (
         <Daily log={log} week={week} />
       ) : (
         <Weekly log={log} week={week} />
       )}
+    </div>
+  );
+}
+
+/** How this program sends the log, and a change that starts next Monday; a weekly program has only the latter. */
+function SendingNote({ week }: { week: IskurWeek }) {
+  const t = useTranslations("iskurDays.note");
+  const dayLabel = useReportDayLabel();
+  const { frequency, upcomingFrequency: upcoming } = week;
+  if (frequency === IskurReportFrequency.Weekly && !upcoming) return null;
+  return (
+    <div className="space-y-1 rounded-card bg-background-subtle p-3 type-body-sm text-text-secondary">
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {frequency === IskurReportFrequency.Weekly ? null : (
+        <p>{t(`current.${frequency}`)}</p>
+      )}
+      {upcoming ? (
+        <p>
+          {t(`upcoming.${upcoming.frequency}`, {
+            day: dayLabel(upcoming.from),
+          })}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -158,6 +204,7 @@ function Daily({ log, week }: { log: Log; week: IskurWeek }) {
         {log.days.map((day) => {
           const label = formatReportDay(day, locale);
           const selected = day === log.day;
+          const sentDay = week.days.find(({ date }) => date === day);
           return (
             <li key={day}>
               <button
@@ -177,6 +224,12 @@ function Daily({ log, week }: { log: Log; week: IskurWeek }) {
                   <span className="type-caption text-text-muted">
                     {t("today")}
                   </span>
+                ) : null}
+                {sentDay ? (
+                  <IskurDayStandingBadge
+                    day={sentDay}
+                    frequency={week.frequency}
+                  />
                 ) : null}
               </button>
             </li>
@@ -204,6 +257,13 @@ function Daily({ log, week }: { log: Log; week: IskurWeek }) {
                 minutes: duration(log.dayMentoringMinutes),
               })}
             </p>
+            {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+            {log.dayLocked ? (
+              <p className="flex items-start gap-2 type-body-sm text-text-muted">
+                <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
+                {t("mentoringLocked")}
+              </p>
+            ) : null}
             {log.dailyReportHref ? (
               <Link
                 href={log.dailyReportHref}
@@ -251,6 +311,7 @@ function Daily({ log, week }: { log: Log; week: IskurWeek }) {
                 <Button
                   size={ButtonSize.Small}
                   variant={ButtonVariant.Secondary}
+                  disabled={log.busy}
                   onClick={log.addTeamLine}
                 >
                   {t("add")}
@@ -279,7 +340,7 @@ function Daily({ log, week }: { log: Log; week: IskurWeek }) {
                     <Button
                       size={ButtonSize.Small}
                       variant={ButtonVariant.Secondary}
-                      disabled={!log.pickedActivity}
+                      disabled={!log.pickedActivity || log.busy}
                       onClick={log.addSupportLine}
                     >
                       {t("addSupportButton")}
@@ -294,31 +355,37 @@ function Daily({ log, week }: { log: Log; week: IskurWeek }) {
               {t("dayOver")}
             </p>
           ) : null}
-          {log.editable ? <SaveBar log={log} /> : <Locked />}
+          {log.editable && (log.dayEditable || log.dirty) ? (
+            <SaveBar log={log} />
+          ) : null}
+          {log.dayEditable ? null : <Locked dayOnly={log.editable} />}
         </Card>
-        <Card labelledBy="iskur-day-summary" className="h-fit space-y-3">
-          <h2 id="iskur-day-summary" className="type-h3 text-text-primary">
-            {t("summary")}
-          </h2>
-          <p className="type-body text-text-primary">
-            {t("dayLogged", { minutes: duration(log.dayMinutes) })}
-          </p>
-          <p className="type-caption text-text-muted">{t("dayLimit")}</p>
-          <IskurProgressCard
-            title={t("weekTeam")}
-            caption={t("logged")}
-            logged={week.totals.teamMinutes}
-            target={week.split?.teamMinutes ?? null}
-          />
-          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
-          <IskurProgressCard
-            title={t("weekMentoring")}
-            caption={t("logged")}
-            logged={week.totals.mentoringMinutes}
-            target={week.split?.mentoringMinutes ?? null}
-          />
-          <p className="type-caption text-text-muted">{t("officialNote")}</p>
-        </Card>
+        <div className="space-y-6">
+          {log.sendsDays ? <DaySend log={log} week={week} /> : null}
+          <Card labelledBy="iskur-day-summary" className="h-fit space-y-3">
+            <h2 id="iskur-day-summary" className="type-h3 text-text-primary">
+              {t("summary")}
+            </h2>
+            <p className="type-body text-text-primary">
+              {t("dayLogged", { minutes: duration(log.dayMinutes) })}
+            </p>
+            <p className="type-caption text-text-muted">{t("dayLimit")}</p>
+            <IskurProgressCard
+              title={t("weekTeam")}
+              caption={t("logged")}
+              logged={week.totals.teamMinutes}
+              target={week.split?.teamMinutes ?? null}
+            />
+            {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+            <IskurProgressCard
+              title={t("weekMentoring")}
+              caption={t("logged")}
+              logged={week.totals.mentoringMinutes}
+              target={week.split?.mentoringMinutes ?? null}
+            />
+            <p className="type-caption text-text-muted">{t("officialNote")}</p>
+          </Card>
+        </div>
       </div>
     </div>
   );
@@ -330,16 +397,17 @@ function LineEditor({ log, line }: { log: Log; line: IskurEntryDraft }) {
   const kind = lineKind(line, log.taskIds);
   const problem = log.lineProblem(line);
   const hintId = `${line.key}-problem`;
-  const readOnly = !log.editable || log.busy;
+  const readOnly = !log.dayEditable || log.busy;
   return (
     <li className="space-y-3 rounded-card border border-border-default p-4">
       <div className="flex items-center justify-between gap-2">
         <StatusBadge tone={support ? StatusTone.Info : StatusTone.Neutral}>
           {t(`kind.${kind}`)}
         </StatusBadge>
-        {log.editable ? (
+        {log.dayEditable ? (
           <button
             type="button"
+            disabled={log.busy}
             onClick={() => log.removeLine(line.key)}
             aria-label={t("remove", { title: line.title || t("untitled") })}
             className="grid size-8 place-items-center rounded-full text-text-muted hover:bg-background-subtle focus-visible:outline-2 focus-visible:outline-border-selected"
@@ -383,7 +451,7 @@ function LineEditor({ log, line }: { log: Log; line: IskurEntryDraft }) {
           />
         </label>
       </div>
-      {problem && log.editable ? (
+      {problem && log.dayEditable ? (
         <p id={hintId} className="type-caption text-status-error-text">
           {t(`problem.${problem}`)}
         </p>
@@ -434,7 +502,11 @@ function SaveBar({ log }: { log: Log }) {
   return (
     <div className="flex flex-wrap justify-end gap-3">
       {log.dirty ? (
-        <Button variant={ButtonVariant.Ghost} onClick={log.discard}>
+        <Button
+          variant={ButtonVariant.Ghost}
+          onClick={log.discard}
+          disabled={log.busy}
+        >
           {t("discard")}
         </Button>
       ) : null}
@@ -445,12 +517,12 @@ function SaveBar({ log }: { log: Log }) {
   );
 }
 
-function Locked() {
+function Locked({ dayOnly }: { dayOnly: boolean }) {
   const t = useTranslations("iskurWeek");
   return (
     <p className="flex items-center gap-2 type-body-sm text-text-muted">
       <Lock aria-hidden className="size-4" />
-      {t("locked")}
+      {t(dayOnly ? "lockedDay" : "locked")}
     </p>
   );
 }
@@ -492,6 +564,17 @@ function Weekly({ log, week }: { log: Log; week: IskurWeek }) {
                 })
               : t("totalNoTarget", { logged: duration(total) })}
           </p>
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          {week.approvedTotals ? (
+            <p className="type-body-sm text-text-primary">
+              {t("approved", {
+                minutes: duration(
+                  week.approvedTotals.teamMinutes +
+                    week.approvedTotals.mentoringMinutes,
+                ),
+              })}
+            </p>
+          ) : null}
         </Card>
         <Card labelledBy="iskur-week-team" className="space-y-3">
           <h2 id="iskur-week-team" className="type-h3 text-text-primary">
@@ -564,7 +647,14 @@ function Weekly({ log, week }: { log: Log; week: IskurWeek }) {
         </Card>
       </div>
       <div className="space-y-6">
-        <Send log={log} week={week} />
+        {log.daily ? null : <Send log={log} week={week} />}
+        {log.sendsDays ? (
+          <IskurDayList
+            days={week.days}
+            frequency={week.frequency}
+            hrefOf={(date) => iskurWorkLogHref(week.weekStart, false, date)}
+          />
+        ) : null}
         <IskurWeekHistory events={week.history} />
       </div>
     </div>
@@ -580,18 +670,23 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Send({ log, week }: { log: Log; week: IskurWeek }) {
+/** What the reviewer decided on the week or on one day, and the intern's one objection to it. */
+function Reviewed({
+  log,
+  reviewed: { status, decision, objection },
+}: {
+  log: Log;
+  reviewed: Pick<IskurWorkDay, "status" | "decision" | "objection">;
+}) {
   const t = useTranslations("iskurWeek.send");
   const tDecision = useTranslations("iskurWeek.decision");
-  const decision = week.decision;
   return (
-    <Card labelledBy="iskur-week-send" className="h-fit space-y-4">
-      <h2 id="iskur-week-send" className="type-h3 text-text-primary">
-        {t("title")}
-      </h2>
+    <>
       {decision ? (
         <div className="space-y-2">
-          <StatusBadge tone={WEEK_STATUS_TONES[week.status]}>
+          <StatusBadge
+            tone={status ? WEEK_STATUS_TONES[status] : StatusTone.Neutral}
+          >
             {tDecision(decision.decision)}
           </StatusBadge>
           {decision.decidedBy ? (
@@ -606,9 +701,9 @@ function Send({ log, week }: { log: Log; week: IskurWeek }) {
           ) : null}
         </div>
       ) : null}
-      {week.objection ? (
+      {objection ? (
         <p className="rounded-card bg-background-subtle p-3 type-body-sm text-text-primary">
-          {t("objected", { text: week.objection.text })}
+          {t("objected", { text: objection.text })}
         </p>
       ) : log.canObjectHere ? (
         <div className="space-y-2">
@@ -633,6 +728,56 @@ function Send({ log, week }: { log: Log; week: IskurWeek }) {
           </Button>
         </div>
       ) : null}
+    </>
+  );
+}
+
+/** Sending the selected day: for approval in a daily program, only to be read when the week is approved too. */
+function DaySend({ log, week }: { log: Log; week: IskurWeek }) {
+  const t = useTranslations("iskurDays.send");
+  const day = log.workDay;
+  return (
+    <Card labelledBy="iskur-day-send" className="h-fit space-y-4">
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      <h2 id="iskur-day-send" className="type-h3 text-text-primary">
+        {t("title")}
+      </h2>
+      {log.daily && day ? <Reviewed log={log} reviewed={day} /> : null}
+      {day?.canSubmit ? (
+        <div className="space-y-2">
+          <Button
+            fullWidth
+            onClick={log.submitDay}
+            disabled={!log.canSubmitDay}
+            aria-busy={log.busy}
+          >
+            {t(day.status ? "resend" : "submit")}
+          </Button>
+          <p className="type-caption text-text-muted">
+            {t(log.dirty ? "saveFirst" : log.daily ? "hintDaily" : "hintBoth")}
+          </p>
+        </div>
+      ) : (
+        <p className="type-caption text-text-muted">
+          {!week.editable
+            ? t("weekSent")
+            : day
+              ? t(`after.${dayStanding(day, week.frequency)}`)
+              : t(log.dayUnsaved ? "saveFirst" : "empty")}
+        </p>
+      )}
+    </Card>
+  );
+}
+
+function Send({ log, week }: { log: Log; week: IskurWeek }) {
+  const t = useTranslations("iskurWeek.send");
+  return (
+    <Card labelledBy="iskur-week-send" className="h-fit space-y-4">
+      <h2 id="iskur-week-send" className="type-h3 text-text-primary">
+        {t("title")}
+      </h2>
+      <Reviewed log={log} reviewed={week} />
       {week.editable ? (
         <div className="space-y-2">
           <Button fullWidth onClick={log.submit} disabled={!log.canSubmit}>

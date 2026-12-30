@@ -2,17 +2,21 @@ import { describe, expect, it } from "vitest";
 
 import { IskurTaskStatus } from "@/interfaces/iskur-tasks";
 import {
+  IskurReportFrequency,
   IskurWeekDecision,
+  IskurWeekStatus,
   IskurWorkEntryKind,
 } from "@/interfaces/iskur-weeks";
 import { PeerTopicCategory } from "@/interfaces/peer-mentoring";
 import {
   dayMentoringMinutes,
   dayMinutes,
+  dayStanding,
   decisionInput,
   emptyDecisionForm,
   entriesInput,
   entryDrafts,
+  isDayLocked,
   iskurFallbackQueueHref,
   iskurFallbackWeekHref,
   iskurLeaderWeekHref,
@@ -25,10 +29,15 @@ import {
   todoKey,
   weekTodos,
 } from "@/lib/iskur-weeks";
-import { IskurTodoKind, type IskurEntryDraft } from "@/types/iskur-weeks";
+import {
+  IskurDayStanding,
+  IskurTodoKind,
+  type IskurEntryDraft,
+} from "@/types/iskur-weeks";
 import {
   ACTIVITY_ID,
   createIskurWeek,
+  createIskurWorkDay,
   createIskurWorkEntry,
 } from "@test/fixtures/iskur-weeks";
 
@@ -273,5 +282,51 @@ describe("İŞKUR week helpers", () => {
       outputsSufficient: false,
       reason: null,
     });
+  });
+});
+
+describe("days sent on their own", () => {
+  it.each([
+    [null, false, IskurDayStanding.NotSent],
+    [null, true, IskurDayStanding.Missed],
+    [IskurWeekStatus.Submitted, false, IskurDayStanding.Waiting],
+    [IskurWeekStatus.Approved, false, IskurDayStanding.Approved],
+    [
+      IskurWeekStatus.RevisionRequested,
+      false,
+      IskurDayStanding.RevisionRequested,
+    ],
+    [IskurWeekStatus.Rejected, false, IskurDayStanding.Rejected],
+  ])(
+    "reads a daily program's %s day (missed: %s) as %s",
+    (status, missed, standing) => {
+      expect(dayStanding({ status, missed }, IskurReportFrequency.Daily)).toBe(
+        standing,
+      );
+    },
+  );
+
+  it("shows a sent day as sent, not waiting, when only the week is approved", () => {
+    expect(
+      dayStanding(
+        { status: IskurWeekStatus.Submitted, missed: false },
+        IskurReportFrequency.Both,
+      ),
+    ).toBe(IskurDayStanding.Sent);
+  });
+
+  it("locks a sent day only once it can no longer change", () => {
+    const status = IskurWeekStatus.Submitted;
+    const week = createIskurWeek({
+      days: [
+        createIskurWorkDay({ date: "2026-11-16", status, editable: false }),
+        createIskurWorkDay({ date: "2026-11-17", status, editable: true }),
+        // A day that has not come yet is not editable either, but nothing was sent.
+        createIskurWorkDay({ date: "2026-11-20", editable: false }),
+      ],
+    });
+    expect(
+      iskurWeekDays("2026-11-16").filter((day) => isDayLocked(week, day)),
+    ).toEqual(["2026-11-16"]);
   });
 });

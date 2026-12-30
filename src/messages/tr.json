@@ -5126,8 +5126,8 @@
         "attendance": "Dönemde başlayıp biten program haftalarında, yoklamaların beklenen kişi sayısına oranı. Tamamlanmış bir dönem için oran bilinmiyor.",
         "newPeerMentors": "İlk akran mentor rozetini dönemde bu programda alan kişiler.",
         "badges": "Dönemin aktif öğrencilerinin kazandığı başarı rozetleri; akran mentor rozeti sayılmaz.",
-        "teamHours": "Gönderilen ve onaylanan kayıtlardaki ekip çalışması. Süren bir dönemde saat ve hedef, yalnız dönemde başlayıp biten haftaları sayar. Hedef, bugünkü çalışma günlerine göre hesaplanır.",
-        "weeklyLogs": "Pazartesisi dönemde olan ve biten haftalar için, yerleşmiş her öğrenciden bir kayıt beklenir.",
+        "teamHours": "Gönderilen ve onaylanan kayıtlardaki, günlük raporlamada ise onaylanan günlerdeki ekip çalışması. Süren bir dönemde saat ve hedef, yalnız dönemde başlayıp biten haftaları sayar. Hedef, bugünkü çalışma günlerine göre hesaplanır.",
+        "weeklyLogs": "Pazartesisi dönemde olan ve biten haftalar için, yerleşmiş her öğrenciden bir kayıt beklenir. Günlük raporlanan haftalar sayılmaz.",
         "tasks": "Biten: dönemde tamamlanan. Açık: dönemin sonunda bitmemiş. Geciken: açık olup son tarihi geçmiş. Geçmiş aylarda açık ve geciken görev sayısı gerçekte daha yüksek olabilir."
       },
       "general": {
@@ -7999,7 +7999,6 @@
       "title": "Haftalık kayıtlar · {week}",
       "empty": "Bu hafta değerlendireceğin bir kayıt yok.",
       "totals": "Ekip {team} · Mentorluk {mentoring}",
-      "notStarted": "Başlamadı",
       "open": "İncele",
       "privacy": "Mentorluk tarafında yalnızca süre, görüşme sayısı ve rapor durumu görünür.",
       "loading": "Haftalık kayıtlar yükleniyor…",
@@ -8634,6 +8633,7 @@
       "mentoring": "Akran Mentörlüğü",
       "mentoringHint": "Görüşmeler ve görüşme raporları Faaliyet Raporum’da; süreleri buraya kendiliğinden yansır, ayrıca satır ekleme.",
       "mentoringLogged": "Bu günün mentorluk süresi: {minutes}",
+      "mentoringLocked": "Bu gün gönderildi; mentorluk süresi de değiştirilemez. Revizyon istenirse yeniden açılır.",
       "openDailyReport": "Günlük raporu aç →",
       "lines": "Ekip çalışmaları ve destek faaliyetleri",
       "noLines": "Bu güne henüz satır eklemedin.",
@@ -8669,7 +8669,8 @@
       "otherWork": "Diğer faaliyetler",
       "supportWork": "Destek faaliyetleri",
       "privacy": "Ekip liderin görüşme içeriklerini görmez; süre ve rapor durumu özete yansır.",
-      "openWeeklyReport": "Haftalık değerlendirmeni Faaliyet Raporum’da yaz →"
+      "openWeeklyReport": "Haftalık değerlendirmeni Faaliyet Raporum’da yaz →",
+      "approved": "Onaylanan süre: {minutes}"
     },
     "previousWeek": "Önceki hafta",
     "nextWeek": "Sonraki hafta",
@@ -8708,7 +8709,8 @@
       "supportEmpty": "Koordinatör henüz destek faaliyeti havuzu oluşturmadı.",
       "cancel": "Vazgeç",
       "loadFailed": "Bu Haftam yüklenemedi.",
-      "badgePending": "Rozet bekleniyor"
+      "badgePending": "Rozet bekleniyor",
+      "supportTodaySent": "Bugünü gönderdin, bugüne ekleme yapılamaz. Faaliyeti Çalışma kaydı’ndan başka bir güne ekleyebilirsin."
     },
     "line": {
       "remove": "{title} satırını sil",
@@ -8755,7 +8757,9 @@
       "REJECT": "Reddedildi"
     },
     "dailyView": "Günlük kayıt",
-    "weeklyView": "Haftalık özet"
+    "weeklyView": "Haftalık özet",
+    "lockedDay": "Bu gün gönderildi; değiştirilemez.",
+    "introDaily": "Akran Mentörlüğü ve Ekip Çalışmaları aynı kayıtta birleşir; her gün ayrı değerlendirmeye gider."
   },
   "iskurReview": {
     "loading": "Haftalık kayıt yükleniyor…",
@@ -8814,7 +8818,10 @@
       "notSent": "Bu hafta henüz gönderilmedi.",
       "objection": "Öğrencinin itirazı: {text}",
       "decidedBy": "Karar veren: {name}",
-      "awaitingLeader": "Ekip liderinin kararı bekleniyor. Bu haftayı yalnızca görüntüleyebilirsin."
+      "awaitingLeader": "Ekip liderinin kararı bekleniyor. Bu haftayı yalnızca görüntüleyebilirsin.",
+      "days": "Karar verilecek günler",
+      "noDays": "Karar bekleyen gün yok.",
+      "footnoteDays": "Karar, seçtiğin günlerin hepsine uygulanır. Onaylanan günler haftanın saatine sayılır."
     },
     "fallback": {
       "back": "← İŞKUR ekipleri",
@@ -8823,12 +8830,12 @@
       "loading": "Yükleniyor…",
       "empty": "Bu haftada koordinatörün inceleyeceği bir kayıt yok.",
       "totals": "Ekip {team} · Mentorluk {mentoring}",
-      "notStarted": "Başlamadı",
       "open": "Aç",
       "failed": "Kayıtlar yüklenemedi.",
       "previousWeek": "Önceki hafta",
       "nextWeek": "Sonraki hafta"
-    }
+    },
+    "approvedOnly": "Yalnızca onaylanan günlerin süresi sayılır."
   },
   "iskurWeekTracking": {
     "title": "Haftalık kayıtlar",
@@ -9055,7 +9062,9 @@
       "send": "Gönder",
       "open": "Görevi aç",
       "upload": "Çıktı yükle"
-    }
+    },
+    "dayRevision": "{day} kaydı için düzeltme istendi",
+    "unsentDays": "{count, plural, other {# günün kaydı gönderilmedi}}"
   },
   "iskurTeamChange": {
     "title": "Ekip değişikliği",
@@ -9331,5 +9340,85 @@
     "handleNote": "\"Ele alındı\" uyarıyı programın tüm koordinatörlerinden 7 gün gizler; durum kötüleşirse uyarı geri gelir.",
     "handled": "Uyarı 7 gün gizlendi.",
     "handleFailed": "Uyarı işaretlenemedi."
+  },
+  "iskurDays": {
+    "standing": {
+      "notSent": "Henüz gönderilmedi",
+      "missed": "Gönderilmedi",
+      "sent": "Gönderildi",
+      "waiting": "Onay bekliyor",
+      "approved": "Onaylandı",
+      "revisionRequested": "Revizyon istendi",
+      "rejected": "Reddedildi"
+    },
+    "counts": {
+      "sent": "{count, plural, =0 {Gönderilen gün yok} other {# gün gönderildi}}",
+      "waiting": "{count, plural, other {# gün onay bekliyor}}",
+      "approved": "{count, plural, other {# gün onaylandı}}",
+      "missed": "{count, plural, other {# gün gönderilmedi}}",
+      "missedDays": "Gönderilmeyen: {days}"
+    },
+    "list": {
+      "title": "Günler",
+      "empty": "Bu hafta kayıtlı gün yok.",
+      "decidedBy": "Karar veren: {name}",
+      "objection": "İtiraz: {text}"
+    },
+    "note": {
+      "current": {
+        "DAILY": "Her gün ayrı gönderilir ve ayrı onaylanır. Haftanın saati, onaylanan günlerin toplamıdır; haftayı ayrıca göndermezsin.",
+        "BOTH": "Her günü liderinin okuması için gönderirsin; haftanın tamamı bir kez onaylanır."
+      },
+      "upcoming": {
+        "WEEKLY": "{day} gününden itibaren yalnızca haftalık kayıt gönderilecek.",
+        "DAILY": "{day} gününden itibaren her gün ayrı gönderilecek ve onaylanacak.",
+        "BOTH": "{day} gününden itibaren hem günler hem hafta gönderilecek."
+      }
+    },
+    "send": {
+      "title": "Günü gönder",
+      "submit": "Bu günü gönder",
+      "resend": "Düzeltilmiş günü yeniden gönder",
+      "saveFirst": "Önce değişikliklerini kaydet.",
+      "hintDaily": "Gönderdikten sonra gün, mentorluk süresiyle birlikte değiştirilemez; revizyon istenirse yeniden açılır.",
+      "hintBoth": "Gönderdiğin günü hafta gönderilene kadar düzeltebilirsin; liderin son hâlini görür.",
+      "empty": "Bu günde kayıtlı çalışma yok. Yalnızca çalışma olan günler gönderilir.",
+      "weekSent": "Hafta gönderildi; günler artık ayrıca gönderilemez.",
+      "after": {
+        "notSent": "Bu gün henüz gönderilemez.",
+        "missed": "Bu gün gönderilmedi.",
+        "sent": "Gün gönderildi. Hafta gönderilene kadar düzeltebilirsin; liderin son hâlini görür.",
+        "waiting": "Değerlendirme bekleniyor.",
+        "approved": "Gün onaylandı; saati haftaya sayıldı.",
+        "revisionRequested": "Revizyon istendi.",
+        "rejected": "Gün reddedildi."
+      }
+    }
+  },
+  "iskurReportFrequency": {
+    "title": "Çalışma kaydı gönderme sıklığı",
+    "hint": "Bu programdaki tüm ekip üyeleri için geçerlidir.",
+    "loading": "Yükleniyor…",
+    "loadFailed": "Gönderme sıklığı yüklenemedi.",
+    "current": "Şu an: {option}.",
+    "upcoming": "{day} gününden itibaren: {option}.",
+    "options": {
+      "WEEKLY": {
+        "name": "Haftalık",
+        "hint": "Hafta bir kez gönderilir ve bir kez onaylanır."
+      },
+      "DAILY": {
+        "name": "Günlük",
+        "hint": "Çalışma olan her gün ayrı gönderilir ve onaylanır. Haftanın saati, onaylanan günlerin toplamıdır."
+      },
+      "BOTH": {
+        "name": "Günlük ve haftalık",
+        "hint": "Her gün liderin okuması için gönderilir; hafta bir kez onaylanır."
+      }
+    },
+    "save": "Kaydet",
+    "startsOn": "Değişiklik {day} gününden itibaren geçerli olur.",
+    "saved": "Gönderme sıklığı kaydedildi.",
+    "saveFailed": "Gönderme sıklığı kaydedilemedi."
   }
 }

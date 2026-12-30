@@ -3,14 +3,20 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IskurReviewView } from "@/components/student/iskur/review-view";
-import { IskurWeekDecision, IskurWeekStatus } from "@/interfaces/iskur-weeks";
+import {
+  IskurReportFrequency,
+  IskurWeekDecision,
+  IskurWeekStatus,
+} from "@/interfaces/iskur-weeks";
 import { ClientApiError } from "@/lib/client/api";
 import {
+  decideIskurLeaderDays,
   decideIskurLeaderWeek,
   getIskurFallbackWeek,
   getIskurLeaderWeek,
 } from "@/lib/client/iskur-weeks";
 import {
+  createIskurLeaderDay,
   createIskurLeaderWeek,
   createIskurWeekHistory,
   WEEK_ID,
@@ -18,7 +24,9 @@ import {
 import { renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/iskur-weeks", () => ({
+  decideIskurFallbackDays: vi.fn(),
   decideIskurFallbackWeek: vi.fn(),
+  decideIskurLeaderDays: vi.fn(),
   decideIskurLeaderWeek: vi.fn(),
   getIskurFallbackWeek: vi.fn(),
   getIskurLeaderWeek: vi.fn(),
@@ -159,5 +167,82 @@ describe("IskurReviewView", () => {
     expect(
       await screen.findByText("Haftalık kayıt bulunamadı."),
     ).toBeInTheDocument();
+  });
+});
+
+describe("IskurReviewView where days are sent", () => {
+  const none = { teamMinutes: 0, mentoringMinutes: 0 };
+  const missed = createIskurLeaderDay({
+    date: "2026-11-16",
+    status: null,
+    missed: true,
+    canDecide: false,
+    submittedAt: null,
+    totals: none,
+  });
+
+  it("shows a missed day, and approves the picked day", async () => {
+    const user = userEvent.setup();
+    const week = createIskurLeaderWeek({
+      frequency: IskurReportFrequency.Daily,
+      status: IskurWeekStatus.Draft,
+      canDecide: false,
+      totals: none,
+      days: [missed, createIskurLeaderDay()],
+    });
+    vi.mocked(getIskurLeaderWeek).mockResolvedValue(week);
+    vi.mocked(decideIskurLeaderDays).mockResolvedValue({
+      ...week,
+      days: [
+        missed,
+        createIskurLeaderDay({
+          status: IskurWeekStatus.Approved,
+          canDecide: false,
+        }),
+      ],
+    });
+    renderWithQueryClient(
+      <IskurReviewView reviewer={{ programId: null }} weekId={WEEK_ID} />,
+    );
+    const days = await screen.findByRole("region", { name: "Günler" });
+    expect(within(days).getByText("Gönderilmedi")).toBeInTheDocument();
+    expect(within(days).getByText("Onay bekliyor")).toBeInTheDocument();
+    expect(screen.queryByText("Taslak")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Yalnızca onaylanan günlerin süresi sayılır."),
+    ).toBeInTheDocument();
+
+    const pick = screen.getByRole("group", { name: "Karar verilecek günler" });
+    expect(within(pick).getAllByRole("checkbox")).toHaveLength(1);
+    await user.click(
+      within(pick).getByRole("checkbox", { name: "Sal · 17 Kasım" }),
+    );
+    await user.click(screen.getByRole("radio", { name: "Onayla" }));
+    await user.click(screen.getByRole("button", { name: "Kararı gönder" }));
+    expect(
+      await screen.findByText("Karar bekleyen gün yok."),
+    ).toBeInTheDocument();
+    expect(within(days).getByText("Onaylandı")).toBeInTheDocument();
+  });
+
+  it("decides the week, not the days, when both are sent", async () => {
+    vi.mocked(getIskurLeaderWeek).mockResolvedValue(
+      createIskurLeaderWeek({
+        frequency: IskurReportFrequency.Both,
+        days: [missed, createIskurLeaderDay({ canDecide: false })],
+      }),
+    );
+    renderWithQueryClient(
+      <IskurReviewView reviewer={{ programId: null }} weekId={WEEK_ID} />,
+    );
+    const days = await screen.findByRole("region", { name: "Günler" });
+    expect(within(days).getByText("Gönderildi")).toBeInTheDocument();
+    expect(within(days).getByText("Gönderilmedi")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Kararı gönder" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("group", { name: "Karar verilecek günler" }),
+    ).not.toBeInTheDocument();
   });
 });

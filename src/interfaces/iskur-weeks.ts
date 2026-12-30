@@ -20,6 +20,26 @@ export enum IskurWeekDecision {
   Reject = "REJECT",
 }
 
+/** How a program's team members send their work log (backend `IskurReportFrequency`). */
+export enum IskurReportFrequency {
+  Weekly = "WEEKLY",
+  Daily = "DAILY",
+  Both = "BOTH",
+}
+
+export interface IskurUpcomingFrequency {
+  frequency: IskurReportFrequency;
+  /** The Monday it starts on, "yyyy-mm-dd". */
+  from: string;
+}
+
+export interface IskurReportFrequencySetting {
+  current: IskurReportFrequency;
+  upcoming: IskurUpcomingFrequency | null;
+  /** The Monday a choice made now starts on. */
+  changesFrom: string;
+}
+
 export enum IskurWorkEntryKind {
   Team = "TEAM",
   SupportActivity = "SUPPORT_ACTIVITY",
@@ -104,6 +124,38 @@ export interface IskurWeekObjection {
   at: string;
 }
 
+/** A day with logged work, or already sent, in a program that sends days. */
+export interface IskurReportedDay {
+  /** "yyyy-mm-dd". */
+  date: string;
+  /** null until the day is sent. */
+  status: IskurWeekStatus | null;
+  /** The day is over, has logged work and was not sent; it still can be. */
+  missed: boolean;
+  submittedAt: string | null;
+  totals: IskurWeekTotals;
+  decision: IskurWeekDecisionInfo | null;
+  objection: IskurWeekObjection | null;
+}
+
+export interface IskurWorkDay extends IskurReportedDay {
+  editable: boolean;
+  canSubmit: boolean;
+}
+
+/** A day not sent yet carries no time for the reviewer. */
+export interface IskurLeaderDay extends IskurReportedDay {
+  canDecide: boolean;
+}
+
+/** A week's days in numbers; `waiting` and `approved` stay 0 when only the week is decided. */
+export interface IskurDayCounts {
+  sent: number;
+  waiting: number;
+  approved: number;
+  missed: number;
+}
+
 export enum IskurWeekEventKind {
   Submitted = "SUBMITTED",
   Approved = "APPROVED",
@@ -116,6 +168,8 @@ export enum IskurWeekEventKind {
 export interface IskurWeekHistoryEvent {
   /** The order within the week, from 0. */
   step: number;
+  /** The day it is about; null for the whole week. */
+  date: string | null;
   kind: IskurWeekEventKind;
   at: string;
   /** null when that account is gone. */
@@ -146,8 +200,14 @@ export interface IskurWeek {
   entries: IskurWorkEntry[];
   tasks: IskurWeekTask[];
   supportActivities: IskurSupportOption[];
-  /** Oldest first; empty until the week is sent. */
+  /** Oldest first; empty until something is sent. */
   history: IskurWeekHistoryEvent[];
+  frequency: IskurReportFrequency;
+  upcomingFrequency: IskurUpcomingFrequency | null;
+  /** Empty in a weekly program. In a daily one the week itself is never sent, so its status stays Draft. */
+  days: IskurWorkDay[];
+  /** Daily programs only: the approved days, which are the week's hours. */
+  approvedTotals: IskurWeekTotals | null;
 }
 
 export interface IskurWorkEntryInput {
@@ -175,6 +235,10 @@ export interface IskurLeaderQueueRow {
   submittedAt: string | null;
   teamMinutes: number;
   mentoringMinutes: number;
+  /** null in a weekly program. */
+  days: IskurDayCounts | null;
+  /** The days `days.missed` counts, "yyyy-mm-dd": a week with nothing sent does not open, so they show here. */
+  missedDays: string[];
 }
 
 export interface IskurLeaderQueue {
@@ -223,6 +287,9 @@ export interface IskurLeaderWeek {
   canDecide: boolean;
   queue: IskurLeaderQueueRow[];
   history: IskurWeekHistoryEvent[];
+  frequency: IskurReportFrequency;
+  /** Empty in a weekly program. In a daily one each day is decided and `totals` are the approved ones. */
+  days: IskurLeaderDay[];
 }
 
 export interface IskurWeekDecisionInput {
@@ -231,6 +298,11 @@ export interface IskurWeekDecisionInput {
   effortDocumented: boolean;
   outputsSufficient: boolean;
   reason: string | null;
+}
+
+/** One decision for one or more sent days of a week. */
+export interface IskurDayDecisionInput extends IskurWeekDecisionInput {
+  dates: string[];
 }
 
 /** Where one intern's week stands on the coordinators' table (backend `IskurWeekTrackingState`). */
@@ -259,6 +331,8 @@ export interface IskurTrackedWeek {
   decidedBy: IskurWeekPerson | null;
   decidedAt: string | null;
   objected: boolean;
+  /** null in a weekly program. */
+  days: IskurDayCounts | null;
 }
 
 export interface IskurWeekTrackingRow {

@@ -32,6 +32,18 @@ export enum IskurLineKind {
   Team = "team",
 }
 
+/** How a day of the log reads on screen, for the intern and the reviewer. */
+export enum IskurDayStanding {
+  NotSent = "notSent",
+  Missed = "missed",
+  /** Sent for the reviewer to read; only the week is decided. */
+  Sent = "sent",
+  Waiting = "waiting",
+  Approved = "approved",
+  RevisionRequested = "revisionRequested",
+  Rejected = "rejected",
+}
+
 export enum IskurTodoKind {
   Task = "task",
   Reports = "reports",
@@ -40,6 +52,8 @@ export enum IskurTodoKind {
   MissingDay = "missingDay",
   UnloggedTask = "unloggedTask",
   Revision = "revision",
+  DayRevision = "dayRevision",
+  UnsentDays = "unsentDays",
   Submit = "submit",
   FridaySubmit = "fridaySubmit",
 }
@@ -76,7 +90,7 @@ export type IskurTodo =
       title: string;
       minutes: number;
       weekStart: string;
-      /** The day the log opens on: a last-week task's due date, or null for today in this week. */
+      /** The day the log opens on: a last-week task's due date (or an open day), or null for today in this week. */
       day: string | null;
     }
   /** A week sent back by the leader; `previous` when it is last week's. */
@@ -86,6 +100,15 @@ export type IskurTodo =
       previous: boolean;
       reason: string | null;
     }
+  /** A day sent back by the reviewer, in a program that approves days. */
+  | {
+      kind: IskurTodoKind.DayRevision;
+      weekStart: string;
+      date: string;
+      reason: string | null;
+    }
+  /** The past days of a week with logged work that were not sent, oldest first. */
+  | { kind: IskurTodoKind.UnsentDays; weekStart: string; dates: string[] }
   /** A week ready to send that is not sent yet. */
   | { kind: IskurTodoKind.Submit; weekStart: string; previous: boolean }
   /** Friday, and this week is not sent yet: the program sends the weekly summary to the leader on Fridays. */
