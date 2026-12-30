@@ -7,6 +7,7 @@ import { useAdminReporting } from "@/hooks/use-admin-reporting";
 import {
   BottleneckSeverity,
   type AdminOverview,
+  type AdminOverviewResponse,
   type AdminUser,
 } from "@/interfaces/admin-overview";
 import { ProgramStatus, ProgramType } from "@/interfaces/program";
@@ -139,10 +140,10 @@ const peerPair = adminMentorship({
   endDate: null,
   daysSinceMeeting: 2,
 });
-const betaReport = overview({
-  programs: [beta],
-  mentorships: [orbitPair, peerPair],
-});
+const betaReport: AdminOverviewResponse = {
+  ...overview({ programs: [beta] }),
+  mentorships: [{ ...orbitPair, organizationName: null }, peerPair],
+};
 
 const alphaPairs = [
   { ...lumenPair, bottlenecks: 0, stale: false, goalDone: 2, goalTotal: 4 },
@@ -264,9 +265,11 @@ describe("useAdminReporting", () => {
 
     expect(result.current.numbers).toBeUndefined();
     await waitFor(() =>
-      expect(result.current.pairs.map((pair) => pair.id)).toEqual([
-        "m-3",
-        "request-1",
+      expect(
+        result.current.pairs.map((pair) => [pair.id, pair.organizationName]),
+      ).toEqual([
+        ["m-3", "Akran mentorluğu"],
+        ["request-1", "Ece Kaya"],
       ]),
     );
     expect(getProgramReport).toHaveBeenCalledExactlyOnceWith("program-2");
@@ -274,11 +277,13 @@ describe("useAdminReporting", () => {
   });
 
   it("asks for no report when the data already is one", () => {
-    const { result } = renderHook(() => useAdminReporting(betaReport, true), {
+    const { result } = renderHook(() => useAdminReporting(data, true), {
       wrapper: wrapperFor(createTestQueryClient()),
     });
 
-    expect(result.current.pairs).toHaveLength(2);
+    act(() => result.current.chooseProgram("program-2"));
+
+    expect(result.current.pairs.map((pair) => pair.id)).toEqual(["m-3"]);
     expect(getProgramReport).not.toHaveBeenCalled();
   });
 

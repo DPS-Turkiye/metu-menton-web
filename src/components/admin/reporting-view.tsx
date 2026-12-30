@@ -34,6 +34,7 @@ import type {
   AdminProgram,
 } from "@/interfaces/admin-overview";
 import { MeetingStatus } from "@/interfaces/meeting";
+import { ProgramFeature } from "@/interfaces/program";
 import type { ProgramMeetingRatings } from "@/interfaces/program-report";
 import { coordinatorUsersHref } from "@/lib/admin-model";
 import {
@@ -60,6 +61,7 @@ import {
   type WeekPoint,
 } from "@/lib/admin-reporting";
 import { satisfactionKpi } from "@/lib/meeting-ratings";
+import { hasFeature } from "@/lib/program-features";
 import { isProgramTypeFilter, PROGRAM_TYPE_FILTERS } from "@/lib/program-types";
 import { initials } from "@/lib/utils";
 import { HeatCell, ReportTab } from "@/types/admin-reporting";
@@ -629,12 +631,16 @@ function PairDetail({
           >
             {t("goToCoordinator")}
           </Link>
-          <Link
-            href={`/admin/mentorships/interventions?program=${encodeURIComponent(program?.name ?? "")}`}
-            className="rounded-full border border-[#e9ecef] px-4 py-2 text-[13px] font-medium text-[#22262b]"
-          >
-            {t("goToMentorship")}
-          </Link>
+          {/* The admin's Mentorships screen lists no peer matches. */}
+          {program &&
+          hasFeature(program, ProgramFeature.PeerMentoring) ? null : (
+            <Link
+              href={`/admin/mentorships/interventions?program=${encodeURIComponent(program?.name ?? "")}`}
+              className="rounded-full border border-[#e9ecef] px-4 py-2 text-[13px] font-medium text-[#22262b]"
+            >
+              {t("goToMentorship")}
+            </Link>
+          )}
         </div>
       ) : null}
     </section>

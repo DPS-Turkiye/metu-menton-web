@@ -472,7 +472,12 @@ describe("ProgramReporting filters and tabs", () => {
 
     expect(useProgramReport).toHaveBeenLastCalledWith("program-2");
     expect(screen.getByText("%50")).toBeInTheDocument();
-    expect(screen.getByText("İdil Işık ↔ Sude Yıldız")).toBeInTheDocument();
+    // The admin's Mentorships screen has no peer matches to open.
+    await user.click(screen.getByText("İdil Işık ↔ Sude Yıldız"));
+    expect(
+      screen.getByRole("link", { name: "Koordinatöre git" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Mentorluğa git" })).toBeNull();
   });
 
   it("says why a peer program's report did not load instead of showing numbers without its matches", async () => {
