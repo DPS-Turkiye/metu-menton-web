@@ -7,9 +7,14 @@ import { useAdminReporting } from "@/hooks/use-admin-reporting";
 import {
   BottleneckSeverity,
   type AdminOverview,
+  type AdminUser,
 } from "@/interfaces/admin-overview";
 import { ProgramStatus, ProgramType } from "@/interfaces/program";
-import { getProgramMeetingRatings } from "@/lib/client/program-report";
+import { UserAccountStatus, UserRole } from "@/interfaces/session";
+import {
+  getProgramMeetingRatings,
+  getProgramReport,
+} from "@/lib/client/program-report";
 import { isoDay } from "@/lib/coordinator-calendar";
 import { ALL_PROGRAM_TYPES } from "@/lib/program-types";
 import { ReportRange, ReportTab } from "@/types/admin-reporting";
@@ -124,6 +129,21 @@ const data = overview({
   ],
 });
 
+/** Beta's own report: its team mentorship and a peer match, which the overview leaves out. */
+const peerPair = adminMentorship({
+  id: "request-1",
+  mentorId: "mentor-3",
+  organizationId: "org-4",
+  organizationName: "Ece Kaya",
+  programId: "program-2",
+  endDate: null,
+  daysSinceMeeting: 2,
+});
+const betaReport = overview({
+  programs: [beta],
+  mentorships: [orbitPair, peerPair],
+});
+
 const alphaPairs = [
   { ...lumenPair, bottlenecks: 0, stale: false, goalDone: 2, goalTotal: 4 },
   { ...novaPair, bottlenecks: 1, stale: true, goalDone: 0, goalTotal: 0 },
@@ -149,6 +169,7 @@ beforeEach(() => {
   vi.mocked(getProgramMeetingRatings).mockResolvedValue(
     programMeetingRatings(),
   );
+  vi.mocked(getProgramReport).mockResolvedValue(betaReport);
 });
 
 afterEach(() => {
@@ -204,7 +225,7 @@ describe("useAdminReporting", () => {
     );
   });
 
-  it("starts a new type over on its default program with no pair selected", () => {
+  it("starts a new type over on its default program with no pair selected", async () => {
     const { result } = renderReporting();
     act(() => result.current.chooseProgram("program-0"));
     act(() => result.current.selectPair("m-3"));
@@ -214,14 +235,51 @@ describe("useAdminReporting", () => {
     expect(result.current.type).toBe(ProgramType.PeerMentoring);
     expect(result.current.programs).toEqual([beta]);
     expect(result.current.program).toEqual(beta);
-    expect(result.current.pairs).toEqual([
-      { ...orbitPair, bottlenecks: 0, stale: false, goalDone: 0, goalTotal: 0 },
-    ]);
+    await waitFor(() => expect(result.current.pairs).toHaveLength(2));
     expect(result.current.selected).toBeNull();
 
     act(() => result.current.chooseType(ALL_PROGRAM_TYPES));
 
     expect(result.current.program).toEqual(alpha);
+  });
+
+  it("takes a peer program's pairs from its own report, each once, and the accounts from the overview", async () => {
+    const users: AdminUser[] = [
+      {
+        id: "user-1",
+        email: "yeni@example.edu",
+        fullName: "Yeni Kişi",
+        role: UserRole.Mentee,
+        status: UserAccountStatus.Approved,
+        organizationId: null,
+        organizationName: null,
+        createdAt: "2026-11-01T09:00:00Z",
+        jobTitle: null,
+      },
+    ];
+    const { result } = renderReporting({ ...data, users });
+    expect(getProgramReport).not.toHaveBeenCalled();
+
+    act(() => result.current.chooseProgram("program-2"));
+
+    expect(result.current.numbers).toBeUndefined();
+    await waitFor(() =>
+      expect(result.current.pairs.map((pair) => pair.id)).toEqual([
+        "m-3",
+        "request-1",
+      ]),
+    );
+    expect(getProgramReport).toHaveBeenCalledExactlyOnceWith("program-2");
+    expect(result.current.numbers?.users).toEqual(users);
+  });
+
+  it("asks for no report when the data already is one", () => {
+    const { result } = renderHook(() => useAdminReporting(betaReport, true), {
+      wrapper: wrapperFor(createTestQueryClient()),
+    });
+
+    expect(result.current.pairs).toHaveLength(2);
+    expect(getProgramReport).not.toHaveBeenCalled();
   });
 
   it("has no program or pairs for a type with no programs, and loads no ratings", () => {

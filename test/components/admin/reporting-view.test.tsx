@@ -22,6 +22,11 @@ vi.mock("@/hooks/use-admin-overview", () => ({
 vi.mock("@/hooks/use-program-report", () => ({
   useProgramMeetingRatings: vi.fn(),
   useProgramMeetingFeedback: () => meetingFeedbackState(),
+  useProgramReport: vi.fn(() => ({
+    data: undefined,
+    isLoading: false,
+    error: null,
+  })),
 }));
 
 describe("admin Raporlama", () => {

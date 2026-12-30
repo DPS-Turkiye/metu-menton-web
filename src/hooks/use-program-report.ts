@@ -4,6 +4,7 @@ import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { labelPersonalTeams } from "@/hooks/use-admin-overview";
 import type { SessionsExportFormat } from "@/interfaces/program-report";
 import { ToastTone } from "@/interfaces/toast";
 import {
@@ -19,10 +20,15 @@ import { isRecordedLateCancel } from "@/lib/peer-mentoring";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 
-export function useProgramReport(programId: string) {
+/** One program's Raporlama numbers; null asks for none. */
+export function useProgramReport(programId: string | null) {
+  const t = useTranslations("adminCommon");
+  const label = t("peerMentorship");
   return useQuery({
     queryKey: ["program-report", programId],
-    queryFn: () => getProgramReport(programId),
+    queryFn: () => getProgramReport(programId!),
+    enabled: Boolean(programId),
+    select: (report) => labelPersonalTeams(report, label),
   });
 }
 

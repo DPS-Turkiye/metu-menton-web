@@ -38,6 +38,11 @@ vi.mock("@/hooks/use-program-report", () => ({
     error: null,
   }),
   useProgramMeetingFeedback: () => meetingFeedbackState(),
+  useProgramReport: vi.fn(() => ({
+    data: undefined,
+    isLoading: false,
+    error: null,
+  })),
 }));
 
 function withPrograms(): AdminOverview {
