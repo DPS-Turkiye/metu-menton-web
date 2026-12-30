@@ -263,6 +263,7 @@ export function ProgramReporting({
               weeks={weeks}
               meetings={data.meetings ?? []}
               program={program}
+              adminLinks={!fixedProgram}
             />
           ) : null}
           {tab === ReportTab.Program ? (
@@ -553,11 +554,14 @@ function PairDetail({
   weeks,
   meetings,
   program,
+  adminLinks,
 }: {
   pair: ReportPair;
   weeks: Date[];
   meetings: AdminMeetingMark[];
   program: AdminProgram | null;
+  /** The links open admin screens, which a coordinator can't. */
+  adminLinks: boolean;
 }) {
   const t = useTranslations("adminReporting.pair");
   const tHeat = useTranslations("adminReporting.heatmap");
@@ -610,20 +614,22 @@ function PairDetail({
           <Row label={t("flag")} value={pair.stale ? t("staleFlag") : "—"} />
         </dl>
       </div>
-      <div className="mt-5 flex flex-wrap gap-2">
-        <Link
-          href={coordinatorUsersHref(program)}
-          className="rounded-full bg-[#22262b] px-4 py-2 text-[13px] font-medium text-white"
-        >
-          {t("goToCoordinator")}
-        </Link>
-        <Link
-          href={`/admin/mentorships/interventions?program=${encodeURIComponent(program?.name ?? "")}`}
-          className="rounded-full border border-[#e9ecef] px-4 py-2 text-[13px] font-medium text-[#22262b]"
-        >
-          {t("goToMentorship")}
-        </Link>
-      </div>
+      {adminLinks ? (
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Link
+            href={coordinatorUsersHref(program)}
+            className="rounded-full bg-[#22262b] px-4 py-2 text-[13px] font-medium text-white"
+          >
+            {t("goToCoordinator")}
+          </Link>
+          <Link
+            href={`/admin/mentorships/interventions?program=${encodeURIComponent(program?.name ?? "")}`}
+            className="rounded-full border border-[#e9ecef] px-4 py-2 text-[13px] font-medium text-[#22262b]"
+          >
+            {t("goToMentorship")}
+          </Link>
+        </div>
+      ) : null}
     </section>
   );
 }

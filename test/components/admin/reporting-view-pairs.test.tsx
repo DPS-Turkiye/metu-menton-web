@@ -512,6 +512,17 @@ describe("ProgramReporting filters and tabs", () => {
     );
   });
 
+  it("offers a coordinator no links to admin screens in a pair's detail", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<ProgramReporting data={overview()} fixedProgram />);
+
+    await user.click(screen.getByText("Ayşe Demir ↔ Lumen"));
+
+    expect(screen.getByText("İletişim trendi")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Koordinatöre git" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Mentorluğa git" })).toBeNull();
+  });
+
   it("explains what the report shows and closes the note on Tamam", async () => {
     const user = userEvent.setup();
     renderWithQueryClient(<ProgramReporting data={overview()} />);
