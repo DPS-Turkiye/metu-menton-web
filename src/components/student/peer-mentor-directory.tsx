@@ -5,6 +5,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  MapPin,
   Search,
   X,
 } from "lucide-react";
@@ -25,6 +26,7 @@ import {
   PeerTopicCategory,
   type PeerMentorCard,
 } from "@/interfaces/peer-mentoring";
+import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { isEnumValue } from "@/lib/enum";
 import { PEER_MATCH_HREF } from "@/lib/peer-match";
 import {
@@ -222,6 +224,7 @@ export function PeerMentorDirectory({
                     mentor={mentor}
                     availability={directory.availabilityOf(mentor)}
                   />
+                  <MeetingPlaceLine mentor={mentor} />
                 </div>
                 <Button
                   href={peerMentorProfileHref(mentor.mentorId)}
@@ -272,7 +275,10 @@ export function RecommendedCard({
       ) : null}
       <WhyRecommended reasons={reasons} />
       <div className="mt-auto flex flex-col gap-3.5">
-        <AvailabilityLine mentor={mentor} availability={availability} />
+        <div>
+          <AvailabilityLine mentor={mentor} availability={availability} />
+          <MeetingPlaceLine mentor={mentor} />
+        </div>
         <Button
           href={href}
           variant={open ? ButtonVariant.Secondary : ButtonVariant.Ghost}
@@ -353,6 +359,30 @@ export function AvailabilityLine({
     >
       <Icon aria-hidden className="size-4 shrink-0" strokeWidth={1.5} />
       {closed ?? (free ? t("freeThisWeek") : t("noFreeThisWeek"))}
+    </p>
+  );
+}
+
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
+/** Where the mentor meets face to face; nothing for a mentor who meets online only. */
+export function MeetingPlaceLine({
+  mentor,
+}: {
+  mentor: Pick<PeerMentorCard, "meetingPlace">;
+}) {
+  const t = useTranslations("iaIskur.take.dialog.format");
+  const place = mentor.meetingPlace?.trim();
+  if (!place) return null;
+  return (
+    <p className="flex items-start gap-1.5 type-body-sm text-text-muted">
+      <MapPin
+        aria-hidden
+        className="mt-0.5 size-4 shrink-0"
+        strokeWidth={1.5}
+      />
+      <span className="min-w-0 wrap-anywhere">
+        {t(PeerMeetingFormat.InPerson, { place })}
+      </span>
     </p>
   );
 }

@@ -27,12 +27,13 @@ export function matchesAppointmentRole(
 
 /**
  * Where the mentor writes the meeting's report, or null when there is none to write. The backend takes a report for a
- * peer meeting the student gave that was not cancelled and has started; the appointment's id is the meeting's.
+ * peer meeting the student gave that was not cancelled, was not marked "Gelmedi" and has started; the appointment's id
+ * is the meeting's. A report already sent is not asked for again.
  */
 export function appointmentReportHref(
   appointment: Pick<
     Appointment,
-    "id" | "kind" | "side" | "status" | "startsAt"
+    "id" | "kind" | "side" | "status" | "startsAt" | "outcome"
   >,
   now: Date,
 ): string | null {
@@ -40,6 +41,8 @@ export function appointmentReportHref(
     appointment.kind === AppointmentKind.PeerMentoring &&
     appointment.side === AppointmentSide.Mentor &&
     appointment.status !== AppointmentStatus.Cancelled &&
+    !appointment.outcome?.reportSent &&
+    !appointment.outcome?.noShowAt &&
     Date.parse(appointment.startsAt) < now.getTime();
   return reportable ? meetingReportHref(appointment.id) : null;
 }

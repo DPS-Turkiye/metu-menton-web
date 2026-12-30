@@ -350,6 +350,32 @@ describe("PeerMentoringView › Keşfet", () => {
     ).toBeNull();
   });
 
+  it("shows where a mentor meets face to face, on the card and in the list", async () => {
+    const { getPeerMentors } = await import("@/lib/client/peer-mentoring");
+    const mentors = await getPeerMentors({ category: null, query: "" });
+    const listed = mentors.map((mentor) => ({
+      ...mentor,
+      meetingPlace:
+        mentor.fullName === "Elif Şahin" ? null : " Kütüphane, 2. kat ",
+    }));
+    vi.mocked(getPeerMentors).mockResolvedValueOnce(listed);
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
+
+    expect(
+      within(await mentorCard("Deniz Kaya")).getByText(
+        "Yüz yüze · Kütüphane, 2. kat",
+      ),
+    ).toBeVisible();
+    // Elif meets online only.
+    expect(
+      within(await mentorCard("Elif Şahin")).queryByText(/Yüz yüze/),
+    ).toBeNull();
+    const all = screen.getByRole("region", { name: /Tüm mentorlar/ });
+    expect(
+      within(all).getAllByText("Yüz yüze · Kütüphane, 2. kat").length,
+    ).toBeGreaterThan(0);
+  });
+
   it("has no red Primary on the mentor cards or rows", async () => {
     renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
     await mentorCard("Deniz Kaya");
