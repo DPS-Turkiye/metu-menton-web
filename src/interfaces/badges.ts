@@ -6,7 +6,6 @@ export enum BadgeCode {
   FirstSession = "FIRST_SESSION",
   Sessions10 = "SESSIONS_10",
   Hours25 = "HOURS_25",
-  WellRated = "WELL_RATED",
   ActiveMentee = "ACTIVE_MENTEE",
 }
 
@@ -56,8 +55,8 @@ export type AchievementCode = Exclude<BadgeCode, BadgeCode.PeerMentor>;
 
 /**
  * One achievement badge as its holder sees it (`GET /api/me/badges/achievements`): earned, or how far along.
- * `current`/`target` count sessions (FIRST_SESSION, SESSIONS_10), minutes (HOURS_25), rated feedbacks
- * (WELL_RATED, which also needs a high average the holder is never shown) or sessions with feedback given (ACTIVE_MENTEE).
+ * `current`/`target` count sessions (FIRST_SESSION, SESSIONS_10), minutes (HOURS_25) or sessions with feedback given
+ * (ACTIVE_MENTEE).
  */
 export type AchievementProgress = {
   code: AchievementCode;

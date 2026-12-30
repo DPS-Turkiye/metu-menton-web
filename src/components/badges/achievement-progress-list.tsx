@@ -6,7 +6,6 @@ import {
   Clock,
   MessageSquareText,
   Sparkles,
-  Star,
   type LucideIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -26,7 +25,6 @@ const ICONS: Record<AchievementCode, LucideIcon> = {
   [BadgeCode.FirstSession]: Sparkles,
   [BadgeCode.Sessions10]: CalendarCheck,
   [BadgeCode.Hours25]: Clock,
-  [BadgeCode.WellRated]: Star,
   [BadgeCode.ActiveMentee]: MessageSquareText,
 };
 

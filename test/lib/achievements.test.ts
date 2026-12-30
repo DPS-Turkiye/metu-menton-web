@@ -21,16 +21,6 @@ describe("achievement progress", () => {
     expect(achievementPercent(row({ current: 2, earned: true }))).toBe(100);
   });
 
-  it("keeps the well-rated badge just short on ratings alone, until it is earned", () => {
-    const rated = row({
-      code: BadgeCode.WellRated,
-      current: 6,
-      target: 5,
-    });
-    expect(achievementPercent(rated)).toBe(95);
-    expect(achievementPercent({ ...rated, earned: true })).toBe(100);
-  });
-
   it("shows hours for the hours badge and never more than the target", () => {
     expect(
       achievementCounts(

@@ -6344,7 +6344,6 @@
       "FIRST_SESSION": "First Session",
       "SESSIONS_10": "10 Sessions",
       "HOURS_25": "25 Hours of Mentoring",
-      "WELL_RATED": "Recommended by Mentees",
       "ACTIVE_MENTEE": "Active Mentee"
     },
     "descriptions": {
@@ -6352,7 +6351,6 @@
       "FIRST_SESSION": "Held their first mentoring session.",
       "SESSIONS_10": "Held 10 mentoring sessions.",
       "HOURS_25": "Gave 25 hours of mentoring.",
-      "WELL_RATED": "Mentee ratings of 4.5 or higher.",
       "ACTIVE_MENTEE": "Attended their sessions and gave feedback."
     },
     "states": {
@@ -6377,7 +6375,7 @@
     },
     "achievements": {
       "title": "Achievement badges",
-      "hint": "Sessions the mentor marked as held and mentees' ratings count.",
+      "hint": "Sessions the mentor marked as held and the feedback you gave count.",
       "loading": "Loading achievement badges…",
       "loadFailed": "Achievement badges could not be loaded.",
       "earned": "Earned",
@@ -6386,7 +6384,6 @@
         "FIRST_SESSION": "{current}/{target} sessions",
         "SESSIONS_10": "{current}/{target} sessions",
         "HOURS_25": "{current}/{target} hours",
-        "WELL_RATED": "{current}/{target} ratings",
         "ACTIVE_MENTEE": "{current}/{target} sessions you gave feedback on"
       },
       "summary": "{earned}/{total} earned"

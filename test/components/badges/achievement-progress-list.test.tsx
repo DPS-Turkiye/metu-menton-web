@@ -27,11 +27,6 @@ describe("AchievementProgressList", () => {
       row({ earned: true, awardedAt: "2026-11-03T09:00:00Z", current: 1 }),
       row({ code: BadgeCode.Sessions10, current: 4, target: 10 }),
       row({ code: BadgeCode.Hours25, current: 395, target: 1500 }),
-      row({
-        code: BadgeCode.WellRated,
-        current: 3,
-        target: 5,
-      }),
       row({ code: BadgeCode.ActiveMentee, current: 1, target: 3 }),
     ]);
     renderWithQueryClient(<AchievementProgressList />);
@@ -41,15 +36,20 @@ describe("AchievementProgressList", () => {
     expect(items[0]).toHaveTextContent("tarihinde kazanıldı");
     expect(items[1]).toHaveTextContent("4/10 görüşme");
     expect(items[2]).toHaveTextContent("6/25 saat");
-    expect(items[3]).toHaveTextContent("3/5 değerlendirme");
-    expect(items[3]).not.toHaveTextContent("ortalama");
-    expect(items[4]).toHaveTextContent("Geri bildirim verdiğin 1/3 görüşme");
+    expect(items[3]).toHaveTextContent("Geri bildirim verdiğin 1/3 görüşme");
     expect(
       screen.getByRole("progressbar", { name: "10 Görüşme" }),
     ).toHaveAttribute("aria-valuenow", "40");
     expect(
       screen.queryByRole("progressbar", { name: "İlk Görüşme" }),
     ).toBeNull();
+  });
+
+  it("says nothing of how mentees rate the mentor", async () => {
+    vi.mocked(getMyAchievements).mockResolvedValue([row({})]);
+    const { container } = renderWithQueryClient(<AchievementProgressList />);
+    await screen.findByRole("listitem");
+    expect(container).not.toHaveTextContent(/değerlendirme|tavsiye/i);
   });
 
   it("says when the progress could not be loaded", async () => {
