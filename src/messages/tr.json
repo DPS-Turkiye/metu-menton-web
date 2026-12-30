@@ -6346,7 +6346,6 @@
       "FIRST_SESSION": "İlk Görüşme",
       "SESSIONS_10": "10 Görüşme",
       "HOURS_25": "25 Saat Mentorluk",
-      "WELL_RATED": "Mentee'lerin Tavsiyesi",
       "ACTIVE_MENTEE": "Aktif Mentee"
     },
     "descriptions": {
@@ -6354,7 +6353,6 @@
       "FIRST_SESSION": "İlk mentorluk görüşmesini yaptı.",
       "SESSIONS_10": "10 mentorluk görüşmesi yaptı.",
       "HOURS_25": "25 saat mentorluk verdi.",
-      "WELL_RATED": "Mentee değerlendirmeleri 4,5 ve üzeri.",
       "ACTIVE_MENTEE": "Görüşmelerine katılıp geri bildirim verdi."
     },
     "states": {
@@ -6379,7 +6377,7 @@
     },
     "achievements": {
       "title": "Başarı rozetleri",
-      "hint": "Mentorun “Görüşme yapıldı” dediği görüşmeler ve mentee'lerin değerlendirmeleri sayılır.",
+      "hint": "Mentorun “Görüşme yapıldı” dediği görüşmeler ve senin verdiğin geri bildirimler sayılır.",
       "loading": "Başarı rozetleri yükleniyor…",
       "loadFailed": "Başarı rozetleri yüklenemedi.",
       "earned": "Kazanıldı",
@@ -6388,7 +6386,6 @@
         "FIRST_SESSION": "{current}/{target} görüşme",
         "SESSIONS_10": "{current}/{target} görüşme",
         "HOURS_25": "{current}/{target} saat",
-        "WELL_RATED": "{current}/{target} değerlendirme",
         "ACTIVE_MENTEE": "Geri bildirim verdiğin {current}/{target} görüşme"
       },
       "summary": "{earned}/{total} kazanıldı"

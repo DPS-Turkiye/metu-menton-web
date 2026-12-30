@@ -21,7 +21,7 @@ const badges: PublicBadge[] = [
     awardedAt: at,
   },
   {
-    code: BadgeCode.WellRated,
+    code: BadgeCode.FirstSession,
     kind: BadgeKind.Achievement,
     programId: null,
     awardedAt: at,
@@ -47,7 +47,7 @@ describe("BadgeChips", () => {
   it("shows achievements only, at most max, and counts the rest", () => {
     show({ max: 2 });
     expect(screen.getByText("10 Görüşme")).toBeInTheDocument();
-    expect(screen.getByText("Mentee'lerin Tavsiyesi")).toBeInTheDocument();
+    expect(screen.getByText("İlk Görüşme")).toBeInTheDocument();
     expect(screen.queryByText("25 Saat Mentorluk")).not.toBeInTheDocument();
     expect(screen.queryByText("Akran Mentoru")).not.toBeInTheDocument();
     expect(screen.getByText("+1")).toBeInTheDocument();
