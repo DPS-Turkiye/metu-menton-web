@@ -114,7 +114,7 @@ describe("usePeerHandMatchForm", () => {
   it("needs the coordinator's confirmation for a mentor the screen warns about, asked again on any change", async () => {
     vi.mocked(getPeerHandMatchCandidates).mockResolvedValue(
       handMatchCandidates({
-        mentors: [handMatchMentor({ menteeCapacity: 1, activeMentees: 1 })],
+        mentors: [handMatchMentor({ acceptingRequests: false })],
       }),
     );
     const { result } = renderForm();
@@ -122,7 +122,7 @@ describe("usePeerHandMatchForm", () => {
     act(() => result.current.chooseSlot("slot-1"));
 
     expect(result.current.warnings).toEqual([
-      HandMatchWarning.Full,
+      HandMatchWarning.Paused,
       HandMatchWarning.CategoryNotListed,
     ]);
     expect(result.current.canSubmit).toBe(false);
@@ -141,6 +141,23 @@ describe("usePeerHandMatchForm", () => {
     expect(createPeerHandMatch).toHaveBeenCalledWith(
       expect.objectContaining({ override: true }),
     );
+  });
+
+  it("never matches a full mentor, confirmed or not", async () => {
+    vi.mocked(getPeerHandMatchCandidates).mockResolvedValue(
+      handMatchCandidates({
+        mentors: [handMatchMentor({ menteeCapacity: 1, activeMentees: 1 })],
+      }),
+    );
+    const { result } = renderForm();
+    await pickPair(result);
+    act(() => result.current.chooseSlot("slot-1"));
+    act(() => result.current.setOverride(true));
+
+    expect(result.current.mentorFull).toBe(true);
+    expect(result.current.canSubmit).toBe(false);
+    await act(() => result.current.submit());
+    expect(createPeerHandMatch).not.toHaveBeenCalled();
   });
 
   it("keeps the confirmation when only the time changes", async () => {
@@ -244,6 +261,24 @@ describe("usePeerHandMatchForm", () => {
 
     expect(result.current.error).toBe("Bu saat artık boş değil.");
     expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it("shows a mentor whose last place went meanwhile as full once the match is refused", async () => {
+    vi.mocked(createPeerHandMatch).mockRejectedValue(new Error("Dolu."));
+    const { result } = renderForm();
+    await pickPair(result);
+    act(() => result.current.chooseSlot("slot-1"));
+    vi.mocked(getPeerHandMatchCandidates).mockResolvedValue(
+      handMatchCandidates({
+        mentors: [handMatchMentor({ menteeCapacity: 1, activeMentees: 1 })],
+      }),
+    );
+
+    await act(() => result.current.submit());
+
+    await waitFor(() => expect(result.current.mentorFull).toBe(true));
+    expect(result.current.error).toBe("Dolu.");
+    expect(result.current.canSubmit).toBe(false);
   });
 
   it("asks for nothing without a program", () => {

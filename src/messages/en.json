@@ -4049,7 +4049,7 @@
       "noteHint": "Both students see it. At most {max} characters.",
       "noteTooLong": "The note can be at most {max} characters.",
       "warnings": {
-        "FULL": "The mentor's places are full.",
+        "FULL": "The mentor's places are full. Choose another mentor or ask the mentor to raise their capacity.",
         "PAUSED": "The mentor is not taking new requests right now.",
         "CATEGORY_NOT_LISTED": "The mentor does not list this category."
       },

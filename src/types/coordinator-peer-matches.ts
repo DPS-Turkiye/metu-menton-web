@@ -21,7 +21,7 @@ export enum PeerMatchSessionKind {
   None = "NONE",
 }
 
-/** What "Yeni eşleşme" asks the coordinator to confirm before pairing. */
+/** What "Yeni eşleşme" warns about before pairing. The coordinator may confirm all but Full, which rules the pair out. */
 export enum HandMatchWarning {
   /** The mentor has as many mentees as they take. */
   Full = "FULL",

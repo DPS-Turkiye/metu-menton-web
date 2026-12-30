@@ -115,7 +115,7 @@ export function peerMatchPrograms(programs: readonly CoordinatorProgram[]) {
 /** The note's limit, as the backend keeps it. */
 export const HAND_MATCH_NOTE_MAX = 500;
 
-/** What the coordinator confirms before pairing a student with this mentor on this category; the backend checks the same. */
+/** What stands against pairing a student with this mentor on this category; the backend checks the same. */
 export function handMatchWarnings(
   mentor: PeerHandMatchMentor | null,
   category: PeerTopicCategory | null,

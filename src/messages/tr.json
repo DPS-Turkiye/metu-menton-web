@@ -4051,7 +4051,7 @@
       "noteHint": "İki öğrenci de görür. En fazla {max} karakter.",
       "noteTooLong": "Not en fazla {max} karakter olabilir.",
       "warnings": {
-        "FULL": "Mentorun kontenjanı dolu.",
+        "FULL": "Mentorun kontenjanı dolu. Başka bir mentor seçin ya da mentordan kapasitesini artırmasını isteyin.",
         "PAUSED": "Mentor şu an yeni talep almıyor.",
         "CATEGORY_NOT_LISTED": "Mentor bu kategoriyi listelemiyor."
       },
