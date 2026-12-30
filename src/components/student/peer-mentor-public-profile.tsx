@@ -10,6 +10,7 @@ import { InitialsAvatar, Tag, TagTone } from "@/components/student/iskur-ui";
 import { PeerMatchNextButton } from "@/components/student/peer-match-next-button";
 import {
   AvailabilityLine,
+  MeetingPlaceLine,
   RequestButton,
   WhyRecommended,
 } from "@/components/student/peer-mentor-directory";
@@ -240,6 +241,7 @@ export function PeerMentorPublicProfile({
                 mentor={mentor}
                 availability={view.closedReason}
               />
+              <MeetingPlaceLine mentor={mentor} />
             </section>
             <div className="flex flex-col gap-4 border-t border-border-default pt-5">
               {view.match && view.nextStep ? (

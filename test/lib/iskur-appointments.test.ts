@@ -70,6 +70,31 @@ describe("appointmentReportHref", () => {
     ).toBeNull();
   });
 
+  it("stops asking once the report is sent, and for a meeting the mentee missed", () => {
+    const outcome = {
+      heldAt: null,
+      noShowAt: null,
+      rated: false,
+      reportSent: false,
+    };
+    expect(appointmentReportHref({ ...given, outcome }, after)).not.toBeNull();
+    expect(
+      appointmentReportHref(
+        { ...given, outcome: { ...outcome, reportSent: true } },
+        after,
+      ),
+    ).toBeNull();
+    expect(
+      appointmentReportHref(
+        {
+          ...given,
+          outcome: { ...outcome, noShowAt: "2026-11-12T09:00:00.000Z" },
+        },
+        after,
+      ),
+    ).toBeNull();
+  });
+
   it("has no report on the mentee's side", () => {
     expect(
       appointmentReportHref({ ...given, side: AppointmentSide.Mentee }, after),

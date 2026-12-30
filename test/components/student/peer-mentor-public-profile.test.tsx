@@ -262,6 +262,28 @@ describe("PeerMentorPublicProfile", () => {
     expect(within(hours).getByText("Bu hafta boş saati var")).toBeVisible();
   });
 
+  it("shows where the mentor meets face to face, and nothing for one who meets online only", async () => {
+    const deniz = peerMentorDetailFixture("fixture-peer-1");
+    if (!deniz) throw new Error("fixture mentor missing");
+    vi.mocked(getPeerMentor).mockResolvedValueOnce({
+      ...deniz,
+      meetingPlace: "Kütüphane, 2. kat",
+    });
+    const { unmount } = renderWithQueryClient(
+      <PeerMentorPublicProfile mentorId="fixture-peer-1" />,
+    );
+    expect(
+      await screen.findByText("Yüz yüze · Kütüphane, 2. kat"),
+    ).toBeVisible();
+    unmount();
+
+    renderWithQueryClient(
+      <PeerMentorPublicProfile mentorId="fixture-peer-2" />,
+    );
+    await screen.findByRole("heading", { level: 1, name: "Elif Şahin" });
+    expect(screen.queryByText(/Yüz yüze/)).toBeNull();
+  });
+
   it("leaves out empty sections and says when there are no hours or free slots", async () => {
     renderWithQueryClient(
       <PeerMentorPublicProfile mentorId="fixture-peer-2" />,
