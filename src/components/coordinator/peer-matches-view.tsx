@@ -30,9 +30,15 @@ const GRID =
   "grid grid-cols-[minmax(260px,2.4fr)_minmax(140px,1.2fr)_minmax(220px,1.8fr)_110px_100px] items-center gap-4";
 
 /** Akran eşleşmeleri: the peer matches of the coordinator's programs, with their next or last session. */
-export function CoordinatorPeerMatchesView() {
+export function CoordinatorPeerMatchesView({
+  filterParam = null,
+  programParam = null,
+}: {
+  filterParam?: string | null;
+  programParam?: string | null;
+}) {
   const t = useTranslations("coordinatorPeerMatches");
-  const list = useCoordinatorPeerMatchList();
+  const list = useCoordinatorPeerMatchList(filterParam, programParam);
 
   return (
     <div className="space-y-6">

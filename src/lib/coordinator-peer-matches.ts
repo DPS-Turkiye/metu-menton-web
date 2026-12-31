@@ -103,6 +103,30 @@ export function initialMentorshipsTab(
     : CoordinatorMentorshipsTab.PeerMatches;
 }
 
+/** The `filter` value of Mentorluklarım's address that starts the peer matches on the ongoing ones. */
+export const ONGOING_FILTER_PARAM = "ongoing";
+
+/** The matches behind the home page's "Aktif mentorluk" number: the ongoing ones, of one program or of all. */
+export function ongoingPeerMatchesHref(programId: string | null) {
+  const params = new URLSearchParams({ filter: ONGOING_FILTER_PARAM });
+  if (programId) params.set("program", programId);
+  return `${COORDINATOR_PEER_MATCHES_HREF}?${params}`;
+}
+
+/** What the peer matches start with; a missing or unknown filter shows every match, and no program shows all programs. */
+export function initialPeerMatchChoice(
+  filterParam: string | null,
+  programParam: string | null,
+) {
+  return {
+    filter:
+      filterParam === ONGOING_FILTER_PARAM
+        ? PeerMatchFilter.Ongoing
+        : PeerMatchFilter.All,
+    programId: programParam || null,
+  };
+}
+
 /** The programs to pick from: the running ones whose peer mentoring the caller runs, as the backend scopes the list. */
 export function peerMatchPrograms(programs: readonly CoordinatorProgram[]) {
   return programs.filter(
