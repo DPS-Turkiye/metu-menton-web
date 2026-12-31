@@ -1,4 +1,4 @@
-import type { AdminOverview } from "@/interfaces/admin-overview";
+import type { AdminOverviewResponse } from "@/interfaces/admin-overview";
 import type { PageResponse } from "@/interfaces/page-response";
 import type {
   ManagementSummary,
@@ -42,7 +42,9 @@ function programUrl(programId: string) {
 
 export async function getProgramReport(programId: string) {
   return requireSuccess(
-    await backendHttp.get<AdminOverview>(`${programUrl(programId)}/report`),
+    await backendHttp.get<AdminOverviewResponse>(
+      `${programUrl(programId)}/report`,
+    ),
   );
 }
 

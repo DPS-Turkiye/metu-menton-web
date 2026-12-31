@@ -113,16 +113,10 @@ describe("PeerHandMatchDialog", () => {
     });
   });
 
-  it("asks the coordinator to confirm the warnings before a full or paused mentor", async () => {
+  it("asks the coordinator to confirm the warnings before a paused mentor", async () => {
     vi.mocked(getPeerHandMatchCandidates).mockResolvedValue(
       handMatchCandidates({
-        mentors: [
-          handMatchMentor({
-            menteeCapacity: 1,
-            activeMentees: 1,
-            acceptingRequests: false,
-          }),
-        ],
+        mentors: [handMatchMentor({ acceptingRequests: false })],
       }),
     );
     const user = userEvent.setup();
@@ -143,7 +137,6 @@ describe("PeerHandMatchDialog", () => {
     );
     await user.click(await dialog.findByRole("button", { name: /^12:00/ }));
 
-    expect(dialog.getByText("Mentorun kontenjanı dolu.")).toBeInTheDocument();
     expect(
       dialog.getByText("Mentor şu an yeni talep almıyor."),
     ).toBeInTheDocument();
@@ -158,6 +151,25 @@ describe("PeerHandMatchDialog", () => {
       dialog.getByRole("checkbox", { name: "Uyarılara rağmen eşleştir" }),
     );
     expect(submit).toBeEnabled();
+  });
+
+  it("offers no confirmation for a full mentor", async () => {
+    vi.mocked(getPeerHandMatchCandidates).mockResolvedValue(
+      handMatchCandidates({
+        mentors: [handMatchMentor({ menteeCapacity: 1, activeMentees: 1 })],
+      }),
+    );
+    const user = userEvent.setup();
+    renderDialog();
+    const dialog = within(await screen.findByRole("dialog"));
+
+    await user.selectOptions(
+      await dialog.findByRole("combobox", { name: "Akran mentor" }),
+      "mentor-1",
+    );
+
+    expect(dialog.getByText(/Mentorun kontenjanı dolu\./)).toBeInTheDocument();
+    expect(dialog.queryByRole("checkbox")).toBeNull();
   });
 
   it("says when the pair has no common free time and when the program has no one to match", async () => {

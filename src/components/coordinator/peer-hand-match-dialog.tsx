@@ -197,15 +197,17 @@ function People({ form, busy }: { form: PeerHandMatchForm; busy: boolean }) {
               <li key={warning}>{t(`warnings.${warning}`)}</li>
             ))}
           </ul>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={form.pick.override}
-              disabled={busy}
-              onChange={(event) => form.setOverride(event.target.checked)}
-            />
-            {t("override")}
-          </label>
+          {form.mentorFull ? null : (
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={form.pick.override}
+                disabled={busy}
+                onChange={(event) => form.setOverride(event.target.checked)}
+              />
+              {t("override")}
+            </label>
+          )}
         </div>
       ) : null}
 

@@ -3,7 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProgramReporting } from "@/components/admin/reporting-view";
-import { useProgramMeetingRatings } from "@/hooks/use-program-report";
+import {
+  useProgramMeetingRatings,
+  useProgramReport,
+} from "@/hooks/use-program-report";
 import {
   BottleneckSeverity,
   type AdminBottleneck,
@@ -24,12 +27,17 @@ import {
   meetingFeedbackState,
   programMeetingRatings,
 } from "@test/fixtures/program-report";
-import { successQuery } from "@test/mocks/query-results";
+import {
+  failedQuery,
+  idleQuery,
+  successQuery,
+} from "@test/mocks/query-results";
 import { freezeDate, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/hooks/use-program-report", () => ({
   useProgramMeetingRatings: vi.fn(),
   useProgramMeetingFeedback: () => meetingFeedbackState(),
+  useProgramReport: vi.fn(),
 }));
 
 // Wednesday; the 8-week window runs from Monday 21 September to this week's Monday, 9 November.
@@ -187,6 +195,10 @@ function cellTexts(row: HTMLElement) {
     .getAllByRole("button")
     .map((cell) => cell.textContent);
 }
+
+beforeEach(() => {
+  vi.mocked(useProgramReport).mockReturnValue(idleQuery());
+});
 
 describe("ProgramReporting pairs and KPIs", () => {
   beforeEach(() => {
@@ -425,8 +437,67 @@ describe("ProgramReporting filters and tabs", () => {
     );
   });
 
+  it("counts a peer program's matches and held sessions from its own report", async () => {
+    const user = userEvent.setup();
+    vi.mocked(useProgramReport).mockReturnValue(
+      successQuery(
+        overview({
+          programs: [draftPeer],
+          mentorships: [
+            adminMentorship({
+              id: "request-1",
+              mentorId: "peer-1",
+              mentorName: "İdil Işık",
+              organizationId: "org-9",
+              organizationName: "Sude Yıldız",
+              programId: "program-2",
+              endDate: null,
+            }),
+          ],
+          meetings: [
+            meetingMark({ mentorId: "peer-1", organizationId: "org-9" }),
+            meetingMark({
+              mentorId: "peer-1",
+              organizationId: "org-9",
+              scheduledAt: "2026-11-03T10:00:00+03:00",
+              status: MeetingStatus.Scheduled,
+            }),
+          ],
+        }),
+      ),
+    );
+    renderWithQueryClient(<ProgramReporting data={overview()} />);
+
+    await user.selectOptions(screen.getByLabelText("Program"), "program-2");
+
+    expect(useProgramReport).toHaveBeenLastCalledWith("program-2");
+    expect(screen.getByText("%50")).toBeInTheDocument();
+    // The admin's Mentorships screen has no peer matches to open.
+    await user.click(screen.getByText("İdil Işık ↔ Sude Yıldız"));
+    expect(
+      screen.getByRole("link", { name: "Koordinatöre git" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Mentorluğa git" })).toBeNull();
+  });
+
+  it("says why a peer program's report did not load instead of showing numbers without its matches", async () => {
+    const user = userEvent.setup();
+    vi.mocked(useProgramReport).mockReturnValue(
+      failedQuery(new Error("Rapor yüklenemedi.")),
+    );
+    renderWithQueryClient(<ProgramReporting data={overview()} />);
+
+    await user.selectOptions(screen.getByLabelText("Program"), "program-2");
+
+    expect(screen.getByText("Rapor yüklenemedi.")).toBeInTheDocument();
+    expect(screen.queryByText("Görüşme gerçekleşme")).toBeNull();
+  });
+
   it("shows only the picked type's programs, and an empty report when none is of that type", async () => {
     const user = userEvent.setup();
+    vi.mocked(useProgramReport).mockReturnValue(
+      successQuery(overview({ programs: [draftPeer], mentorships: [] })),
+    );
     renderWithQueryClient(<ProgramReporting data={overview()} />);
 
     await user.selectOptions(

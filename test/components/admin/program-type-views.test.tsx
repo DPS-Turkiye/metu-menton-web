@@ -12,6 +12,7 @@ import {
   meetingFeedbackState,
   reportOverview,
 } from "@test/fixtures/program-report";
+import { idleQuery } from "@test/mocks/query-results";
 import { renderWithQueryClient } from "@test/test-utils";
 
 const state = vi.hoisted(() => ({ overview: null as AdminOverview | null }));
@@ -38,6 +39,7 @@ vi.mock("@/hooks/use-program-report", () => ({
     error: null,
   }),
   useProgramMeetingFeedback: () => meetingFeedbackState(),
+  useProgramReport: vi.fn(() => idleQuery()),
 }));
 
 function withPrograms(): AdminOverview {

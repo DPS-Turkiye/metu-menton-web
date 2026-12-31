@@ -8,7 +8,7 @@ import {
   programMeetingRatings,
   reportOverview,
 } from "@test/fixtures/program-report";
-import { successQuery } from "@test/mocks/query-results";
+import { idleQuery, successQuery } from "@test/mocks/query-results";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/hooks/use-admin-overview", () => ({
@@ -22,6 +22,7 @@ vi.mock("@/hooks/use-admin-overview", () => ({
 vi.mock("@/hooks/use-program-report", () => ({
   useProgramMeetingRatings: vi.fn(),
   useProgramMeetingFeedback: () => meetingFeedbackState(),
+  useProgramReport: vi.fn(() => idleQuery()),
 }));
 
 describe("admin Raporlama", () => {

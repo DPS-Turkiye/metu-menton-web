@@ -34,6 +34,7 @@ import type {
   AdminProgram,
 } from "@/interfaces/admin-overview";
 import { MeetingStatus } from "@/interfaces/meeting";
+import { ProgramFeature } from "@/interfaces/program";
 import type { ProgramMeetingRatings } from "@/interfaces/program-report";
 import { coordinatorUsersHref } from "@/lib/admin-model";
 import {
@@ -60,6 +61,7 @@ import {
   type WeekPoint,
 } from "@/lib/admin-reporting";
 import { satisfactionKpi } from "@/lib/meeting-ratings";
+import { hasFeature } from "@/lib/program-features";
 import { isProgramTypeFilter, PROGRAM_TYPE_FILTERS } from "@/lib/program-types";
 import { initials } from "@/lib/utils";
 import { HeatCell, ReportTab } from "@/types/admin-reporting";
@@ -96,16 +98,18 @@ export function ProgramReporting({
     tab,
     setTab,
     weeks,
+    numbers,
+    reportQuery,
     pairs,
     selected,
     selectPair,
     ratingsFrom,
     ratingsQuery,
-  } = useAdminReporting(data);
+  } = useAdminReporting(data, fixedProgram);
   const [notice, setNotice] = useState<{ title: string; body: string } | null>(
     null,
   );
-  const meetingsKnown = data.meetings != null;
+  const meetingsKnown = numbers?.meetings != null;
 
   return (
     <div className="space-y-5">
@@ -219,8 +223,13 @@ export function ProgramReporting({
         ))}
       </div>
 
-      {tab === ReportTab.Activity ? (
-        <Activity data={data} pairs={pairs} weeks={weeks} />
+      {!numbers ? (
+        <QueryNotice
+          isLoading={reportQuery.isLoading}
+          error={reportQuery.error}
+        />
+      ) : tab === ReportTab.Activity ? (
+        <Activity data={numbers} pairs={pairs} weeks={weeks} />
       ) : (
         <>
           <div className="flex items-start justify-between gap-4 rounded-2xl bg-[#f7f8fa] px-4 py-3">
@@ -242,7 +251,7 @@ export function ProgramReporting({
           </div>
           {tab === ReportTab.Program ? (
             <Kpis
-              data={data}
+              data={numbers}
               pairs={pairs}
               weeks={weeks}
               meetingsKnown={meetingsKnown}
@@ -252,7 +261,7 @@ export function ProgramReporting({
           <Heatmap
             pairs={pairs}
             weeks={weeks}
-            meetings={data.meetings ?? []}
+            meetings={numbers.meetings ?? []}
             meetingsKnown={meetingsKnown}
             selectedId={selected?.id ?? null}
             onSelect={selectPair}
@@ -261,7 +270,7 @@ export function ProgramReporting({
             <PairDetail
               pair={selected}
               weeks={weeks}
-              meetings={data.meetings ?? []}
+              meetings={numbers.meetings ?? []}
               program={program}
               adminLinks={!fixedProgram}
             />
@@ -622,12 +631,16 @@ function PairDetail({
           >
             {t("goToCoordinator")}
           </Link>
-          <Link
-            href={`/admin/mentorships/interventions?program=${encodeURIComponent(program?.name ?? "")}`}
-            className="rounded-full border border-[#e9ecef] px-4 py-2 text-[13px] font-medium text-[#22262b]"
-          >
-            {t("goToMentorship")}
-          </Link>
+          {/* The admin's Mentorships screen lists no peer matches. */}
+          {program &&
+          hasFeature(program, ProgramFeature.PeerMentoring) ? null : (
+            <Link
+              href={`/admin/mentorships/interventions?program=${encodeURIComponent(program?.name ?? "")}`}
+              className="rounded-full border border-[#e9ecef] px-4 py-2 text-[13px] font-medium text-[#22262b]"
+            >
+              {t("goToMentorship")}
+            </Link>
+          )}
         </div>
       ) : null}
     </section>

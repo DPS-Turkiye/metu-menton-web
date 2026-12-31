@@ -24,6 +24,7 @@ import {
 } from "@/lib/coordinator-peer-matches";
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
+import { HandMatchWarning } from "@/types/coordinator-peer-matches";
 
 export const PEER_HAND_MATCH_CANDIDATES_QUERY_KEY = [
   "peer-hand-match-candidates",
@@ -97,6 +98,7 @@ export function usePeerHandMatchForm({
   });
 
   const warnings = handMatchWarnings(mentor, category);
+  const mentorFull = warnings.includes(HandMatchWarning.Full);
   const slotList = pairPicked ? (slots.data ?? []) : [];
   const slot =
     slotList.find((candidate) => candidate.id === pick.slotId) ?? null;
@@ -108,6 +110,7 @@ export function usePeerHandMatchForm({
     category !== null &&
     slot !== null &&
     !noteTooLong &&
+    !mentorFull &&
     (warnings.length === 0 || pick.override)
       ? {
           programId,
@@ -152,10 +155,13 @@ export function usePeerHandMatchForm({
     } catch (createError) {
       submitting.current = false;
       setError(errorMessage(createError, t("failed")));
-      // The time may have gone meanwhile; the picker then shows what is still free.
-      void queryClient.invalidateQueries({
-        queryKey: PEER_HAND_MATCH_SLOTS_QUERY_KEY,
-      });
+      // The time or the mentor's last place may have gone meanwhile; the form then shows what is still free.
+      for (const queryKey of [
+        PEER_HAND_MATCH_CANDIDATES_QUERY_KEY,
+        PEER_HAND_MATCH_SLOTS_QUERY_KEY,
+      ]) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
       return;
     }
     showToast({ message: t("done"), tone: ToastTone.Success });
@@ -192,6 +198,8 @@ export function usePeerHandMatchForm({
     setOverride: (override: boolean) => choose({ override }),
     mentor,
     warnings,
+    /** No place left: no confirmation gets past it. */
+    mentorFull,
     slots: {
       /** The student and the mentor are picked, so their common free times are asked for. */
       pairPicked,
