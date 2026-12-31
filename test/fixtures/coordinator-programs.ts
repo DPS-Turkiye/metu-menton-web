@@ -134,6 +134,7 @@ export function coordinatorPeerDetail(
     reportsToReview: 4,
     unscheduled: 2,
     waitingRequests: 1,
+    requestsOpen: null,
     nextReportDue: new Date(Date.now() + 86_400_000).toISOString(),
     ...overrides,
   };

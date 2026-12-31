@@ -30,6 +30,7 @@ describe("AdminStudentsTable", () => {
         profile: null,
         prism: null,
         iskurIntern: false,
+        programStudent: true,
         student: true,
       },
       {
@@ -48,6 +49,7 @@ describe("AdminStudentsTable", () => {
         profile: null,
         prism: null,
         iskurIntern: false,
+        programStudent: true,
         student: true,
       },
     ]);

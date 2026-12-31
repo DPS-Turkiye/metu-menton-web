@@ -151,6 +151,8 @@ export type CoordinatorPeerDetail = {
   unscheduled: number;
   waitingRequests: number;
   nextReportDue: string;
+  /** Whether students can send requests; null where the program has no such switch (İŞKUR is always open). */
+  requestsOpen: boolean | null;
 };
 
 /** One program in full (`GET /api/coordinator/programs/{id}`): Genel Bakış and Program Ayarları. */

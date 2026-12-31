@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { RoleFrame, type RoleNavItem } from "@/components/common/role-frame";
 import { IskurMessagesMenu } from "@/components/iskur/iskur-messages-menu";
+import { ProgramQuestionCard } from "@/components/student/program-question-card";
 import { useIskurOnboardingGate } from "@/hooks/use-iskur-onboarding-gate";
 import { useStudentFeatures } from "@/hooks/use-student-features";
 import { Workspace } from "@/interfaces/workspace";
@@ -66,7 +67,12 @@ export function StudentFrame({ children }: { children: ReactNode }) {
       notificationHref={studentNotificationHref}
       tourHeld={onboardingGate.holding}
     >
-      {onboardingGate.holding ? null : children}
+      {onboardingGate.holding ? null : (
+        <>
+          <ProgramQuestionCard />
+          {children}
+        </>
+      )}
     </RoleFrame>
   );
 }

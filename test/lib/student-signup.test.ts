@@ -18,6 +18,7 @@ const PROFILE: StudentProfileForm = {
   lastName: " Kaya ",
   department: " Fizik ",
   year: StudentYear.Year3,
+  iskurStudent: null,
 };
 
 const ACCOUNT = {
@@ -56,51 +57,80 @@ describe("showsNonOdtuEmail", () => {
 
 describe("studentRegistration", () => {
   it("trims the profile into the backend's payload", () => {
-    expect(studentRegistration(PROFILE)).toEqual({
+    expect(studentRegistration(PROFILE, false)).toEqual({
       firstName: "Deniz",
       lastName: "Kaya",
       department: "Fizik",
       year: StudentYear.Year3,
+      iskurStudent: null,
     });
   });
 
+  it("carries the İŞKUR answer where it is asked, and waits for it", () => {
+    expect(studentRegistration(PROFILE, true)).toBeNull();
+    expect(
+      studentRegistration({ ...PROFILE, iskurStudent: false }, true),
+    ).toMatchObject({ iskurStudent: false });
+    expect(
+      studentRegistration({ ...PROFILE, iskurStudent: true }, false),
+    ).toMatchObject({ iskurStudent: null });
+  });
+
   it("is null while a field is empty or no year is picked", () => {
-    expect(studentRegistration(EMPTY_STUDENT_PROFILE)).toBeNull();
-    expect(studentRegistration({ ...PROFILE, department: "  " })).toBeNull();
-    expect(studentRegistration({ ...PROFILE, year: null })).toBeNull();
+    expect(studentRegistration(EMPTY_STUDENT_PROFILE, false)).toBeNull();
+    expect(
+      studentRegistration({ ...PROFILE, department: "  " }, false),
+    ).toBeNull();
+    expect(studentRegistration({ ...PROFILE, year: null }, false)).toBeNull();
   });
 });
 
 describe("canCreateStudentAccount", () => {
   it("needs the whole profile, an ODTÜ address and a strong, repeated password", () => {
-    expect(canCreateStudentAccount(PROFILE, ACCOUNT)).toBe(true);
-    expect(canCreateStudentAccount({ ...PROFILE, year: null }, ACCOUNT)).toBe(
-      false,
-    );
+    expect(canCreateStudentAccount(PROFILE, ACCOUNT, false)).toBe(true);
     expect(
-      canCreateStudentAccount(PROFILE, {
-        ...ACCOUNT,
-        email: "deniz@example.test",
-      }),
+      canCreateStudentAccount({ ...PROFILE, year: null }, ACCOUNT, false),
     ).toBe(false);
     expect(
-      canCreateStudentAccount(PROFILE, {
-        ...ACCOUNT,
-        email: "denız@metu.edu.tr",
-      }),
+      canCreateStudentAccount(
+        PROFILE,
+        {
+          ...ACCOUNT,
+          email: "deniz@example.test",
+        },
+        false,
+      ),
     ).toBe(false);
     expect(
-      canCreateStudentAccount(PROFILE, {
-        ...ACCOUNT,
-        password: "weak",
-        passwordConfirm: "weak",
-      }),
+      canCreateStudentAccount(
+        PROFILE,
+        {
+          ...ACCOUNT,
+          email: "denız@metu.edu.tr",
+        },
+        false,
+      ),
     ).toBe(false);
     expect(
-      canCreateStudentAccount(PROFILE, {
-        ...ACCOUNT,
-        passwordConfirm: "Guclu-Sifre2",
-      }),
+      canCreateStudentAccount(
+        PROFILE,
+        {
+          ...ACCOUNT,
+          password: "weak",
+          passwordConfirm: "weak",
+        },
+        false,
+      ),
+    ).toBe(false);
+    expect(
+      canCreateStudentAccount(
+        PROFILE,
+        {
+          ...ACCOUNT,
+          passwordConfirm: "Guclu-Sifre2",
+        },
+        false,
+      ),
     ).toBe(false);
   });
 });

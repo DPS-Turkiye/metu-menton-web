@@ -84,6 +84,19 @@ export async function updateCoordinatorProgramFeatures(
   );
 }
 
+/** Opens or closes mentoring requests in a peer program outside İŞKUR. */
+export async function setCoordinatorProgramPeerRequests(
+  programId: string,
+  open: boolean,
+) {
+  return requireSuccess(
+    await backendHttp.put<CoordinatorProgramDetail>(
+      `${programUrl(programId)}/peer-requests`,
+      { open },
+    ),
+  );
+}
+
 export async function replaceCoordinatorProgramPhases(
   programId: string,
   phases: ProgramPhaseInput[],

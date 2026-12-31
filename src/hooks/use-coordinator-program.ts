@@ -25,6 +25,7 @@ import {
   removeProgramCoordinator,
   removeProgramEligibleEmail,
   setCoordinatorProgramArchived,
+  setCoordinatorProgramPeerRequests,
   setProgramCoordinatorFeatures,
   updateCoordinatorProgram,
   updateCoordinatorProgramFeatures,
@@ -49,7 +50,7 @@ import {
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 
-const COORDINATOR_PROGRAM_QUERY_ROOT = ["coordinator-program"] as const;
+export const COORDINATOR_PROGRAM_QUERY_ROOT = ["coordinator-program"] as const;
 
 export const coordinatorProgramQueryKey = (programId: string) =>
   [...COORDINATOR_PROGRAM_QUERY_ROOT, programId] as const;
@@ -184,6 +185,30 @@ export function useProgramFeatures(
       setDraft([...saved]);
     },
   };
+}
+
+/** Mentorluk talepleri: whether the students of a peer program outside İŞKUR can send requests; saved at once. */
+export function useProgramPeerRequests(programId: string) {
+  const t = useTranslations("programSettings.peerRequests");
+  const cache = useProgramCache(programId);
+  const { showToast } = useToast();
+  const save = useMutation({
+    mutationFn: (open: boolean) =>
+      setCoordinatorProgramPeerRequests(programId, open),
+    onSuccess: (detail, open) => {
+      cache.put(detail);
+      showToast({
+        message: t(open ? "opened" : "closed"),
+        tone: ToastTone.Success,
+      });
+    },
+    onError: (failure: Error) =>
+      showToast({
+        message: errorMessage(failure, t("saveFailed")),
+        tone: ToastTone.Error,
+      }),
+  });
+  return { saving: save.isPending, setOpen: save.mutate };
 }
 
 /** Koordinatörler: who runs the program, and adding or removing the others. */

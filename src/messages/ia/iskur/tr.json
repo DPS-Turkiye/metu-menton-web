@@ -474,6 +474,8 @@
       "mentoring": "Zaten mentorun",
       "book": "Randevu al",
       "paused": "Şu an yeni mentee almıyor",
+      "programClosed": "Talepler henüz açılmadı",
+      "programClosedNote": "Programında mentorluk talepleri henüz açılmadı. Şimdiden mentorların profillerini inceleyebilirsin; koordinatörün talepleri açtığında talep gönderebilirsin.",
       "allTitle": "Tüm mentorlar",
       "seeProfileAndRequest": "Profili gör ve talep gönder",
       "trained": "Eğitim rozeti",

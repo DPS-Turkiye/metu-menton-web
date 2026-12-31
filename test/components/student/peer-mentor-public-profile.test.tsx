@@ -38,6 +38,7 @@ import { peerAppointment } from "@test/fixtures/student-appointments";
 import { primaryButtons, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/peer-mentoring", () => ({
+  getPeerRequestWindow: vi.fn(async () => ({ open: true })),
   getPeerCategories: vi.fn(async () => {
     const { PEER_TOPIC_CATEGORIES } =
       await import("@/interfaces/peer-mentoring");
@@ -128,6 +129,25 @@ describe("PeerMentorPublicProfile", () => {
     expect(
       screen.getByRole("dialog", { name: "Mentorluk talebi gönder" }),
     ).toBeVisible();
+  });
+
+  it("can be read but not asked while the coordinator keeps requests closed", async () => {
+    const { getPeerRequestWindow } =
+      await import("@/lib/client/peer-mentoring");
+    vi.mocked(getPeerRequestWindow).mockResolvedValueOnce({ open: false });
+    renderWithQueryClient(
+      <PeerMentorPublicProfile mentorId="fixture-peer-1" />,
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Talepler henüz açılmadı" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText(/koordinatörün talepleri açtığında talep/),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: /Mentorluk talebi gönder/ }),
+    ).toBeNull();
   });
 
   it("keeps the matching answers: the way back, the reasons, and the request's topic", async () => {

@@ -4366,7 +4366,7 @@
       "loadFailed": "Başlatma özeti yüklenemedi.",
       "completes": "{previous} tamamlanır. Oradaki mentorluklar, talepler ve raporlar okunur olarak kalır.",
       "moves": "Yeni döneme geçenler: {students} öğrenci, {peerMentors} akran mentoru.",
-      "noPrevious": "Şu an aktif bir dönem yok; kimse otomatik geçmez. Öğrenciler bu döneme katıldıkça eklenir.",
+      "noPrevious": "Bu türde yürüyen bir dönem yok; kimse otomatik geçmez. Yürüyen diğer dönemler devam eder. Öğrenciler bu döneme katıldıkça eklenir.",
       "keeps": "Rozetler ve mentor profilleri aynen kalır; kimsenin yeniden eğitim alması gerekmez.",
       "officeHours": "Office Hours üniversite genelinde sürer; saatler, talepler ve görüşmeler aynen kalır.",
       "confirm": "Programı başlat",
@@ -4447,6 +4447,7 @@
       "TRAINING": "Akran Mentoru eğitimi",
       "ARCHIVE": "Arşiv",
       "CURRICULUM": "Müfredat & fazlar",
+      "PEER_REQUESTS": "Mentorluk talepleri",
       "PEER_CATEGORIES": "Aktif mentorluk kategorileri",
       "FEATURES": "Program özellikleri"
     },
@@ -4495,6 +4496,13 @@
     "adminViewNote": "Program ayarlarını programın koordinatörleri yapılandırır; yönetici olarak yalnızca görüntülersin. Koordinatörleri buradan atayabilirsin.",
     "coordinatorsByAdmin": "Koordinatörleri yönetici atar.",
     "type": "Program türü",
+    "peerRequests": {
+      "note": "Kapalıyken öğrenciler mentorları görür ama talep gönderemez. Mentorlar başvurmaya devam edebilir, sen de elle eşleştirebilirsin.",
+      "label": "Öğrenciler mentorluk talebi gönderebilsin",
+      "opened": "Mentorluk talepleri açıldı.",
+      "closed": "Mentorluk talepleri kapatıldı.",
+      "saveFailed": "Değişiklik kaydedilemedi."
+    },
     "peerCategoriesNote": "Öğrenciler yalnızca aktif kategorilerde mentor arayabilir; mentorlar bu kategorilerden seçim yapar. Başlangıçta hiçbiri etkin değildir.",
     "coordinatorFeaturesLabel": "{name} hangi özellikleri yürütür",
     "coordinatorFeaturesFailed": "Koordinatörün özellikleri kaydedilemedi.",
@@ -8960,7 +8968,35 @@
       "time": "Mesajlar çalışma süresine sayılmaz."
     }
   },
+  "iskurQuestion": {
+    "title": "Hangi programdasın?",
+    "question": "İŞKUR öğrencisi misin?",
+    "yes": "Evet, İŞKUR öğrencisiyim",
+    "yesHint": "İŞKUR Gençlik Programı ile ODTÜ’de çalışıyorum.",
+    "no": "Hayır, İŞKUR öğrencisi değilim",
+    "noHint": "Akran mentörlüğüne İŞKUR dışından katılıyorum.",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor…",
+    "failed": "Cevabın kaydedilemedi."
+  },
+  "kindCorrection": {
+    "action": {
+      "PEER_MENTORING": "İŞKUR öğrencisi değil: programını düzelt",
+      "ISKUR": "İŞKUR öğrencisi: programını düzelt"
+    },
+    "title": {
+      "PEER_MENTORING": "{name}, İŞKUR dışı akran mentörlüğü programına geçsin mi?",
+      "ISKUR": "{name}, İŞKUR programına geçsin mi?"
+    },
+    "note": "Akran mentoru onayı, rozeti ve tamamladığı eğitim onunla birlikte gider. Geçmiş mentorlukları bu programda kalır.",
+    "blocked": "Açık işler bitmeden bu programdan ayrılamaz:",
+    "confirm": "Programını değiştir",
+    "cancel": "Vazgeç",
+    "moved": "{name} diğer programa geçti.",
+    "failed": "Program değiştirilemedi."
+  },
   "studentSignup": {
+    "programClosed": "Bu program için kayıtlar henüz açılmadı.",
     "title": "ODTÜ öğrenci kaydı",
     "intro": "ODTÜ e-posta adresinle kayıt ol. Adresini doğruladıktan sonra hemen başlayabilirsin.",
     "profileTitle": "Kaydını tamamla",

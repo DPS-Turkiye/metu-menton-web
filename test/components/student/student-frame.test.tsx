@@ -8,6 +8,7 @@ import { Edition } from "@/interfaces/edition";
 import { ProgramFeature } from "@/interfaces/program";
 import { IdentityKind, UserRole, type AppSession } from "@/interfaces/session";
 import { getMyProgramFeatures } from "@/lib/client/program-features";
+import { getProgramQuestionOpen } from "@/lib/client/student-programs";
 import { itemAt } from "@test/fixtures/list-assertions";
 import { renderWithQueryClient } from "@test/test-utils";
 
@@ -63,6 +64,10 @@ vi.mock("@/components/common/notification-menu", () => ({
 vi.mock("@/components/iskur/iskur-messages-menu", () => ({
   IskurMessagesMenu: () => <button type="button">İŞKUR Mesajlar</button>,
 }));
+vi.mock("@/lib/client/student-programs", () => ({
+  getProgramQuestionOpen: vi.fn(async () => false),
+  answerProgramQuestion: vi.fn(),
+}));
 vi.mock("@/lib/client/program-features", () => ({
   getMyProgramFeatures: vi.fn(),
 }));
@@ -116,6 +121,16 @@ describe("StudentFrame", () => {
       within(nav).getByRole("link", { name: "Randevularım" }),
     ).toHaveAttribute("href", "/student/appointments");
     expect(screen.getByText("Ana içerik")).toBeInTheDocument();
+  });
+
+  it("asks a student without a program which one is theirs, above the page", async () => {
+    vi.mocked(getProgramQuestionOpen).mockResolvedValueOnce(true);
+    renderWithQueryClient(<StudentFrame>Ana Sayfa içeriği</StudentFrame>);
+
+    expect(
+      await screen.findByRole("region", { name: "Hangi programdasın?" }),
+    ).toBeVisible();
+    expect(screen.getByText("Ana Sayfa içeriği")).toBeVisible();
   });
 
   it("hides Office Hours when the student's semester has it switched off", async () => {

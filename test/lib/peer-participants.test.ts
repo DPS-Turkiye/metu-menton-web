@@ -45,6 +45,7 @@ function row(overrides: Partial<GateBadgeRow> = {}): GateBadgeRow {
     profile: profile(),
     prism: null,
     iskurIntern: false,
+    programStudent: true,
     ...overrides,
   };
 }

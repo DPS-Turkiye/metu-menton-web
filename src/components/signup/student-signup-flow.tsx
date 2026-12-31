@@ -12,6 +12,7 @@ import {
 import { AuthShell } from "@/components/auth/auth-shell";
 import { EmailDomainNote } from "@/components/auth/email-domain-note";
 import { VerifyEmailView } from "@/components/auth/verify-email-view";
+import { IskurQuestion } from "@/components/common/iskur-question";
 import { Button, ButtonSize } from "@/components/ia/button";
 import { useStudentSignup } from "@/hooks/use-student-signup";
 import { SIGNUP_STUDENT_YEARS, StudentYear } from "@/interfaces/student-signup";
@@ -119,6 +120,20 @@ function ProfileFields({ signup }: { signup: StudentSignup }) {
           ))}
         </select>
       </div>
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {signup.asksAboutIskur ? (
+        <div>
+          <IskurQuestion
+            answer={profile.iskurStudent}
+            onAnswer={(value) => updateProfile("iskurStudent", value)}
+          />
+          {signup.programClosed ? (
+            <p role="alert" className={fieldErrorClass}>
+              {copy("programClosed")}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
     </>
   );
 }

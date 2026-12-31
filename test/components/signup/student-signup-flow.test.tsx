@@ -1,14 +1,18 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { StudentSignupFlow } from "@/components/signup/student-signup-flow";
+import { STUDENT_KINDS_QUERY_KEY } from "@/hooks/use-student-kinds";
+import { StudentProgramKind } from "@/interfaces/program";
 import { StudentYear } from "@/interfaces/student-signup";
 import { ClientApiError } from "@/lib/client/api";
 import { registerStudent } from "@/lib/client/auth";
+import { getRunningStudentKinds } from "@/lib/client/student-programs";
 import {
   ACCOUNT_ALREADY_REGISTERED,
   EMAIL_ALREADY_REGISTERED,
+  ISKUR_ANSWER_REQUIRED,
 } from "@/lib/const";
 import {
   createFirebaseAccount,
@@ -17,7 +21,7 @@ import {
   reloadAndCheckEmailVerified,
 } from "@/lib/firebase/auth";
 import { backendUser } from "@test/fixtures/session";
-import { InLocale } from "@test/test-utils";
+import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
 const push = vi.fn();
 const login = vi.fn();
@@ -34,6 +38,10 @@ vi.mock("@/components/providers/session-provider", () => ({
 
 vi.mock("@/lib/client/auth", () => ({
   registerStudent: vi.fn(),
+}));
+
+vi.mock("@/lib/client/student-programs", () => ({
+  getRunningStudentKinds: vi.fn(),
 }));
 
 vi.mock("@/lib/firebase/auth", () => ({
@@ -78,13 +86,16 @@ beforeEach(() => {
   vi.mocked(currentIdToken).mockResolvedValue("verified-token");
   vi.mocked(reloadAndCheckEmailVerified).mockResolvedValue(true);
   vi.mocked(registerStudent).mockResolvedValue(backendUser());
+  vi.mocked(getRunningStudentKinds).mockResolvedValue([
+    StudentProgramKind.Iskur,
+  ]);
   login.mockResolvedValue({});
 });
 
 describe("ODTÜ student sign-up", () => {
   it("creates the login, waits for the verified address, then registers and signs the student in", async () => {
     const user = userEvent.setup();
-    render(<StudentSignupFlow />);
+    renderWithQueryClient(<StudentSignupFlow />);
 
     expect(
       screen.getByRole("heading", { name: "ODTÜ öğrenci kaydı" }),
@@ -111,6 +122,7 @@ describe("ODTÜ student sign-up", () => {
         lastName: "Kaya",
         department: "Fizik",
         year: StudentYear.Year3,
+        iskurStudent: null,
       },
       "verified-token",
     );
@@ -118,7 +130,7 @@ describe("ODTÜ student sign-up", () => {
   });
 
   it("offers ODTÜ's departments by faculty and no longer offers year 5 or later", () => {
-    render(<StudentSignupFlow />);
+    renderWithQueryClient(<StudentSignupFlow />);
 
     const department = screen.getByLabelText(/^Bölüm/);
     expect(department.tagName).toBe("SELECT");
@@ -146,7 +158,7 @@ describe("ODTÜ student sign-up", () => {
 
   it("asks for an ODTÜ address before anything is sent", async () => {
     const user = userEvent.setup();
-    render(<StudentSignupFlow />);
+    renderWithQueryClient(<StudentSignupFlow />);
 
     await fillForm(user, "deniz@example.test");
 
@@ -160,7 +172,7 @@ describe("ODTÜ student sign-up", () => {
       new Error("Bu e-posta adresi zaten kullanılıyor."),
     );
     const user = userEvent.setup();
-    render(<StudentSignupFlow />);
+    renderWithQueryClient(<StudentSignupFlow />);
 
     await fillForm(user);
     await user.click(screen.getByRole("button", { name: "Kayıt ol" }));
@@ -178,7 +190,7 @@ describe("ODTÜ student sign-up", () => {
         new ClientApiError("Zaten kayıtlı.", 400, code),
       );
       const user = userEvent.setup();
-      render(<StudentSignupFlow />);
+      renderWithQueryClient(<StudentSignupFlow />);
 
       await fillForm(user);
       await user.click(screen.getByRole("button", { name: "Kayıt ol" }));
@@ -198,7 +210,7 @@ describe("ODTÜ student sign-up", () => {
       ),
     );
     const user = userEvent.setup();
-    render(<StudentSignupFlow />);
+    renderWithQueryClient(<StudentSignupFlow />);
 
     await fillForm(user);
     await user.click(screen.getByRole("button", { name: "Kayıt ol" }));
@@ -229,7 +241,7 @@ describe("ODTÜ student sign-up", () => {
         verified: true,
       });
       const user = userEvent.setup();
-      render(<StudentSignupFlow />);
+      renderWithQueryClient(<StudentSignupFlow />);
 
       expect(
         await screen.findByRole("heading", { name: "Kaydını tamamla" }),
@@ -256,7 +268,7 @@ describe("ODTÜ student sign-up", () => {
         verified: false,
       });
       const user = userEvent.setup();
-      render(<StudentSignupFlow />);
+      renderWithQueryClient(<StudentSignupFlow />);
 
       await verifyAndContinue(user);
 
@@ -268,7 +280,7 @@ describe("ODTÜ student sign-up", () => {
 
     it("starts over when no login is left", async () => {
       vi.mocked(currentFirebaseAccount).mockResolvedValue(null);
-      render(<StudentSignupFlow />);
+      renderWithQueryClient(<StudentSignupFlow />);
 
       expect(screen.getByRole("status")).toHaveTextContent(
         "Oturum kontrol ediliyor",
@@ -280,7 +292,7 @@ describe("ODTÜ student sign-up", () => {
 
     it("falls back to the form when the saved login cannot be read", async () => {
       vi.mocked(currentFirebaseAccount).mockRejectedValue(new Error("offline"));
-      render(<StudentSignupFlow />);
+      renderWithQueryClient(<StudentSignupFlow />);
 
       expect(
         await screen.findByRole("heading", { name: "ODTÜ öğrenci kaydı" }),
@@ -295,7 +307,7 @@ describe("ODTÜ student sign-up", () => {
       });
       vi.mocked(currentIdToken).mockResolvedValue(null);
       const user = userEvent.setup();
-      render(<StudentSignupFlow />);
+      renderWithQueryClient(<StudentSignupFlow />);
 
       await screen.findByRole("heading", { name: "Kaydını tamamla" });
       await fillProfile(user);
@@ -309,7 +321,7 @@ describe("ODTÜ student sign-up", () => {
   });
 
   it("names the departments in English but keeps the stored Turkish value", () => {
-    render(
+    renderWithQueryClient(
       <InLocale locale="en">
         <StudentSignupFlow />
       </InLocale>,
@@ -324,7 +336,7 @@ describe("ODTÜ student sign-up", () => {
   });
 
   it("gives the password rules in English when that is the chosen language", async () => {
-    render(
+    renderWithQueryClient(
       <InLocale locale="en">
         <StudentSignupFlow />
       </InLocale>,
@@ -335,5 +347,79 @@ describe("ODTÜ student sign-up", () => {
         "At least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character.",
       ),
     ).toBeInTheDocument();
+  });
+});
+
+describe("ODTÜ student sign-up › the İŞKUR question", () => {
+  const question = { name: /İŞKUR öğrencisi misin/ };
+  const no = { name: /Hayır, İŞKUR öğrencisi değilim/ };
+
+  it("is not asked while only the İŞKUR program runs", async () => {
+    const { queryClient } = renderWithQueryClient(<StudentSignupFlow />);
+
+    await waitFor(() =>
+      expect(queryClient.getQueryData(STUDENT_KINDS_QUERY_KEY)).toEqual([
+        StudentProgramKind.Iskur,
+      ]),
+    );
+    expect(screen.queryByRole("group", question)).toBeNull();
+  });
+
+  it("is asked, and sent, once a program outside İŞKUR runs too", async () => {
+    vi.mocked(getRunningStudentKinds).mockResolvedValue([
+      StudentProgramKind.Iskur,
+      StudentProgramKind.PeerMentoring,
+    ]);
+    const user = userEvent.setup();
+    renderWithQueryClient(<StudentSignupFlow />);
+
+    expect(await screen.findByRole("group", question)).toBeInTheDocument();
+    await fillForm(user);
+    const submit = screen.getByRole("button", { name: "Kayıt ol" });
+    expect(submit).toBeDisabled();
+    await user.click(screen.getByRole("radio", no));
+    await user.click(submit);
+    await verifyAndContinue(user);
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/workspace"));
+    expect(registerStudent).toHaveBeenCalledWith(
+      expect.objectContaining({ iskurStudent: false }),
+      "verified-token",
+    );
+  });
+
+  it("says sign-up is not open for a program that does not run, before a login is made", async () => {
+    vi.mocked(getRunningStudentKinds).mockResolvedValue([
+      StudentProgramKind.PeerMentoring,
+    ]);
+    const user = userEvent.setup();
+    renderWithQueryClient(<StudentSignupFlow />);
+
+    await user.click(
+      await screen.findByRole("radio", { name: /Evet, İŞKUR öğrencisiyim/ }),
+    );
+    await fillForm(user);
+
+    expect(
+      screen.getByText("Bu program için kayıtlar henüz açılmadı."),
+    ).toBeVisible();
+    expect(screen.getByRole("button", { name: "Kayıt ol" })).toBeDisabled();
+  });
+
+  it("appears when the program started while the form was open", async () => {
+    vi.mocked(registerStudent).mockRejectedValue(
+      new ClientApiError("Cevap gerekli.", 400, ISKUR_ANSWER_REQUIRED),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<StudentSignupFlow />);
+    await fillForm(user);
+    await user.click(screen.getByRole("button", { name: "Kayıt ol" }));
+    vi.mocked(getRunningStudentKinds).mockResolvedValue([
+      StudentProgramKind.Iskur,
+      StudentProgramKind.PeerMentoring,
+    ]);
+    await verifyAndContinue(user);
+
+    expect(await screen.findByRole("group", question)).toBeInTheDocument();
   });
 });
