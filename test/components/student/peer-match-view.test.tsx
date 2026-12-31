@@ -14,6 +14,7 @@ import { PEER_MENTORS_FIXTURE } from "@test/fixtures/peer-mentoring";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/peer-mentoring", () => ({
+  getPeerRequestWindow: vi.fn(async () => ({ open: true })),
   getPeerCategories: vi.fn(),
   getPeerMatches: vi.fn(),
   getPeerMentoringRequests: vi.fn(async () => []),
@@ -292,6 +293,20 @@ describe("PeerMatchView › the results", () => {
     ).toBeVisible();
     expect(screen.queryByText(/^Sıralama/)).toBeNull();
     expect(screen.queryByText(/7 günde boş saati görünmüyor/)).toBeNull();
+  });
+
+  it("says requests are not open yet on every result while the coordinator keeps them closed", async () => {
+    const { getPeerRequestWindow } =
+      await import("@/lib/client/peer-mentoring");
+    vi.mocked(getPeerRequestWindow).mockResolvedValueOnce({ open: false });
+    renderWithQueryClient(<PeerMatchView />);
+
+    expect(await screen.findAllByText("Talepler henüz açılmadı")).toHaveLength(
+      2,
+    );
+    expect(
+      screen.getByText(/Programında mentorluk talepleri henüz açılmadı/),
+    ).toBeVisible();
   });
 
   it("says nobody was found instead of filling the list", async () => {

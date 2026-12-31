@@ -3,7 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PeerMentorRequestDialog } from "@/components/student/peer-mentor-request-dialog";
-import { PEER_MENTOR_SLOTS_QUERY_KEY } from "@/hooks/use-peer-mentoring";
+import {
+  PEER_MENTOR_SLOTS_QUERY_KEY,
+  PEER_REQUEST_WINDOW_QUERY_KEY,
+} from "@/hooks/use-peer-mentoring";
 import { PeerMeetingFormat } from "@/interfaces/peer-reports";
 import { ClientApiError } from "@/lib/client/api";
 import {
@@ -20,6 +23,7 @@ import { renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/peer-mentoring", () => ({
   getPeerMentorSlots: vi.fn(),
+  getPeerRequestWindow: vi.fn(),
   createPeerMentoringRequest: vi.fn(async (input) =>
     structuredClone(addPeerMentoringRequestFixture(input)),
   ),
@@ -291,6 +295,27 @@ describe("PeerMentorRequestDialog", () => {
     expect(
       within(dialog).getByRole("button", { name: "17:30 · 30 dk" }),
     ).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("reads again whether requests are open when a request is refused", async () => {
+    vi.mocked(createPeerMentoringRequest).mockRejectedValueOnce(
+      new ClientApiError("Talepler kapalı.", 409),
+    );
+    const user = userEvent.setup();
+    const { dialog, queryClient } = renderDialogWithClient();
+    queryClient.setQueryData(PEER_REQUEST_WINDOW_QUERY_KEY, { open: true });
+    await user.click(
+      await within(dialog).findByRole("button", { name: "17:00 · 30 dk" }),
+    );
+    await user.type(within(dialog).getByLabelText("Kısa mesaj"), MESSAGE);
+    await user.click(
+      within(dialog).getByRole("button", { name: "Talebi gönder" }),
+    );
+
+    expect(await within(dialog).findByText("Talepler kapalı.")).toBeVisible();
+    expect(
+      queryClient.getQueryState(PEER_REQUEST_WINDOW_QUERY_KEY)?.isInvalidated,
+    ).toBe(true);
   });
 
   it("keeps the times it has when a reload of them fails", async () => {

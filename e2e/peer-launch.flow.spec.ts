@@ -149,7 +149,7 @@ test.describe("Akran", () => {
     await page.getByRole("button", { name: "Programı Başlat" }).click();
     // A fresh stack has no active semester, so the dialog says nobody moves.
     const launch = page.getByRole("dialog");
-    await expect(launch).toContainText("Şu an aktif bir dönem yok");
+    await expect(launch).toContainText("Bu türde yürüyen bir dönem yok");
     await launch.getByRole("button", { name: "Programı başlat" }).click();
     await expect(
       page.getByRole("button", { name: "Programı Başlat" }),

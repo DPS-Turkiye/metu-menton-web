@@ -329,7 +329,7 @@ describe("program detail frame, ODTÜ edition", () => {
       );
       const dialog = await screen.findByRole("dialog");
       expect(
-        await within(dialog).findByText(/Şu an aktif bir dönem yok/),
+        await within(dialog).findByText(/Bu türde yürüyen bir dönem yok/),
       ).toBeInTheDocument();
       expect(within(dialog).queryByText(/tamamlanır/)).not.toBeInTheDocument();
       await user.click(within(dialog).getByRole("button", { name: "Vazgeç" }));

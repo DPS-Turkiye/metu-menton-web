@@ -39,6 +39,7 @@ vi.mock("@/hooks/use-peer-mentor-give", async (importOriginal) => ({
 }));
 
 vi.mock("@/lib/client/peer-mentoring", () => ({
+  getPeerRequestWindow: vi.fn(async () => ({ open: true })),
   getPeerCategories: vi.fn(async () => {
     const { PEER_TOPIC_CATEGORIES } =
       await import("@/interfaces/peer-mentoring");
@@ -130,6 +131,21 @@ describe("PeerMentoringView › Keşfet", () => {
       within(all).getByRole("link", { name: "Profili gör, Zeynep Arslan" }),
     ).toHaveAttribute("href", "/student/peer-mentoring/mentors/fixture-peer-4");
     expect(within(all).queryByRole("button", { name: /^\+/ })).toBeNull();
+  });
+
+  it("shows the mentors but says requests are not open while the coordinator keeps them closed", async () => {
+    const { getPeerRequestWindow } =
+      await import("@/lib/client/peer-mentoring");
+    vi.mocked(getPeerRequestWindow).mockResolvedValueOnce({ open: false });
+    renderWithQueryClient(<PeerMentoringView topicNames={peerTopicNames()} />);
+
+    const deniz = await mentorCard("Deniz Kaya");
+    expect(
+      await within(deniz).findByText("Talepler henüz açılmadı"),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/Programında mentorluk talepleri henüz açılmadı/),
+    ).toBeVisible();
   });
 
   it("shows first two tags and expands and collapses extra tags per mentor row", async () => {

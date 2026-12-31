@@ -14,15 +14,14 @@ import { StepPills } from "@/components/ia/step-pills";
 import { BackButton } from "@/components/student/ia/back-button";
 import { Chip, SectionHeader } from "@/components/student/ia/ui";
 import { CATEGORY_ART } from "@/components/student/iskur-ui";
-import { RecommendedCard } from "@/components/student/peer-mentor-directory";
+import {
+  PeerRequestsClosedNote,
+  RecommendedCard,
+} from "@/components/student/peer-mentor-directory";
 import { usePeerMatch, usePeerMatchResults } from "@/hooks/use-peer-match";
 import { PEER_MATCH_STEPS, peerMatchHref } from "@/lib/peer-match";
 import { STUDENT_PEER_MENTORING_HREF } from "@/lib/student-features";
-import {
-  PeerMatchStep,
-  PeerRequestAvailability,
-  type PeerMatchAnswers,
-} from "@/types/iskur-student";
+import { PeerMatchStep, type PeerMatchAnswers } from "@/types/iskur-student";
 
 type Match = ReturnType<typeof usePeerMatch>;
 
@@ -338,6 +337,7 @@ function MatchResults({
                 </p>
               ) : null}
             </div>
+            {results.requestsClosed ? <PeerRequestsClosedNote /> : null}
             {results.noSubTopic ? (
               <InlineAlert tone={StatusTone.Info}>
                 {t("result.noSubTopic")}
@@ -354,7 +354,7 @@ function MatchResults({
                   <RecommendedCard
                     mentor={mentor}
                     reasons={reasons}
-                    availability={PeerRequestAvailability.Open}
+                    availability={results.availability}
                     href={href}
                   />
                 </li>

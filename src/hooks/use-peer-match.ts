@@ -8,6 +8,7 @@ import { useState } from "react";
 import {
   PEER_MENTORS_QUERY_KEY,
   usePeerMatchReasons,
+  usePeerRequestsClosed,
 } from "@/hooks/use-peer-mentoring";
 import {
   PROFILE_COMPLETION_CATEGORIES_QUERY_KEY,
@@ -36,6 +37,7 @@ import {
 import { chosenSubtopics } from "@/lib/peer-mentoring";
 import {
   PeerMatchStep,
+  PeerRequestAvailability,
   type PeerMatchAnswers,
   type PeerMatchDraft,
 } from "@/types/iskur-student";
@@ -137,6 +139,7 @@ export function usePeerMatch() {
 /** The results for one set of answers. */
 export function usePeerMatchResults(answers: PeerMatchAnswers) {
   const reasonsOf = usePeerMatchReasons();
+  const requestsClosed = usePeerRequestsClosed();
   const matches = useQuery({
     // Under the mentors' key, so a request sent or withdrawn refreshes the results too.
     queryKey: [...PEER_MENTORS_QUERY_KEY, "match", answers],
@@ -152,6 +155,10 @@ export function usePeerMatchResults(answers: PeerMatchAnswers) {
     error: matches.error,
     loaded: matches.isSuccess,
     total: matches.data?.total ?? 0,
+    requestsClosed,
+    availability: requestsClosed
+      ? PeerRequestAvailability.Closed
+      : PeerRequestAvailability.Open,
     mentors: found.map((match) => ({
       mentor: match.mentor,
       reasons: reasonsOf(answers, match),

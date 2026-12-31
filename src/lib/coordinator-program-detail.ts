@@ -60,6 +60,7 @@ export enum SettingsSection {
   Rules = "RULES",
   Eligibility = "ELIGIBILITY",
   Training = "TRAINING",
+  PeerRequests = "PEER_REQUESTS",
   PeerCategories = "PEER_CATEGORIES",
   Archive = "ARCHIVE",
 }
@@ -67,12 +68,14 @@ export enum SettingsSection {
 /**
  * The sections Program Ayarları shows: Katılım (who may join), the Akran Mentoru training and the categories only with
  * Akran Mentörlüğü (or for a startup program's Katılım), the features only for a semester, and a draft has no Arşiv.
+ * Mentorluk talepleri only where the backend gives the program that switch.
  */
 export function settingsSections(
   program: Pick<
     CoordinatorProgram,
     "type" | "features" | "myFeatures" | "lifecycle"
   >,
+  requestsSwitch = false,
 ) {
   const startup = program.type === ProgramType.StartupMentoring;
   const peer = openFeaturesOf(program).includes(ProgramFeature.PeerMentoring);
@@ -82,6 +85,7 @@ export function settingsSections(
         program.type === ProgramType.Semester) &&
       (section !== SettingsSection.Eligibility || startup || peer) &&
       (section !== SettingsSection.Training || peer) &&
+      (section !== SettingsSection.PeerRequests || requestsSwitch) &&
       (section !== SettingsSection.PeerCategories || peer) &&
       (section !== SettingsSection.Archive ||
         program.lifecycle !== ProgramLifecycle.Draft),

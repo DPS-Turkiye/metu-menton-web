@@ -10,6 +10,7 @@ import type {
   PeerMentorMatches,
   PeerMentorProfile,
   PeerMentorProfileDraft,
+  PeerRequestWindow,
   PeerSessionCancellation,
   PeerTopicCategory,
   SavedPeerMentorProfileDraft,
@@ -43,6 +44,14 @@ export async function getPeerMatches(
     await backendHttp.get<PeerMentorMatches>("/api/peer-mentoring/match", {
       params: peerMatchRequestParams(answers),
     }),
+  );
+}
+
+export async function getPeerRequestWindow(): Promise<PeerRequestWindow> {
+  return requireSuccess(
+    await backendHttp.get<PeerRequestWindow>(
+      "/api/peer-mentoring/request-window",
+    ),
   );
 }
 
